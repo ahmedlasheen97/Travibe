@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:travibe/core/widgets/compact_select_field.dart';
 import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 import 'package:travibe/features/profile/data/settings_update.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:travibe/core/widgets/travibe_choice_chip.dart';
+import 'package:travibe/core/reference/countries_repo.dart';
 import 'package:travibe/core/reference/nationality_labels.dart';
 import 'package:travibe/core/widgets/country_search_sheet.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
@@ -12,7 +14,6 @@ import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
-import 'package:country_picker/country_picker.dart';
 import 'package:travibe/core/places/current_city_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/media/media_upload_service.dart';
@@ -69,7 +70,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final ProfilePictureUploadCubit _pictures;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final ProfileSetupRepo _selectionRepo;
-  Country? _nationalityCountry;
+
+  /// Resolved from `/reference/countries` (initially from the saved code).
+  ReferenceCountry? _nationalityCountry;
   late final ProfileModel _initialProfile;
   bool _choosingCity = false;
   late List<ProfileReference> _languages;
@@ -94,8 +97,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   static const int _bioMaxLength = 180;
 
-  String _nationalityLabel(Country country) =>
-      nationalityLabel(country.countryCode, countryName: country.name);
+  String _nationalityLabel(ReferenceCountry country) =>
+      nationalityLabel(country.code, countryName: country.name);
+
+  /// The nationality shown: the picked one, else the saved one unless it was
+  /// cleared.
+  String? get _nationalityCode =>
+      _nationalityCountry?.code ??
+      (_draft.changes.containsKey('nationality_code')
+          ? null
+          : _initialProfile.nationalityCode);
+
+  /// Matches the saved code against `/reference/countries`. Until then (or if
+  /// it fails) the field shows the profile's own `nationality` label.
+  Future<void> _resolveNationality() async {
+    final code = _initialProfile.nationalityCode;
+    if (code == null) return;
+    try {
+      final countries = await _selectionRepo.loadCountries(
+        PreferencesManager().language.value,
+      );
+      final match = countries.where((country) => country.code == code);
+      if (!mounted ||
+          match.isEmpty ||
+          _draft.changes.containsKey('nationality_code')) {
+        return;
+      }
+      setState(() => _nationalityCountry = match.first);
+    } catch (_) {
+      // The saved label stays; the picker retries on its own.
+    }
+  }
 
   @override
   void initState() {
@@ -124,7 +156,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       text: _initialProfile.username ?? '',
     );
     _bioController = TextEditingController(text: _initialProfile.bio ?? '');
-    _nationalityCountry = _country(_initialProfile.nationalityCode);
+    unawaited(_resolveNationality());
     _gender = ['male', 'female', 'other'].contains(_initialProfile.gender)
         ? _initialProfile.gender
         : null;
@@ -133,8 +165,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _travelStyles = List.of(_initialProfile.travelStyleSelections);
   }
 
-  Country? _country(String? code) =>
-      code == null ? null : Country.tryParse(code);
   String? _nullable(String text) => text.trim().isEmpty ? null : text.trim();
   void _change(String key, dynamic value) {
     setState(() {
@@ -206,18 +236,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _pickNationality() async {
-    final code = _nationalityCountry?.countryCode;
+    final code = _nationalityCode;
     final picked = await showCountrySearchSheet(
       context,
       selected: {?code},
       load: () =>
           _selectionRepo.loadCountries(PreferencesManager().language.value),
     );
-    final country = picked == null ? null : Country.tryParse(picked.code);
-    if (!mounted || country == null) return;
+    if (!mounted || picked == null) return;
     setState(() {
-      _nationalityCountry = country;
-      _draft.set('nationality_code', country.countryCode);
+      _nationalityCountry = picked;
+      _draft.set('nationality_code', picked.code);
       _errors.remove('nationality_code');
     });
   }
@@ -554,7 +583,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         _buildLabel('Nationality'),
                         SizedBox(height: AppSizes.h8),
                         _buildCountryField(
-                          selected: _nationalityCountry,
+                          flagCode: _nationalityCode,
                           displayLabel: _nationalityCountry != null
                               ? _nationalityLabel(_nationalityCountry!)
                               : _draft.changes.containsKey('nationality_code')
@@ -563,7 +592,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           hint: 'Select your nationality',
                           onTap: _pickNationality,
                           field: 'nationality_code',
-                          onClear: _nationalityCountry == null
+                          onClear: _nationalityCode == null
                               ? null
                               : () {
                                   _nationalityCountry = null;
@@ -574,7 +603,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         _buildLabel('Current City'),
                         SizedBox(height: AppSizes.h8),
                         _buildCountryField(
-                          selected: null,
+                          flagCode: null,
                           displayLabel: _draft.currentLocation,
                           hint: 'Select your current city',
                           onTap: _pickCurrentCity,
@@ -772,7 +801,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _buildCountryField({
-    required Country? selected,
+    required String? flagCode,
     required String hint,
     required VoidCallback onTap,
     String? displayLabel,
@@ -807,9 +836,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             child: Row(
               children: [
-                if (selected != null) ...[
+                if (flagCode != null) ...[
                   Text(
-                    selected.flagEmoji,
+                    countryFlagEmoji(flagCode),
                     style: TextStyle(fontSize: AppSizes.sp18),
                   ),
                   SizedBox(width: AppSizes.w10),

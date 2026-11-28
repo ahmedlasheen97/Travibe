@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:travibe/core/constants/api_constants.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
 import 'package:travibe/features/onboarding/data/models/app_locale.dart';
@@ -19,7 +20,7 @@ class OnboardingRepo {
           transport ??
           Dio(
             BaseOptions(
-              baseUrl: 'https://travibeapp.com/api/v1/',
+              baseUrl: kApiBaseUrl,
               connectTimeout: connectionTimeout,
               receiveTimeout: responseTimeout,
             ),

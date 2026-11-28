@@ -47,6 +47,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       a.avatarUploadFailed != b.avatarUploadFailed ||
       !identical(a.avatarPreview, b.avatarPreview);
 
+  /// A catalog newly failed with no device copy to fall back on.
+  bool _catalogFailed(ProfileSetupState a, ProfileSetupState b) =>
+      ReferenceKind.values.any(
+        (kind) =>
+            b.catalog(kind).status == CatalogStatus.failure &&
+            a.catalog(kind).status != CatalogStatus.failure,
+      );
+
+  String? _failedCatalog(ProfileSetupState state) => ReferenceKind.values
+      .map(state.catalog)
+      .where((catalog) => catalog.status == CatalogStatus.failure)
+      .map((catalog) => catalog.error)
+      .firstOrNull;
+
   /// Same floating toast as post uploads: progress, then success or failure.
   void _onAvatarUpload(BuildContext context, ProfileSetupState state) {
     final cubit = context.read<ProfileSetupCubit>();
@@ -99,17 +113,35 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 ))
             ..restore()
             ..loadCatalogs(),
-      child: BlocListener<ProfileSetupCubit, ProfileSetupState>(
-        listenWhen: (a, b) =>
-            _avatarUploadChanged(a, b) ||
-            (!a.avatarPermissionDenied && b.avatarPermissionDenied),
-        listener: (context, state) {
-          if (state.avatarPermissionDenied) {
-            PermissionFlow.showSettings(context, AppPermission.photos);
-          } else {
-            _onAvatarUpload(context, state);
-          }
-        },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<ProfileSetupCubit, ProfileSetupState>(
+            listenWhen: _catalogFailed,
+            listener: (context, state) {
+              final cubit = context.read<ProfileSetupCubit>();
+              TravibeToast.show(
+                context,
+                TravibeToastData.error(
+                  _failedCatalog(state) ?? ReferenceItem.unavailableMessage,
+                  actionLabel: 'Refresh',
+                  onAction: cubit.retryFailedCatalogs,
+                ),
+              );
+            },
+          ),
+          BlocListener<ProfileSetupCubit, ProfileSetupState>(
+            listenWhen: (a, b) =>
+                _avatarUploadChanged(a, b) ||
+                (!a.avatarPermissionDenied && b.avatarPermissionDenied),
+            listener: (context, state) {
+              if (state.avatarPermissionDenied) {
+                PermissionFlow.showSettings(context, AppPermission.photos);
+              } else {
+                _onAvatarUpload(context, state);
+              }
+            },
+          ),
+        ],
         child: BlocConsumer<ProfileSetupCubit, ProfileSetupState>(
           listenWhen: (previous, current) => previous.status != current.status,
           listener: (context, state) {
@@ -176,6 +208,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                           children: [
                             Step1BasicInfo(cubit: cubit),
                             Step2LanguagesInterests(
+                              languageCatalog: state.catalog(
+                                ReferenceKind.languages,
+                              ),
+                              interestCatalog: state.catalog(
+                                ReferenceKind.interests,
+                              ),
+                              onRetry: cubit.loadCatalog,
                               selectedLanguages: state.languages,
                               onLanguagesChanged: cubit.setLanguages,
                               selectedInterests: state.interests,

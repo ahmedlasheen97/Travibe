@@ -174,20 +174,21 @@ the flow are not specified.
 `DELETE /account` takes `password` as a **query parameter**, so it can end up
 in access logs. The description mentions a `DeleteAccountRequest`, but that
 schema isn't in components. The Figma screen also collects an optional
-reason.
+reason; the spec now has an optional `reason` query parameter, but caps it
+at 24 characters.
 
 **Ask:**
 
 - Accept `{password, reason?}` as the JSON body. Keep the query parameter
   during migration if needed.
-- `reason`: optional string, max 500.
+- `reason`: optional string, max 500 (the spec currently allows 24).
 - Document the wrong-password response (we expect 422 on `password`).
 
 **Client today:**
 
 - The password is sent as the query value, as specified.
-- The "Why you want to delete this account?" field (max 500) is shown but not
-  sent.
+- The "Why you want to delete this account?" field is hidden
+  (`kShowDeleteAccountReason = false`) and nothing is sent.
 - A 422 is shown under the password field.
 
 **Client after:** `ApiService.deleteAccount` sends the body, including

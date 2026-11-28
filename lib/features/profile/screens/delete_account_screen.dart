@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/widgets/custom_text_field.dart';
 import 'package:travibe/features/profile/widgets/settings_form.dart';
 import 'package:flutter/material.dart';
+import 'package:travibe/core/constants/feature_flags.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import '../cubit/account_deletion_cubit.dart';
@@ -23,9 +24,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   late final _cubit = AccountDeletionCubit(repo: widget.repo);
   bool _showingConfirmation = false;
 
-  /// Kept on screen only: `DELETE /account` has no reason field yet
-  /// (requested in docs/BACKEND_REQUESTS.md).
-  static const maxReason = 500;
+  /// `DELETE /account` takes an optional `reason` (max 24 characters). The
+  /// field is hidden behind [kShowDeleteAccountReason] and is not sent yet.
+  static const maxReason = 24;
 
   @override
   void initState() {
@@ -129,15 +130,17 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               height: 20,
             ),
           ),
-          SizedBox(height: AppSizes.h24),
-          const SettingsFieldLabel('Problem'),
-          SettingsMultilineField(
-            fieldKey: const ValueKey('delete-account-reason'),
-            controller: _reason,
-            hintText: 'Why you want to delete this account?',
-            maxLength: maxReason,
-            enabled: !state.loading,
-          ),
+          if (kShowDeleteAccountReason) ...[
+            SizedBox(height: AppSizes.h24),
+            const SettingsFieldLabel('Problem'),
+            SettingsMultilineField(
+              fieldKey: const ValueKey('delete-account-reason'),
+              controller: _reason,
+              hintText: 'Why you want to delete this account?',
+              maxLength: maxReason,
+              enabled: !state.loading,
+            ),
+          ],
           if (state.sessionChanged)
             Padding(
               padding: EdgeInsets.only(top: AppSizes.h12),

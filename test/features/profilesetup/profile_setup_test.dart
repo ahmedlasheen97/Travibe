@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/features/profile/data/profile_model.dart';
 import 'package:travibe/core/widgets/travibe_choice_chip.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
@@ -8,7 +11,6 @@ import 'package:travibe/features/profilesetup/data/profile_setup_repo.dart';
 import 'package:travibe/core/widgets/custom_button.dart';
 import 'package:travibe/features/profilesetup/widgets/setup_step_indicator.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
-import 'package:travibe/features/profilesetup/data/profile_selection_options.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/widgets/step3_travel_style.dart';
 import 'package:travibe/features/profilesetup/widgets/catalog_status_view.dart';
@@ -24,8 +26,22 @@ Map<String, dynamic> item(String slug, String name, {String? status}) => {
 
 class FakeApi extends ApiService {
   final catalogs = <String, List<Map<String, dynamic>>>{
-    'languages': [item('english', 'English', status: 'active')],
-    'interests': [item('photography', 'Photography')],
+    'languages': [
+      item('english', 'English', status: 'active'),
+      item('arabic', 'Arabic', status: 'active'),
+      item('french', 'French', status: 'active'),
+      item('german', 'German', status: 'active'),
+      item('korean', 'Korean', status: 'active'),
+    ],
+    'interests': [
+      item('hiking', 'Hiking'),
+      item('photography', 'Photography'),
+      item('beach', 'Beach'),
+      item('culture', 'Culture'),
+      item('adventure', 'Adventure'),
+      item('nightlife', 'Nightlife'),
+      item('road_trips', 'Road Trips'),
+    ],
     'travel-styles': [
       item('solo_traveler', 'Solo Traveler'),
       item('group_traveler', 'Group Traveler'),
@@ -112,32 +128,38 @@ void main() {
     },
   );
 
-  test(
-    'saves mapped slugs and fetches catalogs only for travel styles',
-    () async {
-      await repo.saveSetup(
-        languages: ['english'],
-        interests: ['photography'],
-        travelStyles: ['solo_traveler'],
-      );
-      expect(api.patches.single, {
-        'languages_spoken': ['english'],
-        'interests': ['photography'],
-        'travel_styles': ['solo_traveler'],
-      });
-      expect(api.gets, ['reference/travel-styles']);
-      await expectLater(
-        repo.saveSetup(travelStyles: ['Solo Traveler']),
-        throwsA(isA<ApiError>()),
-      );
-      await repo.saveSetup(languages: ['English'], interests: ['Photography']);
-      expect(api.patches.last, {
-        'languages_spoken': ['english'],
-        'interests': ['photography'],
-      });
-      expect(api.patches, hasLength(2));
-    },
-  );
+  test('saves catalog slugs after checking each catalog once', () async {
+    await repo.saveSetup(
+      languages: ['english'],
+      interests: ['photography'],
+      travelStyles: ['solo_traveler'],
+    );
+    expect(api.patches.single, {
+      'languages_spoken': ['english'],
+      'interests': ['photography'],
+      'travel_styles': ['solo_traveler'],
+    });
+    expect(api.gets, [
+      'reference/languages',
+      'reference/interests',
+      'reference/travel-styles',
+    ]);
+    // Display labels are not API values.
+    for (final call in [
+      () => repo.saveSetup(travelStyles: ['Solo Traveler']),
+      () => repo.saveSetup(languages: ['English']),
+      () => repo.saveSetup(interests: ['Photography']),
+    ]) {
+      await expectLater(call(), throwsA(isA<ApiError>()));
+    }
+    await repo.saveSetup(languages: ['korean'], interests: ['road_trips']);
+    expect(api.patches.last, {
+      'languages_spoken': ['korean'],
+      'interests': ['road_trips'],
+    });
+    expect(api.patches, hasLength(2));
+    expect(api.gets, hasLength(3), reason: 'catalogs stay in memory');
+  });
 
   test('limits and duplicate selections cannot reach PATCH', () async {
     await expectLater(
@@ -179,160 +201,176 @@ void main() {
   });
 
   test(
-    'startup fetches only travel styles and restored chips select without catalogs',
+    'startup loads all three catalogs; selections are their slugs within 4/6/3',
     () async {
       final cubit = ProfileSetupCubit(repo: repo);
       addTearDown(cubit.close);
-      api.failedCatalog = 'languages';
       await cubit.loadCatalogs();
-      expect(api.gets, ['reference/travel-styles']);
+      expect(api.gets, [
+        'reference/languages',
+        'reference/interests',
+        'reference/travel-styles',
+      ]);
+      for (final kind in ReferenceKind.values) {
+        expect(cubit.state.catalog(kind).status, CatalogStatus.loaded);
+      }
       cubit.setTravelStyles(['Solo Traveler']);
       expect(cubit.state.travelStyles, isEmpty);
       cubit.setTravelStyles(['solo_traveler']);
       expect(cubit.state.travelStyles, ['solo_traveler']);
-      cubit.setLanguages(['English', 'Arabic', 'French', 'German']);
-      cubit.setLanguages([
-        'English',
-        'Arabic',
-        'French',
-        'German',
-        'Portuguese',
-      ]);
-      expect(cubit.state.languages, ['English', 'Arabic', 'French', 'German']);
-      cubit.setInterests([
-        'Hiking',
-        'Photography',
-        'Beach',
-        'Culture',
-        'Adventure',
-        'Nightlife',
-      ]);
-      cubit.setInterests([
-        'Hiking',
-        'Photography',
-        'Beach',
-        'Culture',
-        'Adventure',
-        'Nightlife',
-        'Food',
-      ]);
-      expect(cubit.state.interests, hasLength(6));
-      cubit.setLanguages(['English']);
-      expect(cubit.state.languages, ['English']);
-      cubit.setLanguages(['Unsupported']);
-      expect(cubit.state.languages, ['English']);
-    },
-  );
-
-  test(
-    'every original UI option has an explicit verified slug mapping',
-    () async {
-      expect(profileLanguageSlugs.keys.toList(), profileLanguageOptions);
-      expect(profileInterestSlugs.keys.toList(), profileInterestOptions);
-      const verifiedLanguages = {
-        'arabic',
-        'chinese',
-        'english',
-        'french',
-        'german',
-        'italian',
-        'japanese',
-        'korean',
-        'portuguese',
-        'russian',
-        'spanish',
-        'turkish',
-      };
-      const verifiedInterests = {
-        'adventure',
-        'art',
-        'beach',
-        'camping',
-        'culture',
-        'diving',
-        'food',
+      cubit.setLanguages(['english', 'arabic', 'french', 'german']);
+      cubit.setLanguages(['english', 'arabic', 'french', 'german', 'korean']);
+      expect(cubit.state.languages, ['english', 'arabic', 'french', 'german']);
+      const six = [
         'hiking',
-        'history',
-        'luxury',
-        'nature',
-        'nightlife',
         'photography',
-        'road_trips',
-        'skiing',
-        'surfing',
-        'wellness',
-        'wildlife',
-      };
-      expect(
-        profileLanguageSlugs.values.every(verifiedLanguages.contains),
-        isTrue,
-      );
-      expect(
-        profileInterestSlugs.values.every(verifiedInterests.contains),
-        isTrue,
-      );
-      for (final label in profileLanguageOptions) {
-        await repo.saveSetup(languages: [label]);
-        expect(api.patches.last, {
-          'languages_spoken': [profileLanguageSlugs[label]],
-        });
-      }
-      for (final label in profileInterestOptions) {
-        await repo.saveSetup(interests: [label]);
-        expect(api.patches.last, {
-          'interests': [profileInterestSlugs[label]],
-        });
-      }
-      expect(api.gets, isEmpty);
+        'beach',
+        'culture',
+        'adventure',
+        'nightlife',
+      ];
+      cubit.setInterests(six);
+      cubit.setInterests([...six, 'road_trips']);
+      expect(cubit.state.interests, six);
+      cubit.setLanguages(['english']);
+      expect(cubit.state.languages, ['english']);
+      cubit.setLanguages(['English']);
+      cubit.setLanguages(['italian']);
+      expect(cubit.state.languages, ['english']);
     },
   );
 
-  test(
-    'saving languages and interests succeeds even when catalogs are unavailable',
-    () async {
+  test('a catalog that has not loaded cannot be selected from', () async {
+    api.failedCatalog = 'languages';
+    final cubit = ProfileSetupCubit(repo: repo);
+    addTearDown(cubit.close);
+    await cubit.loadCatalogs();
+    expect(
+      cubit.state.catalog(ReferenceKind.languages).status,
+      CatalogStatus.failure,
+    );
+    expect(
+      cubit.state.catalog(ReferenceKind.languages).error,
+      'Catalog unavailable',
+    );
+    cubit.setLanguages(['english']);
+    expect(cubit.state.languages, isEmpty);
+    api.failedCatalog = null;
+    await cubit.retryFailedCatalogs();
+    expect(
+      api.gets.where((path) => path == 'reference/languages'),
+      hasLength(2),
+    );
+    expect(
+      api.gets.where((path) => path == 'reference/interests'),
+      hasLength(1),
+      reason: 'Refresh reloads only the failed catalogs',
+    );
+    cubit.setLanguages(['english']);
+    expect(cubit.state.languages, ['english']);
+  });
+
+  group('device catalog cache', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test(
+      'a failed request falls back to the last catalog that loaded',
+      () async {
+        final online = await repo.loadCatalog(ReferenceKind.interests);
+        api.failedCatalog = 'interests';
+        final offline = await ProfileSetupRepo(
+          apiService: api,
+        ).loadCatalog(ReferenceKind.interests);
+        expect(
+          offline.map((item) => item.slug),
+          online.map((item) => item.slug),
+        );
+        expect(offline.first.nameAr, 'اسم Hiking');
+        final prefs = await SharedPreferences.getInstance();
+        expect(
+          prefs.getString(ProfileSetupRepo.cacheKey(ReferenceKind.interests)),
+          isNotNull,
+        );
+      },
+    );
+
+    test('without a stored copy the original error surfaces', () async {
       api.failedCatalog = 'languages';
-      api.catalogs.clear();
-      await repo.saveSetup(
-        languages: ['English', 'Korean'],
-        interests: ['Photography', 'Road Trips'],
-      );
-      expect(api.patches.single, {
-        'languages_spoken': ['english', 'korean'],
-        'interests': ['photography', 'road_trips'],
-      });
-      expect(api.gets, isEmpty);
-    },
-  );
-
-  test(
-    'unsupported options and duplicate aliases fail without API calls',
-    () async {
       await expectLater(
-        repo.saveSetup(languages: ['Unsupported']),
+        repo.loadCatalog(ReferenceKind.languages),
         throwsA(
           isA<ApiError>().having(
-            (error) => error.message,
+            (e) => e.message,
             'message',
-            contains('Unsupported'),
+            'Catalog unavailable',
           ),
         ),
       );
+    });
+
+    test('a corrupt stored copy is ignored', () async {
+      SharedPreferences.setMockInitialValues({
+        ProfileSetupRepo.cacheKey(ReferenceKind.languages): '{not json',
+      });
+      api.failedCatalog = 'languages';
       await expectLater(
-        repo.saveSetup(interests: ['Road-Trips']),
+        repo.loadCatalog(ReferenceKind.languages),
         throwsA(isA<ApiError>()),
       );
-      await expectLater(
-        repo.saveSetup(languages: ['English', 'english']),
-        throwsA(isA<ApiError>()),
+    });
+  });
+
+  test(
+    'previously saved slugs save without a catalog; new ones need it',
+    () async {
+      api.failedCatalog = 'languages';
+      repo.restoreSelections(
+        const ProfileModel(
+          id: '7',
+          languageSelections: [
+            ProfileReference(slug: 'english', name: 'English'),
+            ProfileReference(slug: 'korean', name: 'Korean'),
+          ],
+        ),
       );
-      await expectLater(
-        repo.saveSetup(interests: ['Photography', 'photography']),
-        throwsA(isA<ApiError>()),
-      );
+      await repo.saveSetup(languages: ['english', 'korean']);
+      expect(api.patches.single, {
+        'languages_spoken': ['english', 'korean'],
+      });
       expect(api.gets, isEmpty);
-      expect(api.patches, isEmpty);
+      await expectLater(
+        repo.saveSetup(languages: ['english', 'arabic']),
+        throwsA(isA<ApiError>()),
+      );
+      expect(api.patches, hasLength(1));
     },
   );
+
+  test('unknown slugs, labels and duplicates fail without a PATCH', () async {
+    await expectLater(
+      repo.saveSetup(languages: ['italian']),
+      throwsA(
+        isA<ApiError>().having(
+          (error) => error.message,
+          'message',
+          contains('current catalog'),
+        ),
+      ),
+    );
+    await expectLater(
+      repo.saveSetup(interests: ['Road Trips']),
+      throwsA(isA<ApiError>()),
+    );
+    await expectLater(
+      repo.saveSetup(languages: ['english', 'english']),
+      throwsA(isA<ApiError>()),
+    );
+    await expectLater(
+      repo.saveSetup(interests: ['photography', 'photography']),
+      throwsA(isA<ApiError>()),
+    );
+    expect(api.patches, isEmpty);
+  });
 
   test(
     'omitted and empty selections retain their serialization behavior',
@@ -378,8 +416,8 @@ void main() {
     await tester.pump();
     expect(cubit.state.usernameStatus, UsernameStatus.available);
     await cubit.saveBasicInfo();
-    cubit.setLanguages(['English']);
-    cubit.setInterests(['Photography']);
+    cubit.setLanguages(['english']);
+    cubit.setInterests(['photography']);
     await cubit.saveLanguagesAndInterests();
     cubit.setTravelStyles(['solo_traveler']);
     await cubit.finish();
@@ -393,6 +431,8 @@ void main() {
       'interests': ['photography'],
     });
     expect(api.gets, [
+      'reference/languages',
+      'reference/interests',
       'reference/travel-styles',
       'profile/username-availability',
     ]);
@@ -453,79 +493,108 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets('catalog status shows loading, empty and retryable errors', (
-    tester,
-  ) async {
-    var retries = 0;
-    Future<void> show(ReferenceCatalog catalog) => tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: CatalogStatusView(catalog: catalog, onRetry: () => retries++),
-        ),
-      ),
-    );
-    await show(const ReferenceCatalog());
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    await show(const ReferenceCatalog(status: CatalogStatus.loaded));
-    expect(find.text('No options are available right now.'), findsOneWidget);
-    await tester.tap(find.text('Retry'));
-    await show(
-      const ReferenceCatalog(
-        status: CatalogStatus.failure,
-        error: 'Catalog unavailable',
-      ),
-    );
-    expect(find.text('Catalog unavailable'), findsOneWidget);
-    await tester.tap(find.text('Retry'));
-    expect(retries, 2);
-  });
-
   testWidgets(
-    'restored language and interest chips toggle labels without catalog UI',
+    'catalog status: loading spinner, empty Retry, failure left to the toast',
     (tester) async {
-      var selectedLanguages = <String>[];
-      var selectedInterests = <String>[];
-      await tester.pumpWidget(
+      var retries = 0;
+      Future<void> show(ReferenceCatalog catalog) => tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: StatefulBuilder(
-              builder: (context, setState) => Step2LanguagesInterests(
-                selectedLanguages: selectedLanguages,
-                selectedInterests: selectedInterests,
-                onLanguagesChanged: (value) =>
-                    setState(() => selectedLanguages = value),
-                onInterestsChanged: (value) =>
-                    setState(() => selectedInterests = value),
-                onNext: () {},
-                onSkip: () {},
-                isSaving: false,
-              ),
-            ),
+            body: CatalogStatusView(catalog: catalog, onRetry: () => retries++),
           ),
         ),
       );
-      await tester.tap(find.text('English'));
-      await tester.pump();
-      await tester.tap(find.text('Photography'));
-      await tester.pump();
-      expect(selectedLanguages, ['English']);
-      expect(selectedInterests, ['Photography']);
-      expect(find.byType(CatalogStatusView), findsNothing);
-      expect(find.text('Invalid reference catalog response.'), findsNothing);
-      expect(api.gets, isEmpty);
-      await tester.tap(find.text('English'));
-      await tester.pump();
-      expect(selectedLanguages, isEmpty);
-      await tester.tap(find.text('Photography'));
-      await tester.pump();
-      expect(selectedInterests, isEmpty);
-      expect(tester.takeException(), isNull);
+      await show(const ReferenceCatalog());
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await show(const ReferenceCatalog(status: CatalogStatus.loaded));
+      expect(find.text('No options are available right now.'), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      expect(retries, 1);
+      await show(
+        const ReferenceCatalog(
+          status: CatalogStatus.failure,
+          error: 'Catalog unavailable',
+        ),
+      );
+      expect(find.text('Catalog unavailable'), findsNothing);
+      expect(find.text('Retry'), findsNothing);
     },
   );
+
+  Future<(List<ReferenceItem>, List<ReferenceItem>)> catalogs() async => (
+    await repo.loadCatalog(ReferenceKind.languages),
+    await repo.loadCatalog(ReferenceKind.interests),
+  );
+
+  testWidgets('step 2 chips come from the catalogs and emit slugs', (
+    tester,
+  ) async {
+    final (languages, interests) =
+        await tester.runAsync(catalogs) ??
+        (const <ReferenceItem>[], const <ReferenceItem>[]);
+    var selectedLanguages = <String>[];
+    var selectedInterests = <String>[];
+    final retried = <ReferenceKind>[];
+    ScreenUtil.configure(
+      data: const MediaQueryData(size: Size(390, 844)),
+      designSize: const Size(390, 844),
+      minTextAdapt: false,
+      splitScreenMode: false,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => Step2LanguagesInterests(
+              languageCatalog: ReferenceCatalog(
+                status: CatalogStatus.loaded,
+                items: languages,
+              ),
+              interestCatalog: const ReferenceCatalog(),
+              onRetry: retried.add,
+              selectedLanguages: selectedLanguages,
+              selectedInterests: selectedInterests,
+              onLanguagesChanged: (value) =>
+                  setState(() => selectedLanguages = value),
+              onInterestsChanged: (value) =>
+                  setState(() => selectedInterests = value),
+              onNext: () {},
+              onSkip: () {},
+              isSaving: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    // Every catalog language is a chip; interests are still loading.
+    for (final item in languages) {
+      expect(find.text(item.nameEn), findsOneWidget);
+    }
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Photography'), findsNothing);
+    await tester.tap(find.text('Korean'));
+    await tester.pump();
+    expect(selectedLanguages, ['korean']);
+    for (final label in ['English', 'Arabic', 'French', 'German']) {
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+    expect(selectedLanguages, ['korean', 'english', 'arabic', 'french']);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('You can select up to 4 languages'), findsOneWidget);
+    await tester.tap(find.text('Korean'));
+    await tester.pump();
+    expect(selectedLanguages, ['english', 'arabic', 'french']);
+    expect(interests, hasLength(7));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('step 2 matches Figma chips, spacing and Skip For Now', (
     tester,
   ) async {
+    final (languages, interests) =
+        await tester.runAsync(catalogs) ??
+        (const <ReferenceItem>[], const <ReferenceItem>[]);
     tester.view.physicalSize = const Size(390, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -533,8 +602,17 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Step2LanguagesInterests(
-            selectedLanguages: const ['English'],
-            selectedInterests: const ['Hiking'],
+            languageCatalog: ReferenceCatalog(
+              status: CatalogStatus.loaded,
+              items: languages,
+            ),
+            interestCatalog: ReferenceCatalog(
+              status: CatalogStatus.loaded,
+              items: interests,
+            ),
+            onRetry: (_) {},
+            selectedLanguages: const ['english'],
+            selectedInterests: const ['hiking'],
             onLanguagesChanged: (_) {},
             onInterestsChanged: (_) {},
             onNext: () {},
@@ -561,10 +639,7 @@ void main() {
 
     // Unselected languages and interests: same dark chip, thin grey border,
     // white text.
-    for (final label in [
-      profileLanguageOptions[1],
-      profileInterestOptions.last,
-    ]) {
+    for (final label in [languages[1].nameEn, interests.last.nameEn]) {
       expect(chip(label).color, TravibeChoiceChip.fill);
       expect(
         (chip(label).border! as Border).top,
@@ -596,14 +671,14 @@ void main() {
     expect(find.text('Add Another'), findsNothing);
     expect(showAddAnotherLanguage, false);
 
-    final interests = tester.getRect(
+    final interestWrap = tester.getRect(
       find.ancestor(
-        of: find.text(profileInterestOptions.last),
+        of: find.text(interests.last.nameEn),
         matching: find.byType(Wrap),
       ),
     );
     final next = tester.getRect(find.byType(CustomButton));
-    expect(next.top - interests.bottom, 40);
+    expect(next.top - interestWrap.bottom, 40);
     final skip = find.widgetWithText(TextButton, 'Skip For Now');
     expect(tester.getRect(skip).top - next.bottom, 16);
     expect(

@@ -35,6 +35,14 @@ class ReferenceItem {
     return localized.isEmpty ? name : localized;
   }
 
+  Map<String, dynamic> toJson() => {
+    'slug': slug,
+    'name': name,
+    'name_en': nameEn,
+    'name_ar': nameAr,
+    'status': ?status,
+  };
+
   factory ReferenceItem.fromJson(Map<String, dynamic> json) {
     for (final field in ['slug', 'name', 'name_en', 'name_ar']) {
       if (json[field] is! String || (json[field] as String).trim().isEmpty) {
@@ -91,24 +99,4 @@ class ReferenceCatalog {
   final CatalogStatus status;
   final List<ReferenceItem> items;
   final String error;
-}
-
-// Match artwork by the catalog's English name, never by deriving a slug.
-ReferenceItem? referenceForName(List<ReferenceItem> items, String name) {
-  for (final item in items) {
-    if (item.nameEn.toLowerCase() == name.toLowerCase()) return item;
-  }
-  return null;
-}
-
-List<ReferenceItem> orderReferences(
-  List<ReferenceItem> items,
-  List<String> names,
-) {
-  final ordered = <ReferenceItem>[];
-  for (final name in names) {
-    final item = referenceForName(items, name);
-    if (item != null) ordered.add(item);
-  }
-  return [...ordered, ...items.where((item) => !ordered.contains(item))];
 }

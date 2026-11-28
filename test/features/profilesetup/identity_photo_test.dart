@@ -95,6 +95,17 @@ class SetupApi extends MediaApi {
       };
     }
     if (endpoint == 'reference/travel-styles') return {'data': <dynamic>[]};
+    if (endpoint == 'reference/languages' ||
+        endpoint == 'reference/interests') {
+      final (slug, name) = endpoint.endsWith('languages')
+          ? ('english', 'English')
+          : ('photography', 'Photography');
+      return {
+        'data': [
+          {'slug': slug, 'name': name, 'name_en': name, 'name_ar': name},
+        ],
+      };
+    }
     return super.get(endpoint, queryParameters: queryParameters);
   }
 

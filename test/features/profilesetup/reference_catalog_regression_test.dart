@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
@@ -401,30 +402,31 @@ void main() {
   });
 
   testWidgets(
-    'all eight original travel-style cards keep order, artwork and selection limit',
+    'every catalog travel style is a card: artwork by slug in Figma order, '
+    'a default for new slugs, and the three-selection limit',
     (tester) async {
-      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.physicalSize = const Size(800, 3000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      const labels = [
-        'Solo Traveler',
-        'Group Traveler',
-        'Couple Escapes',
-        'Family Traveler',
-        'Backpacker',
-        'Adventure Seeker',
-        'Leisure Traveler',
-        'Digital Nomad',
-      ];
+      ReferenceItem style(String slug, String name) => ReferenceItem(
+        slug: slug,
+        name: name,
+        nameEn: name,
+        nameAr: 'اسم $name',
+      );
+      // Server order is alphabetical by slug; two styles have no artwork.
       final items = [
-        for (var i = 0; i < labels.length; i++)
-          ReferenceItem(
-            slug: 'fixture-style-$i',
-            name: labels[i],
-            nameEn: labels[i],
-            nameAr: labels[i],
-          ),
+        style('adventure_seeker', 'Adventure Seeker'),
+        style('backpacker', 'Backpacker'),
+        style('business_traveler', 'Business Traveler'),
+        style('couple_escapes', 'Couple Escapes'),
+        style('digital_nomad', 'Digital Nomad'),
+        style('family_traveler', 'Family Traveler'),
+        style('group_traveler', 'Group Traveler'),
+        style('leisure_traveler', 'Leisure Traveler'),
+        style('solo_traveler', 'Solo Traveler'),
+        style('weekend_getaway', 'Weekend Getaway'),
       ];
       var selected = <String>[];
       await tester.pumpWidget(
@@ -441,7 +443,7 @@ void main() {
                   isSubmitting: false,
                   catalog: ReferenceCatalog(
                     status: CatalogStatus.loaded,
-                    items: items.reversed.toList(),
+                    items: items,
                   ),
                   onRetry: () {},
                 ),
@@ -452,37 +454,86 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(Image), findsNWidgets(8));
-      for (final label in labels) {
-        expect(find.text(label), findsOneWidget);
+      expect(find.byKey(Step3TravelStyle.defaultArtworkKey), findsNWidgets(2));
+      for (final item in items) {
+        expect(find.text(item.nameEn), findsOneWidget);
       }
-      for (var i = 0; i < 4; i++) {
-        await tester.tap(find.text(labels[i]));
+      final order = orderTravelStyles(items).map((item) => item.slug).toList();
+      expect(order, [
+        ...travelStyleArtwork.keys,
+        'business_traveler',
+        'weekend_getaway',
+      ]);
+      expect(
+        tester.getTopLeft(find.text('Solo Traveler')).dx,
+        lessThan(tester.getTopLeft(find.text('Group Traveler')).dx),
+      );
+      for (final label in [
+        'Solo Traveler',
+        'Weekend Getaway',
+        'Backpacker',
+        'Digital Nomad',
+      ]) {
+        await tester.tap(find.text(label));
         await tester.pump();
       }
-      expect(selected, [
-        'fixture-style-0',
-        'fixture-style-1',
-        'fixture-style-2',
-      ]);
+      expect(selected, ['solo_traveler', 'weekend_getaway', 'backpacker']);
       expect(find.text('You can select up to 3 travel styles'), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.text(labels[0])).dx,
-        lessThan(tester.getTopLeft(find.text(labels[1])).dx),
-      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  test(
+    'a saved option the catalog no longer lists stays visible and selectable',
+    () async {
+      final api = SetupApi()
+        ..result = setupResponse(
+          user: {
+            'id': 7,
+            'languages_spoken': [
+              {'slug': 'english', 'name': 'English'},
+              {'slug': 'klingon', 'name': 'Klingon'},
+            ],
+          },
+        );
+      final cubit = ProfileSetupCubit(repo: ProfileSetupRepo(apiService: api));
+      addTearDown(cubit.close);
+      await cubit.loadCatalogs();
+      cubit.fullNameController.text = 'Sara';
+      cubit.usernameController.text = 'sara';
+      await cubit.saveBasicInfo();
+      expect(cubit.state.languages, ['english', 'klingon']);
+      final items = cubit.state.catalog(ReferenceKind.languages).items;
+      expect(items.map((item) => item.slug), contains('klingon'));
+      expect(
+        items.where((item) => item.slug == 'klingon').single.nameEn,
+        'Klingon',
+      );
+      cubit.setLanguages(['english']);
+      expect(cubit.state.languages, ['english']);
+      cubit.setLanguages(['english', 'klingon']);
+      expect(cubit.state.languages, ['english', 'klingon']);
+      await cubit.saveLanguagesAndInterests();
+      expect(api.patches.last, {
+        'languages_spoken': ['english', 'klingon'],
+      });
     },
   );
 
   testWidgets(
     'Buddies uses the same parser and exposes the live catalog failure with retry',
     (tester) async {
+      SharedPreferences.setMockInitialValues({});
       final api = CatalogApi()..response = liveBrokenCatalog;
       await tester.pumpWidget(
-        MaterialApp(
-          home: BuddiesFiltersScreen(
-            initial: BuddiesFilters(),
-            catalogRepo: ProfileSetupRepo(apiService: api),
+        ScreenUtilInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            home: BuddiesFiltersScreen(
+              initial: BuddiesFilters(),
+              catalogRepo: ProfileSetupRepo(apiService: api),
+            ),
           ),
         ),
       );

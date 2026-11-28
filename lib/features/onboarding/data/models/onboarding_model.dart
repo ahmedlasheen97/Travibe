@@ -9,13 +9,19 @@ class OnboardingModel {
   final String key, title, description;
   final String? assetUrl;
 
+  /// Neutral artwork for slides the admin panel adds without `asset_url`.
+  static const fallbackImage = 'assets/images/onboarding/image 27.png';
+
   // The live API currently supplies null artwork. Keep the existing artwork
-  // only for its matching slide key; all production copy comes from the API.
-  String? get localImage => const {
-    'discover': 'assets/images/onboarding/on1.png',
-    'plan': 'assets/images/onboarding/on2.png',
-    'together': 'assets/images/onboarding/on3 (1).png',
-  }[key];
+  // for its matching slide key, [fallbackImage] for any other; all production
+  // copy comes from the API.
+  String get localImage =>
+      const {
+        'discover': 'assets/images/onboarding/on1.png',
+        'plan': 'assets/images/onboarding/on2.png',
+        'together': 'assets/images/onboarding/on3 (1).png',
+      }[key] ??
+      fallbackImage;
 
   static List<OnboardingModel> parse(dynamic response) {
     final data = response is Map ? response['data'] : null;

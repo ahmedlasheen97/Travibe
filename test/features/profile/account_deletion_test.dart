@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/constants/feature_flags.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
@@ -451,10 +452,7 @@ void main() {
 
     await tester.tap(find.text('Open delete'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('delete-account-reason')),
-      'Too many notifications',
-    );
+    await tester.enterText(passwordField, 'typed');
     await tester.pump();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -472,31 +470,22 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the optional reason has a counter and is not sent', (
-    tester,
-  ) async {
-    final repo = MockAccountRepo()..pending = Completer<void>();
-    await showDelete(tester, repo);
-    final reason = find.descendant(
-      of: find.byKey(const ValueKey('delete-account-reason')),
-      matching: find.byType(EditableText),
-    );
-    expect(find.text('Why you want to delete this account?'), findsOneWidget);
-    expect(find.text('0/500'), findsOneWidget);
-    await tester.enterText(
-      find.byKey(const ValueKey('delete-account-reason')),
-      'Too many notifications',
-    );
-    await tester.pump();
-    expect(reason, findsOneWidget);
-    expect(find.text('22/500'), findsOneWidget);
-    await confirmDelete(tester);
-    expect(repo.calls, 1);
-    expect(repo.lastPassword, 'test-only-password');
-    repo.pending!.complete();
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(const SizedBox());
-  });
+  testWidgets(
+    'the reason field is hidden and nothing but the password is sent',
+    (tester) async {
+      final repo = MockAccountRepo()..pending = Completer<void>();
+      await showDelete(tester, repo);
+      expect(kShowDeleteAccountReason, isFalse);
+      expect(find.byKey(const ValueKey('delete-account-reason')), findsNothing);
+      expect(find.text('Why you want to delete this account?'), findsNothing);
+      await confirmDelete(tester);
+      expect(repo.calls, 1);
+      expect(repo.lastPassword, 'test-only-password');
+      repo.pending!.complete();
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets(
     'confirmed success removes authenticated routes and navigates to Login without Back',

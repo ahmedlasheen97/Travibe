@@ -1,5 +1,6 @@
 import 'buddies_filters.dart';
 import 'buddies_page.dart';
+import 'package:travibe/core/constants/api_constants.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'buddies_home_response.dart';
@@ -88,7 +89,7 @@ class BuddiesRepo {
   }
 
   static String _safeNext(String endpoint, String value) {
-    final base = Uri.parse('https://travibeapp.com/api/v1/$endpoint');
+    final base = Uri.parse('$kApiBaseUrl$endpoint');
     final Uri uri;
     try {
       uri = base.resolve(value);

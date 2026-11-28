@@ -70,13 +70,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _artwork(OnboardingModel model) {
-    Widget local() => model.localImage == null
-        ? const SizedBox.expand()
-        : Image.asset(
-            model.localImage!,
-            width: double.infinity,
-            fit: BoxFit.cover,
-          );
+    Widget local() => Image.asset(
+      model.localImage,
+      width: double.infinity,
+      fit: BoxFit.cover,
+    );
     if (model.assetUrl == null) return local();
     return Image.network(
       model.assetUrl!,

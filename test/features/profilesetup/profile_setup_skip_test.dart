@@ -10,6 +10,7 @@ import 'package:travibe/features/profile/data/profile_model.dart';
 import 'package:travibe/features/profile/data/profile_repo.dart';
 import 'package:travibe/features/profilesetup/cubit/profile_setup_cubit.dart';
 import 'package:travibe/features/profilesetup/data/profile_setup_repo.dart';
+import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/screens/profile_setup_screen.dart';
 import 'package:travibe/features/profilesetup/widgets/step2_languages_interests.dart';
 import 'identity_photo_test.dart' show SetupApi, Photos, Upload;
@@ -21,6 +22,24 @@ const _ref = ProfileReference(slug: 'x', name: 'X');
 class SkipApi extends SetupApi {
   /// The server confirms completion on the travel-style PATCH.
   bool completeOnTravelStyles = false;
+
+  /// `/reference/*` paths that fail like an offline request.
+  final offline = <String>{};
+  final referenceGets = <String>[];
+
+  @override
+  Future<dynamic> get(
+    String endpoint, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    if (endpoint.startsWith('reference/')) {
+      referenceGets.add(endpoint);
+      if (offline.contains(endpoint)) {
+        throw ApiError(message: 'No internet connection');
+      }
+    }
+    return super.get(endpoint, queryParameters: queryParameters);
+  }
 
   @override
   Future<dynamic> patch(String endpoint, Map<String, dynamic> data) async {
@@ -122,7 +141,8 @@ void main() {
     () async {
       final cubit = make(initialStep: 1);
       await cubit.restore();
-      cubit.setLanguages(['English']);
+      await cubit.loadCatalogs();
+      cubit.setLanguages(['english']);
       await cubit.skip();
       expect(api.patches.single, {
         'languages_spoken': ['english'],
@@ -144,7 +164,8 @@ void main() {
   test('a failed save keeps the user in setup and does not skip', () async {
     final cubit = make(initialStep: 1);
     await cubit.restore();
-    cubit.setLanguages(['English']);
+    await cubit.loadCatalogs();
+    cubit.setLanguages(['english']);
     api.patchError = ApiError(message: 'Offline');
     await cubit.skip();
     expect(cubit.state.status, ProfileSetupStatus.failure);
@@ -208,6 +229,72 @@ void main() {
       expect(preferences.isProfileSetupSkipped('7'), true);
     },
   );
+
+  testWidgets(
+    'a catalog that fails with no device copy shows the toast; Refresh reloads it',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      api.offline.add('reference/languages');
+      final cubit = make(initialStep: 1);
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(390, 844),
+          builder: (_, _) => MaterialApp(
+            theme: darkTheme,
+            home: ProfileSetupScreen(createCubit: (_) => cubit, initialStep: 1),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('No internet connection'), findsOneWidget);
+      expect(find.text('English'), findsNothing);
+      expect(find.text('Photography'), findsOneWidget);
+      api.offline.clear();
+      await tester.tap(find.text('Refresh'));
+      await tester.pumpAndSettle();
+      expect(find.text('English'), findsOneWidget);
+      expect(
+        api.referenceGets.where((path) => path == 'reference/languages'),
+        hasLength(2),
+      );
+      expect(
+        api.referenceGets.where((path) => path == 'reference/interests'),
+        hasLength(1),
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets('offline with a device copy shows the cached options, no toast', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // An earlier session loaded the catalog.
+    await tester.runAsync(
+      () => ProfileSetupRepo(
+        apiService: api,
+      ).loadCatalog(ReferenceKind.languages),
+    );
+    api.offline.add('reference/languages');
+    final cubit = make(initialStep: 1);
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: darkTheme,
+          home: ProfileSetupScreen(createCubit: (_) => cubit, initialStep: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Refresh'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('travel style step shows Skip For Now under its button', (
     tester,
