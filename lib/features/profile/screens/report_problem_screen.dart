@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/device/device_report_info.dart';
+import 'package:travibe/core/widgets/custom_text_field.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/create_post/data/post_image.dart';
 import 'package:travibe/features/create_post/data/post_image_picker.dart';
@@ -125,12 +126,17 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
               onPressed: _canSubmit ? _submit : null,
             ),
             children: [
-              const SettingsFieldLabel('Problem', required: true),
-              SettingsMultilineField(
+              CustomTextField(
                 fieldKey: const ValueKey('problem-description'),
+                title: 'Problem',
+                isRequired: true,
                 controller: _description,
                 hintText: 'Describe your problem',
                 maxLength: SupportRepo.maxDescription,
+                reservePrefixSpace: false,
+                minLines: AppSizes.fieldMultilineMinLines,
+                maxLines: AppSizes.fieldMultilineMaxLines,
+                textCapitalization: TextCapitalization.sentences,
                 enabled: !busy,
               ),
               SizedBox(height: AppSizes.h24),

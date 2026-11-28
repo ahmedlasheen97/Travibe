@@ -534,7 +534,9 @@ void main() {
       expect(find.text('Why you want to delete this account?'), findsOneWidget);
       expect(find.text('0/500'), findsOneWidget);
       final reason = find.byKey(const ValueKey('delete-account-reason'));
-      final reasonField = tester.widget<TextField>(reason);
+      final reasonField = tester.widget<TextField>(
+        find.descendant(of: reason, matching: find.byType(TextField)),
+      );
       expect(reasonField.maxLength, 500);
       expect(reasonField.maxLines, greaterThan(1));
       await tester.enterText(reason, 'x' * 520);

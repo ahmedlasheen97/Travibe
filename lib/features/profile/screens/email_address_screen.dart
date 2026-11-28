@@ -158,8 +158,8 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
             enabled: !_busy,
             prefixIcon: SvgPicture.asset(
               'assets/images/auth/sms.svg',
-              width: 20,
-              height: 20,
+              width: AppSizes.authIconSize,
+              height: AppSizes.authIconSize,
             ),
             errorText: _newEmail.isNotEmpty && _sameAsCurrent
                 ? 'This is already your email address'
@@ -267,8 +267,8 @@ class _PasswordDialogState extends State<_PasswordDialog> {
             errorText: state.passwordError,
             prefixIcon: SvgPicture.asset(
               'assets/images/auth/lock.svg',
-              width: 20,
-              height: 20,
+              width: AppSizes.authIconSize,
+              height: AppSizes.authIconSize,
             ),
             onChanged: (_) => setState(() {}),
           ),

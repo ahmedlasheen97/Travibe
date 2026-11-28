@@ -8,6 +8,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
+import 'package:travibe/core/widgets/custom_text_field.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/profile/screens/change_password_screen.dart';
@@ -85,6 +86,25 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await PreferencesManager().init();
     _toasts.dismiss();
+  });
+
+  testWidgets('password fields use the shared Login text field', (
+    tester,
+  ) async {
+    await _open(tester, _PasswordApi());
+    final fields = tester
+        .widgetList<CustomTextField>(find.byType(CustomTextField))
+        .toList();
+    expect(fields.map((f) => f.title), [
+      'Current password.',
+      'New Password',
+      'Confirm New Password',
+    ]);
+    expect(fields.every((f) => f.passwordVisibilityToggle), isTrue);
+    expect(find.byTooltip('Show password'), findsNWidgets(3));
+    await tester.tap(find.byTooltip('Show password').first);
+    await tester.pump();
+    expect(find.byTooltip('Hide password'), findsOneWidget);
   });
 
   testWidgets('client validation blocks the request', (tester) async {

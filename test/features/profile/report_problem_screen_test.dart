@@ -174,7 +174,14 @@ void main() {
     await tester.pump();
     expect(find.text('13/5000'), findsOneWidget);
     expect(submit(tester).onPressed, isNotNull);
-    expect(tester.widget<TextField>(description).cursorColor, Colors.white);
+    expect(
+      tester
+          .widget<TextField>(
+            find.descendant(of: description, matching: find.byType(TextField)),
+          )
+          .cursorColor,
+      Colors.white,
+    );
   });
 
   testWidgets('description is capped at the API max length', (tester) async {

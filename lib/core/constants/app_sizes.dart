@@ -35,6 +35,13 @@ class AppSizes {
   static const double fieldM3PrefixInset = 4;
   static const double fieldRadius = 35;
   static const double fieldBorderWidth = 0.5;
+
+  /// Multi-line fields (bio, Problem, description): taller, same style.
+  static const int fieldMultilineMinLines = 4;
+  static const int fieldMultilineMaxLines = 6;
+
+  /// `n/max` counter under a field with a max length.
+  static const double fieldCounterFont = 14;
   static const double buttonHeight = 48;
   static const double buttonLabelFont = 18;
   static const double buttonRadius = 32;
