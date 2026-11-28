@@ -31,7 +31,11 @@ class AccountDeletionCubit extends Cubit<AccountDeletionState> {
     emit(const AccountDeletionState(sessionChanged: true));
   }
 
-  Future<void> submit(String password, {required bool confirmed}) async {
+  Future<void> submit(
+    String password, {
+    required bool confirmed,
+    String? reason,
+  }) async {
     if (isClosed ||
         state.loading ||
         state.deleted ||
@@ -71,7 +75,7 @@ class AccountDeletionCubit extends Cubit<AccountDeletionState> {
         generation == _generation &&
         session == _preferences.sessionRevision;
     try {
-      await _repo.delete(password);
+      await _repo.delete(password, reason: reason);
       if (!current()) return;
       _cleaning = true;
       try {

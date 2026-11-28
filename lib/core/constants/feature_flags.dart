@@ -8,10 +8,9 @@ const bool kShowCurrencySetting = false;
 /// docs/backend/BUG_REPORTS.md).
 const bool kShowReportProblem = true;
 
-/// Settings → Delete Account → "Problem" (reason) field. `DELETE /account`
-/// accepts an optional `reason` query parameter of at most 24 characters,
-/// too short for the free-text field, so it is hidden and nothing is sent.
-const bool kShowDeleteAccountReason = false;
+/// Settings → Delete Account → optional "Problem" (reason) field, sent as the
+/// `reason` query parameter of `DELETE /account` (at most 24 characters).
+const bool kShowDeleteAccountReason = true;
 
 /// MVP: hide social controls and disable their callbacks. Native providers,
 /// repositories and configuration remain available for a later release.
