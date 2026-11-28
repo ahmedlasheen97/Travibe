@@ -94,10 +94,5 @@
         <intent>
             <action android:name="android.support.customtabs.action.CustomTabsService"/>
         </intent>
-        <!-- Settings → Contact Us opens the mail app (mailto:). -->
-        <intent>
-            <action android:name="android.intent.action.SENDTO"/>
-            <data android:scheme="mailto"/>
-        </intent>
     </queries>
 </manifest>
