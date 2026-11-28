@@ -90,7 +90,7 @@ flutter_launcher_icons:
   image_path: "assets/icon/app_icon.png"
   remove_alpha_ios: true
   min_sdk_android: 21
-  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_background: "#0A0A0A"
   adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
   # The foreground PNG is already padded to the safe zone.
   adaptive_icon_foreground_inset: 0
