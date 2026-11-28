@@ -54,7 +54,6 @@ void main() {
             row('like', 'post_liked'),
             row('dm', 'message_received'),
             row('request', 'message_received', request: true),
-            row('accepted', 'message_request_accepted'),
           ],
           null,
         ),
@@ -62,7 +61,7 @@ void main() {
     );
     addTearDown(cubit.close);
     await cubit.load();
-    expect(ids(cubit), ['like', 'request', 'accepted']);
+    expect(ids(cubit), ['like', 'request']);
   });
 
   test('a page of only chat messages is skipped to the next page', () async {

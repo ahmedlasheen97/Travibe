@@ -109,18 +109,16 @@ void main() {
         kind('message_received', 'message', data: {'conversation_id': 4}),
         NotificationTargetKind.conversation,
       );
+      // Not real backend types: no target, so the tap falls back safely.
       expect(
         kind(
           'message_request_accepted',
           'message',
           data: {'conversation_id': 4},
         ),
-        NotificationTargetKind.conversation,
+        isNull,
       );
-      expect(
-        kind('buddy_nearby', null, data: const {}),
-        NotificationTargetKind.buddies,
-      );
+      expect(kind('buddy_nearby', null, data: const {}), isNull);
     });
   });
 
@@ -533,21 +531,22 @@ void main() {
       );
     });
 
-    testWidgets('buddy_nearby opens the buddies destination', (tester) async {
-      final opened = await pumpInbox(tester, [
-        {...notice('buddy_nearby'), 'actor': null},
-      ]);
-      expect(
-        find.textContaining(
-          'Someone is currently in your city',
-          findRichText: true,
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const ValueKey('notification-n1')));
-      await tester.pumpAndSettle();
-      expect(opened.single.target.kind, NotificationTargetKind.buddies);
-    });
+    testWidgets(
+      'unknown actorless type renders generic text and opens nothing',
+      (tester) async {
+        final opened = await pumpInbox(tester, [
+          {...notice('buddy_nearby'), 'actor': null},
+        ]);
+        expect(
+          find.textContaining('New notification', findRichText: true),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const ValueKey('notification-n1')));
+        await tester.pumpAndSettle();
+        expect(opened, isEmpty);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
       'Follow pill: shown when not following, hidden when following',

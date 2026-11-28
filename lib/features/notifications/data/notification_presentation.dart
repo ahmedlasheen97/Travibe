@@ -6,7 +6,6 @@ enum NotificationKind {
   follow,
   like,
   messageRequest,
-  nearby,
   mention,
   reshare,
   unknown,
@@ -28,8 +27,7 @@ class NotificationThumbnail {
   }
 }
 
-/// Exact App\Enums\NotificationType values. `message_request_accepted` and
-/// `buddy_nearby` are proposed backend types, rendered once they arrive.
+/// Exact App\Enums\NotificationType values; anything else is `unknown`.
 class NotificationPresentationResolver {
   const NotificationPresentationResolver({this.verifiedTypes = laravelTypes});
   static const laravelTypes = <String, NotificationKind>{
@@ -42,8 +40,6 @@ class NotificationPresentationResolver {
     'follow_requested': NotificationKind.follow,
     'follow_request_accepted': NotificationKind.follow,
     'message_received': NotificationKind.messageRequest,
-    'message_request_accepted': NotificationKind.messageRequest,
-    'buddy_nearby': NotificationKind.nearby,
     'user_mentioned': NotificationKind.mention,
     'story_reshared': NotificationKind.reshare,
   };
@@ -57,9 +53,6 @@ class NotificationPresentationResolver {
     'follow_requested': 'requested to follow you',
     'follow_request_accepted': 'accepted your follow request',
     'message_received': 'sent you a message',
-    'message_request_accepted': 'accepted your message request',
-    'buddy_nearby':
-        'Someone is currently in your city. discover your new buddy.',
     'user_mentioned': 'mentioned you',
     'story_reshared': 'reshared your story',
   };
@@ -133,8 +126,6 @@ class NotificationPresentationResolver {
     NotificationKind.like => 'assets/images/notification/liked.svg',
     NotificationKind.messageRequest =>
       'assets/images/notification/messagerequest.svg',
-    NotificationKind.nearby =>
-      'assets/images/notification/someone in yourcity.svg',
     NotificationKind.mention => 'assets/images/icons/mention.svg',
     NotificationKind.reshare => 'assets/images/icons/reshare.svg',
     NotificationKind.unknown => null,

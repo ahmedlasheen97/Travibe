@@ -32,7 +32,6 @@ class VerifiedFixturePresentation extends NotificationPresentationResolver {
           'fixture.comment': NotificationKind.comment,
           'fixture.follow': NotificationKind.follow,
           'fixture.message': NotificationKind.messageRequest,
-          'fixture.nearby': NotificationKind.nearby,
           'fixture.mention': NotificationKind.mention,
           'fixture.reshare': NotificationKind.reshare,
         },
@@ -351,11 +350,11 @@ void main() {
         rowJson(id: 'three', type: 'fixture.message', read: true),
         rowJson(id: 'four', type: 'fixture.follow'),
         {
-          'id': 'nearby',
-          'type': 'fixture.nearby',
+          'id': 'unknown',
+          'type': 'fixture.unknown',
           'actor': null,
           'read_at': null,
-          'data': {'body': 'A location notification provided by the server'},
+          'data': {'body': 'An unrecognised notification from the server'},
         },
         rowJson(id: 'six', type: 'fixture.comment', read: true),
       ];

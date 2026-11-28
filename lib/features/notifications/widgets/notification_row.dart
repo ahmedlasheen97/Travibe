@@ -26,7 +26,7 @@ class NotificationRow extends StatelessWidget {
   final bool? showUnreadDot;
   final VoidCallback? onRead;
 
-  /// Opens the actor's profile; null when there is no actor (e.g. nearby).
+  /// Opens the actor's profile; null when there is no actor.
   final VoidCallback? onAvatarTap;
   final NotificationPresentationResolver resolver;
   final Widget? followAction;
@@ -46,10 +46,7 @@ class NotificationRow extends StatelessWidget {
       fontFamily: 'Plus Jakarta Sans',
       color: Colors.white,
       fontSize: AppSizes.adaptiveFont(16),
-      fontWeight:
-          resolver.kind(item) == NotificationKind.nearby && item.actor == null
-          ? FontWeight.w600
-          : FontWeight.w400,
+      fontWeight: FontWeight.w400,
       height: 1.5,
     );
     return Semantics(
@@ -91,26 +88,11 @@ class NotificationRow extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    if (item.actor == null &&
-                        resolver.kind(item) == NotificationKind.nearby)
-                      Container(
-                        width: avatarSize,
-                        height: avatarSize,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0xFF171717),
-                        ),
-                        alignment: Alignment.center,
-                        child: SvgPicture.asset(icon!, width: 32, height: 32),
-                      )
-                    else
-                      HomeUserAvatar(
-                        url: item.actor?.avatarUrl,
-                        size: avatarSize,
-                      ),
-                    if (icon != null &&
-                        !(item.actor == null &&
-                            resolver.kind(item) == NotificationKind.nearby))
+                    HomeUserAvatar(
+                      url: item.actor?.avatarUrl,
+                      size: avatarSize,
+                    ),
+                    if (icon != null)
                       PositionedDirectional(
                         bottom: 0,
                         end: 0,

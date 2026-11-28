@@ -23,8 +23,7 @@ used throughout the row.
 Actors use 52 reference-pixel circular avatars with the existing image/fallback
 widget. The unread indicator is 8px in a permanently reserved 12px gutter, so
 reading a row does not move its avatar/text. Type SVGs are 20px at the bottom-right
-of the avatar, without an extra colored circle or SVG color filter. The nearby
-32px artwork is centered in a dark circular avatar when no actor exists.
+of the avatar, without an extra colored circle or SVG color filter.
 
 Actor names are semibold within the white 16px message. Available secondary text
 and inline relative timestamps are muted gray. Layout-aware measurement keeps
@@ -49,12 +48,13 @@ suffixes or classify arbitrary message text.
 | Comment / reply | assets/images/notification/comment.svg |
 | Follow | assets/images/notification/followedyou.svg |
 | Like | assets/images/notification/liked.svg |
-| Message request / accepted request | assets/images/notification/messagerequest.svg |
-| Nearby buddy | assets/images/notification/someone in yourcity.svg |
+| Message request | assets/images/notification/messagerequest.svg |
 | Unknown | Neutral notifications icon, no raw backend enum text |
 
 The asset directory is now registered in pubspec.yaml. Original SVG names, root
-artwork, proportions and colors are unchanged, including the filename with spaces.
+artwork, proportions and colors are unchanged. (The nearby artwork was removed on
+2026-11-28; `buddy_nearby` is not a real backend type. See
+`NOTIFICATION_BEHAVIOR_FIXES.md`.)
 
 The backend has now confirmed the exact `App\Enums\NotificationType` values
 returned unchanged by NotificationResource.php, NotificationCreated and FCM:
@@ -71,8 +71,7 @@ returned unchanged by NotificationResource.php, NotificationCreated and FCM:
 These six are the default production allowlist, matched exactly without case
 folding, namespace guessing or substring matching. Unknown values retain neutral
 icons and “New notification”. The existing API actor name/username is emphasized;
-missing actors do not acquire a fabricated name from opaque data.title. The
-semantic `nearby` rendering capability/asset remains available, but no Nearby or
+missing actors do not acquire a fabricated name from opaque data.title. No Nearby or
 Story enum alias is enabled. The historical message-request asset is used for
 message_received without claiming that the event represents a request.
 
@@ -206,8 +205,8 @@ Verification:
   shared-follow tests: **169 passed, zero failed**. Includes all six exact enums,
   SVGs and descriptions, neutral mention/unknown fallback, ignored unverified
   payload text, missing actor, bold actor name, read/unread state, and the default
-  user_followed Follow action. Existing nearby artwork renders in an explicit
-  fixture adapter only; the default production allowlist contains exactly six keys.
+  user_followed Follow action. The default production allowlist contained exactly
+  six keys at the time.
 - iPhone 17 Simulator Debug integration: **2 passed**, Xcode **45.0s**. The real
   restored authenticated session reached Home and opened the Laravel inbox.
   No live read/logout/follow mutation was performed. The isolated fixture test
