@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
-import 'package:travibe/core/theme/dark_colors.dart';
-import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/core/device/device_report_info.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/create_post/data/post_image.dart';
 import 'package:travibe/features/create_post/data/post_image_picker.dart';
@@ -14,10 +13,11 @@ import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 
 class ReportProblemScreen extends StatefulWidget {
-  const ReportProblemScreen({super.key, this.repo, this.picker});
+  const ReportProblemScreen({super.key, this.repo, this.picker, this.device});
 
   final SupportRepo? repo;
   final PostImagePicker? picker;
+  final DeviceReportInfoSource? device;
 
   @override
   State<ReportProblemScreen> createState() => _ReportProblemScreenState();
@@ -25,14 +25,16 @@ class ReportProblemScreen extends StatefulWidget {
 
 class _ReportProblemScreenState extends State<ReportProblemScreen> {
   final _description = TextEditingController();
-  late final _cubit = ReportProblemCubit(repo: widget.repo);
+  late final _cubit = ReportProblemCubit(
+    repo: widget.repo,
+    device: widget.device,
+  );
   late final _picker = widget.picker ?? PostImagePicker();
   final _screenshots = <PostImage>[];
-  ProblemCategory? _category;
   bool _picking = false;
 
   bool get _canSubmit =>
-      _category != null && _description.text.trim().isNotEmpty;
+      _description.text.trim().length >= SupportRepo.minDescription;
 
   @override
   void initState() {
@@ -45,32 +47,6 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
     _description.dispose();
     _cubit.close();
     super.dispose();
-  }
-
-  Future<void> _chooseCategory() async {
-    FocusScope.of(context).unfocus();
-    final picked = await showOptionsSheet<ProblemCategory>(
-      context,
-      builder: (sheet) => OptionsSheetBody(
-        children: [
-          for (final category in SupportRepo.categories)
-            OptionSheetTile(
-              key: ValueKey('problem-category-${category.slug}'),
-              icon: Icon(
-                category == _category
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_unchecked_rounded,
-                color: category == _category
-                    ? DarkColors.primaryColor
-                    : Colors.white54,
-              ),
-              label: category.label,
-              onTap: () => Navigator.pop(sheet, category),
-            ),
-        ],
-      ),
-    );
-    if (picked != null && mounted) setState(() => _category = picked);
   }
 
   Future<void> _addScreenshots() async {
@@ -106,11 +82,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
   }
 
   void _submit() {
-    final category = _category;
-    if (category == null || !_canSubmit) return;
+    if (!mounted || !_canSubmit) return;
     FocusScope.of(context).unfocus();
     _cubit.submit(
-      category: category.slug,
       description: _description.text,
       screenshots: List.of(_screenshots),
     );
@@ -128,7 +102,14 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
               const TravibeToastData.success('Thanks, we received your report'),
             );
           } else if (state.error case final message?) {
-            TravibeToast.show(context, TravibeToastData.error(message));
+            TravibeToast.show(
+              context,
+              TravibeToastData.error(
+                message,
+                actionLabel: 'Retry',
+                onAction: _submit,
+              ),
+            );
           }
         },
         builder: (context, state) {
@@ -144,14 +125,6 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
               onPressed: _canSubmit ? _submit : null,
             ),
             children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: _CategoryPill(
-                  label: _category?.label,
-                  onTap: busy ? null : _chooseCategory,
-                ),
-              ),
-              SizedBox(height: AppSizes.adaptiveHeight(28)),
               const SettingsFieldLabel('Problem', required: true),
               SettingsMultilineField(
                 fieldKey: const ValueKey('problem-description'),
@@ -217,57 +190,6 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
           );
         },
       );
-}
-
-class _CategoryPill extends StatelessWidget {
-  const _CategoryPill({required this.label, required this.onTap});
-  final String? label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(999);
-    return Material(
-      color: settingsFieldFill,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: const BorderSide(color: settingsFieldBorder),
-      ),
-      child: InkWell(
-        key: const ValueKey('problem-category'),
-        borderRadius: radius,
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSizes.adaptiveWidth(20),
-            vertical: AppSizes.adaptiveHeight(14),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  label ?? 'Problem category',
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: label == null
-                        ? Colors.white.withValues(alpha: .7)
-                        : Colors.white,
-                    fontSize: AppSizes.sp16,
-                  ),
-                ),
-              ),
-              SizedBox(width: AppSizes.adaptiveWidth(24)),
-              const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: Colors.white,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _Thumbnail extends StatelessWidget {

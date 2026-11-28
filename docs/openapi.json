@@ -2365,6 +2365,55 @@
                 }
             }
         },
+        "\/bug-reports": {
+            "post": {
+                "operationId": "bug-reports.store",
+                "description": "Sends a bug report to the Travibe team and returns it with `201`. Only\n`description` is required. Send `platform`, `app_version`, `os_version`\nand `device_model` from the device, so the team can reproduce the bug.\n\nTo attach screenshots, upload each image first through\n`POST \/media\/presign` and `POST \/media\/{media}\/finalize`, then send\ntheir IDs in `media_ids` (up to 5). A media ID that is not your own,\nnot ready, already attached, or not an image is a `422`, and then no\nreport is stored.\n\nA new report is `open`. The team reviews it in the admin panel; this\nAPI does not list your reports or send updates about them. This\nendpoint has its own, smaller rate limit than other writes: 5 requests\nper minute.\n\nRequires a bearer token with full access and a verified email address.",
+                "summary": "Report a bug in the app",
+                "tags": [
+                    "BugReport"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/StoreBugReportRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#\/components\/responses\/AuthorizationException"
+                    },
+                    "201": {
+                        "description": "`BugReportResource`",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#\/components\/schemas\/BugReportResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "\/posts\/{post}\/comments": {
             "get": {
                 "operationId": "comment.index",
@@ -8608,7 +8657,7 @@
         "\/account": {
             "delete": {
                 "operationId": "account.destroy",
-                "description": "Requires the account password (see {@see DeleteAccountRequest}) so a\nstolen token cannot destroy the account on its own. Deletes the user\nand everything they own \u2014 posts, comments, stories, likes, story views,\nconversations, follows, saves, blocks and uploaded media \u2014 revokes all\naccess tokens and purges the credential state keyed by the email\naddress. Every media file the user uploaded is removed. One exception:\nwhen another user reported one of their chat messages, a copy of that\nmessage and its attachments stays with the report for moderation. The\ncopy belongs to the reporter and is removed with the reporter's\naccount. Reports the user filed are deleted with their copies. Like,\ncomment, reply and view counters on other users' content drop by the\nrows removed.\nNotifications the user sent or received, and notifications about their\ncontent, are deleted. Submitted reference rows such as a `languages`\nentry survive for the other users who selected them.\n\nThe whole deletion is one transaction: if any step fails, nothing is\ndeleted and the account keeps its tokens. See {@see DeleteAccount} for\nthe full list of what is removed and how.\n\nThe optional `reason` from the delete screen is recorded by\n{@see DeleteAccount} as an `account_deletions` row with no link back to\nthe account, so the promise that the account is erased still holds.",
+                "description": "Requires the account password (see {@see DeleteAccountRequest}) so a\nstolen token cannot destroy the account on its own. Deletes the user\nand everything they own \u2014 posts, comments, stories, likes, story views,\nconversations, follows, saves, blocks and uploaded media \u2014 revokes all\naccess tokens and purges the credential state keyed by the email\naddress. Every media file the user uploaded is removed. One exception:\nwhen another user reported one of their chat messages, a copy of that\nmessage and its attachments stays with the report for moderation. The\ncopy belongs to the reporter and is removed with the reporter's\naccount. Reports and bug reports the user filed are deleted with their\ncopies and screenshots. Like, comment, reply and view counters on\nother users' content drop by the rows removed.\nNotifications the user sent or received, and notifications about their\ncontent, are deleted. Submitted reference rows such as a `languages`\nentry survive for the other users who selected them.\n\nThe whole deletion is one transaction: if any step fails, nothing is\ndeleted and the account keeps its tokens. See {@see DeleteAccount} for\nthe full list of what is removed and how.\n\nThe optional `reason` from the delete screen is recorded by\n{@see DeleteAccount} as an `account_deletions` row with no link back to\nthe account, so the promise that the account is erased still holds.",
                 "summary": "Permanently delete the authenticated account",
                 "tags": [
                     "Settings"
@@ -9673,6 +9722,84 @@
                     "is_following"
                 ],
                 "title": "BuddyResource"
+            },
+            "BugReportResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "platform": {
+                        "anyOf": [
+                            {
+                                "$ref": "#\/components\/schemas\/DevicePlatform"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "app_version": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "os_version": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "device_model": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "screenshots": {
+                        "type": "array",
+                        "description": "The attached screenshots. Empty when none were sent.",
+                        "items": {
+                            "$ref": "#\/components\/schemas\/PublicMediaResource"
+                        }
+                    },
+                    "status": {
+                        "description": "Where the team is with the report. A new report is `open`.\n| |\n|---|\n| `open` <br\/> Filed and not yet handled by the team. |\n| `resolved` <br\/> Fixed, or otherwise handled by the team. |\n| `dismissed` <br\/> Closed without a fix: not a bug, a duplicate, or not reproducible. |",
+                        "$ref": "#\/components\/schemas\/BugReportStatus"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "description",
+                    "platform",
+                    "app_version",
+                    "os_version",
+                    "device_model",
+                    "status",
+                    "created_at"
+                ],
+                "title": "BugReportResource"
+            },
+            "BugReportStatus": {
+                "type": "string",
+                "description": "| |\n|---|\n| `open` <br\/> Filed and not yet handled by the team. |\n| `resolved` <br\/> Fixed, or otherwise handled by the team. |\n| `dismissed` <br\/> Closed without a fix: not a bug, a duplicate, or not reproducible. |",
+                "enum": [
+                    "open",
+                    "resolved",
+                    "dismissed"
+                ],
+                "title": "BugReportStatus"
             },
             "ChangeEmailRequest": {
                 "type": "object",
@@ -11406,6 +11533,69 @@
                     "id_token"
                 ],
                 "title": "SocialAuthTokenRequest"
+            },
+            "StoreBugReportRequest": {
+                "type": "object",
+                "description": "Body for reporting a bug in the app, with optional device details and\nscreenshots.",
+                "properties": {
+                    "description": {
+                        "type": "string",
+                        "description": "What went wrong and how to make it happen again. Required,\n10-5000 characters after trimming.",
+                        "minLength": 10,
+                        "maxLength": 5000
+                    },
+                    "platform": {
+                        "anyOf": [
+                            {
+                                "description": "Optional platform the app runs on: `ios` or `android`.\n\n| |\n|---|\n| `ios` <br\/> Apple iOS device registered through APNs and FCM. |\n| `android` <br\/> Android device registered through FCM. |",
+                                "$ref": "#\/components\/schemas\/DevicePlatform"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "app_version": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Optional app version, for example `1.4.2`. Max 32 characters.",
+                        "maxLength": 32
+                    },
+                    "os_version": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Optional operating system version, for example `17.5`. Max 32\ncharacters.",
+                        "maxLength": 32
+                    },
+                    "device_model": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Optional device model, for example `iPhone 15`. Max 100\ncharacters.",
+                        "maxLength": 100
+                    },
+                    "media_ids": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "Optional IDs of up to 5 screenshots. Each must be an image the\ncaller uploaded and finalized through the media endpoints, and\nnot yet attached to anything else.",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "maxItems": 5,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "description"
+                ],
+                "title": "StoreBugReportRequest"
             },
             "StoreCommentRequest": {
                 "type": "object",
