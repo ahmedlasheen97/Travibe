@@ -3,30 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/custom_button.dart';
 import 'package:travibe/features/profilesetup/widgets/setup_skip_button.dart';
+import 'package:travibe/features/profilesetup/data/featured_options.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/widgets/catalog_status_view.dart';
-
-/// Card artwork per `/reference/travel-styles` slug, in Figma order. Styles
-/// the server adds later show [Step3TravelStyle.defaultArtworkKey]'s icon.
-const travelStyleArtwork = {
-  'solo_traveler': 'assets/images/profile/avatar1.png',
-  'group_traveler': 'assets/images/profile/avatar2.png',
-  'couple_escapes': 'assets/images/profile/avatar3.png',
-  'family_traveler': 'assets/images/profile/avatar5.png',
-  'backpacker': 'assets/images/profile/avatar6.png',
-  'adventure_seeker': 'assets/images/profile/avatar7.png',
-  'leisure_traveler': 'assets/images/profile/avatar8.png',
-  'digital_nomad': 'assets/images/profile/avatar4.png',
-};
-
-/// Styles with artwork first (Figma order), then the rest in catalog order.
-List<ReferenceItem> orderTravelStyles(List<ReferenceItem> items) {
-  const order = travelStyleArtwork;
-  final known = [
-    for (final slug in order.keys) ...items.where((item) => item.slug == slug),
-  ];
-  return [...known, ...items.where((item) => !order.containsKey(item.slug))];
-}
 
 class Step3TravelStyle extends StatefulWidget {
   final List<String> selectedTravelStyles;
@@ -55,7 +34,7 @@ class Step3TravelStyle extends StatefulWidget {
     required this.onRetry,
   });
 
-  /// Key of the generic artwork shown for slugs without an image.
+  /// Key of the generic artwork shown for a saved style without an image.
   static const defaultArtworkKey = ValueKey('travel-style-default-artwork');
 
   @override
@@ -64,6 +43,9 @@ class Step3TravelStyle extends StatefulWidget {
 
 class _Step3TravelStyleState extends State<Step3TravelStyle> {
   static final int _maxSelection = ReferenceKind.travelStyles.limit;
+
+  /// Saved styles without artwork stay visible after being deselected.
+  final _pinned = <String>{};
 
   void _toggle(String label) {
     if (widget.isSubmitting) return;
@@ -86,7 +68,17 @@ class _Step3TravelStyleState extends State<Step3TravelStyle> {
 
   @override
   Widget build(BuildContext context) {
-    final styles = orderTravelStyles(widget.catalog.items);
+    // Figma's eight cards with artwork; any other style only while selected.
+    _pinned.addAll(widget.selectedTravelStyles);
+    final bySlug = {for (final item in widget.catalog.items) item.slug: item};
+    final styles = [
+      for (final slug in splitFeatured(
+        bySlug.keys.toList(),
+        travelStyleArtwork.keys.toList(),
+        pinned: _pinned,
+      ).shown)
+        bySlug[slug]!,
+    ];
     return Column(
       children: [
         Expanded(

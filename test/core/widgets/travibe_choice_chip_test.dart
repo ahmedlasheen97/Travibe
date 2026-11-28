@@ -7,9 +7,19 @@ import 'package:travibe/features/profile/screens/interests_screen.dart';
 import 'package:travibe/features/profile/screens/languages_screen.dart';
 import 'package:travibe/features/profile/screens/travel_style_screen.dart';
 
-const _options = [
+// One featured slug per catalog is pre-selected; the other is featured too,
+// so both chips show without "Show More".
+const _languages = [
   ProfileReference(slug: 'english', name: 'English'),
   ProfileReference(slug: 'arabic', name: 'Arabic'),
+];
+const _interests = [
+  ProfileReference(slug: 'hiking', name: 'English'),
+  ProfileReference(slug: 'photography', name: 'Arabic'),
+];
+const _styles = [
+  ProfileReference(slug: 'solo_traveler', name: 'English'),
+  ProfileReference(slug: 'group_traveler', name: 'Arabic'),
 ];
 
 BoxDecoration _decoration(WidgetTester tester, String label) =>
@@ -53,15 +63,15 @@ void main() {
   for (final entry in <String, Widget Function()>{
     'Languages': () => const LanguagesScreen(
       initiallySelected: ['english'],
-      options: _options,
+      options: _languages,
     ),
     'Interests': () => const InterestsScreen(
-      initiallySelected: ['english'],
-      options: _options,
+      initiallySelected: ['hiking'],
+      options: _interests,
     ),
     'Travel Style': () => const TravelStyleScreen(
-      initiallySelected: ['english'],
-      options: _options,
+      initiallySelected: ['solo_traveler'],
+      options: _styles,
     ),
   }.entries) {
     testWidgets('Edit Profile ${entry.key} uses the shared chip and toggles', (

@@ -1,7 +1,8 @@
-import 'package:travibe/core/widgets/travibe_choice_chip.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:travibe/features/profilesetup/data/reference_item.dart';
+import 'package:travibe/features/profilesetup/widgets/featured_option_chips.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 
@@ -73,13 +74,15 @@ class _InterestsScreenState extends State<InterestsScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
+                  FeaturedOptionChips(
+                    kind: ReferenceKind.interests,
+                    options: [
                       for (final option in widget.options)
-                        _chip(option.slug, option.name),
+                        (slug: option.slug, label: option.name),
                     ],
+                    selected: _selected,
+                    onToggle: _toggle,
+                    keyPrefix: 'edit-interests',
                   ),
                 ],
               ),
@@ -121,12 +124,6 @@ class _InterestsScreenState extends State<InterestsScreen> {
       ),
     );
   }
-
-  Widget _chip(String slug, String label) => TravibeChoiceChip(
-    label: label,
-    selected: _selected.contains(slug),
-    onTap: () => _toggle(slug),
-  );
 
   Widget _buildSaveButton() {
     return SizedBox(
