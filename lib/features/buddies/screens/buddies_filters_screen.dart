@@ -2,6 +2,7 @@ import 'package:travibe/core/widgets/travibe_choice_chip.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import '../widgets/buddies_loading_overlay.dart';
 import 'package:travibe/core/reference/countries_repo.dart';
+import 'package:travibe/core/widgets/show_more_toggle.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
@@ -229,25 +230,11 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
             ],
           ),
         if (items.length > _collapsed)
-          TextButton.icon(
-            iconAlignment: IconAlignment.end,
-            style: TextButton.styleFrom(
-              foregroundColor: DarkColors.primaryColor,
-              textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w400,
-              ),
-              padding: EdgeInsets.zero,
-            ),
+          ShowMoreToggle(
+            expanded: _expanded.contains(kind),
             onPressed: () => setState(() {
               if (!_expanded.add(kind)) _expanded.remove(kind);
             }),
-            label: Text(_expanded.contains(kind) ? 'Show Less' : 'Show More'),
-            icon: Icon(
-              _expanded.contains(kind)
-                  ? Icons.keyboard_arrow_up
-                  : Icons.keyboard_arrow_down,
-            ),
           ),
         const SizedBox(height: 24),
       ],

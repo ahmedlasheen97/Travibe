@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
+import 'package:travibe/features/profilesetup/data/featured_options.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/data/profile_setup_repo.dart';
 import 'package:travibe/features/profilesetup/data/profile_setup_result.dart';
@@ -401,88 +402,115 @@ void main() {
     await cubit.close();
   });
 
-  testWidgets(
-    'every catalog travel style is a card: artwork by slug in Figma order, '
-    'a default for new slugs, and the three-selection limit',
-    (tester) async {
-      tester.view.physicalSize = const Size(800, 3000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      ReferenceItem style(String slug, String name) => ReferenceItem(
-        slug: slug,
-        name: name,
-        nameEn: name,
-        nameAr: 'اسم $name',
-      );
-      // Server order is alphabetical by slug; two styles have no artwork.
-      final items = [
-        style('adventure_seeker', 'Adventure Seeker'),
-        style('backpacker', 'Backpacker'),
-        style('business_traveler', 'Business Traveler'),
-        style('couple_escapes', 'Couple Escapes'),
-        style('digital_nomad', 'Digital Nomad'),
-        style('family_traveler', 'Family Traveler'),
-        style('group_traveler', 'Group Traveler'),
-        style('leisure_traveler', 'Leisure Traveler'),
-        style('solo_traveler', 'Solo Traveler'),
-        style('weekend_getaway', 'Weekend Getaway'),
-      ];
-      var selected = <String>[];
-      await tester.pumpWidget(
-        ScreenUtilInit(
-          designSize: const Size(390, 844),
-          builder: (_, _) => MaterialApp(
-            home: Scaffold(
-              body: StatefulBuilder(
-                builder: (context, setState) => Step3TravelStyle(
-                  selectedTravelStyles: selected,
-                  onTravelStylesChanged: (value) =>
-                      setState(() => selected = value),
-                  onFinish: () {},
-                  isSubmitting: false,
-                  catalog: ReferenceCatalog(
-                    status: CatalogStatus.loaded,
-                    items: items,
-                  ),
-                  onRetry: () {},
+  Future<void> showStyles(
+    WidgetTester tester,
+    List<ReferenceItem> items,
+    List<String> Function() selected,
+    ValueChanged<List<String>> onChanged,
+  ) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => Step3TravelStyle(
+                selectedTravelStyles: selected(),
+                onTravelStylesChanged: (value) =>
+                    setState(() => onChanged(value)),
+                onFinish: () {},
+                isSubmitting: false,
+                catalog: ReferenceCatalog(
+                  status: CatalogStatus.loaded,
+                  items: items,
                 ),
+                onRetry: () {},
               ),
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(Image), findsNWidgets(8));
-      expect(find.byKey(Step3TravelStyle.defaultArtworkKey), findsNWidgets(2));
-      for (final item in items) {
-        expect(find.text(item.nameEn), findsOneWidget);
-      }
-      final order = orderTravelStyles(items).map((item) => item.slug).toList();
-      expect(order, [
-        ...travelStyleArtwork.keys,
-        'business_traveler',
-        'weekend_getaway',
-      ]);
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  ReferenceItem style(String slug, String name) =>
+      ReferenceItem(slug: slug, name: name, nameEn: name, nameAr: 'اسم $name');
+
+  // Server order is alphabetical by slug; two styles have no artwork and
+  // one Figma style (digital_nomad) is missing from this catalog.
+  final styles = [
+    style('adventure_seeker', 'Adventure Seeker'),
+    style('backpacker', 'Backpacker'),
+    style('business_traveler', 'Business Traveler'),
+    style('couple_escapes', 'Couple Escapes'),
+    style('family_traveler', 'Family Traveler'),
+    style('group_traveler', 'Group Traveler'),
+    style('leisure_traveler', 'Leisure Traveler'),
+    style('solo_traveler', 'Solo Traveler'),
+    style('weekend_getaway', 'Weekend Getaway'),
+  ];
+
+  testWidgets('only Figma travel styles with artwork show, in Figma order, '
+      'skipping ones the server lacks; three-selection limit', (tester) async {
+    var selected = <String>[];
+    await showStyles(tester, styles, () => selected, (v) => selected = v);
+    expect(find.byType(Image), findsNWidgets(7));
+    expect(find.byKey(Step3TravelStyle.defaultArtworkKey), findsNothing);
+    expect(find.text('Business Traveler'), findsNothing);
+    expect(find.text('Weekend Getaway'), findsNothing);
+    expect(find.text('Digital Nomad'), findsNothing);
+    final shown = [
+      for (final slug in travelStyleArtwork.keys)
+        if (slug != 'digital_nomad') slug,
+    ];
+    final positions = [
+      for (final slug in shown)
+        tester.getTopLeft(find.byKey(ValueKey('setup-travel-style-$slug'))),
+    ];
+    for (var i = 1; i < positions.length; i++) {
+      final (a, b) = (positions[i - 1], positions[i]);
       expect(
-        tester.getTopLeft(find.text('Solo Traveler')).dx,
-        lessThan(tester.getTopLeft(find.text('Group Traveler')).dx),
+        b.dy > a.dy || (b.dy == a.dy && b.dx > a.dx),
+        isTrue,
+        reason: '${shown[i]} follows ${shown[i - 1]}',
       );
-      for (final label in [
-        'Solo Traveler',
-        'Weekend Getaway',
-        'Backpacker',
-        'Digital Nomad',
-      ]) {
-        await tester.tap(find.text(label));
-        await tester.pump();
-      }
-      expect(selected, ['solo_traveler', 'weekend_getaway', 'backpacker']);
-      expect(find.text('You can select up to 3 travel styles'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+    }
+    for (final label in [
+      'Solo Traveler',
+      'Group Traveler',
+      'Backpacker',
+      'Couple Escapes',
+    ]) {
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+    expect(selected, ['solo_traveler', 'group_traveler', 'backpacker']);
+    expect(find.text('You can select up to 3 travel styles'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a saved style without artwork stays as a selected default card, '
+      'even after it is deselected', (tester) async {
+    var selected = <String>['weekend_getaway'];
+    await showStyles(tester, styles, () => selected, (v) => selected = v);
+    expect(find.byKey(Step3TravelStyle.defaultArtworkKey), findsOneWidget);
+    expect(find.text('Weekend Getaway'), findsOneWidget);
+    expect(find.text('Business Traveler'), findsNothing);
+    await tester.tap(find.text('Weekend Getaway'));
+    await tester.pump();
+    expect(selected, isEmpty);
+    expect(find.text('Weekend Getaway'), findsOneWidget);
+    await tester.tap(find.text('Weekend Getaway'));
+    await tester.pump();
+    expect(selected, ['weekend_getaway']);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   test(
     'a saved option the catalog no longer lists stays visible and selectable',

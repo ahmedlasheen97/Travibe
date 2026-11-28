@@ -577,6 +577,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LanguagesScreen), findsOneWidget);
       expect(find.text('العربية'), findsOneWidget);
+      // Not one of Figma's featured languages: behind Show More.
+      expect(find.text('New language'), findsNothing);
+      await tester.tap(find.text('Show More'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('New language'));
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();

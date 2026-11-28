@@ -2,16 +2,17 @@ import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/custom_button.dart';
-import 'package:travibe/core/widgets/travibe_choice_chip.dart';
 import 'package:travibe/features/profilesetup/widgets/setup_skip_button.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/widgets/catalog_status_view.dart';
+import 'package:travibe/features/profilesetup/widgets/featured_option_chips.dart';
 
 /// "Add Another" language chip; hidden until custom languages are supported.
 const showAddAnotherLanguage = false;
 
-/// Step 2 chips come from `/reference/languages` and `/reference/interests`;
-/// selections are catalog slugs.
+/// Step 2 chips come from `/reference/languages` and `/reference/interests`
+/// (Figma's featured options first, the rest behind "Show More"); selections
+/// are catalog slugs.
 class Step2LanguagesInterests extends StatefulWidget {
   final ReferenceCatalog languageCatalog;
   final ReferenceCatalog interestCatalog;
@@ -96,18 +97,21 @@ class _Step2LanguagesInterestsState extends State<Step2LanguagesInterests> {
       );
     }
     final language = Localizations.localeOf(context).languageCode;
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final item in catalog.items)
-          TravibeChoiceChip(
-            key: ValueKey('setup-${kind.path}-${item.slug}'),
-            label: item.label(language),
-            selected: selected.contains(item.slug),
-            onTap: widget.isSaving ? null : () => toggle(item.slug),
-          ),
-        ?trailing,
+        FeaturedOptionChips(
+          kind: kind,
+          options: [
+            for (final item in catalog.items)
+              (slug: item.slug, label: item.label(language)),
+          ],
+          selected: selected,
+          onToggle: toggle,
+          enabled: !widget.isSaving,
+          keyPrefix: 'setup-${kind.path}',
+        ),
+        if (trailing != null) ...[const SizedBox(height: 10), trailing],
       ],
     );
   }
