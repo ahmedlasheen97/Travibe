@@ -4083,7 +4083,7 @@
         "\/email\/change\/verify": {
             "post": {
                 "operationId": "email.change.verify",
-                "description": "On success the new address is marked verified immediately, since the\nuser just proved control of it.\n\nThe code is accepted only from the account that requested it with\n`POST \/email\/change`; from any other account it fails with the same\ngeneric 422 as a wrong code. This endpoint needs no password, so a code\nany account could redeem would let a stolen token skip the password\ncheck: the attacker would request a code from their own account for an\naddress they control, then redeem it with the stolen token.\n\nAvailability is checked before the code is redeemed, and reports the same\n{@see OtpService::INVALID_CODE_MESSAGE} the code check itself would. A\nregistered address therefore looks exactly like an address with no valid\ncode pending, so this endpoint \u2014 which needs no password \u2014 cannot be used\nto probe which addresses have accounts. That check and the write below\nare separate statements, so an address claimed in the window between them\nis caught from the unique index and reported the same way.\n\nOther access tokens are revoked alongside the write: the account email is\nthe password-reset delivery address, so repointing it is a credential\nchange in exactly the sense {@see PasswordController}\ntreats a password change, and must evict other sessions the same way.\n\nThe address being vacated is purged of its own credential rows, for the\nsame reason `DELETE \/account` purges them: reset tokens and OTP codes are\nkeyed by address, and a completed email change frees the old one exactly\nas a deletion does. Leaving them behind hands whoever registers the old\naddress next a live reset token for their brand-new account. The purge\nruns inside the transaction, and only after the code has been accepted,\nso a failed verification purges nothing.",
+                "description": "On success the new address is marked verified immediately, since the\nuser just proved control of it.\n\nThe code is accepted only from the account that requested it with\n`POST \/email\/change`; from any other account it fails with the same\ngeneric 422 as a wrong code. This endpoint needs no password, so a code\nany account could redeem would let a stolen token skip the password\ncheck: the attacker would request a code from their own account for an\naddress they control, then redeem it with the stolen token.\n\nAvailability is checked before the code is redeemed, and reports the same\n{@see OtpService::INVALID_CODE_MESSAGE} the code check itself would. A\nregistered address therefore looks exactly like an address with no valid\ncode pending, so this endpoint \u2014 which needs no password \u2014 cannot be used\nto probe which addresses have accounts. That check and the write below\nare separate statements, so an address claimed in the window between them\nis caught from the unique index and reported the same way.\n\nOther access tokens are revoked alongside the write: the account email is\nthe password-reset delivery address, so repointing it is a credential\nchange in exactly the sense {@see PasswordController}\ntreats a password change, and must evict other sessions the same way.\n\nThe address being vacated is purged of its own credential rows, for the\nsame reason `POST \/account\/delete` purges them: reset tokens and OTP codes are\nkeyed by address, and a completed email change frees the old one exactly\nas a deletion does. Leaving them behind hands whoever registers the old\naddress next a live reset token for their brand-new account. The purge\nruns inside the transaction, and only after the code has been accepted,\nso a failed verification purges nothing.",
                 "summary": "Verify the OTP and switch the account to the new email address",
                 "tags": [
                     "EmailChange"
@@ -5691,7 +5691,7 @@
         "\/media\/presign": {
             "post": {
                 "operationId": "media.presign",
-                "description": "The client uploads the bytes directly to object storage, then calls\nfinalize. Send `filename`, `content_type` (must be one of the allowed\nimage, audio or video MIME types) and `size`; a size over the configured\nper-type maximum is a `422` here rather than at upload time.\n\nUpload with the returned `upload_method` (`PUT`) to `upload_url`, sending\nevery header in `upload_headers` exactly as given \u2014 they are part of the\nsignature, and a mismatch is rejected by storage. The URL expires at\n`expires_at` (10 minutes by default); after that, presign again.\n\nThe record starts at `status: pending`. The declared `content_type` is\nnot yet trusted \u2014 finalize verifies what actually landed in storage. After\nfinalize, pass the returned `media.id` to a post, comment, story or chat\nmessage request to claim it. Leave `mediable_type` and `mediable_id` null:\nmedia with a declared owner is treated as already attached and cannot be\nclaimed through `media_ids`.\n\nRequires a bearer token with full access and a verified email address.",
+                "description": "The client uploads the bytes directly to object storage, then calls\nfinalize. Send `filename`, `content_type` (must be one of the allowed\nimage, audio or video MIME types) and `size`; a size over the configured\nper-type maximum is a `422` here rather than at upload time.\n\nUpload with the returned `upload_method` (`PUT`) to `upload_url`, sending\nevery header in `upload_headers` exactly as given \u2014 they are part of the\nsignature, and a mismatch is rejected by storage. The URL expires at\n`expires_at` (10 minutes by default); after that, presign again.\n\nThe record starts at `status: pending`. The declared `content_type` is\nnot yet trusted \u2014 finalize verifies what actually landed in storage. After\nfinalize, pass the returned `media.id` to a post, comment, story or chat\nmessage request to claim it. Presign never attaches the upload to an\nowner.\n\nRequires a bearer token with full access and a verified email address.",
                 "summary": "Request a presigned upload URL and create a pending Media record",
                 "tags": [
                     "Media"
@@ -8654,37 +8654,24 @@
                 }
             }
         },
-        "\/account": {
-            "delete": {
+        "\/account\/delete": {
+            "post": {
                 "operationId": "account.destroy",
-                "description": "Requires the account password (see {@see DeleteAccountRequest}) so a\nstolen token cannot destroy the account on its own. Deletes the user\nand everything they own \u2014 posts, comments, stories, likes, story views,\nconversations, follows, saves, blocks and uploaded media \u2014 revokes all\naccess tokens and purges the credential state keyed by the email\naddress. Every media file the user uploaded is removed. One exception:\nwhen another user reported one of their chat messages, a copy of that\nmessage and its attachments stays with the report for moderation. The\ncopy belongs to the reporter and is removed with the reporter's\naccount. Reports and bug reports the user filed are deleted with their\ncopies and screenshots. Like, comment, reply and view counters on\nother users' content drop by the rows removed.\nNotifications the user sent or received, and notifications about their\ncontent, are deleted. Submitted reference rows such as a `languages`\nentry survive for the other users who selected them.\n\nThe whole deletion is one transaction: if any step fails, nothing is\ndeleted and the account keeps its tokens. See {@see DeleteAccount} for\nthe full list of what is removed and how.\n\nThe optional `reason` from the delete screen is recorded by\n{@see DeleteAccount} as an `account_deletions` row with no link back to\nthe account, so the promise that the account is erased still holds.",
+                "description": "Requires the account password (see {@see DeleteAccountRequest}) so a\nstolen token cannot destroy the account on its own. Send `password` and\n`reason` in the JSON body; a password in the query string is ignored,\nso the request fails with `422`. This is a `POST`, not a `DELETE`,\nbecause some HTTP clients drop the body of a `DELETE`. Deletes the user\nand everything they own \u2014 posts, comments, stories, likes, story views,\nconversations, follows, saves, blocks and uploaded media \u2014 revokes all\naccess tokens and purges the credential state keyed by the email\naddress. Every media file the user uploaded is removed. One exception:\nwhen another user reported one of their chat messages, a copy of that\nmessage and its attachments stays with the report for moderation. The\ncopy belongs to the reporter and is removed with the reporter's\naccount. Reports and bug reports the user filed are deleted with their\ncopies and screenshots. Like, comment, reply and view counters on\nother users' content drop by the rows removed.\nNotifications the user sent or received, and notifications about their\ncontent, are deleted. Submitted reference rows such as a `languages`\nentry survive for the other users who selected them.\n\nThe whole deletion is one transaction: if any step fails, nothing is\ndeleted and the account keeps its tokens. See {@see DeleteAccount} for\nthe full list of what is removed and how.\n\nThe optional `reason` from the delete screen is recorded by\n{@see DeleteAccount} as an `account_deletions` row with no link back to\nthe account, so the promise that the account is erased still holds.",
                 "summary": "Permanently delete the authenticated account",
                 "tags": [
                     "Settings"
                 ],
-                "parameters": [
-                    {
-                        "name": "password",
-                        "in": "query",
-                        "required": true,
-                        "description": "The caller's current account password. Required.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "reason",
-                        "in": "query",
-                        "description": "Why the account is being deleted. Optional, at most 24 characters.",
-                        "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ],
-                            "maxLength": 24
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/DeleteAccountRequest"
+                            }
                         }
                     }
-                ],
+                },
                 "responses": {
                     "200": {
                         "description": "",
@@ -10016,6 +10003,28 @@
                 ],
                 "title": "ConversationResource"
             },
+            "DeleteAccountRequest": {
+                "type": "object",
+                "description": "Confirm the caller's password before permanently deleting the account.\n\nDeletion is irreversible, so a stolen or borrowed token must not be able to\ndestroy the account on its own. The password itself is checked with\n`Hash::check()` in the controller (not with the `current_password` rule) so the\ncheck works for bearer-token (Sanctum) requests.\n\nThe reason is the optional \"Problem\" answer from the delete-account screen.\nIt is stored for product insight with no link to the deleted account, so it\nis never required and never blocks the delete.\n\nBoth fields are read from the request body only. A password in the query\nstring would be written to access logs, so a `password` sent there is\nignored and the request fails with `422`.",
+                "properties": {
+                    "password": {
+                        "type": "string",
+                        "description": "The caller's current account password. Required."
+                    },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Why the account is being deleted. Optional, at most 500 characters.",
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "password"
+                ],
+                "title": "DeleteAccountRequest"
+            },
             "DevicePlatform": {
                 "type": "string",
                 "description": "| |\n|---|\n| `ios` <br\/> Apple iOS device registered through APNs and FCM. |\n| `android` <br\/> Android device registered through FCM. |",
@@ -10758,7 +10767,7 @@
             },
             "PresignMediaRequest": {
                 "type": "object",
-                "description": "Body for requesting a presigned upload URL.\n\nAccepts the image, audio and video MIME types listed in `config\/media.php`.\nThe declared type selects the storage folder and the per-type size limit.",
+                "description": "Body for requesting a presigned upload URL.\n\nAccepts the image, audio and video MIME types listed in `config\/media.php`.\nThe declared type selects the storage folder and the per-type size limit.\n\nThe upload is never attached here. It is claimed later by the post, comment,\nstory or message request that names it in `media_ids`, which checks that the\ncaller may attach it. Any `mediable_type` or `mediable_id` sent is ignored.",
                 "properties": {
                     "filename": {
                         "type": "string",
@@ -10790,21 +10799,6 @@
                         "type": "integer",
                         "description": "The file's size in bytes. Rejected here if over the per-type\nmaximum: 20 MB for images and audio, 100 MB for video.",
                         "minimum": 1
-                    },
-                    "mediable_type": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "Optional model class to store on the media record. Leave null\nwhen the media will be claimed later through `media_ids`.",
-                        "maxLength": 255
-                    },
-                    "mediable_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "description": "Optional ID of the record named by `mediable_type`. Required\nwhenever `mediable_type` is sent. Media with a declared owner\ncannot be claimed later through `media_ids`."
                     }
                 },
                 "required": [
@@ -11614,10 +11608,11 @@
                             "array",
                             "null"
                         ],
-                        "description": "IDs of images the caller has presigned and finalized. Audio and\nvideo are rejected.",
+                        "description": "IDs of images the caller has presigned and finalized. Audio and\nvideo are rejected. At most 10 IDs. On an edit the IDs are added\nto the existing images, and the comment can hold at most 10 in\ntotal.",
                         "items": {
                             "type": "integer"
-                        }
+                        },
+                        "maxItems": 10
                     },
                     "parent_id": {
                         "type": [
@@ -11740,10 +11735,11 @@
                             "array",
                             "null"
                         ],
-                        "description": "IDs of images the caller has presigned and finalized. Audio and\nvideo are rejected. Required when `content` is empty; each ID\nmust already belong to the caller.",
+                        "description": "IDs of images the caller has presigned and finalized. Audio and\nvideo are rejected. Required when `content` is empty; at most\n10 IDs, and each ID must already belong to the caller.",
                         "items": {
                             "type": "integer"
-                        }
+                        },
+                        "maxItems": 10
                     },
                     "visibility": {
                         "anyOf": [
@@ -12291,10 +12287,11 @@
                             "array",
                             "null"
                         ],
-                        "description": "IDs of images to add to the post. Audio and video are rejected.\nExisting media is kept.",
+                        "description": "IDs of images to add to the post. Audio and video are rejected.\nExisting media is kept. The post can hold at most 10 images in\ntotal, so the existing images count towards the limit.",
                         "items": {
                             "type": "integer"
-                        }
+                        },
+                        "maxItems": 10
                     },
                     "visibility": {
                         "anyOf": [

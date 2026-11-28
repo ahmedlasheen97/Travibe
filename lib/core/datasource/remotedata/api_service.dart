@@ -142,10 +142,11 @@ class ApiService {
     }
   }
 
-  /// Password must be a query parameter for this contract. Deliberately bypass
-  /// request observers and shared raw error mapping: neither receives this URL,
-  /// password, request options, raw response errors or transport exceptions.
-  /// The optional [reason] (at most 24 characters) is sent only when not blank.
+  /// `POST /account/delete` with `password` (and the optional [reason], at
+  /// most 500 characters, sent only when not blank) in the JSON body — never
+  /// in the URL. Deliberately bypass request observers and shared raw error
+  /// mapping: neither receives the password, request options, raw response
+  /// errors or transport exceptions.
   Future<void> deleteAccount(String password, {String? reason}) async {
     if (password.isEmpty) {
       throw AccountDeletionFailure(
@@ -156,9 +157,9 @@ class ApiService {
     final trimmedReason = reason?.trim() ?? '';
     RequestOptions? request;
     try {
-      final response = await _dioClient.dio.delete<dynamic>(
-        'account',
-        queryParameters: {
+      final response = await _dioClient.dio.post<dynamic>(
+        'account/delete',
+        data: <String, dynamic>{
           'password': password,
           if (trimmedReason.isNotEmpty) 'reason': trimmedReason,
         },
@@ -199,9 +200,17 @@ class ApiService {
     } catch (_) {
       throw AccountDeletionFailure.uncertain();
     } finally {
-      request?.queryParameters.clear();
+      _scrubAccountDeletion(request);
     }
   }
+}
+
+/// Drops the password from request options once the delete call settles.
+void _scrubAccountDeletion(RequestOptions? request) {
+  if (request == null) return;
+  final data = request.data;
+  if (data is Map) data.clear();
+  request.queryParameters.clear();
 }
 
 class AccountDeletionFailure extends ApiError {

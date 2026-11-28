@@ -47,6 +47,8 @@ class DioClient {
           if (response.requestOptions.extra['sensitiveAccountDeletion'] ==
               true) {
             response.requestOptions.queryParameters.clear();
+            final body = response.requestOptions.data;
+            if (body is Map) body.clear();
           }
           logBuddiesResponse(response);
           // Handle successful responses here
@@ -55,6 +57,8 @@ class DioClient {
         onError: (DioException error, handler) {
           if (error.requestOptions.extra['sensitiveAccountDeletion'] == true) {
             error.requestOptions.queryParameters.clear();
+            final body = error.requestOptions.data;
+            if (body is Map) body.clear();
           }
           logBuddiesResponse(error.response, request: error.requestOptions);
           // Handle errors here

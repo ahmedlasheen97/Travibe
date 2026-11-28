@@ -171,16 +171,18 @@ void main() {
   tearDown(() => preferences.clear());
 
   test(
-    'DELETE uses only the required password query, Bearer auth, no body or redirects',
+    'POST account/delete sends the password only in the JSON body, Bearer auth, no redirects',
     () async {
       final transport = AccountHarness();
       const secret = 'test-only p@ss &?/';
       transport.adapter.handler = (options) async {
-        expect(options.method, 'DELETE');
-        expect(options.path, 'account');
-        expect(options.data, isNull);
-        expect(options.queryParameters.keys, ['password']);
-        expect(options.queryParameters['password'] == secret, true);
+        expect(options.method, 'POST');
+        expect(options.path, 'account/delete');
+        expect(options.queryParameters, isEmpty);
+        expect(options.uri.toString().contains('password'), false);
+        expect(options.data, isA<Map>());
+        expect((options.data as Map).keys, ['password']);
+        expect((options.data as Map)['password'] == secret, true);
         expect(options.headers.containsKey('Authorization'), true);
         expect(options.followRedirects, false);
         expect(options.extra['sensitiveAccountDeletion'], true);
@@ -191,12 +193,12 @@ void main() {
     },
   );
 
-  test('a non-blank reason is trimmed and sent as the reason query', () async {
+  test('a non-blank reason is trimmed and sent in the body', () async {
     final transport = AccountHarness();
     transport.adapter.handler = (options) async {
-      expect(options.queryParameters.keys, ['password', 'reason']);
-      expect(options.queryParameters['reason'], 'Too many notifications');
-      expect(options.data, isNull);
+      expect(options.queryParameters, isEmpty);
+      expect((options.data as Map).keys, ['password', 'reason']);
+      expect((options.data as Map)['reason'], 'Too many notifications');
       return accountResponse(200);
     };
     await transport.repo.delete(
@@ -206,10 +208,21 @@ void main() {
     expect(transport.adapter.calls, 1);
   });
 
+  test('a 500-character reason is sent unchanged', () async {
+    final transport = AccountHarness();
+    final reason = 'r' * 500;
+    transport.adapter.handler = (options) async {
+      expect((options.data as Map)['reason'], reason);
+      return accountResponse(200);
+    };
+    await transport.repo.delete('test-only-password', reason: reason);
+    expect(transport.adapter.calls, 1);
+  });
+
   test('a blank reason is not sent', () async {
     final transport = AccountHarness();
     transport.adapter.handler = (options) async {
-      expect(options.queryParameters.keys, ['password']);
+      expect((options.data as Map).keys, ['password']);
       return accountResponse(200);
     };
     await transport.repo.delete('test-only-password', reason: '   ');
@@ -226,7 +239,7 @@ void main() {
   });
 
   test(
-    'a session switch before dispatch prevents DELETE from using another account token',
+    'a session switch before dispatch prevents the delete from using another account token',
     () async {
       final transport = AccountHarness();
       transport.client.dio.interceptors.insert(
@@ -375,6 +388,7 @@ void main() {
         expect(observations, 0);
         expect(logs.any((line) => line.contains(secret)), false);
         expect(captured!.queryParameters, isEmpty);
+        expect(captured!.data, anyOf(isNull, isEmpty));
         expect(captured!.uri.toString().contains(secret), false);
       } finally {
         debugPrint = oldDebugPrint;

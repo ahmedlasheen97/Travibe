@@ -126,11 +126,15 @@ class PostUploadCubit extends Cubit<PostUploadState> {
     } catch (error) {
       if (!active()) return;
       _current = null;
+      final overLimit = _isImageLimitError(error);
       emit(
         PostUploadFailed(
           draft: draft,
           queued: _queue.length,
-          message: error is ApiError && error.message.isNotEmpty
+          overImageLimit: overLimit,
+          message: overLimit
+              ? imageLimitMessage
+              : error is ApiError && error.message.isNotEmpty
               ? error.message
               : _failureMessage,
         ),
@@ -139,6 +143,14 @@ class PostUploadCubit extends Cubit<PostUploadState> {
     }
     if (_queue.isNotEmpty) await _next();
   }
+
+  static const imageLimitMessage =
+      'You can add up to ${CreatePostRequest.maxImages} photos';
+
+  static bool _isImageLimitError(Object error) =>
+      error is ApiError &&
+      error.statusCode == 422 &&
+      error.fieldErrors.keys.any((key) => key.startsWith('media_ids'));
 
   void _closeServices(CreatePostRequest draft) {
     for (final image in draft.images) {
