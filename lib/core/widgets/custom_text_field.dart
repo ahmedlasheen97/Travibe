@@ -19,6 +19,32 @@ abstract final class PasswordEye {
       SvgPicture.asset(obscured ? hidden : visible, width: size, height: size);
 }
 
+/// Title above a form field (Login style); [required] adds a red asterisk.
+/// Also used above picker fields so a form's labels all match.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key, this.required = false});
+
+  final String text;
+  final bool required;
+
+  @override
+  Widget build(BuildContext context) => required
+      ? Text.rich(
+          TextSpan(
+            text: text,
+            children: const [
+              TextSpan(
+                text: ' *',
+                style: TextStyle(color: DarkColors.dangerColor),
+              ),
+            ],
+          ),
+          style: AppStyles.smallSubtitlesStyles,
+          semanticsLabel: '$text, required',
+        )
+      : Text(text, style: AppStyles.smallSubtitlesStyles);
+}
+
 class CustomTextField extends StatefulWidget {
   const CustomTextField({
     super.key,
@@ -43,7 +69,19 @@ class CustomTextField extends StatefulWidget {
     this.passwordVisibilityToggle = false,
     this.focusNode,
     this.errorText,
+    this.isRequired = false,
+    this.fieldKey,
+    this.maxLength,
   });
+
+  /// Adds a red asterisk after [title].
+  final bool isRequired;
+
+  /// Key for the inner [TextFormField] (tests read its controller/state).
+  final Key? fieldKey;
+
+  /// Enforced limit; shows a right-aligned `n/max` counter under the field.
+  final int? maxLength;
 
   /// Server-side error shown under the field (e.g. a 422 on the password).
   final String? errorText;
@@ -105,29 +143,50 @@ class _CustomTextFieldState extends State<CustomTextField> {
     super.dispose();
   }
 
-  Widget _eye() => SizedBox.square(
-    dimension: AppSizes.fieldEyeTapSize,
-    child: Tooltip(
-      message: _visible ? 'Hide password' : 'Show password',
-      excludeFromSemantics: true,
-      child: Semantics(
-        label: _visible ? 'Hide password' : 'Show password',
-        child: IconButton(
-          onPressed: widget.enabled ? _toggle : null,
-          icon: ExcludeSemantics(
-            child: SizedBox.square(
-              dimension: AppSizes.fieldIconSize,
-              child: SvgPicture.asset(
-                _visible ? PasswordEye.visible : PasswordEye.hidden,
-                width: AppSizes.fieldIconSize,
-                height: AppSizes.fieldIconSize,
+  Widget _counter(
+    BuildContext context, {
+    required int currentLength,
+    required bool isFocused,
+    int? maxLength,
+  }) => Text(
+    '$currentLength/$maxLength',
+    style: TextStyle(
+      color: Colors.white.withValues(alpha: 0.55),
+      fontSize: AppSizes.fieldCounterFont,
+    ),
+  );
+
+  Widget _eye() {
+    final label = _visible ? 'Hide password' : 'Show password';
+    return SizedBox.square(
+      dimension: AppSizes.fieldEyeTapSize,
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        // No node of its own: the button merges into the decorator's suffix
+        // node, so it is never flagged invisible when scrolled out of a list.
+        child: Semantics(
+          label: label,
+          button: true,
+          enabled: widget.enabled,
+          onTap: widget.enabled ? _toggle : null,
+          child: ExcludeSemantics(
+            child: IconButton(
+              onPressed: widget.enabled ? _toggle : null,
+              icon: SizedBox.square(
+                dimension: AppSizes.fieldIconSize,
+                child: SvgPicture.asset(
+                  _visible ? PasswordEye.visible : PasswordEye.hidden,
+                  width: AppSizes.fieldIconSize,
+                  height: AppSizes.fieldIconSize,
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,17 +194,23 @@ class _CustomTextFieldState extends State<CustomTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.title.isNotEmpty) ...[
-          Text(widget.title, style: AppStyles.smallSubtitlesStyles),
+          FieldLabel(widget.title, required: widget.isRequired),
           const SizedBox(height: AppSizes.fieldLabelGap),
         ],
 
         TextFormField(
+          key: widget.fieldKey,
           controller: widget.controller,
           focusNode: _focus,
           validator: widget.validator,
           onChanged: widget.onChanged,
           onSaved: widget.onSaved,
-          keyboardType: widget.keyboardType,
+          keyboardType:
+              widget.keyboardType ??
+              (widget.maxLines > 1 ? TextInputType.multiline : null),
+          maxLength: widget.maxLength,
+          buildCounter: widget.maxLength == null ? null : _counter,
+          textAlignVertical: widget.maxLines > 1 ? TextAlignVertical.top : null,
           textInputAction: widget.textInputAction,
           obscureText: _obscured,
           enabled: widget.enabled,

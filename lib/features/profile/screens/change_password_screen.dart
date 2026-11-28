@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/widgets/custom_text_field.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/profile/cubit/change_password_cubit.dart';
@@ -25,9 +26,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
-  bool _obscureCurrent = true;
-  bool _obscureNew = true;
-  bool _obscureConfirm = true;
   late final _cubit = ChangePasswordCubit(repo: widget.repo);
 
   @override
@@ -118,15 +116,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       SizedBox(height: AppSizes.h8),
                       _buildTopBar(),
                       SizedBox(height: AppSizes.h24),
-                      _buildLabel('Current password.'),
-                      SizedBox(height: AppSizes.h8),
                       _passwordField(
+                        title: 'Current password.',
                         controller: _currentPasswordController,
                         hint: 'enter your current password',
-                        obscure: _obscureCurrent,
                         serverError: state.fieldErrors[PasswordField.current],
-                        onToggle: () =>
-                            setState(() => _obscureCurrent = !_obscureCurrent),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter your current password';
@@ -135,15 +129,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         },
                       ),
                       SizedBox(height: AppSizes.h24),
-                      _buildLabel('New Password'),
-                      SizedBox(height: AppSizes.h8),
                       _passwordField(
+                        title: 'New Password',
                         controller: _newPasswordController,
                         hint: 'enter your new password',
-                        obscure: _obscureNew,
                         serverError: state.fieldErrors[PasswordField.password],
-                        onToggle: () =>
-                            setState(() => _obscureNew = !_obscureNew),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter a new password';
@@ -155,16 +145,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         },
                       ),
                       SizedBox(height: AppSizes.h24),
-                      _buildLabel('Confirm New Password'),
-                      SizedBox(height: AppSizes.h8),
                       _passwordField(
+                        title: 'Confirm New Password',
                         controller: _confirmPasswordController,
                         hint: 'renter your new password',
-                        obscure: _obscureConfirm,
                         serverError:
                             state.fieldErrors[PasswordField.confirmation],
-                        onToggle: () =>
-                            setState(() => _obscureConfirm = !_obscureConfirm),
                         validator: (value) {
                           if (value != _newPasswordController.text) {
                             return 'Passwords do not match';
@@ -217,51 +203,24 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     );
   }
 
-  Widget _buildLabel(String text) {
-    return Text(
-      text,
-      style: TextStyle(
-        color: Colors.white,
-        fontSize: AppSizes.sp14,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
-
   Widget _passwordField({
+    required String title,
     required TextEditingController controller,
     required String hint,
-    required bool obscure,
-    required VoidCallback onToggle,
     String? serverError,
     String? Function(String?)? validator,
   }) {
-    return TextFormField(
+    return CustomTextField(
+      title: title,
+      hintText: hint,
       controller: controller,
-      obscureText: obscure,
-      style: TextStyle(color: Colors.white, fontSize: AppSizes.sp14),
       validator: validator,
-      cursorColor: Colors.white,
-      decoration: InputDecoration(
-        hintText: hint,
-        errorText: serverError,
-        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
-        prefixIcon: const Icon(
-          Icons.lock_outline_rounded,
-          color: Colors.white54,
-        ),
-        suffixIcon: IconButton(
-          tooltip: obscure ? 'Show password' : 'Hide password',
-          icon: PasswordEye.icon(obscured: obscure),
-          onPressed: onToggle,
-        ),
-        filled: true,
-        fillColor: const Color(0xFF1C1C1C),
-        contentPadding: EdgeInsets.symmetric(vertical: AppSizes.ph14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.r28),
-          borderSide: BorderSide.none,
-        ),
+      errorText: serverError,
+      passwordVisibilityToggle: true,
+      prefixIcon: SvgPicture.asset(
+        'assets/images/auth/lock.svg',
+        width: AppSizes.authIconSize,
+        height: AppSizes.authIconSize,
       ),
     );
   }

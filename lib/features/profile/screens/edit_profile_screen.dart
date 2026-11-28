@@ -9,6 +9,7 @@ import 'package:travibe/core/reference/countries_repo.dart';
 import 'package:travibe/core/reference/nationality_labels.dart';
 import 'package:travibe/core/widgets/country_search_sheet.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/core/widgets/custom_text_field.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
@@ -569,15 +570,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             style: const TextStyle(color: Colors.redAccent),
                           ),
                         SizedBox(height: AppSizes.h24),
-                        _buildLabel('Full Name', required: true),
-                        SizedBox(height: AppSizes.h8),
-                        _buildTextField(
-                          _fullNameController,
-                          hint: 'Enter your full name',
-                        ),
+                        _buildFullNameField(),
                         SizedBox(height: AppSizes.h20),
-                        _buildLabel('User Name'),
-                        SizedBox(height: AppSizes.h8),
                         _buildUsernameField(),
                         SizedBox(height: AppSizes.h20),
                         _buildLabel('Nationality'),
@@ -613,8 +607,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           field: 'current_location',
                         ),
                         SizedBox(height: AppSizes.h20),
-                        _buildLabel('Bio'),
-                        SizedBox(height: AppSizes.h8),
                         _buildBioField(),
                         SizedBox(height: AppSizes.h20),
                         _buildLabel('Gender'),
@@ -726,77 +718,35 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  Widget _buildLabel(String text, {bool required = false}) {
-    return RichText(
-      text: TextSpan(
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: AppSizes.sp14,
-          fontWeight: FontWeight.w600,
-        ),
-        children: [
-          TextSpan(text: text),
-          if (required)
-            const TextSpan(
-              text: ' *',
-              style: TextStyle(color: Color(0xFFDB4A3D)),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget _buildLabel(String text) => FieldLabel(text);
 
-  Widget _buildTextField(
-    TextEditingController controller, {
-    required String hint,
-  }) {
-    return TextFormField(
+  Widget _buildFullNameField() {
+    return CustomTextField(
+      fieldKey: const ValueKey('full_name'),
+      title: 'Full Name',
+      isRequired: true,
+      hintText: 'Enter your full name',
+      controller: _fullNameController,
       readOnly: _isSaving,
-      controller: controller,
-      style: TextStyle(color: Colors.white, fontSize: AppSizes.sp14),
+      reservePrefixSpace: false,
       onChanged: (value) => _change('full_name', value.trim()),
       validator: (_) => _error('full_name'),
-      key: const ValueKey('full_name'),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
-        filled: true,
-        fillColor: const Color(0xFF1C1C1C),
-        contentPadding: EdgeInsets.symmetric(
-          vertical: AppSizes.ph14,
-          horizontal: AppSizes.pw20,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.r28),
-          borderSide: BorderSide.none,
-        ),
-      ),
     );
   }
 
   Widget _buildUsernameField() {
-    return TextFormField(
-      readOnly: _isSaving,
+    return CustomTextField(
+      fieldKey: const ValueKey('username'),
+      title: 'User Name',
+      hintText: 'Enter your username',
       controller: _usernameController,
-      style: TextStyle(color: Colors.white, fontSize: AppSizes.sp14),
+      readOnly: _isSaving,
+      prefixIcon: const Icon(
+        Icons.alternate_email_rounded,
+        color: Colors.white54,
+      ),
       onChanged: (value) => _change('username', _nullable(value)),
       validator: (_) => _error('username'),
-      key: const ValueKey('username'),
-      decoration: InputDecoration(
-        prefixText: '@',
-        prefixStyle: const TextStyle(color: Colors.white70),
-
-        filled: true,
-        fillColor: const Color(0xFF1C1C1C),
-        contentPadding: EdgeInsets.symmetric(
-          vertical: AppSizes.ph14,
-          horizontal: AppSizes.pw20,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.r28),
-          borderSide: BorderSide.none,
-        ),
-      ),
     );
   }
 
@@ -904,26 +854,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _buildBioField() {
-    return TextFormField(
-      readOnly: _isSaving,
+    return CustomTextField(
+      fieldKey: const ValueKey('bio'),
+      title: 'Bio',
       controller: _bioController,
-      key: const ValueKey('bio'),
-      validator: (_) => _error('bio'),
+      readOnly: _isSaving,
       maxLength: _bioMaxLength,
-      maxLines: 4,
-      style: TextStyle(color: Colors.white, fontSize: AppSizes.sp14),
+      reservePrefixSpace: false,
+      minLines: AppSizes.fieldMultilineMinLines,
+      maxLines: AppSizes.fieldMultilineMaxLines,
       onChanged: (value) => _change('bio', _nullable(value)),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: const Color(0xFF1C1C1C),
-        counterText: '${_bioController.text.length}/$_bioMaxLength',
-        counterStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
-        contentPadding: EdgeInsets.all(AppSizes.pw16),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.r20),
-          borderSide: BorderSide.none,
-        ),
-      ),
+      validator: (_) => _error('bio'),
     );
   }
 

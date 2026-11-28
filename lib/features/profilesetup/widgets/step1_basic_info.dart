@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
-import 'package:travibe/core/theme/app_styles.dart';
 import 'package:travibe/features/profilesetup/data/profile_identity_validation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/places/current_city_picker.dart';
@@ -76,32 +75,13 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
     }
   }
 
-  TextStyle get _fieldLabelStyle => AppStyles.smallSubtitlesStyles.copyWith(
-    fontSize: AppSizes.adaptiveFont(16),
-    fontWeight: FontWeight.w600,
-    color: Colors.white,
-  );
-
-  Widget _requiredLabel(String label) => Text.rich(
-    TextSpan(
-      text: label,
-      children: const [
-        TextSpan(
-          text: ' *',
-          style: TextStyle(color: DarkColors.primaryColor),
-        ),
-      ],
-    ),
-    style: _fieldLabelStyle,
-    semanticsLabel: '$label, required',
-  );
-
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: EdgeInsets.symmetric(horizontal: AppSizes.adaptiveWidth(24)),
       children: [
-        const SizedBox(height: 24),
+        // Room for the taller shared field labels; Next stays above the fold.
+        SizedBox(height: AppSizes.h16),
         Center(child: _buildAvatarPicker()),
         const SizedBox(height: 16),
         const Center(
@@ -154,10 +134,9 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
           ),
         ],
         SizedBox(height: AppSizes.adaptiveHeight(24)),
-        _requiredLabel('Full Name'),
-        const SizedBox(height: 8),
         CustomTextField(
-          title: '',
+          title: 'Full Name',
+          isRequired: true,
           reservePrefixSpace: false,
           enabled: !state.isSaving,
           errorText:
@@ -172,10 +151,9 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
           hintText: 'enter your full name',
         ),
         const SizedBox(height: 16),
-        _requiredLabel('User Name'),
-        const SizedBox(height: 8),
         CustomTextField(
-          title: '',
+          title: 'User Name',
+          isRequired: true,
           enabled: !state.isSaving,
           errorText:
               state.fieldErrors['username']?.firstOrNull ??
@@ -198,10 +176,10 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
         ),
         _buildUsernameStatus(),
         const SizedBox(height: 16),
-        Text('Current City', style: _fieldLabelStyle),
-        const SizedBox(height: 8),
+        const FieldLabel('Current City'),
+        const SizedBox(height: AppSizes.fieldLabelGap),
         _buildCityField(),
-        const SizedBox(height: 40),
+        SizedBox(height: AppSizes.authActionGap),
         CustomButton(
           title: state.isSaving ? 'Saving...' : 'Next',
           onPressed: _canProceed ? cubit.saveBasicInfo : null,

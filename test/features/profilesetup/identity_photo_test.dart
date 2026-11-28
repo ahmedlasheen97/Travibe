@@ -29,6 +29,8 @@ import 'package:travibe/features/profilesetup/screens/profile_setup_screen.dart'
 import 'package:travibe/features/profilesetup/widgets/step1_basic_info.dart';
 import '../../core/media/media_upload_test.dart' show MediaApi, StorageAdapter;
 import '../../core/places/fake_city_places.dart' show testCity;
+import 'package:travibe/core/theme/app_styles.dart';
+import 'package:travibe/core/theme/dark_colors.dart';
 
 class SetupApi extends MediaApi {
   final profile = <String, dynamic>{
@@ -592,7 +594,7 @@ void main() {
 
   Finder placeholder() => find.byIcon(Icons.person_rounded);
   testWidgets(
-    'identity keeps shared fields, 16px labels, 24px gap and restored silhouette',
+    'identity keeps shared fields, Login-style labels, 24px gap and restored silhouette',
     (tester) async {
       final cubit = make(SetupApi());
       await show(tester, cubit);
@@ -603,7 +605,7 @@ void main() {
       );
       for (final label in ['Full Name *', 'User Name *', 'Current City']) {
         final text = tester.widget<Text>(find.text(label));
-        expect(text.style!.fontSize, 16);
+        expect(text.style, AppStyles.smallSubtitlesStyles);
         expect(text.style!.fontFamily, 'Plus Jakarta Sans');
         expect(text.style!.fontWeight, FontWeight.w600);
         expect(text.style!.color, Colors.white);
@@ -612,7 +614,7 @@ void main() {
             ((text.textSpan as TextSpan).children!.last as TextSpan)
                 .style!
                 .color,
-            const Color(0xFFE45C10),
+            DarkColors.dangerColor,
           );
         }
       }

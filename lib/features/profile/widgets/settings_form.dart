@@ -5,10 +5,6 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/features/profile/widgets/discard_changes_dialog_widget.dart';
 
-/// Field fill and hairline border shared by the settings forms (Figma).
-const settingsFieldFill = Color(0xFF171717);
-const settingsFieldBorder = Color(0xFF2A2A2A);
-
 /// Settings sub-screen frame: 44×44 back button + centered title, scrolling
 /// [children], and [button] pinned under them. The body resizes for the
 /// keyboard, so the button always stays above it.
@@ -157,93 +153,6 @@ class SettingsActionButton extends StatelessWidget {
           : Text(label, style: ActionButtonStyle.label),
     ),
   );
-}
-
-/// Field title; [required] adds the red asterisk.
-class SettingsFieldLabel extends StatelessWidget {
-  const SettingsFieldLabel(this.text, {super.key, this.required = false});
-
-  final String text;
-  final bool required;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: AppSizes.h8),
-    child: Text.rich(
-      TextSpan(
-        style: TextStyle(color: Colors.white, fontSize: AppSizes.sp16),
-        children: [
-          TextSpan(text: text),
-          if (required)
-            const TextSpan(
-              text: ' *',
-              style: TextStyle(color: DarkColors.dangerColor),
-            ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// Multi-line field with a right-aligned `n/max` counter under it.
-class SettingsMultilineField extends StatelessWidget {
-  const SettingsMultilineField({
-    super.key,
-    required this.controller,
-    required this.hintText,
-    required this.maxLength,
-    this.enabled = true,
-    this.fieldKey,
-  });
-
-  final TextEditingController controller;
-  final String hintText;
-  final int maxLength;
-  final bool enabled;
-  final Key? fieldKey;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AppSizes.adaptiveRadius(24));
-    OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: radius,
-      borderSide: BorderSide(color: color),
-    );
-    return TextField(
-      key: fieldKey,
-      controller: controller,
-      enabled: enabled,
-      minLines: 4,
-      maxLines: 6,
-      maxLength: maxLength,
-      cursorColor: Colors.white,
-      keyboardType: TextInputType.multiline,
-      textCapitalization: TextCapitalization.sentences,
-      style: TextStyle(color: Colors.white, fontSize: AppSizes.sp16),
-      buildCounter:
-          (_, {required currentLength, required isFocused, maxLength}) => Text(
-            '$currentLength/$maxLength',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: .7),
-              fontSize: AppSizes.sp14,
-            ),
-          ),
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: TextStyle(
-          color: Colors.white.withValues(alpha: .55),
-          fontSize: AppSizes.sp16,
-        ),
-        filled: true,
-        fillColor: settingsFieldFill,
-        contentPadding: EdgeInsets.all(AppSizes.adaptiveWidth(20)),
-        border: border(settingsFieldBorder),
-        enabledBorder: border(settingsFieldBorder),
-        disabledBorder: border(settingsFieldBorder),
-        focusedBorder: border(const Color(0xFF595966)),
-      ),
-    );
-  }
 }
 
 /// Alert-circle icon + text row (info grey, or danger red for warnings).
