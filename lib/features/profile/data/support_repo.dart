@@ -1,19 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
+import 'package:travibe/core/device/device_report_info.dart';
 import 'package:travibe/core/media/media_upload_service.dart';
 import 'package:travibe/features/create_post/data/post_image.dart';
 
-/// A "Report a Problem" category: [slug] is sent, [label] is shown.
-class ProblemCategory {
-  const ProblemCategory(this.slug, this.label);
-  final String slug;
-  final String label;
-}
-
-/// App feedback ("Report a Problem"). The endpoint is a client proposal —
-/// see docs/BACKEND_REQUESTS.md ("Support: Report a Problem endpoint");
-/// `POST /reports` only moderates posts, comments, users and stories.
+/// App feedback: Settings → Report a Problem → `POST /bug-reports`
+/// (docs/backend/BUG_REPORTS.md).
 class SupportRepo {
   SupportRepo({ApiService? apiService, MediaUploadService? uploads})
     : _api = apiService ?? ApiService(),
@@ -24,19 +17,12 @@ class SupportRepo {
   late final MediaUploadService uploads =
       _injectedUploads ?? MediaUploadService(api: _api);
 
-  /// Same limit as `POST /reports` `description` (maxLength 1000).
-  static const maxDescription = 1000;
-  static const maxScreenshots = 3;
+  /// `StoreBugReportRequest.description`: 10–5000 characters after trimming.
+  static const minDescription = 10;
+  static const maxDescription = 5000;
 
-  /// Proposed until the backend publishes its enum.
-  static const categories = [
-    ProblemCategory('bug', "Something isn't working"),
-    ProblemCategory('account', 'Account & login'),
-    ProblemCategory('posts_stories', 'Posts & stories'),
-    ProblemCategory('chats', 'Chats & messages'),
-    ProblemCategory('notifications', 'Notifications'),
-    ProblemCategory('other', 'Other'),
-  ];
+  /// `StoreBugReportRequest.media_ids` maxItems.
+  static const maxScreenshots = 5;
 
   /// Presign → upload → finalize (JPEG/PNG/GIF/WebP, ≤ 20 MB). Returns the id.
   Future<int> uploadScreenshot(
@@ -52,16 +38,16 @@ class SupportRepo {
     onStage: (_) {},
   );
 
-  /// Proposed `POST /support/problems`.
-  Future<void> reportProblem({
-    required String category,
+  /// `POST /bug-reports` (201). [mediaIds] are finalized image uploads.
+  Future<void> submitBugReport({
     required String description,
+    DeviceReportInfo? device,
     List<int> mediaIds = const [],
   }) async {
     try {
-      await _api.post('support/problems', {
-        'category': category,
+      await _api.post('bug-reports', {
         'description': description,
+        ...?device?.toJson(),
         if (mediaIds.isNotEmpty) 'media_ids': mediaIds,
       });
     } on DioException catch (e) {

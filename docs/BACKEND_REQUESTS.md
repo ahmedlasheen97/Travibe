@@ -101,33 +101,17 @@ false for the owner and nothing is subtracted, so no client change is needed.
 If `has_seen` stays true while the count already excludes the author, tell us
 and we'll remove the subtraction.
 
-## Support: Report a Problem endpoint
+## Bug reports: accept the app locale
 
-Settings → Report a Problem has no endpoint. `POST /reports` only accepts
-`type: post|comment|user|story` plus an id, so it can't take app feedback.
+`POST /bug-reports` takes `platform`, `app_version`, `os_version` and
+`device_model`, but not the user's language, which helps reproduce
+RTL/translation bugs.
 
-**Ask:** add `POST /support/problems` (bearer token):
+**Ask:** add an optional `locale` (e.g. `en`, `ar`; max 16 chars) to
+`StoreBugReportRequest` and `BugReportResource`.
 
-- `category`: required enum. The client currently sends `bug`, `account`,
-  `posts_stories`, `chats`, `notifications` or `other`. Please confirm the
-  list, or expose `GET /support/categories` returning `{slug, label}`.
-- `description`: required string, maxLength 1000 (the same as
-  `/reports.description`). Please document the real limit.
-- `media_ids`: optional integer array, max 3. These are ids from the
-  existing `POST /media/presign` → upload → `POST /media/{media}/finalize`
-  flow (JPEG/PNG/GIF/WebP, ≤ 20 MB). Please document the max count.
-- Responses: 201 `{data: {id, status, created_at}}`, 401, and 422 with
-  per-field errors.
-
-**Client today:** the Settings row is hidden behind `kShowReportProblem`
-(`lib/core/constants/feature_flags.dart`), so users can't send reports into a
-failing request. The screen is kept: `SupportRepo.reportProblem` already
-posts this body to `support/problems`, and screenshots are uploaded before
-the report and never re-uploaded on retry.
-
-**Client after:** set `kShowReportProblem` to `true`. Nothing else is needed
-if the contract matches. Otherwise we update the path, field names and limits
-(`SupportRepo.categories`, `maxDescription`, `maxScreenshots`).
+**Client after:** add `'locale': PreferencesManager().language.value` to
+`DeviceReportInfo.toJson` (`lib/core/device/device_report_info.dart`).
 
 ## Email change: resend, limits and pending state
 

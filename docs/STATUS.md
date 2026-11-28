@@ -31,5 +31,5 @@ merged with `--no-ff`, pushed and deleted locally.
   (pre-existing behaviour).
 - **Email change.** The password is held in memory only for Resend (no resend
   endpoint for this flow); dropped on close or session change.
-- **Report a Problem** uses the proposed `POST /support/problems`; see
-  `docs/BACKEND_REQUESTS.md` with the other backend requests.
+- **Report a Problem** sends `POST /bug-reports` with device details and up
+  to 5 screenshots; see `docs/backend/BUG_REPORTS.md`.

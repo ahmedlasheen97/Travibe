@@ -4,10 +4,9 @@
 /// Explore tab; `CurrencyScreen` and the `currency_code` setting stay intact.
 const bool kShowCurrencySetting = false;
 
-/// Settings → Help & Legal → Report a Problem. Hidden until the backend ships
-/// `POST /support/problems` (docs/BACKEND_REQUESTS.md); `ReportProblemScreen`
-/// and `SupportRepo.reportProblem` stay intact.
-const bool kShowReportProblem = false;
+/// Settings → Help & Legal → Report a Problem (`POST /bug-reports`,
+/// docs/backend/BUG_REPORTS.md).
+const bool kShowReportProblem = true;
 
 /// Settings → Delete Account → "Problem" (reason) field. `DELETE /account`
 /// accepts an optional `reason` query parameter of at most 24 characters,

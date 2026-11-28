@@ -28,6 +28,7 @@ import 'package:travibe/features/profile/data/settings_update.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:travibe/features/profile/cubit/profile_cubit.dart';
 import 'package:travibe/features/profile/screens/settings_screen.dart';
+import 'package:travibe/features/profile/screens/report_problem_screen.dart';
 import 'package:travibe/features/profile/screens/currency_screen.dart';
 import 'package:travibe/features/auth/screens/login_screen.dart';
 import 'package:travibe/features/profile/widgets/language_bottom_sheet.dart';
@@ -603,6 +604,42 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Help & Legal: Report a Problem row opens the report screen', (
+    tester,
+  ) async {
+    final user = settingsCubit(SettingsApi());
+    addTearDown(user.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: darkTheme,
+        home: SettingsScreen(currentUser: user),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(kShowReportProblem, isTrue);
+    final row = find.text('Report a Problem');
+    await tester.scrollUntilVisible(row, 160);
+    // First row under Help & Legal, with the flag icon.
+    expect(
+      tester.getTopLeft(row).dy,
+      lessThan(tester.getTopLeft(find.text('Terms of Service')).dy),
+    );
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is SvgPicture &&
+            (w.bytesLoader as SvgAssetLoader).assetName.endsWith('flag.svg'),
+      ),
+      findsOneWidget,
+    );
+    await tapVisible(tester, row);
+    expect(find.byType(ReportProblemScreen), findsOneWidget);
+    await tester.tap(find.byType(BackButtonWidget).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(ReportProblemScreen), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'language applies server-backed preferences; Currency row is hidden by flag',
     (tester) async {
@@ -634,9 +671,6 @@ void main() {
       expect(find.text('AED'), findsNothing);
       await tester.scrollUntilVisible(find.text('Log Out'), 160);
       expect(find.text('Currency'), findsNothing);
-      // Report a Problem returns with POST /support/problems.
-      expect(kShowReportProblem, isFalse);
-      expect(find.text('Report a Problem'), findsNothing);
       expect(find.text('Terms of Service'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
