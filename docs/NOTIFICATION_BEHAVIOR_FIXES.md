@@ -24,8 +24,8 @@ missing and therefore displayed the generic bell and “New notification”.
 Mappings are exact and case-sensitive. Unknown types remain safe/generic. Debug
 diagnostics deduplicate bounded fingerprints and report only target presence and
 payload-key count: no raw payload, names, URLs, content, IDs, credentials or tokens.
-All five existing SVG assets remain registered and unchanged; nearby artwork has
-no undocumented production type alias.
+The nearby artwork (`someone in yourcity.svg`) was removed on 2026-11-28 along
+with the `buddy_nearby` type (see "Removed types" below).
 
 A sanitized, read-only request using the Simulator's restored session returned
 **GET /api/v1/notifications → HTTP 403**. Credentials remained in memory and were
@@ -216,6 +216,14 @@ Supersedes the "Thumbnails" section above and the morph-only target rules.
    "unavailable" snackbar.
 2. `data.others_count` (int) for grouped likes/comments → "X and N others".
 3. `data.mutual_followers_count` on `user_followed` → "N mutual followers".
-4. New types `message_request_accepted` (`data.conversation_id`) and
-   `buddy_nearby` (opens Buddies). Both are already mapped client-side.
-5. Optional `preview.media_type` if video posts/stories are ever allowed.
+4. Optional `preview.media_type` if video posts/stories are ever allowed.
+
+### Removed types — 2026-11-28
+
+The backend confirmed that `buddy_nearby` and `message_request_accepted` are
+**not** real notification types and will not be sent. The client no longer maps
+them: `NotificationKind.nearby`, `NotificationTargetKind.buddies`, the Buddies
+destination, the actorless nearby avatar and its SVG were removed. Should either
+string ever arrive it is treated like any other unknown type: neutral bell icon,
+"New notification" text, no tap target, no crash (covered by
+`notification_enum_test.dart` and `notification_figma_parity_test.dart`).

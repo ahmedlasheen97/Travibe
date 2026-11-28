@@ -11,9 +11,9 @@ Notifications inbox and the Home bell should not show them as well.
 
 **Definition used below.** A *direct chat message* is a `message_received`
 notification whose `data.is_request` is not `true`. Message requests
-(`message_received` with `data.is_request: true`) and
-`message_request_accepted` **must stay** in both the list and the count;
-without them a new request is easy to miss in the Requests tab.
+(`message_received` with `data.is_request: true`) **must stay** in both the
+list and the count; without them a new request is easy to miss in the Requests
+tab.
 
 ### 1. `GET /notifications/unread-count`: do not count direct chat messages
 

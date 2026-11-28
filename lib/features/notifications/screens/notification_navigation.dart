@@ -6,7 +6,6 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/chats/screens/chat_navigation.dart';
-import 'package:travibe/features/buddies/screens/buddies_screen.dart';
 import 'package:travibe/features/chats/screens/chats_screen.dart';
 import 'package:travibe/features/chats/screens/conversation_screen.dart';
 import 'package:travibe/features/chats/data/chat_repository.dart';
@@ -112,16 +111,6 @@ Future<void> openNotificationDestination(
               repository: chats,
               receivedRequest: conversation.isAccepted == false,
             );
-    case NotificationTargetKind.buddies:
-      screen = Scaffold(
-        backgroundColor: const Color(0xFF0B0B0B),
-        appBar: AppBar(
-          backgroundColor: const Color(0xFF0B0B0B),
-          leading: const BackButtonWidget(),
-          title: const Text('Buddies'),
-        ),
-        body: const BuddiesScreen(),
-      );
     case NotificationTargetKind.story:
       screen = storyViewerDestination(
         context,

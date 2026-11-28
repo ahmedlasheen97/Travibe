@@ -18,7 +18,6 @@ enum NotificationTargetKind {
   comment,
   profile,
   conversation,
-  buddies,
 
   /// My incoming follow requests list (`follow_requested`).
   followRequests,
@@ -49,9 +48,6 @@ class NotificationTarget {
   static NotificationTarget? from(InboxNotification item) {
     final id = positive(item.targetId);
     final morph = normalizedTargetKind(item.targetType);
-    if (item.type == 'buddy_nearby') {
-      return const NotificationTarget(NotificationTargetKind.buddies, 0);
-    }
     if (item.type == 'follow_requested') {
       return const NotificationTarget(NotificationTargetKind.followRequests, 0);
     }
@@ -62,8 +58,7 @@ class NotificationTarget {
           ? null
           : NotificationTarget(NotificationTargetKind.profile, actor);
     }
-    if (item.type == 'message_received' ||
-        item.type == 'message_request_accepted') {
+    if (item.type == 'message_received') {
       final conversation = positive(item.data['conversation_id']);
       return conversation == null
           ? null
@@ -339,7 +334,6 @@ class NotificationTargetsRepository {
         }
         return NotificationContent(target, conversation: conversation);
       case NotificationTargetKind.profile:
-      case NotificationTargetKind.buddies:
       case NotificationTargetKind.followRequests:
         return NotificationContent(target);
     }

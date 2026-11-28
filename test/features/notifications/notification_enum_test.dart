@@ -55,17 +55,6 @@ const cases = <String, (NotificationKind, String?, String)>{
     'assets/images/icons/reshare.svg',
     'reshared your story',
   ),
-  // Proposed backend types (not yet in docs/openapi.json).
-  'message_request_accepted': (
-    NotificationKind.messageRequest,
-    'messagerequest.svg',
-    'accepted your message request',
-  ),
-  'buddy_nearby': (
-    NotificationKind.nearby,
-    'someone in yourcity.svg',
-    'Someone is currently in your city. discover your new buddy.',
-  ),
 };
 InboxNotification notification(
   String type, {
@@ -141,24 +130,24 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
-  test(
-    'only the exact documented and proposed enum values are production aliases',
-    () {
-      expect(resolver.verifiedTypes.keys.toSet(), cases.keys.toSet());
-      for (final type in [
-        'POST_LIKED',
-        'post_liked_extra',
-        r'App\Enums\post_liked',
-        'story_created',
-        'nearby',
-        'someone_in_your_city',
-      ]) {
-        final item = notification(type);
-        expect(resolver.kind(item), NotificationKind.unknown);
-        expect(resolver.description(item), 'New notification');
-      }
-    },
-  );
+  test('only the exact documented enum values are production aliases', () {
+    expect(resolver.verifiedTypes.keys.toSet(), cases.keys.toSet());
+    for (final type in [
+      'POST_LIKED',
+      'post_liked_extra',
+      r'App\Enums\post_liked',
+      'story_created',
+      'nearby',
+      'someone_in_your_city',
+      // Confirmed by the backend as not real notification types.
+      'buddy_nearby',
+      'message_request_accepted',
+    ]) {
+      final item = notification(type);
+      expect(resolver.kind(item), NotificationKind.unknown);
+      expect(resolver.description(item), 'New notification');
+    }
+  });
   testWidgets(
     'unknown type ignores unverified data and retains neutral fallback',
     (tester) async {
