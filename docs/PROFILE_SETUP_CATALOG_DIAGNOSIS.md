@@ -1,5 +1,10 @@
 # Profile Setup Step 3 and shared reference catalogs — 2026-10-27
 
+> **Update 2026-11-28:** steps 2 and 3 now render every option from
+> `/reference/languages`, `/reference/interests` and `/reference/travel-styles`
+> (device-cached for offline use). `profile_selection_options.dart` and its
+> label→slug maps were removed; travel-style artwork is keyed by slug.
+
 ## Live diagnosis
 
 Read-only public GET requests verified the exact paths used by Flutter:

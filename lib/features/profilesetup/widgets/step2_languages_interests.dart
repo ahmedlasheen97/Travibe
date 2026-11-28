@@ -4,12 +4,18 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/custom_button.dart';
 import 'package:travibe/core/widgets/travibe_choice_chip.dart';
 import 'package:travibe/features/profilesetup/widgets/setup_skip_button.dart';
-import 'package:travibe/features/profilesetup/data/profile_selection_options.dart';
+import 'package:travibe/features/profilesetup/data/reference_item.dart';
+import 'package:travibe/features/profilesetup/widgets/catalog_status_view.dart';
 
 /// "Add Another" language chip; hidden until custom languages are supported.
 const showAddAnotherLanguage = false;
 
+/// Step 2 chips come from `/reference/languages` and `/reference/interests`;
+/// selections are catalog slugs.
 class Step2LanguagesInterests extends StatefulWidget {
+  final ReferenceCatalog languageCatalog;
+  final ReferenceCatalog interestCatalog;
+  final ValueChanged<ReferenceKind> onRetry;
   final List<String> selectedLanguages;
   final ValueChanged<List<String>> onLanguagesChanged;
   final List<String> selectedInterests;
@@ -20,6 +26,9 @@ class Step2LanguagesInterests extends StatefulWidget {
 
   const Step2LanguagesInterests({
     super.key,
+    required this.languageCatalog,
+    required this.interestCatalog,
+    required this.onRetry,
     required this.selectedLanguages,
     required this.onLanguagesChanged,
     required this.selectedInterests,
@@ -35,8 +44,8 @@ class Step2LanguagesInterests extends StatefulWidget {
 }
 
 class _Step2LanguagesInterestsState extends State<Step2LanguagesInterests> {
-  static const int _maxLanguages = 4;
-  static const int _maxInterests = 6;
+  static final int _maxLanguages = ReferenceKind.languages.limit;
+  static final int _maxInterests = ReferenceKind.interests.limit;
 
   void _toggleLanguage(String value) {
     if (widget.isSaving) return;
@@ -72,6 +81,37 @@ class _Step2LanguagesInterestsState extends State<Step2LanguagesInterests> {
     widget.onInterestsChanged(current);
   }
 
+  /// Catalog chips, or the catalog's loading/empty state.
+  Widget _options(
+    ReferenceKind kind,
+    ReferenceCatalog catalog,
+    List<String> selected,
+    ValueChanged<String> toggle, {
+    Widget? trailing,
+  }) {
+    if (catalog.status != CatalogStatus.loaded || catalog.items.isEmpty) {
+      return CatalogStatusView(
+        catalog: catalog,
+        onRetry: () => widget.onRetry(kind),
+      );
+    }
+    final language = Localizations.localeOf(context).languageCode;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: [
+        for (final item in catalog.items)
+          TravibeChoiceChip(
+            key: ValueKey('setup-${kind.path}-${item.slug}'),
+            label: item.label(language),
+            selected: selected.contains(item.slug),
+            onTap: widget.isSaving ? null : () => toggle(item.slug),
+          ),
+        ?trailing,
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Spacing follows Figma (docs/figma/profile/setup_step2.png).
@@ -83,35 +123,23 @@ class _Step2LanguagesInterestsState extends State<Step2LanguagesInterests> {
         const SizedBox(height: 6),
         _SectionSubtitle('Select languages you speak ($_maxLanguages max)'),
         const SizedBox(height: 16),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final option in profileLanguageOptions)
-              TravibeChoiceChip(
-                label: option,
-                selected: widget.selectedLanguages.contains(option),
-                onTap: widget.isSaving ? null : () => _toggleLanguage(option),
-              ),
-            if (showAddAnotherLanguage) _addAnotherChip(),
-          ],
+        _options(
+          ReferenceKind.languages,
+          widget.languageCatalog,
+          widget.selectedLanguages,
+          _toggleLanguage,
+          trailing: showAddAnotherLanguage ? _addAnotherChip() : null,
         ),
         const SizedBox(height: 32),
         const _SectionTitle('Interests'),
         const SizedBox(height: 6),
         _SectionSubtitle('What excites you most? ($_maxInterests max)'),
         const SizedBox(height: 16),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final option in profileInterestOptions)
-              TravibeChoiceChip(
-                label: option,
-                selected: widget.selectedInterests.contains(option),
-                onTap: widget.isSaving ? null : () => _toggleInterest(option),
-              ),
-          ],
+        _options(
+          ReferenceKind.interests,
+          widget.interestCatalog,
+          widget.selectedInterests,
+          _toggleInterest,
         ),
         const SizedBox(height: 40),
         CustomButton(

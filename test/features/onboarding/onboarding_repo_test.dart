@@ -43,7 +43,8 @@ ResponseBody publicResponse(
 
 void main() {
   test(
-    'slides parse server order/copy, optional remote asset, and matching local artwork',
+    'slides parse server order/copy, optional remote asset, and local artwork '
+    'by key with a generic fallback',
     () {
       final json = slideJson();
       (json['data'] as List).insert(0, {
@@ -55,7 +56,11 @@ void main() {
       final slides = OnboardingModel.parse(json);
       expect(slides.first.key, 'new');
       expect(slides.first.assetUrl, 'https://example.invalid/art.png');
-      expect(slides.first.localImage, isNull);
+      expect(slides.first.localImage, OnboardingModel.fallbackImage);
+      expect(
+        OnboardingModel.fallbackImage,
+        'assets/images/onboarding/image 27.png',
+      );
       expect(slides[1].localImage, 'assets/images/onboarding/on1.png');
       expect(slides[1].title, 'Discover places from the server');
     },

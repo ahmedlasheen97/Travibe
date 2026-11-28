@@ -1,6 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:travibe/core/constants/api_constants.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
+
+/// Regional-indicator flag for an ISO 3166-1 alpha-2 [code] (e.g. 🇪🇬).
+String countryFlagEmoji(String code) => String.fromCharCodes(
+  code.toUpperCase().codeUnits.map((unit) => 0x1F1E6 + unit - 0x41),
+);
 
 class ReferenceCountry {
   const ReferenceCountry({
@@ -55,7 +61,7 @@ class CountriesRepo {
   Future<List<ReferenceCountry>> _load(String locale) async {
     try {
       final response = await _http.get<dynamic>(
-        'https://travibeapp.com/api/v1/reference/countries',
+        '${kApiBaseUrl}reference/countries',
         options: Options(
           headers: {'Accept': 'application/json', 'Accept-Language': locale},
           followRedirects: false,

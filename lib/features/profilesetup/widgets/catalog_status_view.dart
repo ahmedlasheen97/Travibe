@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 
+/// Loading spinner, or Retry when the server returned no options. A failed
+/// load shows nothing here: [ProfileSetupScreen] raises the shared error
+/// toast with Refresh instead (a device-cached catalog is used when offline).
 class CatalogStatusView extends StatelessWidget {
   const CatalogStatusView({
     super.key,
@@ -17,10 +20,7 @@ class CatalogStatusView extends StatelessWidget {
       padding: EdgeInsets.all(24),
       child: Center(child: CircularProgressIndicator()),
     ),
-    CatalogStatus.failure => ErrorRetryView(
-      message: catalog.error,
-      onRetry: onRetry,
-    ),
+    CatalogStatus.failure => const SizedBox.shrink(),
     CatalogStatus.loaded when catalog.items.isEmpty => ErrorRetryView(
       message: 'No options are available right now.',
       onRetry: onRetry,

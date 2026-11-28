@@ -18,7 +18,6 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/profilesetup/data/profile_setup_repo.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
-import 'package:travibe/features/profilesetup/data/profile_selection_options.dart';
 import 'package:travibe/features/profilesetup/data/profile_setup_result.dart';
 
 part 'profile_setup_state.dart';
@@ -48,6 +47,7 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
     ++_avatarGeneration;
     _uploadCancel?.cancel();
     _repo.clearSessionSelections();
+    _savedOptions.clear();
     if (_ownsUpload) {
       _mediaUpload.close();
       _mediaUpload = MediaUploadService();
@@ -109,6 +109,7 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
         _identityEdited = false;
       }
       _repo.restoreSelections(profile);
+      _rememberSelections(profile);
       emit(
         state.copyWith(
           restoring: false,
@@ -119,28 +120,10 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
               : null,
           normalizedUsername: !_identityEdited ? profile.username : null,
           languages: state.languages.isEmpty
-              ? profile.languageSelections
-                    .map(
-                      (e) =>
-                          profileLanguageSlugs.entries
-                              .where((m) => m.value == e.slug)
-                              .map((m) => m.key)
-                              .firstOrNull ??
-                          e.slug,
-                    )
-                    .toList()
+              ? profile.languageSelections.map((e) => e.slug).toList()
               : null,
           interests: state.interests.isEmpty
-              ? profile.interestSelections
-                    .map(
-                      (e) =>
-                          profileInterestSlugs.entries
-                              .where((m) => m.value == e.slug)
-                              .map((m) => m.key)
-                              .firstOrNull ??
-                          e.slug,
-                    )
-                    .toList()
+              ? profile.interestSelections.map((e) => e.slug).toList()
               : null,
           travelStyles: state.travelStyles.isEmpty
               ? profile.travelStyleSelections.map((e) => e.slug).toList()
@@ -469,11 +452,74 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
     }
   }
 
-  Future<void> loadCatalogs() => loadCatalog(ReferenceKind.travelStyles);
+  /// Languages, interests and travel styles for steps 2 and 3.
+  Future<void> loadCatalogs() =>
+      Future.wait([for (final kind in ReferenceKind.values) loadCatalog(kind)]);
+
+  /// The toast's Refresh: reloads every catalog that failed.
+  Future<void> retryFailedCatalogs() => Future.wait([
+    for (final kind in ReferenceKind.values)
+      if (state.catalog(kind).status == CatalogStatus.failure)
+        loadCatalog(kind),
+  ]);
+
+  /// Saved options the catalog no longer lists (retired, or a pending custom
+  /// language), so they still show as chips and can be deselected.
+  final Map<ReferenceKind, Map<String, ReferenceItem>> _savedOptions = {};
+
+  void _rememberSelections(ProfileModel profile, {Set<String>? fields}) {
+    void remember(ReferenceKind kind, List<ProfileReference> items) {
+      _savedOptions[kind] = {
+        for (final item in items)
+          item.slug: ReferenceItem(
+            slug: item.slug,
+            name: item.name,
+            nameEn: item.name,
+            nameAr: item.name,
+          ),
+      };
+    }
+
+    if (fields == null ||
+        fields.contains('languages_spoken') ||
+        fields.contains('languages')) {
+      remember(ReferenceKind.languages, profile.languageSelections);
+    }
+    if (fields == null || fields.contains('interests')) {
+      remember(ReferenceKind.interests, profile.interestSelections);
+    }
+    if (fields == null || fields.contains('travel_styles')) {
+      remember(ReferenceKind.travelStyles, profile.travelStyleSelections);
+    }
+    if (isClosed) return;
+    final catalogs = {
+      for (final entry in state.catalogs.entries)
+        entry.key: entry.value.status == CatalogStatus.loaded
+            ? ReferenceCatalog(
+                status: CatalogStatus.loaded,
+                items: _withSaved(entry.key, entry.value.items),
+              )
+            : entry.value,
+    };
+    emit(state.copyWith(catalogs: catalogs));
+  }
+
+  List<ReferenceItem> _withSaved(
+    ReferenceKind kind,
+    List<ReferenceItem> items,
+  ) {
+    final slugs = items.map((item) => item.slug).toSet();
+    final extra = [
+      for (final item in (_savedOptions[kind] ?? const {}).values)
+        if (!slugs.contains(item.slug)) item,
+    ];
+    return extra.isEmpty ? items : List.unmodifiable([...items, ...extra]);
+  }
 
   final Set<ReferenceKind> _loadingCatalogs = {};
   Future<void> loadCatalog(ReferenceKind kind) async {
     if (isClosed || !_loadingCatalogs.add(kind)) return;
+    final session = PreferencesManager().sessionRevision;
     emit(
       state.copyWith(
         catalogs: {...state.catalogs, kind: const ReferenceCatalog()},
@@ -481,18 +527,21 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
     );
     try {
       final items = await _repo.loadCatalog(kind);
-      if (isClosed) return;
+      if (isClosed || session != PreferencesManager().sessionRevision) return;
       emit(
         state.copyWith(
           catalogs: {
             ...state.catalogs,
-            kind: ReferenceCatalog(status: CatalogStatus.loaded, items: items),
+            kind: ReferenceCatalog(
+              status: CatalogStatus.loaded,
+              items: _withSaved(kind, items),
+            ),
           },
         ),
       );
       // A catalog refresh must not silently delete previously saved choices.
     } catch (e) {
-      if (!isClosed) {
+      if (!isClosed && session == PreferencesManager().sessionRevision) {
         emit(
           state.copyWith(
             catalogs: {
@@ -536,33 +585,15 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
     });
   }
 
-  // These chips retain their original labels; the repository resolves slugs at save time.
-  void setLanguages(List<String> value) {
-    if (!state.isSaving &&
-        value.length <= 4 &&
-        value.toSet().length == value.length &&
-        value.every(
-          (value) =>
-              profileLanguageOptions.contains(value) ||
-              state.languages.contains(value),
-        )) {
-      emit(state.copyWith(languages: List.unmodifiable(value)));
-    }
-  }
+  /// Slugs from the loaded `/reference/languages` catalog (max 4).
+  void setLanguages(List<String> value) =>
+      _select(ReferenceKind.languages, value);
 
-  void setInterests(List<String> value) {
-    if (!state.isSaving &&
-        value.length <= 6 &&
-        value.toSet().length == value.length &&
-        value.every(
-          (value) =>
-              profileInterestOptions.contains(value) ||
-              state.interests.contains(value),
-        )) {
-      emit(state.copyWith(interests: List.unmodifiable(value)));
-    }
-  }
+  /// Slugs from the loaded `/reference/interests` catalog (max 6).
+  void setInterests(List<String> value) =>
+      _select(ReferenceKind.interests, value);
 
+  /// Slugs from the loaded `/reference/travel-styles` catalog (max 3).
   void setTravelStyles(List<String> value) =>
       _select(ReferenceKind.travelStyles, value);
 
@@ -781,38 +812,24 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
         expectedSession: PreferencesManager().sessionRevision,
       );
     }
-    List<String> labels(Iterable<String> slugs, Map<String, String> mapping) =>
-        List.unmodifiable(
-          slugs.map(
-            (slug) =>
-                mapping.entries
-                    .where((entry) => entry.value == slug)
-                    .map((entry) => entry.key)
-                    .firstOrNull ??
-                slug,
-          ),
-        );
+    if (profile != null) {
+      _rememberSelections(profile, fields: result.resourceFields);
+    }
+    List<String> slugs(List<ProfileReference> items) =>
+        List.unmodifiable(items.map((item) => item.slug));
     emit(
       state.copyWith(
         result: result,
         languages:
             result.resourceFields.contains('languages_spoken') ||
                 result.resourceFields.contains('languages')
-            ? labels(
-                profile!.languageSelections.map((item) => item.slug),
-                profileLanguageSlugs,
-              )
+            ? slugs(profile!.languageSelections)
             : null,
         interests: result.resourceFields.contains('interests')
-            ? labels(
-                profile!.interestSelections.map((item) => item.slug),
-                profileInterestSlugs,
-              )
+            ? slugs(profile!.interestSelections)
             : null,
         travelStyles: result.resourceFields.contains('travel_styles')
-            ? List.unmodifiable(
-                profile!.travelStyleSelections.map((item) => item.slug),
-              )
+            ? slugs(profile!.travelStyleSelections)
             : null,
       ),
     );

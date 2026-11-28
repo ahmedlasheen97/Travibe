@@ -4,6 +4,7 @@ import 'package:travibe/core/media/upload_diagnostics.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
+import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
 
 import 'package:travibe/features/profile/data/profile_update.dart';
@@ -53,12 +54,7 @@ class ProfileRepo {
     if (id == null || id < 1) {
       throw ApiError(message: 'This profile is unavailable.');
     }
-    if (!const {
-      'spam_or_scam',
-      'harassment',
-      'inappropriate_content',
-      'something_else',
-    }.contains(reason)) {
+    if (!ReportReason.values.any((value) => value.apiValue == reason)) {
       throw ApiError(message: 'Choose a valid report reason.');
     }
     final response = await _api.post('reports', {

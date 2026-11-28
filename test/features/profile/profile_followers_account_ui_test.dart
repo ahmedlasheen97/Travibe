@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/constants/feature_flags.dart';
 import 'package:travibe/features/profile/widgets/profile_saved_sub_tabs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
@@ -526,9 +527,10 @@ void main() {
       final repo = deletion.MockAccountRepo();
       await show(tester, child: DeleteAccountScreen(repo: repo));
       expect(find.text('Current password *'), findsOneWidget);
-      // The optional reason (Figma) is shown but never sent.
-      expect(find.text('Problem'), findsOneWidget);
-      expect(find.text('0/24'), findsNothing);
+      // The reason field is hidden: `DELETE /account` caps it at 24 chars.
+      expect(kShowDeleteAccountReason, isFalse);
+      expect(find.text('Problem'), findsNothing);
+      expect(find.byKey(const ValueKey('delete-account-reason')), findsNothing);
       final password = find.descendant(
         of: find.byKey(const ValueKey('delete-account-password')),
         matching: find.byType(EditableText),

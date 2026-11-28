@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
@@ -54,6 +55,16 @@ void main() {
     await ProfileRepo(apiService: api).reportUser('23', 'harassment');
     expect(api.path, 'reports');
     expect(api.body, {'type': 'user', 'id': 23, 'reason': 'harassment'});
+    for (final reason in ReportReason.values) {
+      await ProfileRepo(apiService: api).reportUser('23', reason.apiValue);
+      expect(api.body!['reason'], reason.apiValue);
+    }
+    api.body = null;
+    await expectLater(
+      ProfileRepo(apiService: api).reportUser('23', 'Harassment'),
+      throwsA(isA<ApiError>()),
+    );
+    expect(api.body, isNull);
   });
   test('follows_you remains independent of is_following in public users', () {
     final user = PublicUserModel.fromJson({

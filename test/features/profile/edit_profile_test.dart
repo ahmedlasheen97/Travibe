@@ -413,6 +413,54 @@ void main() {
     return owner;
   }
 
+  for (final (code, expected) in [
+    ('FR', 'French'), // resolved through /reference/countries
+    ('IL', 'Server nationality'), // not in the catalog: keeps the saved label
+  ]) {
+    testWidgets(
+      'initial nationality $code comes from CountriesRepo, not a bundled list',
+      (tester) async {
+        final owner = ProfileCubit(profileRepo: EditingRepo());
+        addTearDown(() => tester.runAsync(owner.close));
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: darkTheme,
+            home: EditProfileScreen(
+              profile: ProfileModel(
+                id: '99',
+                name: 'Mona',
+                username: 'mona',
+                nationality: 'Server nationality',
+                nationalityCode: code,
+              ),
+              owner: owner,
+              selectionRepo: SelectionRepo(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final field = find.byKey(
+          const ValueKey('edit-profile-nationality_code'),
+        );
+        expect(
+          find.descendant(of: field, matching: find.text(expected)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: field,
+            matching: find.text(countryFlagEmoji(code)),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+  }
+
   testWidgets(
     'prefills actual values and failed save retains input and field errors',
     (tester) async {

@@ -6,6 +6,28 @@ import 'package:travibe/features/profilesetup/widgets/setup_skip_button.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/widgets/catalog_status_view.dart';
 
+/// Card artwork per `/reference/travel-styles` slug, in Figma order. Styles
+/// the server adds later show [Step3TravelStyle.defaultArtworkKey]'s icon.
+const travelStyleArtwork = {
+  'solo_traveler': 'assets/images/profile/avatar1.png',
+  'group_traveler': 'assets/images/profile/avatar2.png',
+  'couple_escapes': 'assets/images/profile/avatar3.png',
+  'family_traveler': 'assets/images/profile/avatar5.png',
+  'backpacker': 'assets/images/profile/avatar6.png',
+  'adventure_seeker': 'assets/images/profile/avatar7.png',
+  'leisure_traveler': 'assets/images/profile/avatar8.png',
+  'digital_nomad': 'assets/images/profile/avatar4.png',
+};
+
+/// Styles with artwork first (Figma order), then the rest in catalog order.
+List<ReferenceItem> orderTravelStyles(List<ReferenceItem> items) {
+  const order = travelStyleArtwork;
+  final known = [
+    for (final slug in order.keys) ...items.where((item) => item.slug == slug),
+  ];
+  return [...known, ...items.where((item) => !order.containsKey(item.slug))];
+}
+
 class Step3TravelStyle extends StatefulWidget {
   final List<String> selectedTravelStyles;
   final ValueChanged<List<String>> onTravelStylesChanged;
@@ -33,23 +55,15 @@ class Step3TravelStyle extends StatefulWidget {
     required this.onRetry,
   });
 
+  /// Key of the generic artwork shown for slugs without an image.
+  static const defaultArtworkKey = ValueKey('travel-style-default-artwork');
+
   @override
   State<Step3TravelStyle> createState() => _Step3TravelStyleState();
 }
 
 class _Step3TravelStyleState extends State<Step3TravelStyle> {
-  static const int _maxSelection = 3;
-
-  static const _options = [
-    {'label': 'Solo Traveler', 'image': 'assets/images/profile/avatar1.png'},
-    {'label': 'Group Traveler', 'image': 'assets/images/profile/avatar2.png'},
-    {'label': 'Couple Escapes', 'image': 'assets/images/profile/avatar3.png'},
-    {'label': 'Family Traveler', 'image': 'assets/images/profile/avatar5.png'},
-    {'label': 'Backpacker', 'image': 'assets/images/profile/avatar6.png'},
-    {'label': 'Adventure Seeker', 'image': 'assets/images/profile/avatar7.png'},
-    {'label': 'Leisure Traveler', 'image': 'assets/images/profile/avatar8.png'},
-    {'label': 'Digital Nomad', 'image': 'assets/images/profile/avatar4.png'},
-  ];
+  static final int _maxSelection = ReferenceKind.travelStyles.limit;
 
   void _toggle(String label) {
     if (widget.isSubmitting) return;
@@ -72,6 +86,7 @@ class _Step3TravelStyleState extends State<Step3TravelStyle> {
 
   @override
   Widget build(BuildContext context) {
+    final styles = orderTravelStyles(widget.catalog.items);
     return Column(
       children: [
         Expanded(
@@ -124,24 +139,16 @@ class _Step3TravelStyleState extends State<Step3TravelStyle> {
                           childAspectRatio: 0.95,
                         ),
                     delegate: SliverChildBuilderDelegate((context, index) {
-                      final option = _options[index];
-                      final item = referenceForName(
-                        widget.catalog.items,
-                        option['label']!,
-                      );
-                      final isSelected =
-                          item != null &&
-                          widget.selectedTravelStyles.contains(item.slug);
+                      final item = styles[index];
                       return _styleCard(
-                        item?.label(
-                              Localizations.localeOf(context).languageCode,
-                            ) ??
-                            option['label']!,
-                        option['image']!,
-                        isSelected,
-                        item?.slug,
+                        item.label(
+                          Localizations.localeOf(context).languageCode,
+                        ),
+                        travelStyleArtwork[item.slug],
+                        widget.selectedTravelStyles.contains(item.slug),
+                        item.slug,
                       );
-                    }, childCount: _options.length),
+                    }, childCount: styles.length),
                   ),
                 ),
               const SliverToBoxAdapter(child: SizedBox(height: 16)),
@@ -173,43 +180,53 @@ class _Step3TravelStyleState extends State<Step3TravelStyle> {
     );
   }
 
-  Widget _styleCard(String label, String image, bool isSelected, String? slug) {
+  Widget _styleCard(String label, String? image, bool isSelected, String slug) {
     return GestureDetector(
-      onTap: slug == null || widget.isSubmitting ? null : () => _toggle(slug),
-      child: Opacity(
-        opacity: slug == null ? 0.5 : 1,
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFF141414),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isSelected ? DarkColors.primaryColor : Colors.transparent,
-              width: 2,
+      key: ValueKey('setup-travel-style-$slug'),
+      onTap: widget.isSubmitting ? null : () => _toggle(slug),
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF141414),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? DarkColors.primaryColor : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            Expanded(
+              child: image == null
+                  ? const Center(
+                      key: Step3TravelStyle.defaultArtworkKey,
+                      child: Icon(
+                        Icons.luggage_rounded,
+                        color: DarkColors.greyColor,
+                        size: 56,
+                      ),
+                    )
+                  : Image.asset(
+                      image,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                    ),
             ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              Expanded(
-                child: Image.asset(
-                  image,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

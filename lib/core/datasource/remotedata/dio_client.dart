@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:travibe/core/constants/api_constants.dart';
 import 'buddies_diagnostics.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 
 class DioClient {
   final Dio _dio = Dio(
     BaseOptions(
-      baseUrl:
-          'https://travibeapp.com/api/v1/', // Replace with your API base URL
+      baseUrl: kApiBaseUrl,
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
