@@ -12,6 +12,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:travibe/core/links/link_opener.dart';
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/notifications/push_notification_service.dart';
 import 'package:travibe/core/notifications/push_notifications_host.dart';
@@ -43,8 +46,12 @@ class SettingsScreen extends StatefulWidget {
     this.authRepo,
     this.push,
     this.legalPagesRepo,
+    this.linkOpener = const LinkOpener(),
   });
   final CurrentUserCubit? currentUser;
+
+  /// Opens the mail app for Contact Us; tests pass a fake.
+  final LinkOpener linkOpener;
 
   /// Terms/Privacy content source; defaults to [LegalPagesRepo.shared].
   final LegalPagesRepo? legalPagesRepo;
@@ -229,34 +236,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SizedBox(height: AppSizes.h24),
                 _sectionTitle('App Preferences'),
                 _card([
-                  _settingsTile(
-                    icon: _svgIcon('global.svg'),
-                    title: 'Language',
-                    detail: state.saving == 'locale'
-                        ? 'Saving…'
-                        : profile?.locale == null
-                        ? null
-                        : effectiveAppLanguage(profile!.locale) == 'ar'
-                        ? 'العربية'
-                        : 'English',
-                    onTap: !ready || _saving
-                        ? null
-                        : () async {
-                            final session =
-                                PreferencesManager().sessionRevision;
-                            final result = await LanguageBottomSheet.show(
-                              context,
-                              profile!.locale!,
-                            );
-                            if (mounted &&
-                                result != null &&
-                                session ==
-                                    PreferencesManager().sessionRevision) {
-                              _user.update(SettingsUpdate({'locale': result}));
-                            }
-                          },
-                  ),
-                  _divider(),
+                  // Hidden while Arabic is off; the sheet and code stay.
+                  if (kArabicEnabled) ...[
+                    _settingsTile(
+                      icon: _svgIcon('global.svg'),
+                      title: 'Language',
+                      detail: state.saving == 'locale'
+                          ? 'Saving…'
+                          : profile?.locale == null
+                          ? null
+                          : effectiveAppLanguage(profile!.locale) == 'ar'
+                          ? 'العربية'
+                          : 'English',
+                      onTap: !ready || _saving
+                          ? null
+                          : () async {
+                              final session =
+                                  PreferencesManager().sessionRevision;
+                              final result = await LanguageBottomSheet.show(
+                                context,
+                                profile!.locale!,
+                              );
+                              if (mounted &&
+                                  result != null &&
+                                  session ==
+                                      PreferencesManager().sessionRevision) {
+                                _user.update(
+                                  SettingsUpdate({'locale': result}),
+                                );
+                              }
+                            },
+                    ),
+                    _divider(),
+                  ],
                   _storyStyleTile(),
                   if (kShowCurrencySetting) ...[
                     _divider(),
@@ -362,6 +374,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       );
                     },
                   ),
+                  _divider(),
+                  _contactUsTile(),
                 ]),
                 SizedBox(height: AppSizes.h24),
                 _card([
@@ -561,6 +575,76 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  static const supportEmail = 'support@travibeapp.com';
+
+  /// Tap copies the address; the trailing button opens the mail app.
+  Widget _contactUsTile() => InkWell(
+    key: const ValueKey('settings-contact-us'),
+    onTap: _copySupportEmail,
+    child: Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: AppSizes.pw16,
+        end: AppSizes.w4,
+        top: AppSizes.ph4,
+        bottom: AppSizes.ph4,
+      ),
+      child: Row(
+        children: [
+          _svgIcon('sms.svg'),
+          SizedBox(width: AppSizes.w14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Contact Us',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: AppSizes.sp16,
+                  ),
+                ),
+                Text(
+                  supportEmail,
+                  style: TextStyle(color: _iconGrey, fontSize: AppSizes.sp14),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: const ValueKey('settings-contact-us-mail'),
+            tooltip: 'Open in Mail',
+            onPressed: _mailSupport,
+            icon: Icon(
+              Icons.open_in_new_rounded,
+              color: Colors.white38,
+              size: AppSizes.w20,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Future<void> _copySupportEmail() async {
+    final toast = TravibeToast.of(context);
+    await Clipboard.setData(const ClipboardData(text: supportEmail));
+    toast.present(const TravibeToastData.success('Copied'));
+  }
+
+  Future<void> _mailSupport() async {
+    final toast = TravibeToast.of(context);
+    final opened = await widget.linkOpener.openExternal(
+      Uri(scheme: 'mailto', path: supportEmail),
+    );
+    if (opened) return;
+    await Clipboard.setData(const ClipboardData(text: supportEmail));
+    toast.present(
+      const TravibeToastData.info(
+        "Couldn't open a mail app. The address is copied.",
       ),
     );
   }

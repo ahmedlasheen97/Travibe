@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
+import 'package:travibe/features/comments/data/comments_repo.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
+import 'package:travibe/features/stories/data/stories_repo.dart';
 import 'package:travibe/features/home/data/report_reason.dart';
 
 class _ReportApi extends ApiService {
@@ -110,6 +112,30 @@ void main() {
     expect(
       isAlreadyReported(ApiError(message: 'already', statusCode: 500)),
       isFalse,
+    );
+  });
+
+  test('comment and story reports send their own type', () async {
+    final api = _ReportApi();
+    await CommentsRepo(apiService: api).report(5, ReportReason.harassment);
+    await StoriesRepo(
+      apiService: api,
+    ).report(9, ReportReason.somethingElse, description: ' fake ');
+    expect(api.calls.map((c) => c.$1), ['reports', 'reports']);
+    expect(api.calls[0].$2, {
+      'type': 'comment',
+      'id': 5,
+      'reason': 'harassment',
+    });
+    expect(api.calls[1].$2, {
+      'type': 'story',
+      'id': 9,
+      'reason': 'something_else',
+      'description': 'fake',
+    });
+    expect(
+      () => CommentsRepo(apiService: api).report(0, ReportReason.harassment),
+      throwsArgumentError,
     );
   });
 }

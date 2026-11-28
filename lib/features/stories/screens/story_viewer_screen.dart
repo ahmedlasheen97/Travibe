@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:travibe/features/stories/widgets/story_reply_composer.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
 import 'package:travibe/features/stories/widgets/story_other_options_sheet.dart';
+import 'package:travibe/features/home/widgets/report_content_flow.dart';
 import 'package:travibe/features/stories/cubit/story_likes_cubit.dart';
 import 'package:travibe/features/stories/widgets/story_like_button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -399,6 +400,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
         !_closing &&
         _viewer.state.request == request &&
         _viewer.state.detail?.id == detail.id;
+    var report = false;
     try {
       await showOptionsSheet<void>(
         context,
@@ -407,8 +409,21 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
           name: detail.user.name,
           blocks: widget.blocks,
           canAct: current,
+          onReport: () => report = true,
         ),
       );
+      // Stays paused while the reason sheet is open.
+      if (report && current() && mounted) {
+        await reportContentFlow(
+          context,
+          noun: 'story',
+          send: (submission) => _repo.report(
+            detail.id,
+            submission.reason,
+            description: submission.description,
+          ),
+        );
+      }
     } finally {
       _otherSheetOpen = false;
       _viewer.pause(false, reason: 'other-sheet');

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/comments/data/comment_model.dart';
 import 'package:travibe/features/comments/data/comments_repo.dart';
+import 'package:travibe/features/home/data/report_reason.dart';
 
 Map<String, dynamic> commentJson(
   int id, {
@@ -110,6 +111,19 @@ class MemoryCommentsRepo extends CommentsRepo {
           .toList(),
       pagination: fixtureMeta(current: page, last: last),
     );
+  }
+
+  final List<(int, ReportReason, String?)> reports = [];
+  ApiError? reportError;
+
+  @override
+  Future<void> report(
+    int id,
+    ReportReason reason, {
+    String? description,
+  }) async {
+    reports.add((id, reason, description));
+    if (reportError != null) throw reportError!;
   }
 
   Future<void> _write(String name) async {

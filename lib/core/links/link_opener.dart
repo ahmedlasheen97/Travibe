@@ -13,4 +13,14 @@ class LinkOpener {
       return false;
     }
   }
+
+  /// Hands [uri] to another app (e.g. `mailto:` → the mail app). False when
+  /// nothing could open it.
+  Future<bool> openExternal(Uri uri) async {
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
+    }
+  }
 }

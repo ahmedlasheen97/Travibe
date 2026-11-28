@@ -89,8 +89,8 @@ class _TermsAndPrivacyCheckboxState extends State<TermsAndPrivacyCheckbox> {
           height: kMinInteractiveDimension,
           child: Semantics(
             label: ar
-                ? 'أوافق على شروط الخدمة وسياسة الخصوصية'
-                : 'I agree to the Terms of Service and Privacy Policy',
+                ? 'عمري 13 عامًا أو أكثر وأوافق على شروط الخدمة وسياسة الخصوصية'
+                : "I'm 13 or older and agree to the Terms of Service and Privacy Policy",
             child: Checkbox(
               value: isChecked,
               onChanged: (value) {
@@ -125,7 +125,11 @@ class _TermsAndPrivacyCheckboxState extends State<TermsAndPrivacyCheckbox> {
               key: const ValueKey('signup-legal-sentence'),
               TextSpan(
                 children: [
-                  TextSpan(text: ar ? 'أوافق على ' : 'I agree to the '),
+                  TextSpan(
+                    text: ar
+                        ? 'عمري 13 عامًا أو أكثر وأوافق على '
+                        : "I'm 13 or older and agree to the ",
+                  ),
                   TextSpan(
                     text: ar ? 'شروط الخدمة' : 'Terms of Service',
                     semanticsIdentifier: 'signup-terms-link',

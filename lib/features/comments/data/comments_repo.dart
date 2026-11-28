@@ -2,6 +2,7 @@ import 'package:travibe/core/models/cursor_pagination.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/features/comments/data/comment_model.dart';
+import 'package:travibe/features/home/data/report_reason.dart';
 
 class CommentsRepo {
   CommentsRepo({ApiService? apiService}) : _api = apiService ?? ApiService();
@@ -74,6 +75,19 @@ class CommentsRepo {
     if (response is! Map || response['message'] is! String) {
       throw ApiError(message: 'Invalid comment deletion response');
     }
+  }
+
+  /// `POST /reports` with `type: comment`. A duplicate pending report is a
+  /// 422 (see [isAlreadyReported]).
+  Future<void> report(int id, ReportReason reason, {String? description}) {
+    if (id < 1) throw ArgumentError.value(id, 'id');
+    return submitReport(
+      _api,
+      type: 'comment',
+      id: id,
+      reason: reason,
+      description: description,
+    );
   }
 
   Future<CommentModel> restore(int postId, int id) async => _comment(

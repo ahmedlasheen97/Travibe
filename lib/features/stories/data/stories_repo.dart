@@ -2,7 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
+import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/core/datasource/remotedata/dio_client.dart';
+import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/features/stories/data/story_audience.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 
@@ -85,10 +87,30 @@ class StoryReplyError extends ApiError {
 }
 
 class StoriesRepo {
-  StoriesRepo({DioClient? client}) : _dio = (client ?? DioClient()).dio {
+  /// [apiService] sends `POST /reports`; defaults to one over [client].
+  StoriesRepo({DioClient? client, ApiService? apiService})
+    : this._(client ?? DioClient(), apiService);
+  StoriesRepo._(DioClient client, ApiService? apiService)
+    : _dio = client.dio,
+      _api = apiService ?? ApiService(client: client) {
     _dio.options.connectTimeout ??= const Duration(seconds: 15);
   }
   final Dio _dio;
+  final ApiService _api;
+
+  /// `POST /reports` with `type: story`. A duplicate pending report is a 422
+  /// (see [isAlreadyReported]).
+  Future<void> report(int id, ReportReason reason, {String? description}) {
+    if (id < 1) throw ArgumentError.value(id, 'id');
+    return submitReport(
+      _api,
+      type: 'story',
+      id: id,
+      reason: reason,
+      description: description,
+    );
+  }
+
   final _pendingViews = <(int, int), Future<void>>{};
 
   Future<StoriesPage> getStories({int page = 1}) async {

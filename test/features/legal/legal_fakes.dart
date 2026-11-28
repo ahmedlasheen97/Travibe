@@ -63,4 +63,12 @@ class FakeLinkOpener extends LinkOpener {
     opened.add(uri);
     return succeeds;
   }
+
+  final external = <Uri>[];
+
+  @override
+  Future<bool> openExternal(Uri uri) async {
+    external.add(uri);
+    return succeeds;
+  }
 }

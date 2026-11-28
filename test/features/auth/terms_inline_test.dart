@@ -81,73 +81,71 @@ void main() {
   for (final width in [320.0, 375.0, 393.0, 430.0]) {
     for (final language in ['en', 'ar']) {
       for (final scale in [1.0, 2.0]) {
-        testWidgets(
-          'inline agreement wraps naturally $width $language ${scale}x',
-          (tester) async {
-            await show(tester, width: width, language: language, scale: scale);
-            final paragraphFinder = find.descendant(
-              of: getSentence(),
-              matching: find.byType(RichText),
-            );
-            final paragraph = tester.renderObject<RenderParagraph>(
-              paragraphFinder,
-            );
-            final widget = rich(tester);
-            final painter = TextPainter(
-              text: paragraph.text,
-              textAlign: widget.textAlign,
-              textDirection: language == 'ar'
-                  ? TextDirection.rtl
-                  : TextDirection.ltr,
-              textScaler: TextScaler.linear(scale),
-            )..layout(maxWidth: paragraph.size.width);
-            addTearDown(painter.dispose);
-            final metrics = painter.computeLineMetrics();
-            expect(paragraph.size.height, closeTo(painter.height, .1));
+        testWidgets('inline agreement wraps naturally $width $language ${scale}x', (
+          tester,
+        ) async {
+          await show(tester, width: width, language: language, scale: scale);
+          final paragraphFinder = find.descendant(
+            of: getSentence(),
+            matching: find.byType(RichText),
+          );
+          final paragraph = tester.renderObject<RenderParagraph>(
+            paragraphFinder,
+          );
+          final widget = rich(tester);
+          final painter = TextPainter(
+            text: paragraph.text,
+            textAlign: widget.textAlign,
+            textDirection: language == 'ar'
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+            textScaler: TextScaler.linear(scale),
+          )..layout(maxWidth: paragraph.size.width);
+          addTearDown(painter.dispose);
+          final metrics = painter.computeLineMetrics();
+          expect(paragraph.size.height, closeTo(painter.height, .1));
+          expect(
+            (paragraph.text as TextSpan).children!.whereType<WidgetSpan>(),
+            isEmpty,
+          );
+          expect(
+            find.descendant(
+              of: find.byType(TermsAndPrivacyCheckbox),
+              matching: find.byType(Wrap),
+            ),
+            findsNothing,
+          );
+          expect(find.byType(TextButton), findsNothing);
+          expect(links(tester), hasLength(2));
+          expect(
+            links(
+              tester,
+            ).every((s) => s.style!.color == DarkColors.primaryColor),
+            true,
+          );
+          expect(
+            paragraph.text.toPlainText(),
+            language == 'ar'
+                ? 'عمري 13 عامًا أو أكثر وأوافق على شروط الخدمة وسياسة الخصوصية'
+                : "I'm 13 or older and agree to the Terms of Service and Privacy Policy",
+          );
+          expect((paragraph.text as TextSpan).style!.height, 1.4);
+          if (scale == 2) expect(metrics.length, greaterThan(1));
+          for (var i = 1; i < metrics.length; i++) {
             expect(
-              (paragraph.text as TextSpan).children!.whereType<WidgetSpan>(),
-              isEmpty,
+              metrics[i].baseline - metrics[i - 1].baseline,
+              closeTo(metrics[i].height, 1),
             );
-            expect(
-              find.descendant(
-                of: find.byType(TermsAndPrivacyCheckbox),
-                matching: find.byType(Wrap),
-              ),
-              findsNothing,
-            );
-            expect(find.byType(TextButton), findsNothing);
-            expect(links(tester), hasLength(2));
-            expect(
-              links(
-                tester,
-              ).every((s) => s.style!.color == DarkColors.primaryColor),
-              true,
-            );
-            expect(
-              paragraph.text.toPlainText(),
-              language == 'ar'
-                  ? 'أوافق على شروط الخدمة وسياسة الخصوصية'
-                  : 'I agree to the Terms of Service and Privacy Policy',
-            );
-            expect((paragraph.text as TextSpan).style!.height, 1.4);
-            if (scale == 2) expect(metrics.length, greaterThan(1));
-            for (var i = 1; i < metrics.length; i++) {
-              expect(
-                metrics[i].baseline - metrics[i - 1].baseline,
-                closeTo(metrics[i].height, 1),
-              );
-            }
-            final firstLineCenter =
-                tester.getTopLeft(paragraphFinder).dy +
-                metrics.first.height / 2;
-            expect(
-              firstLineCenter,
-              closeTo(tester.getCenter(find.byType(Checkbox)).dy, 1),
-            );
-            expect(tester.takeException(), isNull);
-            await tester.pumpWidget(const SizedBox());
-          },
-        );
+          }
+          final firstLineCenter =
+              tester.getTopLeft(paragraphFinder).dy + metrics.first.height / 2;
+          expect(
+            firstLineCenter,
+            closeTo(tester.getCenter(find.byType(Checkbox)).dy, 1),
+          );
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox());
+        });
       }
     }
   }

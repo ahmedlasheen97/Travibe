@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,18 @@ class OwnerRepo extends StoriesRepo {
   Future<StoriesPage> Function(int)? groupsHandler;
   final replies = <(int, String)>[];
   Future<void> Function(int, String)? replyHandler;
+  final reports = <(int, ReportReason, String?)>[];
+  Future<void> Function(int)? reportHandler;
+  @override
+  Future<void> report(
+    int id,
+    ReportReason reason, {
+    String? description,
+  }) async {
+    reports.add((id, reason, description));
+    await reportHandler?.call(id);
+  }
+
   @override
   Future<void> reply(int id, String text) async {
     replies.add((id, text));

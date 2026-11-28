@@ -107,6 +107,7 @@ void main() {
     await tester.ensureVisible(find.byType(Checkbox));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox));
+    await tester.pump();
     await tester.ensureVisible(find.byType(CustomButton));
     await tester.tap(find.byType(CustomButton));
     await tester.pumpAndSettle();
@@ -205,6 +206,9 @@ void main() {
     await tester.enterText(input('Email'), 'valid@example.invalid');
     await tester.enterText(input('Password'), 'short');
     await tester.enterText(input('Confirm Password'), 'mismatch');
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
     await tester.ensureVisible(find.byType(CustomButton));
     await tester.tap(find.byType(CustomButton));
     await tester.pumpAndSettle();
