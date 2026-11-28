@@ -10,6 +10,7 @@ import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/block/data/block_repo.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
+import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
 import 'package:travibe/features/stories/screens/story_viewer_screen.dart';
 import 'package:travibe/features/stories/widgets/story_reply_composer.dart';
@@ -283,7 +284,7 @@ void main() {
     },
   );
   testWidgets(
-    'options pause and outside dismissal resumes; Report is disabled and never blocks',
+    'options pause and outside dismissal resumes; Report is enabled',
     (tester) async {
       final repo = StoryBlocks();
       final follow = FollowCubit();
@@ -301,9 +302,9 @@ void main() {
       }
       expect(find.byIcon(Icons.flag_outlined), findsNothing);
       expect(find.byIcon(Icons.person_off_outlined), findsNothing);
-      expect(report.enabled, false);
-      expect(report.onTap, isNull);
-      expect(find.text('Reporting is not available yet.'), findsOneWidget);
+      expect(report.enabled, true);
+      expect(report.onTap, isNotNull);
+      expect(find.text('Reporting is not available yet.'), findsNothing);
       final paused = progress(tester);
       await tester.pump(const Duration(seconds: 7));
       expect(progress(tester), paused);
@@ -319,6 +320,52 @@ void main() {
       await follow.close();
     },
   );
+
+  testWidgets('Report sends type story with the shared reason sheet, stays '
+      'paused meanwhile and thanks', (tester) async {
+    final stories = OwnerRepo();
+    final gate = Completer<void>();
+    stories.reportHandler = (_) => gate.future;
+    await open(tester, repo: stories);
+    await options(tester);
+    await tester.tap(find.byKey(const ValueKey('story-report')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('story-block-user')), findsNothing);
+    expect(find.text('Why are you reporting this?'), findsOneWidget);
+    final paused = progress(tester);
+    await tester.tap(find.text('Inappropriate content'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit Report'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 7));
+    expect(progress(tester), paused);
+    expect(stories.reports, [(1, ReportReason.inappropriateContent, null)]);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text("Thanks, we'll review this story"), findsOneWidget);
+    expect(find.byType(StoryViewerScreen), findsOneWidget);
+  });
+
+  testWidgets('an already-pending story report says so', (tester) async {
+    final stories = OwnerRepo()
+      ..reportHandler = (_) async => throw ApiError(
+        message: 'You have already reported this content.',
+        statusCode: 422,
+      );
+    await open(tester, repo: stories);
+    await options(tester);
+    await tester.tap(find.byKey(const ValueKey('story-report')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Spam or scam'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit Report'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text("You've already reported this story. We're reviewing it."),
+      findsOneWidget,
+    );
+  });
+
   for (final fail in [false, true]) {
     testWidgets(
       'existing BlockCubit confirmation ${fail ? 'failure retains story' : 'success removes blocked stories'}',

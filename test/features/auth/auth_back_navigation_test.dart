@@ -146,6 +146,7 @@ void main() {
     await tester.ensureVisible(find.byType(Checkbox));
     if (tester.widget<Checkbox>(find.byType(Checkbox)).value != true) {
       await tester.tap(find.byType(Checkbox));
+      await tester.pump();
     }
     await tester.ensureVisible(find.byType(CustomButton));
     await tester.tap(find.byType(CustomButton));

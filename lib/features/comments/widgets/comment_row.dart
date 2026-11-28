@@ -66,6 +66,7 @@ class CommentRow extends StatelessWidget {
     required this.expanded,
     this.onLike,
     this.likePending = false,
+    this.onReport,
   });
   final CommentModel comment;
   final bool busy;
@@ -76,6 +77,9 @@ class CommentRow extends StatelessWidget {
   final VoidCallback onToggleReplies;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+
+  /// Report, shown in the options menu; null for your own comments.
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +194,9 @@ class CommentRow extends StatelessWidget {
                 ),
               ),
             ),
-            if (comment.permissions.canEdit || comment.permissions.canDelete)
+            if (comment.permissions.canEdit ||
+                comment.permissions.canDelete ||
+                onReport != null)
               SizedBox(
                 height: 32,
                 child: PopupMenuButton<String>(
@@ -202,8 +208,11 @@ class CommentRow extends StatelessWidget {
                     size: 20,
                   ),
                   enabled: !busy,
-                  onSelected: (action) =>
-                      action == 'edit' ? onEdit() : onDelete(),
+                  onSelected: (action) => switch (action) {
+                    'edit' => onEdit(),
+                    'report' => onReport?.call(),
+                    _ => onDelete(),
+                  },
                   itemBuilder: (_) => [
                     if (comment.permissions.canEdit)
                       const PopupMenuItem(value: 'edit', child: Text('Edit')),
@@ -211,6 +220,11 @@ class CommentRow extends StatelessWidget {
                       const PopupMenuItem(
                         value: 'delete',
                         child: Text('Delete'),
+                      ),
+                    if (onReport != null)
+                      const PopupMenuItem(
+                        value: 'report',
+                        child: Text('Report'),
                       ),
                   ],
                 ),

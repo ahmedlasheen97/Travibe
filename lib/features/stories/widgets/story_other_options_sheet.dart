@@ -12,10 +12,14 @@ class StoryOtherOptionsSheet extends StatelessWidget {
     required this.name,
     this.blocks,
     required this.canAct,
+    this.onReport,
   });
   final String userId, name;
   final BlockCubit? blocks;
   final bool Function() canAct;
+
+  /// Report: the sheet closes, then the viewer runs the report flow.
+  final VoidCallback? onReport;
   @override
   Widget build(BuildContext context) {
     Widget content(BlockState? state, BuildContext actionContext) => SafeArea(
@@ -28,7 +32,14 @@ class StoryOtherOptionsSheet extends StatelessWidget {
           const SizedBox(height: 16),
           ListTile(
             key: const ValueKey('story-report'),
-            enabled: false,
+            enabled: onReport != null,
+            onTap: onReport == null
+                ? null
+                : () {
+                    if (!canAct()) return;
+                    Navigator.pop(actionContext);
+                    onReport!();
+                  },
             leading: SvgPicture.asset(
               'assets/images/interactions/flag.svg',
               width: 24,
@@ -39,13 +50,6 @@ class StoryOtherOptionsSheet extends StatelessWidget {
               'Report',
               style: TextStyle(
                 color: Colors.white,
-                fontFamily: 'Plus Jakarta Sans',
-              ),
-            ),
-            subtitle: const Text(
-              'Reporting is not available yet.',
-              style: TextStyle(
-                color: Colors.white54,
                 fontFamily: 'Plus Jakarta Sans',
               ),
             ),

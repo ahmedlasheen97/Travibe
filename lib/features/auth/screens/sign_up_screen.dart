@@ -65,15 +65,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
     if (_formKey.currentState!.validate()) {
-      if (!_agreedToTerms) {
-        TravibeToast.show(
-          context,
-          const TravibeToastData.error(
-            'Please accept the Terms & Privacy Policy',
-          ),
-        );
-        return;
-      }
+      // The button is disabled until consent; guard against stale taps.
+      if (!_agreedToTerms) return;
 
       String email = emailController.text.trim();
       String password = passwordController.text.trim();
@@ -290,7 +283,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
               SizedBox(height: AppSizes.authActionGap),
               CustomButton(
                 title: 'Sign Up',
-                onPressed: _registering || _emailDialogOpen ? null : _register,
+                // Disabled until the age and Terms box is checked.
+                onPressed: !_agreedToTerms || _registering || _emailDialogOpen
+                    ? null
+                    : _register,
               ),
               if (kEnableSocialAuthentication) ...[
                 SizedBox(height: AppSizes.authActionGap),

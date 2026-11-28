@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/comments/data/comment_model.dart';
 import 'package:travibe/features/comments/data/comments_repo.dart';
+import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
 
@@ -350,6 +351,14 @@ class CommentsCubit extends Cubit<CommentsState> {
       changesCount: false,
     );
   }
+
+  /// `POST /reports` for [comment]; errors surface as [ApiError] for the
+  /// report flow's toasts. Comments stay listed after a report.
+  Future<void> report(
+    CommentModel comment,
+    ReportReason reason, {
+    String? description,
+  }) => _repo.report(comment.id, reason, description: description);
 
   Future<CommentMutationResult> delete(CommentModel comment) {
     if (isLikePending(comment.id)) {

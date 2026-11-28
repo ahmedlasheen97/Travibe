@@ -221,6 +221,7 @@ void main() {
     }
     await tester.ensureVisible(find.byType(Checkbox));
     await tester.tap(find.byType(Checkbox));
+    await tester.pump();
     await tester.ensureVisible(find.byType(CustomButton));
     await tester.tap(find.byType(CustomButton));
     await tester.pump();
@@ -242,10 +243,11 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Sign Up without consent shows the red toast, not a SnackBar', (
+  testWidgets('Sign Up stays disabled until the age and Terms box is checked', (
     tester,
   ) async {
-    final api = google.FakeApi();
+    final api = google.FakeApi()
+      ..handler = () async => google.authJson(verify: true);
     await show(tester, SignUpScreen(authRepo: AuthRepo(apiService: api)));
     for (final entry in {
       'Email': 'new@example.invalid',
@@ -255,24 +257,22 @@ void main() {
       await tester.ensureVisible(glass.input(entry.key));
       await tester.enterText(glass.input(entry.key), entry.value);
     }
+    CustomButton button() => tester.widget(find.byType(CustomButton));
+    expect(button().onPressed, isNull);
     await tester.ensureVisible(find.byType(CustomButton));
     await tester.tap(find.byType(CustomButton));
-    await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(api.calls, isEmpty);
-    final toast = find.byType(TravibeToastView);
-    expect(toast, findsOneWidget);
-    expect(
-      tester.widget<TravibeToastView>(toast).data.variant,
-      TravibeToastVariant.error,
-    );
-    expect(
-      find.descendant(
-        of: toast,
-        matching: find.text('Please accept the Terms & Privacy Policy'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byType(TravibeToastView), findsNothing);
+
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    expect(button().onPressed, isNotNull);
+    // Unchecking disables it again.
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    expect(button().onPressed, isNull);
     await tester.pumpWidget(const SizedBox());
   });
 

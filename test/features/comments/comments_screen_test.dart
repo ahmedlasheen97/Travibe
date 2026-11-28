@@ -8,6 +8,7 @@ import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/features/comments/widgets/comment_row.dart';
 import 'package:travibe/features/comments/cubit/comments_cubit.dart';
 import 'package:travibe/features/comments/screens/comments_screen.dart';
+import 'package:travibe/features/home/data/report_reason.dart';
 import 'fixtures.dart';
 
 void main() {
@@ -27,7 +28,8 @@ void main() {
           theme: darkTheme,
           home: BlocProvider.value(
             value: cubit,
-            child: CommentsScreen(commentsDisabled: disabled),
+            // CommentsScreen.open hosts the sheet in its own Scaffold.
+            child: Scaffold(body: CommentsScreen(commentsDisabled: disabled)),
           ),
         ),
       ),
@@ -280,6 +282,71 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No comments yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('Report', () {
+    Future<void> openMenu(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Comment options'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('own comments have no Report', (tester) async {
+      repo.items[1] = comment(1);
+      await show(tester);
+      await openMenu(tester);
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Report'), findsNothing);
+    });
+
+    testWidgets('others\' comments offer Report beside Delete for the post '
+        'owner', (tester) async {
+      repo.items[1] = comment(1, canEdit: false);
+      await show(tester);
+      await openMenu(tester);
+      expect(find.text('Delete'), findsOneWidget);
+      expect(find.text('Report'), findsOneWidget);
+    });
+
+    testWidgets('reports with the shared reason sheet and thanks', (
+      tester,
+    ) async {
+      repo.items[1] = comment(1, canEdit: false, canDelete: false);
+      await show(tester);
+      await openMenu(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      expect(find.text('Why are you reporting this?'), findsOneWidget);
+      await tester.tap(find.text('Harassment'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Submit Report'));
+      await tester.pumpAndSettle();
+      expect(repo.reports, [(1, ReportReason.harassment, null)]);
+      expect(find.text("Thanks, we'll review this comment"), findsOneWidget);
+      // Reporting keeps the comment listed and writes nothing else.
+      expect(find.text('Hello'), findsOneWidget);
+      expect(repo.writes, isEmpty);
+    });
+
+    testWidgets('an already-pending report says so', (tester) async {
+      repo
+        ..items[1] = comment(1, canEdit: false, canDelete: false)
+        ..reportError = ApiError(
+          message: 'You have already reported this content.',
+          statusCode: 422,
+        );
+      await show(tester);
+      await openMenu(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spam or scam'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Submit Report'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text("You've already reported this comment. We're reviewing it."),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('delete and restore remain available inside the sheet', (

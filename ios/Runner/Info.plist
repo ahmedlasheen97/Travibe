@@ -25,6 +25,9 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- Only standard HTTPS/TLS is used (exempt from export documentation). -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
@@ -32,17 +35,8 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Travibe accesses your photos so you can choose pictures and videos for your posts, stories, profile picture and chat messages.</string>
 
-	<!-- Google Sign-In URL Scheme -->
 	<key>CFBundleURLTypes</key>
 	<array>
-		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>com.googleusercontent.apps.260901900671-fg8qsqc60vaesd1p6m62pm0jemmddfih</string>
-			</array>
-		</dict>
 		<!-- Shared links: travibe://posts/{id}, travibe://users/{id} (handled by app_links). -->
 		<dict>
 			<key>CFBundleTypeRole</key>
@@ -89,15 +83,11 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
+	<!-- Push notifications delivered while the app is in the background. -->
+	<key>UIBackgroundModes</key>
 	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
+		<string>remote-notification</string>
 	</array>
 <key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Travibe saves photos and videos you choose from conversations to your photo library.</string>

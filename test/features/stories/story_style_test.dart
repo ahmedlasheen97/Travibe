@@ -289,11 +289,12 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(ChoiceChip), findsNothing);
-      // Sits in App Preferences right after Language.
+      // Sits in App Preferences (Language is hidden while Arabic is off).
       expect(
         tester.getTopLeft(row).dy,
-        greaterThan(tester.getTopLeft(find.text('Language')).dy),
+        greaterThan(tester.getTopLeft(find.text('App Preferences')).dy),
       );
+      expect(find.text('Language'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 

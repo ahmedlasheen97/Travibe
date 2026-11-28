@@ -15,6 +15,8 @@ import 'package:travibe/features/comments/cubit/comments_cubit.dart';
 import 'package:travibe/features/comments/data/comment_model.dart';
 import 'package:travibe/features/comments/data/comments_repo.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
+import 'package:travibe/core/utils/viewer_identity.dart';
+import 'package:travibe/features/home/widgets/report_content_flow.dart';
 
 class CommentsScreen extends StatelessWidget {
   const CommentsScreen({
@@ -71,10 +73,18 @@ class CommentsScreen extends StatelessWidget {
                     614,
                     math.max(0, constraints.maxHeight - keyboard),
                   ),
-                  child: CommentsScreen(
-                    parentId: parentId,
-                    commentsDisabled: commentsDisabled,
-                    highlightCommentId: highlightCommentId,
+                  // Own messenger so toasts (e.g. Report) show above the
+                  // sheet instead of on the page beneath its barrier.
+                  child: ScaffoldMessenger(
+                    child: Scaffold(
+                      backgroundColor: Colors.transparent,
+                      resizeToAvoidBottomInset: false,
+                      body: CommentsScreen(
+                        parentId: parentId,
+                        commentsDisabled: commentsDisabled,
+                        highlightCommentId: highlightCommentId,
+                      ),
+                    ),
                   ),
                 ),
               );
@@ -807,6 +817,27 @@ class _CommentsViewState extends State<_CommentsView> {
     onToggleReplies: () => _expand(comment),
     onEdit: () => _edit(comment),
     onDelete: () => _delete(comment),
+    onReport: _canReport(comment) ? () => _report(comment) : null,
+  );
+
+  /// Others' comments only. Without a known viewer id, `can_edit` (author
+  /// only) stands in for ownership.
+  bool _canReport(CommentModel comment) {
+    if (comment.deletedAt != null) return false;
+    final author = normalizeUserId(comment.user?.id);
+    if (author == null) return false;
+    final viewer = viewerUserId(context);
+    return viewer != null ? author != viewer : !comment.permissions.canEdit;
+  }
+
+  Future<void> _report(CommentModel comment) => reportContentFlow(
+    context,
+    noun: 'comment',
+    send: (submission) => context.read<CommentsCubit>().report(
+      comment,
+      submission.reason,
+      description: submission.description,
+    ),
   );
 
   Widget _replies(int parentId, CommentsState state, int depth) {
