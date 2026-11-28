@@ -145,18 +145,23 @@ class ApiService {
   /// Password must be a query parameter for this contract. Deliberately bypass
   /// request observers and shared raw error mapping: neither receives this URL,
   /// password, request options, raw response errors or transport exceptions.
-  Future<void> deleteAccount(String password) async {
+  /// The optional [reason] (at most 24 characters) is sent only when not blank.
+  Future<void> deleteAccount(String password, {String? reason}) async {
     if (password.isEmpty) {
       throw AccountDeletionFailure(
         message: 'Enter your current password.',
         statusCode: 422,
       );
     }
+    final trimmedReason = reason?.trim() ?? '';
     RequestOptions? request;
     try {
       final response = await _dioClient.dio.delete<dynamic>(
         'account',
-        queryParameters: {'password': password},
+        queryParameters: {
+          'password': password,
+          if (trimmedReason.isNotEmpty) 'reason': trimmedReason,
+        },
         options: Options(
           followRedirects: false,
           extra: {

@@ -69,10 +69,12 @@ class MockAccountRepo extends AccountRepo {
   AccountDeletionFailure? failure;
   Completer<void>? pending;
   String? lastPassword;
+  String? lastReason;
   @override
-  Future<void> delete(String password) async {
+  Future<void> delete(String password, {String? reason}) async {
     calls++;
     lastPassword = password;
+    lastReason = reason;
     if (pending != null) await pending!.future;
     if (failure != null) throw failure!;
   }
@@ -188,6 +190,31 @@ void main() {
       expect(transport.adapter.calls, 1);
     },
   );
+
+  test('a non-blank reason is trimmed and sent as the reason query', () async {
+    final transport = AccountHarness();
+    transport.adapter.handler = (options) async {
+      expect(options.queryParameters.keys, ['password', 'reason']);
+      expect(options.queryParameters['reason'], 'Too many notifications');
+      expect(options.data, isNull);
+      return accountResponse(200);
+    };
+    await transport.repo.delete(
+      'test-only-password',
+      reason: '  Too many notifications ',
+    );
+    expect(transport.adapter.calls, 1);
+  });
+
+  test('a blank reason is not sent', () async {
+    final transport = AccountHarness();
+    transport.adapter.handler = (options) async {
+      expect(options.queryParameters.keys, ['password']);
+      return accountResponse(200);
+    };
+    await transport.repo.delete('test-only-password', reason: '   ');
+    expect(transport.adapter.calls, 1);
+  });
 
   test('password is required before any request', () async {
     final transport = AccountHarness();
@@ -470,22 +497,52 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets(
-    'the reason field is hidden and nothing but the password is sent',
-    (tester) async {
-      final repo = MockAccountRepo()..pending = Completer<void>();
-      await showDelete(tester, repo);
-      expect(kShowDeleteAccountReason, isFalse);
-      expect(find.byKey(const ValueKey('delete-account-reason')), findsNothing);
-      expect(find.text('Why you want to delete this account?'), findsNothing);
-      await confirmDelete(tester);
-      expect(repo.calls, 1);
-      expect(repo.lastPassword, 'test-only-password');
-      repo.pending!.complete();
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('the optional Problem field is sent as the reason', (
+    tester,
+  ) async {
+    final repo = MockAccountRepo()..pending = Completer<void>();
+    await showDelete(tester, repo);
+    expect(kShowDeleteAccountReason, isTrue);
+    final reason = find.byKey(const ValueKey('delete-account-reason'));
+    expect(reason, findsOneWidget);
+    await tester.enterText(reason, 'Not traveling anymore');
+    await tester.pump();
+    await confirmDelete(tester);
+    expect(repo.calls, 1);
+    expect(repo.lastPassword, 'test-only-password');
+    expect(repo.lastReason, 'Not traveling anymore');
+    repo.pending!.complete();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the Problem field is optional', (tester) async {
+    final repo = MockAccountRepo()..pending = Completer<void>();
+    await showDelete(tester, repo);
+    await confirmDelete(tester);
+    expect(repo.calls, 1);
+    expect(repo.lastReason, '');
+    repo.pending!.complete();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a typed reason alone asks before discarding', (tester) async {
+    final repo = MockAccountRepo();
+    await showDelete(tester, repo);
+    await tester.enterText(
+      find.byKey(const ValueKey('delete-account-reason')),
+      'typed',
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard Changes?'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, 0);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets(
     'confirmed success removes authenticated routes and navigates to Login without Back',
