@@ -12,7 +12,6 @@ import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -604,6 +603,29 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Help & Legal lists Report a Problem, Terms, Privacy only', (
+    tester,
+  ) async {
+    final user = settingsCubit(SettingsApi());
+    addTearDown(user.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: darkTheme,
+        home: SettingsScreen(currentUser: user),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Privacy Policy'), 160);
+    await tester.pumpAndSettle();
+    final rows = ['Report a Problem', 'Terms of Service', 'Privacy Policy'];
+    final tops = [for (final r in rows) tester.getTopLeft(find.text(r)).dy];
+    expect(tops[0], lessThan(tops[1]));
+    expect(tops[1], lessThan(tops[2]));
+    expect(find.text('Contact Us'), findsNothing);
+    expect(find.text('support@travibeapp.com'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('Help & Legal: Report a Problem row opens the report screen', (
     tester,
   ) async {
@@ -915,100 +937,6 @@ void main() {
       );
       await tester.pumpWidget(const SizedBox());
     }, skip: kArabicEnabled);
-
-    group('Contact Us', () {
-      late List<String> clipboard;
-      Future<FakeLinkOpener> show(
-        WidgetTester tester, {
-        bool opens = true,
-      }) async {
-        clipboard = [];
-        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          (call) async {
-            if (call.method == 'Clipboard.setData') {
-              clipboard.add((call.arguments as Map)['text'] as String);
-            }
-            return null;
-          },
-        );
-        addTearDown(
-          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-            SystemChannels.platform,
-            null,
-          ),
-        );
-        final api = SettingsApi();
-        final user = settingsCubit(api);
-        addTearDown(user.close);
-        final opener = FakeLinkOpener(succeeds: opens);
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: darkTheme,
-            home: SettingsScreen(currentUser: user, linkOpener: opener),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
-          find.byKey(const ValueKey('settings-contact-us')),
-          160,
-        );
-        await tester.pumpAndSettle();
-        return opener;
-      }
-
-      testWidgets('sits under Help & Legal and shows the support address', (
-        tester,
-      ) async {
-        await show(tester);
-        expect(find.text('Contact Us'), findsOneWidget);
-        expect(find.text('support@travibeapp.com'), findsOneWidget);
-        expect(
-          tester.getTopLeft(find.text('Contact Us')).dy,
-          greaterThan(tester.getTopLeft(find.text('Privacy Policy')).dy),
-        );
-        await tester.pumpWidget(const SizedBox());
-      });
-
-      testWidgets('tap copies the address with a Copied toast', (tester) async {
-        final opener = await show(tester);
-        await tester.tap(find.text('Contact Us'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(clipboard, ['support@travibeapp.com']);
-        expect(find.text('Copied'), findsOneWidget);
-        expect(opener.external, isEmpty);
-        await tester.pumpWidget(const SizedBox());
-      });
-
-      testWidgets('mail button opens mailto: in the mail app', (tester) async {
-        final opener = await show(tester);
-        await tester.tap(
-          find.byKey(const ValueKey('settings-contact-us-mail')),
-        );
-        await tester.pump();
-        expect(opener.external, [Uri.parse('mailto:support@travibeapp.com')]);
-        expect(clipboard, isEmpty);
-        await tester.pumpWidget(const SizedBox());
-      });
-
-      testWidgets('no mail app: copies the address and says so', (
-        tester,
-      ) async {
-        await show(tester, opens: false);
-        await tester.tap(
-          find.byKey(const ValueKey('settings-contact-us-mail')),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(clipboard, ['support@travibeapp.com']);
-        expect(
-          find.text("Couldn't open a mail app. The address is copied."),
-          findsOneWidget,
-        );
-        await tester.pumpWidget(const SizedBox());
-      });
-    });
 
     testWidgets('Settings back button is 44x44', (tester) async {
       final api = SettingsApi();
