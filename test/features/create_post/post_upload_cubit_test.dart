@@ -127,6 +127,37 @@ void main() {
     },
   );
 
+  test('a 422 on media_ids fails with the photo limit message', () async {
+    repo.error = ApiError(
+      message: 'The media ids field must not have more than 10 items.',
+      statusCode: 422,
+      fieldErrors: {
+        'media_ids': ['The media ids field must not have more than 10 items.'],
+      },
+    );
+    cubit.enqueue(CreatePostRequest(content: 'x', images: [postImage('a')]));
+    await settle();
+    final failed = cubit.state as PostUploadFailed;
+    expect(failed.overImageLimit, isTrue);
+    expect(failed.message, 'You can add up to 10 photos');
+    expect(CreatePostRequest.maxImages, 10);
+  });
+
+  test('a 422 on another field is not treated as the photo limit', () async {
+    repo.error = ApiError(
+      message: 'The content is too long.',
+      statusCode: 422,
+      fieldErrors: {
+        'content': ['The content is too long.'],
+      },
+    );
+    cubit.enqueue(CreatePostRequest(content: 'x'));
+    await settle();
+    final failed = cubit.state as PostUploadFailed;
+    expect(failed.overImageLimit, isFalse);
+    expect(failed.message, 'The content is too long.');
+  });
+
   test('discard drops the failed draft and continues the queue', () async {
     repo.error = ApiError(message: 'Nope');
     cubit.enqueue(const CreatePostRequest(content: 'first'));

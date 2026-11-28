@@ -24,8 +24,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   late final _cubit = AccountDeletionCubit(repo: widget.repo);
   bool _showingConfirmation = false;
 
-  /// `DELETE /account` takes an optional `reason` query (max 24 characters).
-  static const maxReason = 24;
+  /// `POST /account/delete` takes an optional `reason` (max 500 characters).
+  static const maxReason = 500;
 
   @override
   void initState() {
@@ -61,7 +61,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         confirmed: true,
         reason: kShowDeleteAccountReason ? _reason.text : null,
       );
-      // Only the in-flight transport holds the required query value.
+      // Only the in-flight request body holds the password.
       _password.clear();
       await request;
     } finally {

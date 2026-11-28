@@ -523,13 +523,13 @@ class _RootState extends State<Root> {
             leading: AppActivityIndicator(radius: 10),
           ),
         );
-      case PostUploadFailed():
+      case PostUploadFailed(:final overImageLimit, :final message):
         _toasts.setSticky(
           _uploadToast,
           TravibeToastData.error(
-            'Couldn’t publish your post',
-            actionLabel: 'Retry',
-            onAction: _postUploads.retry,
+            overImageLimit ? message : 'Couldn’t publish your post',
+            actionLabel: overImageLimit ? null : 'Retry',
+            onAction: overImageLimit ? null : _postUploads.retry,
             onClose: () async {
               if (await showDiscardPostDialog(this.context)) {
                 _postUploads.discard();

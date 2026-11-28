@@ -527,20 +527,20 @@ void main() {
       final repo = deletion.MockAccountRepo();
       await show(tester, child: DeleteAccountScreen(repo: repo));
       expect(find.text('Current password *'), findsOneWidget);
-      // Optional "Problem" field, capped at the API's 24-character limit.
+      // Optional "Problem" field, capped at the API's 500-character limit.
       expect(kShowDeleteAccountReason, isTrue);
       expect(find.text('Problem'), findsOneWidget);
       expect(find.text('Problem *'), findsNothing);
       expect(find.text('Why you want to delete this account?'), findsOneWidget);
-      expect(find.text('0/24'), findsOneWidget);
+      expect(find.text('0/500'), findsOneWidget);
       final reason = find.byKey(const ValueKey('delete-account-reason'));
       final reasonField = tester.widget<TextField>(reason);
-      expect(reasonField.maxLength, 24);
+      expect(reasonField.maxLength, 500);
       expect(reasonField.maxLines, greaterThan(1));
-      await tester.enterText(reason, 'x' * 30);
+      await tester.enterText(reason, 'x' * 520);
       await tester.pump();
-      expect(reasonField.controller!.text.length, 24);
-      expect(find.text('24/24'), findsOneWidget);
+      expect(reasonField.controller!.text.length, 500);
+      expect(find.text('500/500'), findsOneWidget);
       final password = find.descendant(
         of: find.byKey(const ValueKey('delete-account-password')),
         matching: find.byType(EditableText),
