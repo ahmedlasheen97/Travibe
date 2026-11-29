@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/features/auth/screens/login_screen.dart';
 import 'package:travibe/features/auth/screens/sign_up_screen.dart';
@@ -118,14 +119,14 @@ void main() {
               final size = big ? 32 : 20;
               expect(style.fontSize, inInclusiveRange(size * .9, size * 1.1));
               expect(text.textAlign, big ? TextAlign.start : TextAlign.center);
-              // Same horizontal inset as Login/Sign Up (adaptiveWidth(8));
+              // Same horizontal inset as Login/Sign Up (formSidePadding, 20);
               // centered headings span the body, so both edges are inset.
               final scrollLeft = tester.getTopLeft(scroll).dx;
               final scrollRight = tester.getTopRight(scroll).dx;
               final inset = language == 'ar'
                   ? scrollRight - tester.getTopRight(heading).dx
                   : tester.getTopLeft(heading).dx - scrollLeft;
-              expect(inset, inInclusiveRange(8 * .85 - .01, 8 * 1.15 + .01));
+              expect(inset, closeTo(AppSizes.formSidePadding, .01));
               if (!big) {
                 expect(
                   tester.getCenter(heading).dx,

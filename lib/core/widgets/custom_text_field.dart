@@ -128,6 +128,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
   bool get _obscured =>
       widget.passwordVisibilityToggle ? !_visible : widget.obscureText;
 
+  /// Single-line fields get the Figma [AppSizes.fieldHeight] box.
+  bool get _singleLine => _obscured || widget.maxLines <= 1;
+
   void _toggle() {
     final selection = widget.controller?.selection;
     setState(() => _visible = !_visible);
@@ -190,6 +193,10 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final singleLine = _singleLine;
+    // Single-line: no vertical padding around the icon, so the box height
+    // comes from [AppSizes.fieldHeight] rather than icon + 2 × padding.
+    final iconVertical = singleLine ? 0.0 : AppSizes.fieldPadding;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -242,9 +249,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
             // and don't let the default 48px width stretch smaller icons.
             prefixIconConstraints: widget.prefixIcon == null
                 ? null
-                : const BoxConstraints(
+                : BoxConstraints(
                     minWidth: 0,
-                    minHeight: kMinInteractiveDimension,
+                    // Single-line: the box sets the height and the icon sits
+                    // centered at its own size.
+                    minHeight: singleLine ? 0 : kMinInteractiveDimension,
                   ),
             prefixIcon: widget.prefixIcon == null && !widget.reservePrefixSpace
                 ? null
@@ -253,13 +262,13 @@ class _CustomTextFieldState extends State<CustomTextField> {
                         ? const EdgeInsets.all(AppSizes.fieldPadding)
                         : EdgeInsetsDirectional.fromSTEB(
                             AppSizes.fieldPadding,
-                            AppSizes.fieldPadding,
+                            iconVertical,
                             (AppSizes.fieldIconGap -
                                     (Theme.of(context).useMaterial3
                                         ? AppSizes.fieldM3PrefixInset
                                         : 0))
                                 .clamp(0, double.infinity),
-                            AppSizes.fieldPadding,
+                            iconVertical,
                           ),
                     child: widget.prefixIcon,
                   ),
@@ -271,7 +280,17 @@ class _CustomTextFieldState extends State<CustomTextField> {
             filled: true,
             fillColor: const Color(0xFF171717),
 
-            contentPadding: const EdgeInsets.all(AppSizes.fieldPadding),
+            // Min height only: larger text scales still grow, never clip.
+            // Error and counter text sit below this box.
+            constraints: singleLine
+                ? BoxConstraints(minHeight: AppSizes.fieldHeight)
+                : null,
+            contentPadding: singleLine
+                ? const EdgeInsets.symmetric(
+                    horizontal: AppSizes.fieldPadding,
+                    vertical: AppSizes.fieldSingleLineVerticalPadding,
+                  )
+                : const EdgeInsets.all(AppSizes.fieldPadding),
           ),
         ),
       ],

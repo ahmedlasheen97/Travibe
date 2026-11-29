@@ -18,6 +18,7 @@ import 'package:travibe/features/profile/screens/report_problem_screen.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 
 import '../../helpers/fake_network_images.dart' show transparentPng;
+import '../../helpers/form_field_geometry.dart';
 
 class _Picker extends PostImagePicker {
   final limits = <int>[];
@@ -338,4 +339,13 @@ void main() {
       expect(api.posts.last.$2, {'description': 'No device, no media'});
     },
   );
+
+  testWidgets('fields are full width inside 20 padding on 375/390/430', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    await show(tester, _Support(), _Picker());
+    await expectFormFieldGeometryOnPhones(tester);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

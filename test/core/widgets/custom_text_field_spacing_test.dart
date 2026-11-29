@@ -123,16 +123,20 @@ void main() {
             expect(gap, closeTo(8, .01));
             expect(icon.size, Size.square(iconSize));
             final fields = find.byType(TextField);
+            // Figma single-line box: 48, not icon + 2 × 16 padding.
             expect(
               tester.getSize(fields.first).height,
-              tester.getSize(fields.last).height,
+              closeTo(AppSizes.fieldHeight, .01),
             );
             final fresh = tester.widget<TextField>(fields.first);
             final old = tester.widget<TextField>(fields.last);
             expect(fresh.style, old.style);
             expect(
               fresh.decoration!.contentPadding,
-              old.decoration!.contentPadding,
+              const EdgeInsets.symmetric(
+                horizontal: AppSizes.fieldPadding,
+                vertical: AppSizes.fieldSingleLineVerticalPadding,
+              ),
             );
             expect(fresh.decoration!.fillColor, old.decoration!.fillColor);
             expect(
@@ -168,14 +172,14 @@ void main() {
     }
   }
   for (final direction in TextDirection.values) {
-    testWidgets('no-prefix field keeps its existing geometry $direction', (
+    testWidgets('no-prefix field keeps its text inset at 48 tall $direction', (
       tester,
     ) async {
       await show(tester, direction, 24, prefix: false);
       final fields = find.byType(TextField);
       expect(
         tester.getSize(fields.first).height,
-        tester.getSize(fields.last).height,
+        closeTo(AppSizes.fieldHeight, .01),
       );
       final newOffset =
           tester.getRect(find.text('New hint')).left -
@@ -228,7 +232,7 @@ void main() {
               : input.right - hint.right,
           closeTo(20, .01),
         );
-        expect(input.height, tester.getSize(fields.last).height);
+        expect(input.height, closeTo(AppSizes.fieldHeight, .01));
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       },

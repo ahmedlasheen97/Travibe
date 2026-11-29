@@ -16,6 +16,7 @@ import 'package:travibe/features/profile/screens/email_address_screen.dart';
 import 'package:travibe/features/profile/screens/settings_screen.dart';
 
 import 'fixtures.dart' as fx;
+import '../../helpers/form_field_geometry.dart';
 import 'settings_privacy_test.dart' show settingsUser;
 
 /// The OTP pin cursor blinks forever, so pumpAndSettle never settles there.
@@ -372,5 +373,14 @@ void main() {
     await tester.tap(row);
     await _settle(tester);
     expect(find.byType(EmailAddressScreen), findsOneWidget);
+  });
+
+  testWidgets('fields are full width inside 20 padding on 375/390/430', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    await show(tester);
+    await expectFormFieldGeometryOnPhones(tester);
+    await tester.pumpWidget(const SizedBox());
   });
 }
