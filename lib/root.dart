@@ -2,7 +2,7 @@ import 'package:travibe/core/network/reconnect_monitor.dart';
 import 'package:travibe/features/buddies/cubit/buddies_filters_cubit.dart';
 import 'package:travibe/features/stories/cubit/story_likes_cubit.dart';
 import 'package:travibe/features/stories/cubit/stories_cubit.dart';
-import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/upload_progress_ring.dart';
 import 'package:travibe/features/chats/widgets/chat_reverb_host.dart';
 import 'package:travibe/features/chats/data/chat_reverb_service.dart';
 import 'package:travibe/features/chats/cubit/chat_unread_cubit.dart';
@@ -515,12 +515,16 @@ class _RootState extends State<Root> {
 
   void _onPostUpload(BuildContext context, PostUploadState state) {
     switch (state) {
-      case PostUploading():
+      case PostUploading(:final progress):
+        // Same ring as Story and profile-picture uploads.
         _toasts.setSticky(
           _uploadToast,
-          const TravibeToastData.info(
+          TravibeToastData.info(
             'Uploading your post',
-            leading: AppActivityIndicator(radius: 10),
+            leading: UploadProgressRing(
+              progress: progress,
+              ringKey: const ValueKey('post-upload-progress'),
+            ),
           ),
         );
       case PostUploadFailed(:final overImageLimit, :final message):

@@ -136,7 +136,7 @@ void main() {
         await settle(tester);
         await reach?.call(tester);
         expect(tester.takeException(), isNull);
-        // Fields fill the width inside the 20 side padding, 48 tall.
+        // Fields fill the width inside the 16 side padding, 48 tall.
         if (find.byType(CustomTextField).evaluate().isNotEmpty) {
           expectFormFieldGeometry(tester, size);
         }

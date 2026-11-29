@@ -35,9 +35,9 @@ class AppSizes {
   /// Single-line text inset; small enough that 1× text fits [fieldHeight].
   static const double fieldSingleLineVerticalPadding = 12;
 
-  /// Side padding of every form screen, so fields are 350 wide on the 390
+  /// Side padding of every form screen, so fields are 358 wide on the 390
   /// Figma frame and fill the width on other phones.
-  static double get formSidePadding => adaptiveWidth(20);
+  static double get formSidePadding => adaptiveWidth(16);
   static const double fieldPadding = 16;
   static const double fieldLabelGap = 8;
   static const double fieldIconSize = 24;
