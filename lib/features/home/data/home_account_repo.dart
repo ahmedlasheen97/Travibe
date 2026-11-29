@@ -49,8 +49,19 @@ class HomeAccount {
 class HomeAccountRepo {
   HomeAccountRepo({ApiService? apiService}) : _api = apiService ?? ApiService();
   final ApiService _api;
-  Future<HomeAccount> getAccount() async {
-    final account = HomeAccount.fromJson(await _api.get('user'));
+
+  /// How long a `user` response (e.g. the startup check's) is reused by a
+  /// non-forced load instead of fetching it again.
+  static const recentFor = Duration(seconds: 15);
+
+  /// [allowRecent] reuses a `user` response fetched in the last [recentFor];
+  /// forced reloads (pull-to-refresh, follow changes) always fetch.
+  Future<HomeAccount> getAccount({bool allowRecent = false}) async {
+    final account = HomeAccount.fromJson(
+      allowRecent
+          ? await _api.getRecent('user', maxAge: recentFor)
+          : await _api.get('user'),
+    );
     if (account.followingCount != null) return account;
 
     // Only need pagination metadata, not the full list of followed profiles.

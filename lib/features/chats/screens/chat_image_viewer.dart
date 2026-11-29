@@ -9,6 +9,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/swipe_down_dismiss.dart';
 import '../data/chat_image_saver.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 class ChatImageViewer extends StatefulWidget {
   const ChatImageViewer({
@@ -208,8 +209,8 @@ class _ChatImageViewerState extends State<ChatImageViewer> {
                           minScale: .5,
                           maxScale: 5,
                           child: Center(
-                            child: Image.network(
-                              item.mediaUrl!.toString(),
+                            child: Image(
+                              image: appNetworkImage(item.mediaUrl!.toString()),
                               fit: BoxFit.contain,
                               loadingBuilder: (_, child, progress) =>
                                   progress == null
@@ -283,10 +284,12 @@ class _ChatImageViewerState extends State<ChatImageViewer> {
                                   color: Colors.white,
                                 ),
                               )
-                            : Image.network(
-                                (_media[index].thumbnailUrl ??
-                                        _media[index].mediaUrl!)
-                                    .toString(),
+                            : Image(
+                                image: appNetworkImage(
+                                  (_media[index].thumbnailUrl ??
+                                          _media[index].mediaUrl!)
+                                      .toString(),
+                                ),
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, _, _) => const Icon(
                                   Icons.image_not_supported_outlined,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/features/buddies/data/buddies_landing_data.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 class BuddiesTravelerCard extends StatelessWidget {
   const BuddiesTravelerCard({super.key, required this.traveler, this.onTap});
@@ -40,8 +41,8 @@ class BuddiesTravelerCard extends StatelessWidget {
                   child: SizedBox(
                     height: 134,
                     child: traveler.photoUrl != null
-                        ? Image.network(
-                            traveler.photoUrl!,
+                        ? Image(
+                            image: appNetworkImage(traveler.photoUrl!),
                             fit: BoxFit.cover,
                             errorBuilder: (_, _, _) => fallback,
                             loadingBuilder: (_, child, progress) =>

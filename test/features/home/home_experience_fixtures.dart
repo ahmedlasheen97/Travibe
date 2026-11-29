@@ -15,7 +15,7 @@ class AccountRepo extends HomeAccountRepo {
   ApiError? error;
   Completer<HomeAccount>? gate;
   @override
-  Future<HomeAccount> getAccount() async {
+  Future<HomeAccount> getAccount({bool allowRecent = false}) async {
     calls++;
     if (gate != null) return gate!.future;
     if (error != null) throw error!;

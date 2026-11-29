@@ -23,7 +23,10 @@ class PostsCubit extends Cubit<PostsState> {
     this.saves,
     this.userId,
     this.activity,
+    this.cacheFirstPage = false,
+    DateTime Function()? clock,
   }) : _postsRepo = postsRepo ?? PostsRepo(),
+       _clock = clock ?? DateTime.now,
        _likes = likes ?? LikesCubit(),
        _ownsLikes = likes == null,
        super(PostsInitial()) {
@@ -46,6 +49,7 @@ class PostsCubit extends Cubit<PostsState> {
         _commentsDisabled.clear();
         _deletedPosts.clear();
         _commentRevision = 0;
+        _loadedAt = null;
         emit(PostsInitial());
         if (userId == null && saves!.authenticated) unawaited(loadPosts());
       } else {
@@ -68,6 +72,7 @@ class PostsCubit extends Cubit<PostsState> {
     _commentsDisabled.clear();
     _deletedPosts.clear();
     _commentRevision = 0;
+    _loadedAt = null;
     emit(PostsInitial());
   }
 
@@ -202,6 +207,16 @@ class PostsCubit extends Cubit<PostsState> {
   int _dataRevision = 0;
   bool _isFetchingMore = false;
   Future<void>? _firstPageRequest;
+
+  /// Home feeds open on the locally cached first page, then refresh.
+  final bool cacheFirstPage;
+
+  /// A cached page this young is shown without a network request.
+  static const cacheFreshFor = Duration(seconds: 30);
+  final DateTime Function() _clock;
+
+  /// When the shown first page was fetched (from the network or the cache).
+  DateTime? _loadedAt;
 
   final Set<String> _hiddenPostIds = {};
   final Map<String, int> _postOrder = {};
@@ -399,18 +414,74 @@ class PostsCubit extends Cubit<PostsState> {
   /// Lets social mutations wait out an older first-page request before refresh.
   Future<void> get pendingLoad => _firstPageRequest ?? Future.value();
 
-  Future<void> loadPosts() {
+  /// First load; a Home feed may answer from its cached first page.
+  Future<void> loadPosts() => _first(allowCache: true);
+
+  /// A refresh supersedes in-flight pagination; repeated refreshes are coalesced.
+  /// It always reaches the network.
+  Future<void> refresh() => _first(allowCache: false);
+
+  /// Refreshes only when the shown page is older than [maxAge] (tab return,
+  /// app resume); loads when nothing is shown yet.
+  Future<void> refreshIfStale(Duration maxAge) {
     if (isClosed) return Future.value();
     if (_firstPageRequest != null) return _firstPageRequest!;
-    final request = _loadFirstPage();
+    if (state is PostsInitial) return loadPosts();
+    final loadedAt = _loadedAt;
+    if (state is PostsLoaded &&
+        loadedAt != null &&
+        _clock().difference(loadedAt) < maxAge) {
+      return Future.value();
+    }
+    return refresh();
+  }
+
+  Future<void> _first({required bool allowCache}) {
+    if (isClosed) return Future.value();
+    if (_firstPageRequest != null) return _firstPageRequest!;
+    final request = _loadFirstPage(allowCache: allowCache);
     _firstPageRequest = request;
     return request.whenComplete(() {
       if (identical(_firstPageRequest, request)) _firstPageRequest = null;
     });
   }
 
-  /// A refresh supersedes in-flight pagination; repeated refreshes are coalesced.
-  Future<void> refresh() => loadPosts();
+  /// Shows the cached first page, if any; true when it is fresh enough that
+  /// no network request is needed.
+  bool _showCachedPage() {
+    final cached = _postsRepo.cachedFirstPage(feed);
+    final pagination = cached?.page.pagination;
+    if (cached == null || pagination == null) return false;
+    final age = _clock().difference(cached.savedAt);
+    final fresh = !age.isNegative && age < cacheFreshFor;
+    final posts = cached.page.posts;
+    _cursor.accept(pagination);
+    _dataRevision++;
+    activity?.accept(
+      posts,
+      requestRevision: activity!.revision,
+      requestSession: activity!.state.session,
+    );
+    _acceptCommentCounts(posts, activity?.revision ?? _commentRevision);
+    _acceptLikes(posts, _likes.revision);
+    saves?.accept(
+      posts,
+      requestRevision: saves!.revision,
+      requestSession: saves!.session,
+    );
+    _postOrder.clear();
+    emit(
+      PostsLoaded(
+        posts: _visiblePosts(
+          {for (final post in posts) post.id: post}.values.toList(),
+        ),
+        hasMore: _cursor.hasMore,
+        isRefreshing: !fresh,
+      ),
+    );
+    if (fresh) _loadedAt = cached.savedAt;
+    return fresh;
+  }
 
   /// Revalidate after creation, even if an older load began before publication.
   Future<void> refreshAfterPublication() async {
@@ -419,9 +490,16 @@ class PostsCubit extends Cubit<PostsState> {
     if (!isClosed) await refresh();
   }
 
-  Future<void> _loadFirstPage() async {
+  Future<void> _loadFirstPage({bool allowCache = false}) async {
     final generation = ++_generation;
     _isFetchingMore = false;
+    if (allowCache &&
+        cacheFirstPage &&
+        userId == null &&
+        state is PostsInitial &&
+        _showCachedPage()) {
+      return;
+    }
     final previous = state;
     if (previous is PostsLoaded) {
       emit(
@@ -461,6 +539,7 @@ class PostsCubit extends Cubit<PostsState> {
         requestSession: saveSession,
       );
       _postOrder.clear();
+      _loadedAt = _clock();
       emit(
         PostsLoaded(
           posts: _visiblePosts(

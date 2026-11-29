@@ -20,7 +20,7 @@ import 'home_experience_fixtures.dart' as home;
 
 class _Account extends HomeAccountRepo {
   @override
-  Future<HomeAccount> getAccount() async =>
+  Future<HomeAccount> getAccount({bool allowRecent = false}) async =>
       const HomeAccount(id: '7', name: 'Viewer', followingCount: 3);
 }
 

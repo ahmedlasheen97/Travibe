@@ -24,12 +24,13 @@ import '../../helpers/fake_network_images.dart';
 
 class _AvatarAccount extends AccountRepo {
   @override
-  Future<HomeAccount> getAccount() async => const HomeAccount(
-    id: '1',
-    name: 'Viewer',
-    avatarUrl: 'https://example.invalid/me.png',
-    followingCount: 0,
-  );
+  Future<HomeAccount> getAccount({bool allowRecent = false}) async =>
+      const HomeAccount(
+        id: '1',
+        name: 'Viewer',
+        avatarUrl: 'https://example.invalid/me.png',
+        followingCount: 0,
+      );
 }
 
 PostModel _postBy(int authorId) => PostModel.fromJson({

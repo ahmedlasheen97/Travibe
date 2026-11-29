@@ -6,6 +6,7 @@ import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import '../data/notification_model.dart';
 import '../data/notification_presentation.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 /// Flat, adaptive inbox row. All content comes from Laravel or a verified
 /// presentation adapter. No API calls or destination guessing in this widget.
@@ -210,8 +211,8 @@ class _Preview extends StatelessWidget {
         ),
         width: story ? 48 : 52,
         height: story ? 72 : 52,
-        child: Image.network(
-          preview.url,
+        child: Image(
+          image: appNetworkImage(preview.url),
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => const SizedBox.shrink(),
         ),

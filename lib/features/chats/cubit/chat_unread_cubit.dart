@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import '../data/chat_repository.dart';
+import 'package:travibe/core/utils/freshness.dart';
 
 class ChatUnreadState {
   const ChatUnreadState({
@@ -41,6 +42,7 @@ class ChatUnreadCubit extends Cubit<ChatUnreadState> {
   bool _foreground = true, _dirty = false;
   int _generation = 0, _revision = 0;
   Future<void>? _pending;
+  final _fresh = Freshness();
 
   /// Per-conversation counts from the last confirmed scan.
   final Map<String, int> _counts = {};
@@ -104,6 +106,7 @@ class ChatUnreadCubit extends Cubit<ChatUnreadState> {
     _revision++;
     _dirty = false;
     _pending = null;
+    _fresh.reset();
     _repository.cancel();
   }
 
@@ -166,6 +169,17 @@ class ChatUnreadCubit extends Cubit<ChatUnreadState> {
     await refresh();
   }
 
+  /// Tab switches: joins an in-flight scan and skips one when the total was
+  /// confirmed less than [maxAge] ago. Realtime events still call [refresh].
+  Future<void> refreshIfStale(Duration maxAge) {
+    if (!_eligible) return Future.value();
+    if (_pending != null) return _pending!;
+    if (_fresh.isFresh(maxAge) && state.confirmed && !state.error) {
+      return Future.value();
+    }
+    return refresh();
+  }
+
   Future<void> refresh() {
     if (!_eligible) return Future.value();
     ++_revision;
@@ -194,6 +208,7 @@ class ChatUnreadCubit extends Cubit<ChatUnreadState> {
       try {
         final unread = await _scan(generation, session);
         if (_current(generation, session) && revision == _revision) {
+          _fresh.mark();
           emit(
             ChatUnreadState(count: unread, confirmed: true, session: session),
           );

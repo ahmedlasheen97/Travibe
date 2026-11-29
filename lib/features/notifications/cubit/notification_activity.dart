@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import '../data/notifications_repo.dart';
+import 'package:travibe/core/utils/freshness.dart';
 
 class NotificationReadEvent {
   const NotificationReadEvent(
@@ -51,6 +52,7 @@ class NotificationActivity extends ChangeNotifier {
   int _generation = 0, _count = 0;
   bool _closed = false, _dirty = false;
   Future<void>? _pending;
+  final _fresh = Freshness();
   final Map<String, Future<bool>> _mutations = {};
   Set<String> _allPendingIds = {};
   final Map<String, int> _reopened = {};
@@ -72,6 +74,7 @@ class NotificationActivity extends ChangeNotifier {
     _revision = _session.sessionRevision;
     ++_generation;
     _pending = null;
+    _fresh.reset();
     _dirty = false;
     _count = 0;
     error = null;
@@ -79,6 +82,15 @@ class NotificationActivity extends ChangeNotifier {
     _allPendingIds = {};
     _reopened.clear();
     _publish();
+  }
+
+  /// Tab switches: joins an in-flight request and skips one when the count
+  /// was confirmed less than [maxAge] ago. Realtime and push hints still
+  /// call [refresh] directly.
+  Future<void> refreshIfStale(Duration maxAge) {
+    if (_pending != null) return _pending!;
+    if (_fresh.isFresh(maxAge) && error == null) return Future.value();
+    return refresh();
   }
 
   Future<void> refresh({bool invalidate = false}) {
@@ -109,6 +121,7 @@ class NotificationActivity extends ChangeNotifier {
         if (_current(revision) && generation == _generation) {
           _count = result.value;
           error = null;
+          _fresh.mark();
           _publish();
         }
       } catch (e) {

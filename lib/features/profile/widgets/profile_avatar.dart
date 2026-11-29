@@ -6,6 +6,7 @@ import 'package:travibe/core/widgets/display_sized_image.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/widgets/story_ring.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 /// The profile picture. Active [stories] draw Home's [StoryRing] (orange
 /// unseen, grey seen) at Home's proportions; [onTap] opens the stories or
@@ -47,7 +48,7 @@ class ProfileAvatar extends StatelessWidget {
       backgroundImage: hasImage
           ? DisplaySizedImage.of(
               context,
-              NetworkImage(url),
+              appNetworkImage(url),
               logicalWidth: diameter,
               logicalHeight: diameter,
             )

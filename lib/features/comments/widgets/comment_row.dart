@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/features/comments/data/comment_model.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 // Explicit styles prevent the app's legacy title decorations from leaking in.
 const commentTextStyle = TextStyle(
@@ -95,8 +96,8 @@ class CommentRow extends StatelessWidget {
               dimension: 32,
               child: avatar == null || avatar.isEmpty
                   ? const _AvatarFallback()
-                  : Image.network(
-                      avatar,
+                  : Image(
+                      image: appNetworkImage(avatar),
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const _AvatarFallback(),
                     ),

@@ -38,6 +38,7 @@ import 'package:travibe/features/profile/screens/interests_screen.dart';
 import 'package:travibe/features/profile/screens/languages_screen.dart';
 import 'package:travibe/features/profile/screens/travel_style_screen.dart';
 import 'package:travibe/features/profile/widgets/discard_changes_dialog_widget.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({
@@ -709,7 +710,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final ImageProvider? image = preview != null
         ? MemoryImage(preview)
         : _initialProfile.avatarUrl?.isNotEmpty == true
-        ? NetworkImage(_initialProfile.avatarUrl!)
+        ? appNetworkImage(_initialProfile.avatarUrl!)
         : null;
     return DashedAvatarPicker(
       image: image,

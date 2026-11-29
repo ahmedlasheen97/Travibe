@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:travibe/core/constants/api_constants.dart';
 import 'buddies_diagnostics.dart';
+import 'request_log.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 
 class DioClient {
@@ -24,6 +25,7 @@ class DioClient {
                 r'^device-tokens(?:/[1-9][0-9]*)?$',
               ).hasMatch(options.path) &&
               options.headers['Authorization'] is String) {
+            RequestLog.apiRequest(options.method, options.path);
             return handler.next(options);
           }
           final expectedSession = options.extra['sessionRevision'];
@@ -41,6 +43,7 @@ class DioClient {
           if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
           }
+          RequestLog.apiRequest(options.method, options.path);
           return handler.next(options);
         },
         onResponse: (response, handler) {

@@ -101,6 +101,11 @@ class PushNotificationsCoordinator {
     if (status == AnimationStatus.dismissed) refreshCount();
   }
 
+  /// Skips the request when the count was confirmed less than [maxAge] ago.
+  void refreshCountIfStale(Duration maxAge) {
+    if (_owner != null) unawaited(notifications.refreshIfStale(maxAge));
+  }
+
   void refreshCount({bool invalidate = false}) {
     if (_owner != null) {
       unawaited(notifications.refresh(invalidate: invalidate));
