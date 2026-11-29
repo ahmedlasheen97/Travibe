@@ -1,0 +1,6 @@
+{
+  // Auto "flutter pub get" from the Dart extension regenerates
+  // ios/Flutter/ephemeral/.../Package.swift at iOS 13.0 in the middle of
+  // `flutter build ios`, racing Xcode package resolution (Firebase needs 15.0).
+  "dart.runPubGetOnPubspecChanges": "never"
+}
