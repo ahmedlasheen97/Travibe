@@ -111,7 +111,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               children: [
                 Expanded(
                   child: ListView(
-                    padding: EdgeInsets.symmetric(horizontal: AppSizes.pw20),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSizes.formSidePadding,
+                    ),
                     children: [
                       SizedBox(height: AppSizes.h8),
                       _buildTopBar(),

@@ -558,7 +558,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   _buildTopBar(),
                   Expanded(
                     child: ListView(
-                      padding: EdgeInsets.symmetric(horizontal: AppSizes.pw20),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSizes.formSidePadding,
+                      ),
                       children: [
                         SizedBox(height: AppSizes.h20),
                         Center(child: _buildAvatar()),

@@ -78,7 +78,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: EdgeInsets.symmetric(horizontal: AppSizes.adaptiveWidth(24)),
+      padding: EdgeInsets.symmetric(horizontal: AppSizes.formSidePadding),
       children: [
         // Room for the taller shared field labels; Next stays above the fold.
         SizedBox(height: AppSizes.h16),

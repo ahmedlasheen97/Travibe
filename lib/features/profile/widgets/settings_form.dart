@@ -81,9 +81,9 @@ class SettingsFormScaffold extends StatelessWidget {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(
-                  AppSizes.pw20,
+                  AppSizes.formSidePadding,
                   AppSizes.adaptiveHeight(24),
-                  AppSizes.pw20,
+                  AppSizes.formSidePadding,
                   AppSizes.adaptiveHeight(24),
                 ),
                 children: children,

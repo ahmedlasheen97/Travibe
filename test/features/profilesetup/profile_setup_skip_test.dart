@@ -13,6 +13,7 @@ import 'package:travibe/features/profilesetup/data/profile_setup_repo.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/screens/profile_setup_screen.dart';
 import 'package:travibe/features/profilesetup/widgets/step2_languages_interests.dart';
+import '../../helpers/form_field_geometry.dart';
 import 'identity_photo_test.dart' show SetupApi, Photos, Upload;
 
 const _ref = ProfileReference(slug: 'x', name: 'X');
@@ -398,5 +399,24 @@ void main() {
     expect(find.byType(ProfileSetupScreen), findsNothing);
     expect(popped, true);
     expect(find.text('Complete Profile'), findsOneWidget);
+  });
+
+  testWidgets('fields are full width inside 20 padding on 375/390/430', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    final cubit = make();
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: darkTheme,
+          home: ProfileSetupScreen(createCubit: (_) => cubit),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectFormFieldGeometryOnPhones(tester);
+    await tester.pumpWidget(const SizedBox());
   });
 }

@@ -16,6 +16,8 @@ import 'package:travibe/features/auth/screens/otp_verification_screen.dart';
 import 'package:travibe/features/auth/screens/sign_up_screen.dart';
 import 'package:travibe/features/auth/widgets/auth_app_bar.dart';
 
+import '../../helpers/form_field_geometry.dart';
+
 const _email = 'traveler@example.invalid';
 
 class _ResetRepo extends AuthRepo {
@@ -134,6 +136,10 @@ void main() {
         await settle(tester);
         await reach?.call(tester);
         expect(tester.takeException(), isNull);
+        // Fields fill the width inside the 20 side padding, 48 tall.
+        if (find.byType(CustomTextField).evaluate().isNotEmpty) {
+          expectFormFieldGeometry(tester, size);
+        }
         expect(
           tester.widget<AuthAppBar>(find.byType(AuthAppBar)).title,
           barTitle,

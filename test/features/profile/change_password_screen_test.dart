@@ -12,6 +12,7 @@ import 'package:travibe/core/widgets/custom_text_field.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/profile/screens/change_password_screen.dart';
+import '../../helpers/form_field_geometry.dart';
 
 class _PasswordApi extends ApiService {
   final patches = <(String, Map<String, dynamic>)>[];
@@ -227,5 +228,14 @@ void main() {
     expect(api.patches, hasLength(1));
     expect(find.byType(ChangePasswordScreen), findsNothing);
     _toasts.dismiss();
+  });
+
+  testWidgets('fields are full width inside 20 padding on 375/390/430', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    await _open(tester, _PasswordApi());
+    await expectFormFieldGeometryOnPhones(tester);
+    await tester.pumpWidget(const SizedBox());
   });
 }

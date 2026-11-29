@@ -20,6 +20,7 @@ import 'package:travibe/features/profile/screens/languages_screen.dart';
 import 'package:travibe/features/profilesetup/data/profile_setup_repo.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'fixtures.dart';
+import '../../helpers/form_field_geometry.dart';
 
 class PatchApi extends ApiService {
   Object? error;
@@ -636,4 +637,14 @@ void main() {
       await tester.runAsync(owner.close);
     },
   );
+
+  testWidgets('fields are full width inside 20 padding on 375/390/430', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    final owner = await showEditor(tester, EditingRepo());
+    addTearDown(owner.close);
+    await expectFormFieldGeometryOnPhones(tester);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

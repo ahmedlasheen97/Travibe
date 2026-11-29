@@ -21,6 +21,7 @@ import 'package:travibe/features/auth/screens/login_screen.dart';
 import 'package:travibe/features/buddies/cubit/buddies_cubit.dart';
 import 'package:travibe/features/buddies/data/buddies_repo.dart';
 import '../buddies/buddies_home_test.dart' as buddies;
+import '../../helpers/form_field_geometry.dart';
 import 'settings_privacy_test.dart' as settings;
 
 class AccountAdapter implements HttpClientAdapter {
@@ -675,4 +676,13 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  testWidgets('fields are full width inside 20 padding on 375/390/430', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    await showDelete(tester, MockAccountRepo());
+    await expectFormFieldGeometryOnPhones(tester);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

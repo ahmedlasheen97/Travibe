@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -25,6 +27,17 @@ class AppSizes {
   // app-wide, so these stay fixed logical sizes rather than adaptive ones.
   // ---------------------------------------------------------------------------
   static const double fieldFont = 16;
+
+  /// Single-line field box height: Figma 48, width-scaled, never below the
+  /// 48 tap-target minimum. Multi-line fields grow past it.
+  static double get fieldHeight => math.max(48, adaptiveWidth(48));
+
+  /// Single-line text inset; small enough that 1× text fits [fieldHeight].
+  static const double fieldSingleLineVerticalPadding = 12;
+
+  /// Side padding of every form screen, so fields are 350 wide on the 390
+  /// Figma frame and fill the width on other phones.
+  static double get formSidePadding => adaptiveWidth(20);
   static const double fieldPadding = 16;
   static const double fieldLabelGap = 8;
   static const double fieldIconSize = 24;
@@ -53,9 +66,9 @@ class AppSizes {
 
   /// Body inset under the [AuthAppBar]; its top is the 24 gap below the bar.
   static EdgeInsets get authPagePadding => EdgeInsets.fromLTRB(
-    adaptiveWidth(8),
+    formSidePadding,
     adaptiveHeight(24),
-    adaptiveWidth(8),
+    formSidePadding,
     adaptiveHeight(8),
   );
 
