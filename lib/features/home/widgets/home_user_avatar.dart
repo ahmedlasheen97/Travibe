@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/widgets/display_sized_image.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 /// Uses the existing people-list fallback, including when a remote image fails.
 class HomeUserAvatar extends StatelessWidget {
@@ -36,7 +37,7 @@ class HomeUserAvatar extends StatelessWidget {
           : Image(
               image: DisplaySizedImage.of(
                 context,
-                NetworkImage(url!),
+                appNetworkImage(url!),
                 logicalWidth: size,
                 logicalHeight: h,
               ),

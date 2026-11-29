@@ -41,19 +41,19 @@ class HomeAccountCubit extends Cubit<HomeAccountState> {
     if (isClosed) return Future.value();
     if (!force && _pending != null) return _pending!;
     final generation = ++_generation;
-    return _pending = _load(generation).whenComplete(() {
+    return _pending = _load(generation, force).whenComplete(() {
       if (_generation == generation) _pending = null;
     });
   }
 
-  Future<void> _load(int generation) async {
+  Future<void> _load(int generation, bool force) async {
     final revision = _cache.sessionRevision;
     // A different account must not keep showing the previous one's name.
     final previous = revision == _revision ? state.account : _cache.read();
     _revision = revision;
     emit(HomeAccountState(account: previous));
     try {
-      final account = await _repo.getAccount();
+      final account = await _repo.getAccount(allowRecent: !force);
       if (!isClosed && _generation == generation) {
         emit(
           HomeAccountState(status: HomeAccountStatus.loaded, account: account),

@@ -77,6 +77,7 @@ class HomeScreen extends StatelessWidget {
     this.publicationSignal,
     this.storyPublicationSignal,
     this.refreshSignal,
+    this.returnSignal,
     this.accountRepo,
     this.storiesRepo,
     this.searchRepo,
@@ -89,6 +90,9 @@ class HomeScreen extends StatelessWidget {
   /// Fires when a background Story upload is published (Root).
   final Listenable? storyPublicationSignal;
   final Listenable? refreshSignal;
+
+  /// Fires when the user switches back to Home from another tab (Root).
+  final Listenable? returnSignal;
   final HomeAccountRepo? accountRepo;
   final StoriesRepo? storiesRepo;
   final SearchRepo? searchRepo;
@@ -103,6 +107,7 @@ class HomeScreen extends StatelessWidget {
       publicationSignal: publicationSignal,
       storyPublicationSignal: storyPublicationSignal,
       refreshSignal: refreshSignal,
+      returnSignal: returnSignal,
       accountRepo: accountRepo,
       storiesRepo: storiesRepo,
       searchRepo: searchRepo,
@@ -117,6 +122,7 @@ class _HomeView extends StatefulWidget {
     this.publicationSignal,
     this.storyPublicationSignal,
     this.refreshSignal,
+    this.returnSignal,
     this.accountRepo,
     this.storiesRepo,
     this.searchRepo,
@@ -129,6 +135,9 @@ class _HomeView extends StatefulWidget {
   /// Fires when a background Story upload is published (Root).
   final Listenable? storyPublicationSignal;
   final Listenable? refreshSignal;
+
+  /// Fires when the user switches back to Home from another tab (Root).
+  final Listenable? returnSignal;
   final HomeAccountRepo? accountRepo;
   final StoriesRepo? storiesRepo;
   final SearchRepo? searchRepo;
@@ -288,6 +297,25 @@ class _HomeViewState extends State<_HomeView> {
     return _refreshFromUser(refreshAncillary: true);
   }
 
+  /// Shown data older than this is refreshed quietly on tab return / resume.
+  static const _feedStaleAfter = Duration(minutes: 2);
+  static const _suggestionsStaleAfter = Duration(minutes: 10);
+
+  /// Tab return / resume: background refresh only for what is out of date,
+  /// so quick tab switches make no requests.
+  void _refreshIfStale() {
+    if (!mounted) return;
+    unawaited(_activeFeed.refreshIfStale(_feedStaleAfter));
+    unawaited(_stories.refreshIfStale(_feedStaleAfter));
+    unawaited(_suggestions.refreshIfStale(_suggestionsStaleAfter));
+  }
+
+  void _onResume() {
+    _retryQuietly();
+    // Home stays mounted behind other tabs; only refresh while it is shown.
+    if (mounted && TickerMode.valuesOf(context).enabled) _refreshIfStale();
+  }
+
   /// Reconnect/probe/resume: retries only the sections that failed.
   void _retryQuietly() {
     if (!mounted || !_homeError) return;
@@ -413,6 +441,7 @@ class _HomeViewState extends State<_HomeView> {
     _feeds = [
       PostsCubit(
         feed: FeedType.explore,
+        cacheFirstPage: true,
         postsRepo: postsRepo,
         likes: _likes,
         saves: _saves,
@@ -420,6 +449,7 @@ class _HomeViewState extends State<_HomeView> {
       ),
       PostsCubit(
         feed: FeedType.following,
+        cacheFirstPage: true,
         postsRepo: postsRepo,
         likes: _likes,
         saves: _saves,
@@ -480,6 +510,7 @@ class _HomeViewState extends State<_HomeView> {
     widget.publicationSignal?.addListener(_onPostPublished);
     widget.storyPublicationSignal?.addListener(_onStoryUploaded);
     widget.refreshSignal?.addListener(_onHomeRetap);
+    widget.returnSignal?.addListener(_refreshIfStale);
     _toasts = TravibeToastScope.maybeOf(context);
     _reconnect = widget.reconnectMonitor ?? ReconnectMonitor();
     ImageRetrySignal.instance.failedCount.addListener(_syncReconnect);
@@ -491,7 +522,7 @@ class _HomeViewState extends State<_HomeView> {
     ]) {
       _errorSubscriptions.add(source.listen((_) => _syncHomeError()));
     }
-    _lifecycle = AppLifecycleListener(onResume: _retryQuietly);
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncHomeError());
     _activeFeed.loadPosts();
     _scrollController.addListener(_onScroll);
@@ -538,6 +569,10 @@ class _HomeViewState extends State<_HomeView> {
       oldWidget.refreshSignal?.removeListener(_onHomeRetap);
       widget.refreshSignal?.addListener(_onHomeRetap);
     }
+    if (oldWidget.returnSignal != widget.returnSignal) {
+      oldWidget.returnSignal?.removeListener(_refreshIfStale);
+      widget.returnSignal?.addListener(_refreshIfStale);
+    }
     if (oldWidget.storyPublicationSignal != widget.storyPublicationSignal) {
       oldWidget.storyPublicationSignal?.removeListener(_onStoryUploaded);
       widget.storyPublicationSignal?.addListener(_onStoryUploaded);
@@ -572,6 +607,7 @@ class _HomeViewState extends State<_HomeView> {
     widget.publicationSignal?.removeListener(_onPostPublished);
     widget.storyPublicationSignal?.removeListener(_onStoryUploaded);
     widget.refreshSignal?.removeListener(_onHomeRetap);
+    widget.returnSignal?.removeListener(_refreshIfStale);
     _explicitRefreshes.clear();
     _followSubscription?.cancel();
     _blockSubscription?.cancel();

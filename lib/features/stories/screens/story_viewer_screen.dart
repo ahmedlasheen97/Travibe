@@ -30,6 +30,7 @@ import 'package:travibe/features/stories/data/story_audience.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:travibe/features/stories/widgets/story_mention_popover.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 class StoryViewerScreen extends StatefulWidget {
   const StoryViewerScreen({
@@ -437,7 +438,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
       _imageRequest = state.request;
       _image =
           widget.imageProvider?.call(state.detail!.media.url!) ??
-          NetworkImage(state.detail!.media.url!);
+          appNetworkImage(state.detail!.media.url!);
     }
     return _image!;
   }

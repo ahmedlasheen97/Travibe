@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:travibe/core/models/cursor_pagination.dart';
 import 'package:dio/dio.dart';
 import 'package:travibe/features/saved/data/saved_posts_page.dart';
@@ -8,14 +9,20 @@ import 'package:travibe/features/home/data/posts_page_model.dart';
 import 'package:travibe/features/home/data/hidden_post_response.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/report_reason.dart';
+import 'package:travibe/features/home/data/feed_page_cache.dart';
 
 enum FeedType { explore, following }
 
 class PostsRepo {
-  PostsRepo({ApiService? apiService})
-    : _apiService = apiService ?? ApiService();
+  PostsRepo({ApiService? apiService, FeedPageCache? feedCache})
+    : _apiService = apiService ?? ApiService(),
+      _feedCache = feedCache ?? FeedPageCache();
 
   final ApiService _apiService;
+  final FeedPageCache _feedCache;
+
+  /// The last first page of [feed] saved for this session, if any.
+  CachedFeedPage? cachedFirstPage(FeedType feed) => _feedCache.read(feed);
 
   Future<PostsPageModel> getUserPosts({
     required int userId,
@@ -121,6 +128,7 @@ class PostsRepo {
     if (id == null || id < 1) throw ArgumentError.value(postId, 'postId');
     try {
       await _apiService.delete('posts/$id');
+      unawaited(_feedCache.removePost(postId));
     } on ApiError {
       rethrow;
     } on DioException catch (e) {
@@ -186,6 +194,7 @@ class PostsRepo {
         message: 'The server did not confirm the requested hidden state',
       );
     }
+    if (hidden) unawaited(_feedCache.removePost(postId));
     return result;
   }
 
@@ -195,6 +204,7 @@ class PostsRepo {
     int perPage = 15,
   }) async {
     final query = cursorQuery(cursor: cursor, perPage: perPage);
+    final sessionRevision = _feedCache.sessionRevision;
     try {
       final response = await _apiService.get(
         'feed/${feed.name}',
@@ -205,7 +215,13 @@ class PostsRepo {
           response['meta'] is! Map) {
         throw ApiError(message: 'Invalid feed response format');
       }
-      return PostsPageModel.fromCursorJson(response);
+      final page = PostsPageModel.fromCursorJson(response);
+      if (cursor == null) {
+        unawaited(
+          _feedCache.write(feed, response, sessionRevision: sessionRevision),
+        );
+      }
+      return page;
     } on ApiError {
       rethrow;
     } on DioException catch (e) {

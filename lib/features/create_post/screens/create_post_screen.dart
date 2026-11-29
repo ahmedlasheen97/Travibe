@@ -15,6 +15,7 @@ import 'package:travibe/features/create_post/widgets/audience_sheet.dart';
 import 'package:travibe/features/create_post/widgets/create_post_styles.dart';
 import 'package:travibe/features/create_post/widgets/discard_post_dialog.dart';
 import 'package:travibe/features/home/data/post_model.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 /// Composes a post and returns it as a draft; `PostUploadCubit` publishes it
 /// in the background after this screen has closed.
@@ -504,8 +505,8 @@ class _AuthorAvatar extends StatelessWidget {
         dimension: 40,
         child: url == null || url.isEmpty
             ? fallback
-            : Image.network(
-                url,
+            : Image(
+                image: appNetworkImage(url),
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => fallback,
               ),

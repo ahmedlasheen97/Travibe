@@ -6,6 +6,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
+import 'package:travibe/core/utils/freshness.dart';
 
 class StoriesState {
   StoriesState({
@@ -162,7 +163,9 @@ class StoriesCubit extends Cubit<StoriesState> {
   );
   int _generation = 0, _page = 0;
   Future<void>? _first;
+  late final _fresh = Freshness(clock: _now);
   void _sessionChanged() {
+    _fresh.reset();
     _seen.clear();
     _seenVersions.clear();
     _viewRevision = 0;
@@ -174,7 +177,20 @@ class StoriesCubit extends Cubit<StoriesState> {
     if (session.hasSession) unawaited(refresh());
   }
 
-  Future<void> load() => _first ?? refresh();
+  /// Page one fetched this recently is reused by [load] (e.g. a remount).
+  static const freshFor = Duration(seconds: 30);
+
+  Future<void> load() =>
+      _first ?? (_fresh.isFresh(freshFor) ? Future.value() : refresh());
+
+  /// Tab return / resume: joins an in-flight load, and skips the request when
+  /// page one was fetched less than [maxAge] ago.
+  Future<void> refreshIfStale(Duration maxAge) {
+    if (_first != null) return _first!;
+    if (_fresh.isFresh(maxAge) && state.error == null) return Future.value();
+    return refresh();
+  }
+
   Future<void> refresh() {
     if (isClosed) return Future.value();
     final generation = ++_generation;
@@ -243,6 +259,7 @@ class StoriesCubit extends Cubit<StoriesState> {
         }
       }
       _page = page;
+      if (page == 1) _fresh.mark();
       emit(
         StoriesState(
           groups: List.unmodifiable(

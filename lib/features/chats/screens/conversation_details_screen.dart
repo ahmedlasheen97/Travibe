@@ -11,6 +11,7 @@ import '../data/chat_models.dart';
 import '../widgets/chat_loading.dart';
 import '../widgets/chat_options.dart';
 import 'chat_image_viewer.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 List<ChatMessage> sharedChatMedia(Iterable<ChatMessage> messages) => messages
     .where(
@@ -273,10 +274,13 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
                                                 media[index].thumbnailUrl ==
                                                     null
                                             ? const SizedBox()
-                                            : Image.network(
-                                                (media[index].thumbnailUrl ??
-                                                        media[index].mediaUrl!)
-                                                    .toString(),
+                                            : Image(
+                                                image: appNetworkImage(
+                                                  (media[index].thumbnailUrl ??
+                                                          media[index]
+                                                              .mediaUrl!)
+                                                      .toString(),
+                                                ),
                                                 fit: BoxFit.cover,
                                                 errorBuilder: (_, _, _) =>
                                                     const Icon(

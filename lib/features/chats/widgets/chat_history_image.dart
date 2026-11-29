@@ -2,6 +2,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:flutter/material.dart';
 import '../data/chat_history_cache.dart';
 import '../data/chat_reachability.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 /// Uses Flutter's shared decoded-image cache; no extra URL resolution request.
 /// Dimensions survive route changes for the same signed URL and session.
@@ -81,7 +82,7 @@ class _ChatHistoryImageState extends State<ChatHistoryImage> {
   }
 
   void _resolve() {
-    final next = NetworkImage(
+    final next = appNetworkImage(
       widget.url.toString(),
     ).resolve(createLocalImageConfiguration(context));
     if (_stream?.key == next.key) return;
@@ -117,7 +118,7 @@ class _ChatHistoryImageState extends State<ChatHistoryImage> {
     if (_retrying) return;
     _retrying = true;
     try {
-      await NetworkImage(widget.url.toString()).evict();
+      await appNetworkImage(widget.url.toString()).evict();
       if (!mounted || _session != PreferencesManager().sessionRevision) return;
       _detach();
       _stream = null;

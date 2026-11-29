@@ -5,6 +5,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/follow/data/follow_repo.dart';
 import 'package:travibe/features/search/data/users_page_model.dart';
+import 'package:travibe/core/utils/freshness.dart';
 
 enum FollowUsersStatus { initial, loading, loaded, failure }
 
@@ -35,7 +36,9 @@ class FollowUsersCubit extends Cubit<FollowUsersState> {
     this.userId,
     FollowRepo? repo,
     Future<UsersPageModel> Function(int page)? loadPage,
+    DateTime Function()? clock,
   }) : _loadPage = loadPage ?? _defaultLoader(repo, type, userId),
+       _fresh = Freshness(clock: clock),
        super(FollowUsersState()) {
     PreferencesManager().addListener(_sessionChanged);
   }
@@ -45,6 +48,7 @@ class FollowUsersCubit extends Cubit<FollowUsersState> {
     ++_generation;
     _loading = null;
     _loadingMore = false;
+    _fresh.reset();
     emit(FollowUsersState());
     if (PreferencesManager().hasSession) load();
   }
@@ -73,6 +77,18 @@ class FollowUsersCubit extends Cubit<FollowUsersState> {
   int _generation = 0;
   Future<void>? _loading;
   bool _loadingMore = false;
+  final Freshness _fresh;
+
+  /// Tab return / resume: joins an in-flight load, and skips the request when
+  /// the list loaded less than [maxAge] ago.
+  Future<void> refreshIfStale(Duration maxAge) {
+    if (isClosed) return Future.value();
+    if (_loading != null) return _loading!;
+    if (_fresh.isFresh(maxAge) && state.status == FollowUsersStatus.loaded) {
+      return Future.value();
+    }
+    return load(force: true);
+  }
 
   Future<void> load({bool force = false}) {
     if (isClosed) return Future.value();
@@ -103,6 +119,7 @@ class FollowUsersCubit extends Cubit<FollowUsersState> {
       final result = await _loadPage(1);
       if (isClosed || generation != _generation) return;
       _page = result.currentPage;
+      _fresh.mark();
       emit(
         FollowUsersState(
           status: FollowUsersStatus.loaded,

@@ -11,6 +11,7 @@ import 'package:travibe/features/block/widgets/block_user_button.dart';
 import 'package:travibe/features/block/widgets/refresh_users_on_unblock.dart';
 import 'package:travibe/features/follow/cubit/follow_users_cubit.dart';
 import 'package:travibe/features/follow/widgets/people_skeleton.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 class BlockedAccountsScreen extends StatelessWidget {
   const BlockedAccountsScreen({super.key});
@@ -141,7 +142,7 @@ class _BlockedUserTile extends StatelessWidget {
         CircleAvatar(
           radius: 22,
           backgroundImage: user.avatarUrl != null && user.avatarUrl!.isNotEmpty
-              ? NetworkImage(user.avatarUrl!)
+              ? appNetworkImage(user.avatarUrl!)
               : null,
           child: user.avatarUrl == null || user.avatarUrl!.isEmpty
               ? const Icon(Icons.person)

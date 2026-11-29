@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
 import 'package:travibe/core/datasource/remotedata/dio_client.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
@@ -67,18 +68,79 @@ class ApiService {
         )
       : null;
 
+  /// Identical GETs already in flight (any repository, same session) share
+  /// one network call, e.g. Home and the startup check both asking for `user`.
+  static final _inflight = <String, Future<dynamic>>{};
+
+  /// Last successful response of these endpoints, for [getRecent].
+  static const _recentEndpoints = {'user'};
+  static final _recent = <String, ({DateTime at, dynamic data})>{};
+
+  @visibleForTesting
+  static void resetSharedRequests() {
+    _inflight.clear();
+    _recent.clear();
+  }
+
+  String _shareKey(String endpoint, Map<String, dynamic>? query) {
+    final params = (query?.entries.toList() ?? [])
+      ..sort((a, b) => a.key.compareTo(b.key));
+    return [
+      _dioClient.dio.options.baseUrl,
+      PreferencesManager().sessionRevision,
+      endpoint,
+      for (final entry in params) '${entry.key}=${entry.value}',
+    ].join('|');
+  }
+
+  /// [get], but answers from a response of a `_recentEndpoints` entry fetched
+  /// less than [maxAge] ago in this session, without a request.
+  Future<dynamic> getRecent(
+    String endpoint, {
+    Map<String, dynamic>? queryParameters,
+    required Duration maxAge,
+  }) {
+    final recent = _recent[_shareKey(endpoint, queryParameters)];
+    if (recent != null) {
+      final age = DateTime.now().difference(recent.at);
+      if (!age.isNegative && age < maxAge) return Future.value(recent.data);
+    }
+    return get(endpoint, queryParameters: queryParameters);
+  }
+
+  /// GET [endpoint]; joins an identical request already in flight. Responses
+  /// are shared between callers: treat them as read-only.
   Future<dynamic> get(
     String endpoint, {
     Map<String, dynamic>? queryParameters,
-  }) => _request(
-    'GET',
-    endpoint,
-    () => _dioClient.dio.get(
+  }) {
+    final key = _shareKey(endpoint, queryParameters);
+    final pending = _inflight[key];
+    if (pending != null) return pending;
+    final request = _request(
+      'GET',
       endpoint,
-      queryParameters: queryParameters,
-      options: _sessionOptions(endpoint),
-    ),
-  );
+      () => _dioClient.dio.get(
+        endpoint,
+        queryParameters: queryParameters,
+        options: _sessionOptions(endpoint),
+      ),
+    );
+    _inflight[key] = request;
+    return request
+        .then((data) {
+          // Only store it if the session did not change meanwhile.
+          if (_recentEndpoints.contains(endpoint) &&
+              key == _shareKey(endpoint, queryParameters)) {
+            _recent[key] = (at: DateTime.now(), data: data);
+          }
+          return data;
+        })
+        .whenComplete(() {
+          if (identical(_inflight[key], request)) _inflight.remove(key);
+        });
+  }
+
   Future<dynamic> post(String endpoint, Map<String, dynamic> data) => _request(
     'POST',
     endpoint,

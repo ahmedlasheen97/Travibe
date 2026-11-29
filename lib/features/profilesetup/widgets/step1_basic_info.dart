@@ -11,6 +11,7 @@ import 'package:travibe/core/widgets/custom_button.dart';
 import 'package:travibe/core/widgets/dashed_avatar_picker.dart';
 import 'package:travibe/core/widgets/custom_text_field.dart';
 import 'package:travibe/features/profilesetup/cubit/profile_setup_cubit.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 class Step1BasicInfo extends StatefulWidget {
   const Step1BasicInfo({super.key, required this.cubit});
@@ -271,7 +272,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
     final ImageProvider? image = local != null
         ? MemoryImage(local)
         : state.avatarUrl != null && !_avatarImageFailed
-        ? NetworkImage(state.avatarUrl!)
+        ? appNetworkImage(state.avatarUrl!)
         : null;
     return DashedAvatarPicker(
       image: image,

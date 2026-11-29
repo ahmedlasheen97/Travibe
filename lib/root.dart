@@ -232,6 +232,12 @@ class _RootState extends State<Root> {
   );
   final _publications = ValueNotifier<int>(0);
   final _homeRefreshes = ValueNotifier<int>(0);
+
+  /// Fires when the user switches back to Home from another tab.
+  final _homeReturns = ValueNotifier<int>(0);
+
+  /// Unread badges re-checked on a Home tap are skipped if this fresh.
+  static const _badgeFreshFor = Duration(seconds: 15);
   final _buddiesRefreshes = ValueNotifier<int>(0);
   final _profileRefreshes = ValueNotifier<int>(0);
   final Set<int> _visitedTabs = {0};
@@ -267,6 +273,7 @@ class _RootState extends State<Root> {
     _stories.close();
     _publications.dispose();
     _homeRefreshes.dispose();
+    _homeReturns.dispose();
     _buddiesRefreshes.dispose();
     _profileRefreshes.dispose();
     _navVisibility.dispose();
@@ -292,6 +299,7 @@ class _RootState extends State<Root> {
       postsRepo: widget.postsRepo,
       publicationSignal: _publications,
       refreshSignal: _homeRefreshes,
+      returnSignal: _homeReturns,
       accountRepo: widget.homeAccountRepo,
       storiesRepo: widget.storiesRepo,
       reconnectMonitor: widget.homeReconnectMonitor,
@@ -414,8 +422,11 @@ class _RootState extends State<Root> {
                       onTap: (value) {
                         _navVisibility.show();
                         if (value == 0) {
-                          _push?.refreshCount();
-                          unawaited(_chatUnread?.refresh() ?? Future.value());
+                          _push?.refreshCountIfStale(_badgeFreshFor);
+                          unawaited(
+                            _chatUnread?.refreshIfStale(_badgeFreshFor) ??
+                                Future.value(),
+                          );
                         }
                         if (value == 2) {
                           _showCreateOptions();
@@ -432,6 +443,9 @@ class _RootState extends State<Root> {
                         if (value == 4 && _currentIndex == 4) {
                           _profileRefreshes.value++;
                           return;
+                        }
+                        if (value == 0 && _currentIndex != 0) {
+                          _homeReturns.value++;
                         }
                         setState(() {
                           _currentIndex = value;

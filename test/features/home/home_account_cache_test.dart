@@ -18,7 +18,7 @@ import 'home_experience_fixtures.dart';
 class NamedAccountRepo extends AccountRepo {
   String name = 'ahmed lasheen';
   @override
-  Future<HomeAccount> getAccount() async {
+  Future<HomeAccount> getAccount({bool allowRecent = false}) async {
     calls++;
     if (error != null) throw error!;
     return HomeAccount(id: '1', name: name, followingCount: 0);

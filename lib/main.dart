@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:travibe/core/constants/app_languages.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 import 'package:travibe/core/routing/router_generator.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +20,7 @@ void main() async {
   //await GoogleAuthService().initialize();
 
   await PreferencesManager().init();
+  AppImageCache.attachToSession();
 
   // Subscribe early so a cold-start `travibe://posts/{id}` link is caught.
   runApp(

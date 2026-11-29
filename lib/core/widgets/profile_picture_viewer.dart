@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/swipe_down_dismiss.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 /// Opens [imageUrl] full screen over the current route.
 Future<void> openProfilePictureViewer(BuildContext context, String imageUrl) =>
@@ -65,8 +66,8 @@ class _ProfilePictureViewerState extends State<ProfilePictureViewer> {
               minScale: 1,
               maxScale: 5,
               child: Center(
-                child: Image.network(
-                  widget.imageUrl,
+                child: Image(
+                  image: appNetworkImage(widget.imageUrl),
                   key: const ValueKey('profile-picture-image'),
                   fit: BoxFit.contain,
                   loadingBuilder: (_, child, progress) => progress == null

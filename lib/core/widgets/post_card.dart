@@ -14,6 +14,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/action_icon_button.dart';
 import 'package:travibe/core/widgets/display_sized_image.dart';
 import 'package:travibe/core/widgets/image_retry_signal.dart';
+import 'package:travibe/core/media/app_image_cache.dart';
 
 class PostCard extends StatefulWidget {
   final bool responsive;
@@ -737,7 +738,7 @@ extension on _PostCardState {
 
 /// Network URL (from the API) or local asset path.
 ImageProvider _imageProvider(String path) {
-  if (path.startsWith('http')) return NetworkImage(path);
+  if (path.startsWith('http')) return appNetworkImage(path);
   return AssetImage(path);
 }
 
