@@ -119,7 +119,7 @@ void main() {
               final size = big ? 32 : 20;
               expect(style.fontSize, inInclusiveRange(size * .9, size * 1.1));
               expect(text.textAlign, big ? TextAlign.start : TextAlign.center);
-              // Same horizontal inset as Login/Sign Up (formSidePadding, 20);
+              // Same horizontal inset as Login/Sign Up (formSidePadding, 16);
               // centered headings span the body, so both edges are inset.
               final scrollLeft = tester.getTopLeft(scroll).dx;
               final scrollRight = tester.getTopRight(scroll).dx;

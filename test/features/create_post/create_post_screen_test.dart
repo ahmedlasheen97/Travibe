@@ -342,20 +342,21 @@ void main() {
       await tester.pumpAndSettle();
       repo.gate = Completer<PostModel>();
       await tester.tap(find.text('Post'));
-      // The upload spinner animates indefinitely while the request is gated.
+      // The upload ring animates indefinitely while the request is gated.
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       // Composer closes at once; Home shows the upload toast.
       expect(find.byType(CreatePostScreen), findsNothing);
       expect(find.text('Uploading your post'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(TravibeToastView),
-          matching: find.byType(CupertinoActivityIndicator),
-        ),
-        findsOneWidget,
+      // Shared upload ring (as Story / profile picture): image done, post
+      // request pending → 50%.
+      final ring = find.descendant(
+        of: find.byType(TravibeToastView),
+        matching: find.byKey(const ValueKey('post-upload-progress')),
       );
+      expect(ring, findsOneWidget);
+      expect(tester.widget<CircularProgressIndicator>(ring).value, .5);
       expect(uploads.uploaded, ['post-a.png']);
       expect(repo.requests.single.toJson()['media_ids'], [100]);
       repo.gate!.complete(PostModel.fromJson(postJson(content: 'A new post')));

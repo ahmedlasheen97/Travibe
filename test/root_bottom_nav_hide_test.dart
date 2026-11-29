@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
+import 'package:travibe/core/widgets/upload_progress_ring.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -200,6 +201,12 @@ void main() {
         .enqueue(const CreatePostRequest(content: 'Hello'));
     await tester.pump(const Duration(milliseconds: 300));
     final toast = find.byType(TravibeToastView);
+    // Same ring as Story / profile-picture uploads, no other loader.
+    expect(find.text('Uploading your post'), findsOneWidget);
+    expect(
+      find.descendant(of: toast, matching: find.byType(UploadProgressRing)),
+      findsOneWidget,
+    );
     final shown = tester.getRect(toast).bottom;
     expect(shown, lessThanOrEqualTo(tester.getRect(glass()).top));
     nav(tester).hide();
@@ -211,6 +218,8 @@ void main() {
     await settleSlide(tester);
     expect(tester.getRect(toast).bottom, shown);
     createRepo.gate!.complete(PostModel.fromJson(postJson()));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Post published successfully'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     expect(tester.takeException(), isNull);
   });

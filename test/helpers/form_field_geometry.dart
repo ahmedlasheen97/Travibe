@@ -15,8 +15,8 @@ Future<void> resizeView(WidgetTester tester, Size size) async {
   }
 }
 
-/// Every built [CustomTextField] fills the width inside the 20 side padding
-/// (350 on the 390 Figma frame); single-line boxes are [AppSizes.fieldHeight].
+/// Every built [CustomTextField] fills the width inside the 16 side padding
+/// (358 on the 390 Figma frame); single-line boxes are [AppSizes.fieldHeight].
 void expectFormFieldGeometry(WidgetTester tester, Size size) {
   final fields = find.byType(CustomTextField);
   expect(fields, findsWidgets);
@@ -36,7 +36,8 @@ void expectFormFieldGeometry(WidgetTester tester, Size size) {
       reason: '$label right inset',
     );
     if (size.width == AppSizes.designWidth) {
-      expect(rect.width, closeTo(350, .01), reason: '$label Figma width');
+      expect(rect.width, closeTo(358, .01), reason: '$label Figma width');
+      expect(side, closeTo(16, .01), reason: 'form side padding');
     }
     final multiLine = widget.maxLines > 1 && !widget.obscureText;
     if (multiLine) {
