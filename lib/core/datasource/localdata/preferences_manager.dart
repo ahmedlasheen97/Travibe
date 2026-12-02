@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/constants/app_languages.dart';
@@ -184,9 +186,7 @@ class PreferencesManager extends ChangeNotifier {
 
   Future<void> remove(String key) async {
     if (key == _token) {
-      final removal = _secure.clear();
-      _setSession(null);
-      await removal;
+      _endSession();
       return;
     }
     await _preferences.remove(key);
@@ -221,26 +221,30 @@ class PreferencesManager extends ChangeNotifier {
             !key.startsWith(notificationSoftAskPrefix) &&
             !key.startsWith(chatHiddenMessagesPrefix))
           _preferences.remove(key),
-      _secure.clear(),
     ];
-    _setSession(null);
+    _endSession();
     // _setSession is a no-op when already signed out.
     if (!hasSession) currency.value = null;
     await Future.wait(removals);
   }
 
   Future<void> clear() async {
-    // clear() empties the in-memory cache before yielding, so the first-run
-    // flag written next survives (this install already wiped its Keychain).
-    final clearing = Future.wait([
-      _preferences.clear(),
-      _preferences.setBool(firstRunKey, true),
-      _secure.clear(),
-    ]);
+    final clearing = _preferences.clear();
     language.value = 'en';
     currency.value = null;
     storyStyle.value = StoryStyle.fallback;
-    _setSession(null);
+    _endSession();
     await clearing;
+    // Re-written after the wipe: this install already cleared its Keychain.
+    await _preferences.setBool(firstRunKey, true);
+  }
+
+  /// Signs out in this frame: the in-memory token is dropped and
+  /// [sessionRevision] bumps before returning, so every listener resets now.
+  /// The secure-storage delete runs in the background, queued so a login
+  /// that follows still writes its token after it.
+  void _endSession() {
+    unawaited(_secure.clear());
+    _setSession(null);
   }
 }

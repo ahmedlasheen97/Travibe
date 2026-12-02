@@ -30,13 +30,17 @@ class SecureStorageManager {
   );
 
   String? _accessToken;
-  Future<bool> _writes = Future.value(true);
+  // Writes chain only while one is in flight. An idle manager starts the
+  // next write directly, so no long-lived future is shared across zones
+  // (a stale one deadlocks `testWidgets`' fake-async zone).
+  Future<bool> _tail = Future.value(true);
+  int _pending = 0;
 
   /// Current bearer token, or null when signed out.
   String? get accessToken => _accessToken;
 
   Future<void> init() async {
-    await _writes;
+    if (_pending > 0) await _tail;
     try {
       _accessToken = await _storage.read(key: accessTokenKey);
     } catch (error) {
@@ -60,16 +64,20 @@ class SecureStorageManager {
   }
 
   Future<bool> _enqueue(Future<void> Function() write) {
-    final next = _writes.then((_) async {
-      try {
-        await write();
-        return true;
-      } catch (error) {
-        debugPrint('SecureStorageManager: write failed (${error.runtimeType})');
-        return false;
-      }
-    });
-    _writes = next;
+    final next = _pending++ == 0 ? _run(write) : _tail.then((_) => _run(write));
+    _tail = next;
     return next;
+  }
+
+  Future<bool> _run(Future<void> Function() write) async {
+    try {
+      await write();
+      return true;
+    } catch (error) {
+      debugPrint('SecureStorageManager: write failed (${error.runtimeType})');
+      return false;
+    } finally {
+      _pending--;
+    }
   }
 }
