@@ -9,19 +9,21 @@ class CustomButton extends StatelessWidget {
     required this.title,
     required this.onPressed,
     this.isOutlined = false,
-    this.height = AppSizes.buttonHeight,
+    this.height,
   });
 
   final String title;
   final void Function()? onPressed;
   final bool isOutlined;
-  final double height;
+
+  /// Defaults to [AppSizes.buttonHeight], the single-line field height.
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: height,
+      height: height ?? AppSizes.buttonHeight,
       child: isOutlined
           ? OutlinedButton(
               onPressed: onPressed,

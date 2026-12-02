@@ -443,6 +443,13 @@ void main() {
     (tester) async {
       final values = await repo.loadCatalog(ReferenceKind.travelStyles);
       var selected = <String>[];
+      // CustomButton's height scales with the screen width.
+      ScreenUtil.configure(
+        data: const MediaQueryData(size: Size(390, 844)),
+        designSize: const Size(390, 844),
+        minTextAdapt: false,
+        splitScreenMode: false,
+      );
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(

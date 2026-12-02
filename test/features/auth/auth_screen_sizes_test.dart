@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/core/widgets/custom_button.dart';
@@ -136,7 +137,7 @@ void main() {
         await settle(tester);
         await reach?.call(tester);
         expect(tester.takeException(), isNull);
-        // Fields fill the width inside the 16 side padding, 48 tall.
+        // Fields fill the width inside the 16 side padding, fieldHeight tall.
         if (find.byType(CustomTextField).evaluate().isNotEmpty) {
           expectFormFieldGeometry(tester, size);
         }
@@ -161,4 +162,35 @@ void main() {
       });
     }
   }
+
+  testWidgets('Login fits 375x667 without scrolling at fieldHeight 52', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 20);
+    tester.view.viewPadding = const FakeViewPadding(top: 20);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (_, _) =>
+            MaterialApp(theme: darkTheme, home: const LoginScreen()),
+      ),
+    );
+    await settle(tester);
+    expect(AppSizes.fieldHeight, 52);
+    expect(AppSizes.buttonHeight, AppSizes.fieldHeight);
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).first,
+    );
+    expect(scrollable.position.maxScrollExtent, 0);
+    final button = find.widgetWithText(CustomButton, 'Login');
+    expect(tester.getSize(button).height, 52);
+    expect(tester.getBottomLeft(button).dy, lessThanOrEqualTo(667));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
 }

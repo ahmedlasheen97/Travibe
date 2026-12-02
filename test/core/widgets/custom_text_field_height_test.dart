@@ -31,9 +31,9 @@ void main() {
     ) async {
       await show(tester, width, const CustomTextField(title: 'Email'));
       final expected = AppSizes.fieldHeight;
-      expect(expected, greaterThanOrEqualTo(48));
-      if (width <= 390) expect(expected, 48);
-      if (width == 430) expect(expected, closeTo(48 * 430 / 390, .01));
+      expect(expected, greaterThanOrEqualTo(52));
+      if (width <= 390) expect(expected, 52);
+      if (width == 430) expect(expected, closeTo(52 * 430 / 390, .01));
       expect(boxHeight(tester), closeTo(expected, .01));
 
       await show(
@@ -61,7 +61,7 @@ void main() {
     });
   }
 
-  testWidgets('error text sits below an unchanged 48 box', (tester) async {
+  testWidgets('error text sits below an unchanged 52 box', (tester) async {
     await show(tester, 390, const CustomTextField(title: 'Email'));
     final plain = tester.getSize(find.byType(InputDecorator));
     await show(

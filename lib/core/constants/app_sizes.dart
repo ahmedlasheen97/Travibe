@@ -28,9 +28,9 @@ class AppSizes {
   // ---------------------------------------------------------------------------
   static const double fieldFont = 16;
 
-  /// Single-line field box height: Figma 48, width-scaled, never below the
-  /// 48 tap-target minimum. Multi-line fields grow past it.
-  static double get fieldHeight => math.max(48, adaptiveWidth(48));
+  /// Single-line field box height: 52 on the 390 frame, width-scaled, never
+  /// below 52. Multi-line fields grow past it.
+  static double get fieldHeight => math.max(52, adaptiveWidth(52));
 
   /// Single-line text inset; small enough that 1× text fits [fieldHeight].
   static const double fieldSingleLineVerticalPadding = 12;
@@ -55,7 +55,9 @@ class AppSizes {
 
   /// `n/max` counter under a field with a max length.
   static const double fieldCounterFont = 14;
-  static const double buttonHeight = 48;
+
+  /// Main action buttons ([CustomButton]) match single-line fields.
+  static double get buttonHeight => fieldHeight;
   static const double buttonLabelFont = 18;
   static const double buttonRadius = 32;
 
