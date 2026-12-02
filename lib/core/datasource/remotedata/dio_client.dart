@@ -3,6 +3,7 @@ import 'package:travibe/core/constants/api_constants.dart';
 import 'buddies_diagnostics.dart';
 import 'request_log.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/core/datasource/localdata/secure_storage_manager.dart';
 
 class DioClient {
   final Dio _dio = Dio(
@@ -29,7 +30,7 @@ class DioClient {
             return handler.next(options);
           }
           final expectedSession = options.extra['sessionRevision'];
-          final token = await PreferencesManager().getToken();
+          final token = SecureStorageManager().accessToken;
           if (expectedSession != null &&
               expectedSession != PreferencesManager().sessionRevision) {
             return handler.reject(
