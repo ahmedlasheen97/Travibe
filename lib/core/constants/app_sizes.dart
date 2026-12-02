@@ -62,6 +62,24 @@ class AppSizes {
   static const double buttonRadius = 32;
 
   // ---------------------------------------------------------------------------
+  // Short phones (e.g. 375×667). Sign Up and Profile Setup step 1 tighten
+  // their vertical gaps and the step 1 avatar so they fit without scrolling.
+  // ---------------------------------------------------------------------------
+
+  /// Screens shorter than this count as short.
+  static const double shortScreenHeight = 700;
+
+  /// Scale for those screens' vertical gaps and the step 1 avatar.
+  static const double shortScreenScale = 0.6;
+
+  /// [shortScreenScale] on short screens, exactly 1 otherwise, so taller
+  /// phones keep the Figma layout unchanged.
+  static double compactScale(BuildContext context) =>
+      MediaQuery.sizeOf(context).height < shortScreenHeight
+      ? shortScreenScale
+      : 1;
+
+  // ---------------------------------------------------------------------------
   // Auth screens: Login, Sign Up, Verify Email, Forgot Password, Verify Code,
   // New Password and "Password updated!".
   // ---------------------------------------------------------------------------

@@ -153,6 +153,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   );
 
   Widget _content(BuildContext context) {
+    // 1 on 390×844 and taller; tighter on short phones so Sign Up fits.
+    final gap = AppSizes.compactScale(context);
     return BlocListener<AuthCubit, AuthState>(
       bloc: _googleCubit,
       listener: (context, state) {
@@ -172,6 +174,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       child: AuthPage(
         barTitle: 'Sign Up',
         onBack: () => AuthNavigation.backToLogin(context),
+        gapScale: gap,
         child: Form(
           key: _formKey,
           child: Column(
@@ -195,7 +198,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               //   ),
               //   hintText: 'Enter your name',
               // ),
-              SizedBox(height: AppSizes.authTitleGap),
+              SizedBox(height: AppSizes.authTitleGap * gap),
               CustomTextField(
                 controller: emailController,
                 focusNode: _emailFocus,
@@ -221,7 +224,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
                 hintText: 'Enter your email',
               ),
-              SizedBox(height: AppSizes.authFieldGap),
+              SizedBox(height: AppSizes.authFieldGap * gap),
               CustomTextField(
                 controller: passwordController,
                 validator: (value) {
@@ -248,7 +251,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 obscureText: true,
                 passwordVisibilityToggle: true,
               ),
-              SizedBox(height: AppSizes.authFieldGap),
+              SizedBox(height: AppSizes.authFieldGap * gap),
               CustomTextField(
                 controller: confirmPasswordController,
                 validator: (value) {
@@ -272,7 +275,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 obscureText: true,
                 passwordVisibilityToggle: true,
               ),
-              SizedBox(height: AppSizes.authConsentGap),
+              SizedBox(height: AppSizes.authConsentGap * gap),
               TermsAndPrivacyCheckbox(
                 onChanged: (value) {
                   setState(() {
@@ -280,7 +283,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   });
                 },
               ),
-              SizedBox(height: AppSizes.authActionGap),
+              SizedBox(height: AppSizes.authActionGap * gap),
               CustomButton(
                 title: 'Sign Up',
                 // Disabled until the age and Terms box is checked.
@@ -289,7 +292,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     : _register,
               ),
               if (kEnableSocialAuthentication) ...[
-                SizedBox(height: AppSizes.authActionGap),
+                SizedBox(height: AppSizes.authActionGap * gap),
                 CustomOrLoginWidget(),
                 SizedBox(height: AppSizes.authSocialDividerGap),
                 Row(
@@ -317,7 +320,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ],
                 ),
               ],
-              SizedBox(height: AppSizes.authSignUpFooterGap),
+              SizedBox(height: AppSizes.authSignUpFooterGap * gap),
               Center(
                 child: Wrap(
                   alignment: WrapAlignment.center,

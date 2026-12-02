@@ -12,6 +12,7 @@ class AuthPage extends StatelessWidget {
     required this.child,
     this.showBack = true,
     this.onBack,
+    this.gapScale = 1,
   }) : recovery = false;
 
   /// Forgot-password / verification screens: the bar shows only the back
@@ -21,6 +22,7 @@ class AuthPage extends StatelessWidget {
     required this.child,
     this.showBack = true,
     this.onBack,
+    this.gapScale = 1,
   }) : barTitle = null,
        recovery = true;
 
@@ -30,22 +32,35 @@ class AuthPage extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget child;
 
+  /// Scales the body inset's top and bottom (see [AppSizes.compactScale]).
+  final double gapScale;
+
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: DarkColors.backgroundColor,
-    child: SafeArea(
-      child: Scaffold(
-        backgroundColor: DarkColors.backgroundColor,
-        appBar: AuthAppBar(title: barTitle, showBack: showBack, onBack: onBack),
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: recovery
-                ? AppSizes.authRecoveryPagePadding
-                : AppSizes.authPagePadding,
-            child: child,
+  Widget build(BuildContext context) {
+    final padding = recovery
+        ? AppSizes.authRecoveryPagePadding
+        : AppSizes.authPagePadding;
+    return ColoredBox(
+      color: DarkColors.backgroundColor,
+      child: SafeArea(
+        child: Scaffold(
+          backgroundColor: DarkColors.backgroundColor,
+          appBar: AuthAppBar(
+            title: barTitle,
+            showBack: showBack,
+            onBack: onBack,
+          ),
+          body: SingleChildScrollView(
+            child: Padding(
+              padding: padding.copyWith(
+                top: padding.top * gapScale,
+                bottom: padding.bottom * gapScale,
+              ),
+              child: child,
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

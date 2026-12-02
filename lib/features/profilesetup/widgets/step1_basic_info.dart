@@ -78,13 +78,15 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
 
   @override
   Widget build(BuildContext context) {
+    // 1 on 390×844 and taller; tighter on short phones so Next fits.
+    final gap = AppSizes.compactScale(context);
     return ListView(
       padding: EdgeInsets.symmetric(horizontal: AppSizes.formSidePadding),
       children: [
         // Room for the taller shared field labels; Next stays above the fold.
-        SizedBox(height: AppSizes.h16),
-        Center(child: _buildAvatarPicker()),
-        const SizedBox(height: 16),
+        SizedBox(height: AppSizes.h16 * gap),
+        Center(child: _buildAvatarPicker(gap)),
+        SizedBox(height: 16 * gap),
         const Center(
           child: Text(
             'Add a profile photo',
@@ -95,7 +97,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4 * gap),
         Center(
           child: Text(
             'Help others recognize you',
@@ -134,7 +136,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
             ],
           ),
         ],
-        SizedBox(height: AppSizes.adaptiveHeight(24)),
+        SizedBox(height: AppSizes.adaptiveHeight(24) * gap),
         CustomTextField(
           title: 'Full Name',
           isRequired: true,
@@ -151,7 +153,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
           controller: cubit.fullNameController,
           hintText: 'enter your full name',
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16 * gap),
         CustomTextField(
           title: 'User Name',
           isRequired: true,
@@ -176,16 +178,16 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
           },
         ),
         _buildUsernameStatus(),
-        const SizedBox(height: 16),
+        SizedBox(height: 16 * gap),
         const FieldLabel('Current City'),
         const SizedBox(height: AppSizes.fieldLabelGap),
         _buildCityField(),
-        SizedBox(height: AppSizes.authActionGap),
+        SizedBox(height: AppSizes.authActionGap * gap),
         CustomButton(
           title: state.isSaving ? 'Saving...' : 'Next',
           onPressed: _canProceed ? cubit.saveBasicInfo : null,
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24 * gap),
       ],
     );
   }
@@ -262,7 +264,8 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
     );
   }
 
-  Widget _buildAvatarPicker() {
+  /// [scale] shrinks the whole picker (ring, badge, icon) on short phones.
+  Widget _buildAvatarPicker(double scale) {
     if (_lastAvatarUrl != state.avatarUrl) {
       _lastAvatarUrl = state.avatarUrl;
       _avatarImageFailed = false;
@@ -274,7 +277,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
         : state.avatarUrl != null && !_avatarImageFailed
         ? appNetworkImage(state.avatarUrl!)
         : null;
-    return DashedAvatarPicker(
+    final picker = DashedAvatarPicker(
       image: image,
       onTap: state.selectingAvatar || state.uploadingAvatar || state.isSaving
           ? null
@@ -282,6 +285,11 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
       onImageError: (_, _) {
         if (mounted) setState(() => _avatarImageFailed = true);
       },
+    );
+    if (scale == 1) return picker;
+    return SizedBox.square(
+      dimension: DashedAvatarPicker.size * scale,
+      child: FittedBox(child: picker),
     );
   }
 
