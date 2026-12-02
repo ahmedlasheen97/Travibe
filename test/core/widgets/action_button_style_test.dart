@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/core/widgets/custom_button.dart';
@@ -58,7 +59,7 @@ void main() {
         );
         final button = find.byType(outlined ? OutlinedButton : ElevatedButton);
         check(tester, button);
-        expect(tester.getSize(button).height, 48);
+        expect(tester.getSize(button).height, AppSizes.buttonHeight);
         if (!outlined) {
           expect(
             tester
@@ -89,7 +90,7 @@ void main() {
       check(tester, button);
       expect(tester.widget<ElevatedButton>(button).onPressed, isNull);
       expect(find.text('Logging in...'), findsOneWidget);
-      expect(tester.getSize(button).height, 48);
+      expect(tester.getSize(button).height, AppSizes.buttonHeight);
       await tester.tap(button);
       expect(tester.takeException(), isNull);
     },
