@@ -107,7 +107,12 @@ void main() {
               // Login/Sign Up: 24 under the titled bar, 32 start-aligned title.
               // Recovery/verify: 40 under a back-only bar, 20 centered title.
               final big = screen.key == 'Login' || screen.key == 'Signup';
-              final gapSize = big ? 24 : 40;
+              // Sign Up tightens its gaps on short screens to fit.
+              final compact =
+                  screen.key == 'Signup' &&
+                  tester.view.physicalSize.height < AppSizes.shortScreenHeight;
+              final gapSize =
+                  (big ? 24 : 40) * (compact ? AppSizes.shortScreenScale : 1);
               expect(
                 gap,
                 inInclusiveRange(gapSize * .85 - .01, gapSize * 1.15 + .01),

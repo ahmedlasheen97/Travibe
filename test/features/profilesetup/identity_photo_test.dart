@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
@@ -678,14 +679,21 @@ void main() {
         expect(border.options.color, const Color(0xFFE45C10));
         expect(border.options.strokeWidth, 1.5);
         expect(border.options.padding, const EdgeInsets.all(6));
+        // Short phones scale the whole picker down so step 1 fits.
+        final scale = size.height < AppSizes.shortScreenHeight
+            ? AppSizes.shortScreenScale
+            : 1.0;
         final bounds = tester.getRect(find.byType(DottedBorder));
-        expect(bounds.width, closeTo(128, .001));
-        expect(bounds.height, closeTo(128, .001));
+        expect(bounds.width, closeTo(128 * scale, .001));
+        expect(bounds.height, closeTo(128 * scale, .001));
         final period = border.options.dashPattern.reduce((a, b) => a + b);
         // DottedBorder's existing painter fits a whole number of equal periods
-        // to the circular path, avoiding a separate seam gap.
+        // to the circular path, avoiding a separate seam gap. Scaling happens
+        // at paint time, so the dashes are counted at the 128 layout size.
+        final layout = tester.getSize(find.byType(DottedBorder));
+        expect(layout.width, closeTo(128, .001));
         expect(
-          (math.pi * bounds.width / period).ceil(),
+          (math.pi * layout.width / period).ceil(),
           inInclusiveRange(12, 16),
         );
         expect(border.options.dashPattern.first, greaterThan(6));
@@ -698,13 +706,15 @@ void main() {
         );
         expect(
           (tester.getBottomRight(badge) -
-                  (bounds.bottomRight - const Offset(4, 4)))
+                  (bounds.bottomRight - const Offset(4, 4) * scale))
               .distance,
           lessThan(.001),
         );
         expect(
-          tester.getCenter(placeholder()),
-          tester.getCenter(find.byType(CircleAvatar)),
+          (tester.getCenter(placeholder()) -
+                  tester.getCenter(find.byType(CircleAvatar)))
+              .distance,
+          lessThan(.001),
         );
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
