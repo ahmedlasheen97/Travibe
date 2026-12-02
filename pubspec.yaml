@@ -70,6 +70,7 @@ dependencies:
   package_info_plus: ^10.2.2
   cached_network_image: ^4.0.3
   flutter_cache_manager: ^3.5.0
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:

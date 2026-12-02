@@ -1,7 +1,13 @@
 import 'package:travibe/core/constants/app_languages.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/core/datasource/localdata/secure_storage_manager.dart';
+
+/// The token as persisted in the (mock) Keychain/Keystore.
+Future<String?> storedToken() =>
+    const FlutterSecureStorage().read(key: SecureStorageManager.accessTokenKey);
 
 void main() {
   final preferences = PreferencesManager();
@@ -38,6 +44,7 @@ void main() {
       expect(preferences.hasSession, false);
       expect(await preferences.getToken(), isNull);
       expect(preferences.getString('_token'), isNull);
+      expect(await storedToken(), isNull);
       expect(preferences.currency.value, isNull);
       expect(preferences.getString('selected_currency'), isNull);
       expect(preferences.getBool('account_flag'), isNull);
@@ -104,7 +111,8 @@ void main() {
       await preferences.saveCurrency('EUR');
       await clearing;
       expect(await preferences.getToken(), 'new');
-      expect(preferences.getString('_token'), 'new');
+      expect(await storedToken(), 'new');
+      expect(preferences.getString('_token'), isNull);
       expect(preferences.getString('selected_currency'), 'EUR');
     },
   );
@@ -112,8 +120,7 @@ void main() {
     'synchronous session listeners cannot leave an older persisted token',
     () async {
       void replace() {
-        if (preferences.hasSession &&
-            preferences.getString('_token') == 'old') {
+        if (preferences.hasSession && preferences.sessionToken == 'old') {
           preferences.saveToken('new');
         }
       }
@@ -122,7 +129,8 @@ void main() {
       addTearDown(() => preferences.removeListener(replace));
       await preferences.saveToken('old');
       expect(await preferences.getToken(), 'new');
-      expect(preferences.getString('_token'), 'new');
+      expect(await storedToken(), 'new');
+      expect(preferences.getString('_token'), isNull);
     },
   );
   test(
@@ -137,7 +145,8 @@ void main() {
       await preferences.clearSession();
       preferences.removeListener(replace);
       expect(await preferences.getToken(), 'new');
-      expect(preferences.getString('_token'), 'new');
+      expect(await storedToken(), 'new');
+      expect(preferences.getString('_token'), isNull);
     },
   );
   test(
@@ -151,4 +160,88 @@ void main() {
       expect(preferences.currency.value, isNull);
     },
   );
+
+  group('secure token storage', () {
+    test(
+      'token is written to secure storage, never SharedPreferences',
+      () async {
+        await preferences.saveToken('secret');
+        expect(await storedToken(), 'secret');
+        expect(preferences.getString('_token'), isNull);
+        expect(SecureStorageManager().accessToken, 'secret');
+        expect(preferences.sessionToken, 'secret');
+      },
+    );
+
+    test('upgrade migrates a SharedPreferences token and deletes it', () async {
+      // A pre-update install: token in prefs, no first-run flag, empty Keychain.
+      SharedPreferences.setMockInitialValues({'_token': 'legacy'});
+      FlutterSecureStorage.setMockInitialValues({});
+      final before = preferences.sessionRevision;
+      await preferences.init();
+      expect(preferences.hasSession, true);
+      expect(await preferences.getToken(), 'legacy');
+      expect(await storedToken(), 'legacy');
+      expect(preferences.getString('_token'), isNull);
+      expect(preferences.getBool(PreferencesManager.firstRunKey), true);
+      expect(preferences.sessionRevision, greaterThan(before));
+    });
+
+    test(
+      'fresh install wipes a Keychain token left by a deleted app',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        FlutterSecureStorage.setMockInitialValues({
+          SecureStorageManager.accessTokenKey: 'stale',
+        });
+        await preferences.init();
+        expect(preferences.hasSession, false);
+        expect(await preferences.getToken(), isNull);
+        expect(await storedToken(), isNull);
+        expect(preferences.getBool(PreferencesManager.firstRunKey), true);
+      },
+    );
+
+    test('relaunch with first-run flag keeps the secure token', () async {
+      SharedPreferences.setMockInitialValues({
+        PreferencesManager.firstRunKey: true,
+      });
+      FlutterSecureStorage.setMockInitialValues({
+        SecureStorageManager.accessTokenKey: 'kept',
+      });
+      await preferences.init();
+      expect(preferences.hasSession, true);
+      expect(await preferences.getToken(), 'kept');
+    });
+
+    test('logout clears secure storage and keeps the first-run flag', () async {
+      await preferences.saveToken('secret');
+      await preferences.clearSession();
+      expect(preferences.hasSession, false);
+      expect(SecureStorageManager().accessToken, isNull);
+      expect(await storedToken(), isNull);
+      expect(preferences.getBool(PreferencesManager.firstRunKey), true);
+      // A later relaunch must not treat this as a fresh install, and stays out.
+      await preferences.init();
+      expect(preferences.hasSession, false);
+    });
+
+    test('removing the token key clears secure storage', () async {
+      await preferences.saveToken('secret');
+      await preferences.remove('_token');
+      expect(preferences.hasSession, false);
+      expect(await storedToken(), isNull);
+    });
+
+    test(
+      'full clear wipes secure storage and keeps the first-run flag',
+      () async {
+        await preferences.saveToken('secret');
+        await preferences.clear();
+        expect(preferences.hasSession, false);
+        expect(await storedToken(), isNull);
+        expect(preferences.getBool(PreferencesManager.firstRunKey), true);
+      },
+    );
+  });
 }

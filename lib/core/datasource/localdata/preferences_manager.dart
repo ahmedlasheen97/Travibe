@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/constants/app_languages.dart';
+import 'package:travibe/core/datasource/localdata/secure_storage_manager.dart';
 import 'package:travibe/features/stories/data/story_style.dart';
 
 class PreferencesManager extends ChangeNotifier {
@@ -11,13 +14,17 @@ class PreferencesManager extends ChangeNotifier {
   PreferencesManager._internal();
 
   late SharedPreferences _preferences;
+  final SecureStorageManager _secure = SecureStorageManager();
+
+  /// Last token a session revision was issued for; change detection only.
+  /// The token itself lives in [SecureStorageManager].
   String? _sessionToken;
   int _sessionRevision = 0;
   int get sessionRevision => _sessionRevision;
-  bool get hasSession => _sessionToken?.isNotEmpty == true;
+  bool get hasSession => _secure.accessToken?.isNotEmpty == true;
 
   /// Current token; identifies the account owning per-session caches.
-  String? get sessionToken => _sessionToken;
+  String? get sessionToken => _secure.accessToken;
   final ValueNotifier<String> language = ValueNotifier('en');
   final ValueNotifier<String?> currency = ValueNotifier(null);
 
@@ -34,7 +41,12 @@ class PreferencesManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Legacy SharedPreferences token key; migrated to secure storage by init().
   final String _token = '_token';
+
+  /// Set on first launch. iOS deletes it with the app while the Keychain
+  /// survives, so a missing flag means "fresh install": wipe old secrets.
+  static const firstRunKey = 'first_run_completed';
   final String _languageKey = 'selected_language';
   final String _currencyKey = 'selected_currency';
   static const onboardingCompletedKey = 'onboarding_completed';
@@ -59,11 +71,28 @@ class PreferencesManager extends ChangeNotifier {
 
   Future<void> init() async {
     _preferences = await SharedPreferences.getInstance();
-    _setSession(_preferences.getString(_token));
+    if (_preferences.getBool(firstRunKey) != true) {
+      await _secure.clear();
+      await _preferences.setBool(firstRunKey, true);
+    }
+    await _secure.init();
+    await _migrateLegacyToken();
+    _setSession(_secure.accessToken);
     // A saved language the app can't run in (Arabic during the MVP) is English.
     language.value = effectiveAppLanguage(_preferences.getString(_languageKey));
     currency.value = _preferences.getString(_currencyKey);
     storyStyle.value = StoryStyle.parse(_preferences.getString(storyStyleKey));
+  }
+
+  /// Moves a pre-update SharedPreferences token into secure storage, deleting
+  /// the plain copy only once the secure write succeeded.
+  Future<void> _migrateLegacyToken() async {
+    final legacy = _preferences.getString(_token);
+    if (legacy == null) return;
+    if (legacy.isNotEmpty && _secure.accessToken == null) {
+      if (!await _secure.saveAccessToken(legacy)) return;
+    }
+    await _preferences.remove(_token);
   }
 
   Future<void> saveStoryStyle(StoryStyle style) async {
@@ -81,14 +110,14 @@ class PreferencesManager extends ChangeNotifier {
     final currencyReset = _sessionToken != token
         ? _preferences.remove(_currencyKey)
         : Future.value(true);
-    final tokenWrite = _preferences.setString(_token, token);
+    final tokenWrite = _secure.saveAccessToken(token);
     _setSession(token);
     final results = await Future.wait([currencyReset, tokenWrite]);
     return results.last;
   }
 
   Future<String?> getToken() async {
-    return _sessionToken;
+    return _secure.accessToken;
   }
 
   Future<void> saveLanguage(String code) async {
@@ -156,9 +185,11 @@ class PreferencesManager extends ChangeNotifier {
   }
 
   Future<void> remove(String key) async {
-    final removal = _preferences.remove(key);
-    if (key == _token) _setSession(null);
-    await removal;
+    if (key == _token) {
+      _endSession();
+      return;
+    }
+    await _preferences.remove(key);
   }
 
   static const _setupSkippedPrefix = 'profile_setup_skipped_';
@@ -172,7 +203,8 @@ class PreferencesManager extends ChangeNotifier {
     await _preferences.setBool('$_setupSkippedPrefix$userId', true);
   }
 
-  /// Remove account-scoped values, retaining app language, onboarding,
+  /// Remove account-scoped values and every secure secret, retaining app
+  /// language, the first-run flag, onboarding,
   /// non-secret push cleanup IDs, per-account setup skips, per-account hidden
   /// chat message IDs and the device-wide notifications soft-ask history.
   /// Removal calls update SharedPreferences' memory synchronously before yielding,
@@ -182,6 +214,7 @@ class PreferencesManager extends ChangeNotifier {
       for (final key in _preferences.getKeys())
         if (key != _languageKey &&
             key != onboardingCompletedKey &&
+            key != firstRunKey &&
             key != pushDeviceRecordsKey &&
             key != storyStyleKey &&
             !key.startsWith(_setupSkippedPrefix) &&
@@ -189,7 +222,7 @@ class PreferencesManager extends ChangeNotifier {
             !key.startsWith(chatHiddenMessagesPrefix))
           _preferences.remove(key),
     ];
-    _setSession(null);
+    _endSession();
     // _setSession is a no-op when already signed out.
     if (!hasSession) currency.value = null;
     await Future.wait(removals);
@@ -200,7 +233,18 @@ class PreferencesManager extends ChangeNotifier {
     language.value = 'en';
     currency.value = null;
     storyStyle.value = StoryStyle.fallback;
-    _setSession(null);
+    _endSession();
     await clearing;
+    // Re-written after the wipe: this install already cleared its Keychain.
+    await _preferences.setBool(firstRunKey, true);
+  }
+
+  /// Signs out in this frame: the in-memory token is dropped and
+  /// [sessionRevision] bumps before returning, so every listener resets now.
+  /// The secure-storage delete runs in the background, queued so a login
+  /// that follows still writes its token after it.
+  void _endSession() {
+    unawaited(_secure.clear());
+    _setSession(null);
   }
 }
