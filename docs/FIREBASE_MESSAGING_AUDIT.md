@@ -144,7 +144,8 @@ setup must await a successful initialization result. Firebase Core is device
 configuration, not Laravel authentication, and is not recreated on account
 switches.
 
-Android has since been configured: applicationId `com.travibe.app` (matching iOS),
+Android has since been configured: applicationId `com.travibeapp.app` (iOS keeps
+`com.travibe.app`; Play rejected that ID for Android as taken),
 the Google Services Gradle plugin, and a gitignored `android/app/google-services.json`
 from project `travibe-adc4d`; the bootstrap now initializes on Android. Web/macOS
 have no verified Firebase app options; initialization is skipped there. A future
