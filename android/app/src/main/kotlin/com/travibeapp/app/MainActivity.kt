@@ -1,4 +1,4 @@
-package com.travibe.app
+package com.travibeapp.app
 
 import android.content.Intent
 import android.Manifest

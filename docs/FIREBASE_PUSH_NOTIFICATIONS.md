@@ -181,10 +181,11 @@ GoogleService-Info.plist, signing and Google/Apple/Laravel authentication remain
   aps-environment entitlement, Background Modes remote-notification and matching
   Apple provisioning still require configuration. Confirm APNs key/certificate
   in Firebase Console for this app. No credentials/entitlement values invented.
-- Android: applicationId/namespace is com.travibe.app (matching iOS) and Core is
+- Android: applicationId/namespace is com.travibeapp.app (Play rejected
+  com.travibe.app as taken; iOS keeps com.travibe.app) and Core is
   enabled. The `com.google.gms.google-services` Gradle plugin reads
   `android/app/google-services.json` (gitignored; download it from Firebase project
-  travibe-adc4d for package com.travibe.app). Plugin manifest already supplies
+  travibe-adc4d; it lists com.travibeapp.app). Plugin manifest already supplies
   POST_NOTIFICATIONS and services. FCM uses the default "Miscellaneous" channel
   and launcher icon; a monochrome notification icon and a custom channel remain.
   Android 13 permission/channel/icon/device behavior requires testing.
