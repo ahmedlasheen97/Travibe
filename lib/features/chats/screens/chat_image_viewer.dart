@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 import 'package:flutter/material.dart';
@@ -126,12 +127,10 @@ class _ChatImageViewerState extends State<ChatImageViewer> {
         await _saver.save(_url, cancel: cancel, isActive: () => _active);
       }
       if (mounted && _active) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: Color(0xFF258B56),
-            content: Text(
-              video ? 'Video Saved to Gallery' : 'Image Saved to Gallery',
-            ),
+        TravibeToast.show(
+          context,
+          TravibeToastData.success(
+            video ? 'Video Saved to Gallery' : 'Image Saved to Gallery',
           ),
         );
       }
@@ -139,11 +138,10 @@ class _ChatImageViewerState extends State<ChatImageViewer> {
       if (!mounted || !_active) return;
       if (await PermissionFlow.handleError(context, error)) return;
       if (!mounted || !_active) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Unable to save image. Check your connection and available storage, then try again.',
-          ),
+      TravibeToast.show(
+        context,
+        const TravibeToastData.error(
+          'Unable to save image. Check your connection and available storage, then try again.',
         ),
       );
     } finally {

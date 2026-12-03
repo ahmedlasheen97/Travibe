@@ -238,6 +238,12 @@ class AppSizes {
   static double get chatVoiceTimerFont => adaptiveFont(16);
   static double get chatVoiceLabelFont => adaptiveFont(12);
 
+  /// "Sending…", "Failed to send" and delivery details under a bubble.
+  static double get chatStatusFont => adaptiveFont(12);
+
+  /// Secondary bubble text (unavailable/deleted placeholders, captions).
+  static double get chatCaptionFont => adaptiveFont(13);
+
   /// Voice message bubble.
   static double get chatVoiceBubbleWidth => adaptiveWidth(200);
   static EdgeInsetsDirectional get chatVoiceBubblePadding =>

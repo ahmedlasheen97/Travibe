@@ -1203,7 +1203,7 @@ class _ConversationScreenState extends State<ConversationScreen>
       return;
     }
     _requestDialogOpen = true;
-    final messenger = ScaffoldMessenger.of(context);
+    final toast = TravibeToast.of(context);
     try {
       final confirmed = await showDialog<bool>(
         context: context,
@@ -1236,9 +1236,7 @@ class _ConversationScreenState extends State<ConversationScreen>
       );
       if (confirmed == true && mounted && _valid) {
         Navigator.of(context).pop();
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Message request declined')),
-        );
+        toast.present(const TravibeToastData.info('Message request declined'));
       }
     } finally {
       _requestDialogOpen = false;
@@ -1286,9 +1284,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   );
   void _notice(String message) {
     if (mounted && _valid) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      TravibeToast.show(context, TravibeToastData.info(message));
     }
   }
 

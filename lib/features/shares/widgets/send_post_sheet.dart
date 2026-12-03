@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -53,8 +54,9 @@ class SendPostSheet extends StatefulWidget {
   }) async {
     final id = int.tryParse(post.id);
     if (id == null || id < 1 || post.visibility != 'public') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Only public posts can be shared.')),
+      TravibeToast.show(
+        context,
+        const TravibeToastData.info('Only public posts can be shared.'),
       );
       return;
     }
@@ -109,18 +111,18 @@ class _SendPostSheetState extends State<SendPostSheet> {
   }
 
   Future<void> _send() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final toast = TravibeToast.of(context);
     final navigator = Navigator.of(context);
     final sent = await _people.send(_message.text);
     if (!mounted || sent == null || sent.isEmpty) return;
     final label = _sentLabel(sent, _people.noteFailed);
     if (_people.state.selected.isNotEmpty) {
       // Partial failure: keep the sheet open so failed people can be retried.
-      messenger.showSnackBar(SnackBar(content: Text(label)));
+      toast.present(TravibeToastData.info(label));
       return;
     }
     navigator.pop();
-    messenger.showSnackBar(SnackBar(content: Text(label)));
+    toast.present(TravibeToastData.info(label));
   }
 
   static String _sentLabel(

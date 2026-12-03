@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
@@ -24,12 +25,12 @@ class FollowRequestActions extends StatelessWidget {
 
   Future<void> _run(BuildContext context, {required bool accept}) async {
     final cubit = context.read<IncomingRequestsCubit>();
-    final messenger = ScaffoldMessenger.maybeOf(context);
+    final toast = TravibeToast.of(context);
     final error = accept
         ? await cubit.accept(userId)
         : await cubit.decline(userId);
     if (error != null) {
-      messenger?.showSnackBar(SnackBar(content: Text(error.message)));
+      toast.present(TravibeToastData.error(error.message));
     } else if (accept) {
       onAccepted?.call();
     }

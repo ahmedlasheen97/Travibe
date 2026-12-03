@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
+import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/media/media_upload_service.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,7 +115,8 @@ void main() {
       expect(find.text('Sending…'), findsOneWidget);
       final label = tester.widget<Text>(find.text('Sending…'));
       expect(label.style?.color, Colors.white54);
-      expect(label.style?.fontSize, 12);
+      expect(label.style?.fontSize, AppSizes.chatStatusFont);
+      expect(_renderedSize(tester, 'Sending…'), AppSizes.chatStatusFont);
       expect(_inBubbles(find.byType(CupertinoActivityIndicator)), findsNothing);
       expect(find.byType(CupertinoActivityIndicator), findsNothing);
       expect(
@@ -201,6 +204,9 @@ void main() {
       await tester.pumpWidget(bubble(true));
       await tester.pump();
       expect(find.text('Sending…'), findsOneWidget);
+      // Regression (Android): this label used the TextButton theme size.
+      expect(_renderedSize(tester, 'Sending…'), AppSizes.chatStatusFont);
+      expect(_renderedColor(tester, 'Sending…'), Colors.white54);
       expect(find.byType(CupertinoActivityIndicator), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.text('Failed to send. Tap to retry.'), findsNothing);
@@ -208,6 +214,10 @@ void main() {
       await tester.pumpWidget(bubble(false));
       await tester.pump();
       expect(find.text('Sending…'), findsNothing);
+      expect(
+        _renderedSize(tester, 'Failed to send. Tap to retry.'),
+        AppSizes.chatStatusFont,
+      );
       await tester.tap(find.text('Failed to send. Tap to retry.'));
       expect(retries, 1);
       await tester.pumpWidget(const SizedBox());
@@ -354,3 +364,11 @@ void main() {
     upload.close();
   });
 }
+
+/// The size/colour actually painted, after TextButton/theme merging.
+TextStyle? _renderedStyle(WidgetTester tester, String text) =>
+    tester.renderObject<RenderParagraph>(find.text(text)).text.style;
+double? _renderedSize(WidgetTester tester, String text) =>
+    _renderedStyle(tester, text)?.fontSize;
+Color? _renderedColor(WidgetTester tester, String text) =>
+    _renderedStyle(tester, text)?.color;

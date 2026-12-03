@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:travibe/core/permissions/app_permission.dart';
@@ -42,12 +43,12 @@ abstract final class PermissionFlow {
     AppPermission permission, {
     DeviceSettings settings = const DeviceSettings(),
   }) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
+    final toast = TravibeToast.of(context);
     if (!await showPermissionSettingsSheet(context, permission)) return;
     if (!await settings.open()) {
-      messenger?.showSnackBar(
-        const SnackBar(
-          content: Text('Open Settings › Travibe to change this permission.'),
+      toast.present(
+        const TravibeToastData.info(
+          'Open Settings › Travibe to change this permission.',
         ),
       );
     }

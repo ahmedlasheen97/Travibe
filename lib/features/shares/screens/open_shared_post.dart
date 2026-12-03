@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
@@ -33,10 +34,9 @@ Future<void> openSharedPost(
   final preferences = PreferencesManager();
   if (!preferences.hasSession || id < 1) return;
   final session = preferences.sessionRevision;
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  void unavailable() => messenger?.showSnackBar(
-    const SnackBar(content: Text(sharedPostUnavailable)),
-  );
+  final toast = TravibeToast.of(context);
+  void unavailable() =>
+      toast.present(const TravibeToastData.info(sharedPostUnavailable));
   NotificationContent content;
   try {
     content = await (load ?? _defaultLoad)(id);

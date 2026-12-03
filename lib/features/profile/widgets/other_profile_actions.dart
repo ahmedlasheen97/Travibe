@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -167,13 +168,12 @@ class _OtherProfileActionsState extends State<OtherProfileActions> {
 
   void _error(Object error) {
     if (!mounted || !_valid) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          error is ApiError
-              ? error.message
-              : 'Unable to complete this action. Please retry.',
-        ),
+    TravibeToast.show(
+      context,
+      TravibeToastData.error(
+        error is ApiError
+            ? error.message
+            : 'Unable to complete this action. Please retry.',
       ),
     );
   }
@@ -253,9 +253,10 @@ class _OtherProfileActionsState extends State<OtherProfileActions> {
             verifiedPostUri: widget.profile.url,
           ).copyLink();
           if (mounted && _valid) {
-            ScaffoldMessenger.of(
+            TravibeToast.show(
               context,
-            ).showSnackBar(const SnackBar(content: Text('Link copied')));
+              const TravibeToastData.success('Link copied'),
+            );
           }
         case ProfileOption.removeFollower:
           if (!(follow.state.followsYou[widget.profile.id] ??
@@ -286,9 +287,10 @@ class _OtherProfileActionsState extends State<OtherProfileActions> {
           if (!mounted || !_valid || report == null || _blocked) break;
           await context.read<ProfileCubit>().reportUser(report.reason.apiValue);
           if (mounted && _valid) {
-            ScaffoldMessenger.of(
+            TravibeToast.show(
               context,
-            ).showSnackBar(const SnackBar(content: Text('Report submitted.')));
+              const TravibeToastData.success('Report submitted.'),
+            );
           }
         case ProfileOption.block:
         case ProfileOption.unblock:

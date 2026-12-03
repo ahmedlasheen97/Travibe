@@ -122,7 +122,6 @@ class PushNotificationsCoordinator {
   final NotificationsRepo? repository;
   Object? _owner;
   void Function()? _open;
-  StreamSubscription<PushActivity>? _activity;
 
   void attach(
     Object owner,
@@ -142,7 +141,6 @@ class PushNotificationsCoordinator {
         return;
       }
       showing = true;
-      final session = PreferencesManager().sessionRevision;
       Navigator.of(context, rootNavigator: true)
           .push(
             MaterialPageRoute<void>(
@@ -171,38 +169,11 @@ class PushNotificationsCoordinator {
           .whenComplete(() {
             showing = false;
             refreshCount();
-            if (context.mounted &&
-                session == PreferencesManager().sessionRevision) {
-              ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
-            }
           });
     }
 
     _open = open;
     service.setNavigationHandler(open);
-    _activity = service.activities.listen((event) {
-      if (event.kind != PushActivityKind.foreground ||
-          !context.mounted ||
-          showing ||
-          event.sessionRevision != PreferencesManager().sessionRevision ||
-          WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
-        return;
-      }
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(
-          content: const Text('New notification'),
-          action: SnackBarAction(
-            label: 'View',
-            onPressed: () {
-              if (event.sessionRevision ==
-                  PreferencesManager().sessionRevision) {
-                open();
-              }
-            },
-          ),
-        ),
-      );
-    });
   }
 
   void openInbox() => _open?.call();
@@ -216,8 +187,6 @@ class PushNotificationsCoordinator {
     _owner = null;
     _open = null;
     service.setNavigationHandler(null);
-    unawaited(_activity?.cancel() ?? Future<void>.value());
-    _activity = null;
   }
 }
 

@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/follow/data/follow_repo.dart';
 import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
+import 'package:travibe/core/widgets/travibe_toast.dart';
 
 class ButtonRepo extends FollowRepo {
   final result = Completer<PublicUserModel>();
@@ -18,22 +20,26 @@ class ButtonRepo extends FollowRepo {
   }
 }
 
-Widget buttons(FollowCubit cubit) => MaterialApp(
-  home: BlocProvider.value(
-    value: cubit,
-    child: Scaffold(
-      body: Column(
-        children: [
-          for (var i = 0; i < 2; i++)
-            FollowActionBuilder(
-              userId: '7',
-              initialFollowing: false,
-              builder: (context, relation, pending, onToggle) => TextButton(
-                onPressed: onToggle,
-                child: Text(pending ? 'Updating' : relation.label),
+// ScreenUtil: errors surface through TravibeToast, which sizes with it.
+Widget buttons(FollowCubit cubit) => ScreenUtilInit(
+  designSize: const Size(390, 844),
+  builder: (_, _) => MaterialApp(
+    home: BlocProvider.value(
+      value: cubit,
+      child: Scaffold(
+        body: Column(
+          children: [
+            for (var i = 0; i < 2; i++)
+              FollowActionBuilder(
+                userId: '7',
+                initialFollowing: false,
+                builder: (context, relation, pending, onToggle) => TextButton(
+                  onPressed: onToggle,
+                  child: Text(pending ? 'Updating' : relation.label),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   ),
@@ -78,6 +84,10 @@ void main() {
       await tester.pump();
       expect(find.text('Follow'), findsNWidgets(2));
       expect(find.text('Cannot follow this user'), findsOneWidget);
+      // Shared dark toast, not a white Material SnackBar.
+      expect(find.byType(TravibeToastView), findsOneWidget);
+      final bar = tester.widget<SnackBar>(find.byType(SnackBar));
+      expect(bar.backgroundColor, Colors.transparent);
     },
   );
 

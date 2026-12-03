@@ -351,9 +351,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       });
     } catch (_) {
       if (mounted) {
-        _messenger.currentState?.showSnackBar(
-          const SnackBar(
-            content: Text('Unable to load options. Tap Edit to retry.'),
+        TravibeToast.messenger(_messenger.currentState).present(
+          const TravibeToastData.error(
+            'Unable to load options. Tap Edit to retry.',
           ),
         );
       }
@@ -447,18 +447,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   void _showError(String message) {
-    _messenger.currentState?.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.fromLTRB(
-          AppSizes.pw20,
-          0,
-          AppSizes.pw20,
-          AppSizes.ph100 + MediaQuery.paddingOf(context).bottom,
-        ),
-      ),
-    );
+    TravibeToast.messenger(
+      _messenger.currentState,
+      bottomMargin: AppSizes.ph100 + MediaQuery.paddingOf(context).bottom,
+    ).present(TravibeToastData.error(message));
   }
 
   @override

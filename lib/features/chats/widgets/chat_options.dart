@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -104,17 +105,17 @@ Future<void> chatUserAction(
           report.reason.apiValue,
         );
         if (context.mounted && active()) {
-          ScaffoldMessenger.of(
+          TravibeToast.show(
             context,
-          ).showSnackBar(const SnackBar(content: Text('Report submitted.')));
+            const TravibeToastData.success('Report submitted.'),
+          );
         }
       case ChatOption.block:
         if (context.read<BlockCubit?>() == null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'User actions are unavailable. Please reopen this conversation.',
-              ),
+          TravibeToast.show(
+            context,
+            const TravibeToastData.error(
+              'User actions are unavailable. Please reopen this conversation.',
             ),
           );
           return;
@@ -130,9 +131,10 @@ Future<void> chatUserAction(
     }
   } catch (_) {
     if (context.mounted && active()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to complete this action. Please try again.'),
+      TravibeToast.show(
+        context,
+        const TravibeToastData.error(
+          'Unable to complete this action. Please try again.',
         ),
       );
     }

@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
 import 'package:flutter/material.dart';
 import 'package:slider_button/slider_button.dart';
@@ -55,13 +56,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     } catch (_) {
       if (mounted) {
         setState(() => _finishing = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              _arabic
-                  ? 'تعذر حفظ اختيارك. حاول مرة أخرى.'
-                  : 'Unable to save your choice. Please retry.',
-            ),
+        TravibeToast.show(
+          context,
+          TravibeToastData.error(
+            _arabic
+                ? 'تعذر حفظ اختيارك. حاول مرة أخرى.'
+                : 'Unable to save your choice. Please retry.',
           ),
         );
       }

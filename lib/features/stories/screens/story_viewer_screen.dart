@@ -357,9 +357,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
         if (mounted) setState(() {});
         final error = await operation;
         if (mounted && !_closing && error != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(error.message)));
+          TravibeToast.show(context, TravibeToastData.error(error.message));
         }
       }
     } finally {
@@ -617,10 +615,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                                         !_closing &&
                                         _viewer.state.request ==
                                             state.request) {
-                                      ScaffoldMessenger.of(
+                                      TravibeToast.show(
                                         context,
-                                      ).showSnackBar(
-                                        SnackBar(content: Text(error.message)),
+                                        TravibeToastData.error(error.message),
                                       );
                                     }
                                   },

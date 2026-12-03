@@ -460,9 +460,10 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       }
       if (target == null) {
         if (mounted && current()) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('This notification has no available destination.'),
+          TravibeToast.show(
+            context,
+            const TravibeToastData.info(
+              'This notification has no available destination.',
             ),
           );
         }
@@ -496,11 +497,10 @@ class _NotificationsScreenState extends State<NotificationsScreen>
           const TravibeToastData.info('This story is no longer available.'),
         );
       } else if (mounted && current()) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'This content is unavailable, expired, or cannot be accessed.',
-            ),
+        TravibeToast.show(
+          context,
+          const TravibeToastData.info(
+            'This content is unavailable, expired, or cannot be accessed.',
           ),
         );
       }
@@ -531,16 +531,13 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     if (!ok) _showReadError();
   }
 
-  void _showReadError() => ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      action: SnackBarAction(
-        label: 'Retry',
-        onPressed: () => unawaited(_markAll()),
-      ),
-      content: Text(
-        _notifications.error?.message ??
-            'Unable to mark notifications as read. Please retry.',
-      ),
+  void _showReadError() => TravibeToast.show(
+    context,
+    TravibeToastData.error(
+      _notifications.error?.message ??
+          'Unable to mark notifications as read. Please retry.',
+      actionLabel: 'Retry',
+      onAction: () => unawaited(_markAll()),
     ),
   );
 }

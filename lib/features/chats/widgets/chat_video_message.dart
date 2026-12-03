@@ -1,3 +1,4 @@
+import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -147,9 +148,12 @@ class _ChatVideoMessageState extends State<ChatVideoMessage>
   @override
   Widget build(BuildContext context) {
     if (!_valid || widget.url == null) {
-      return const Text(
+      return Text(
         'Video unavailable',
-        style: TextStyle(color: Colors.white60),
+        style: TextStyle(
+          color: Colors.white60,
+          fontSize: AppSizes.chatCaptionFont,
+        ),
       );
     }
     final player = _controller;
@@ -184,9 +188,12 @@ class _ChatVideoMessageState extends State<ChatVideoMessage>
               ),
             ),
           if (_error)
-            const Text(
+            Text(
               'Unable to play this video.',
-              style: TextStyle(color: Colors.white60),
+              style: TextStyle(
+                color: Colors.white60,
+                fontSize: AppSizes.chatCaptionFont,
+              ),
             ),
           Row(
             children: [
@@ -207,8 +214,14 @@ class _ChatVideoMessageState extends State<ChatVideoMessage>
                         color: Colors.white,
                       ),
               ),
-              const Expanded(
-                child: Text('Video', style: TextStyle(color: Colors.white)),
+              Expanded(
+                child: Text(
+                  'Video',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: AppSizes.chatCaptionFont,
+                  ),
+                ),
               ),
             ],
           ),

@@ -56,6 +56,7 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           title: 'Travibe',
           theme: darkTheme,
+          builder: appChromeBuilder,
           routerConfig: router ?? RouterGenerator.router,
           // The app language is always explicit, never the phone's locale.
           locale: Locale(effectiveAppLanguage(language)),
