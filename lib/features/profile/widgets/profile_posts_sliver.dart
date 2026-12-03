@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
 import 'package:travibe/features/likes/widgets/liked_by_sheet.dart';
@@ -207,7 +208,7 @@ class _ProfilePostsSliverState extends State<ProfilePostsSliver> {
   }
 
   void _error(BuildContext context, String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      TravibeToast.show(context, TravibeToastData.error(text));
   Future<void> _share(PostModel post) async {
     if (_openingShare) return;
     _openingShare = true;
@@ -267,19 +268,16 @@ class _ProfilePostsSliverState extends State<ProfilePostsSliver> {
       if (error != null) {
         _error(context, error.message);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(
-              'Post hidden from feeds. It remains visible on this profile.',
-            ),
-            action: SnackBarAction(
-              label: 'Undo',
-              onPressed: () async {
-                if (!mounted) return;
-                final error = await hidden.setHidden(post.id, false);
-                if (mounted && error != null) _error(context, error.message);
-              },
-            ),
+        TravibeToast.show(
+          context,
+          TravibeToastData.info(
+            'Post hidden from feeds. It remains visible on this profile.',
+            actionLabel: 'Undo',
+            onAction: () async {
+              if (!mounted) return;
+              final error = await hidden.setHidden(post.id, false);
+              if (mounted && error != null) _error(context, error.message);
+            },
           ),
         );
       }

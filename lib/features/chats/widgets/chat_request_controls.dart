@@ -1,3 +1,4 @@
+import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
@@ -172,7 +173,13 @@ class ChatPendingRequestControls extends StatelessWidget {
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(error!, style: const TextStyle(color: Colors.white70)),
+            child: Text(
+              error!,
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: AppSizes.chatCaptionFont,
+              ),
+            ),
           ),
       ],
     ),

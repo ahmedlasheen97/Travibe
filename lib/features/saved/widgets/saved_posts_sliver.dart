@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/constants/feature_flags.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
@@ -232,9 +233,10 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
                         : null,
                   );
                   if (error != null && context.mounted) {
-                    ScaffoldMessenger.of(
+                    TravibeToast.show(
                       context,
-                    ).showSnackBar(SnackBar(content: Text(error.message)));
+                      TravibeToastData.error(error.message),
+                    );
                   }
                 },
                 comments: formatCount(_comments[post.id] ?? post.commentsCount),
@@ -274,9 +276,10 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
                 onSaveTap: () async {
                   final error = await context.read<SavesCubit>().toggle(post);
                   if (error != null && context.mounted) {
-                    ScaffoldMessenger.of(
+                    TravibeToast.show(
                       context,
-                    ).showSnackBar(SnackBar(content: Text(error.message)));
+                      TravibeToastData.error(error.message),
+                    );
                   }
                 },
               );
@@ -286,7 +289,7 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
   }
 
   void _snack(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      TravibeToast.show(context, TravibeToastData.info(text));
 
   Future<void> _options(PostModel saved) async {
     if (_openingOptions) return;

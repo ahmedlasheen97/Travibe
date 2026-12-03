@@ -106,7 +106,7 @@ class ChatPendingMediaBubble extends StatelessWidget {
                   ),
                 ),
               if (sending)
-                const ChatSendingLabel(fontSize: null)
+                const ChatSendingLabel()
               else
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -116,7 +116,7 @@ class ChatPendingMediaBubble extends StatelessWidget {
                         onPressed: onRetry,
                         child: Text(
                           error ?? 'Failed to send. Tap to retry.',
-                          style: const TextStyle(color: Colors.redAccent),
+                          style: chatStatusStyle(color: Colors.redAccent),
                         ),
                       ),
                     ),

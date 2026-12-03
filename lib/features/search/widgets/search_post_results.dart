@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
@@ -250,7 +251,7 @@ class _SearchPostResultsState extends State<SearchPostResults> {
       post.commentsDisabled;
 
   void _snack(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      TravibeToast.show(context, TravibeToastData.info(text));
 
   Future<void> _options(PostModel result) async {
     if (_openingOptions) return;

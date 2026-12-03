@@ -157,9 +157,8 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   Color _brushColor = Colors.white;
   double _brushWidth = 6;
 
-  void _snack(String message) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  void _snack(String message) =>
+      TravibeToast.show(context, TravibeToastData.info(message));
 
   Future<void> _addMention() async {
     if (_sheetOpen || _drawing || _publisher.state.busy) return;
@@ -220,9 +219,10 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   Future<void> _editText([StoryTextLayer? layer]) async {
     if (_sheetOpen || _drawing || _publisher.state.busy) return;
     if (layer == null && _editor.elementCount >= StoryEditorCubit.maxElements) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('A Story can contain at most 50 text elements.'),
+      TravibeToast.show(
+        context,
+        const TravibeToastData.info(
+          'A Story can contain at most 50 text elements.',
         ),
       );
       return;

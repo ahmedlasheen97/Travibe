@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -81,9 +82,10 @@ class FollowActionBuilder extends StatelessWidget {
                 );
                 if (!context.mounted) return;
                 if (error != null) {
-                  ScaffoldMessenger.of(
+                  TravibeToast.show(
                     context,
-                  ).showSnackBar(SnackBar(content: Text(error.message)));
+                    TravibeToastData.error(error.message),
+                  );
                 } else if (relation == FollowRelation.follow) {
                   unawaited(
                     NotificationSoftAsk.maybeShow(

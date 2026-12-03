@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/profile/screens/email_address_screen.dart';
 import 'dart:async';
 import 'package:travibe/core/widgets/app_loaders.dart';
@@ -92,9 +93,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       bloc: _user,
       listenWhen: (previous, current) =>
           current.error != null && !identical(previous.error, current.error),
-      listener: (context, state) => ScaffoldMessenger.of(
+      listener: (context, state) => TravibeToast.show(
         context,
-      ).showSnackBar(SnackBar(content: Text(state.error!.message))),
+        TravibeToastData.error(state.error!.message),
+      ),
       builder: (context, state) {
         final profile = state.profile;
         final ready = profile?.hasSettings == true;

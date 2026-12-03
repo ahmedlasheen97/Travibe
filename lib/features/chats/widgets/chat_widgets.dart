@@ -397,10 +397,7 @@ class ChatMessageBubble extends StatelessWidget {
                           child: _quote(),
                         ),
                       if (message.isDeleted)
-                        const Text(
-                          'Message deleted',
-                          style: TextStyle(color: Colors.white60),
-                        )
+                        Text('Message deleted', style: chatCaptionStyle())
                       else
                         switch (message.kind) {
                           ChatMessageKind.text => ChatExpandableText(
@@ -458,9 +455,9 @@ class ChatMessageBubble extends StatelessWidget {
                             post: message.sharedPost,
                             onOpen: _postOpener(context),
                           ),
-                          ChatMessageKind.unsupported => const Text(
+                          ChatMessageKind.unsupported => Text(
                             'Unsupported message',
-                            style: TextStyle(color: Colors.white60),
+                            style: chatCaptionStyle(),
                           ),
                         },
                       if (message.kind == ChatMessageKind.image &&
@@ -470,7 +467,11 @@ class ChatMessageBubble extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
                             message.text,
-                            style: const TextStyle(color: Colors.white),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: AppSizes.adaptiveFont(15),
+                              height: 1.5,
+                            ),
                           ),
                         ),
                     ],
@@ -483,9 +484,9 @@ class ChatMessageBubble extends StatelessWidget {
             else if (message.delivery == ChatDelivery.failed)
               TextButton(
                 onPressed: onRetry,
-                child: const Text(
+                child: Text(
                   'Failed to send. Tap to retry.',
-                  style: TextStyle(color: Colors.redAccent, fontSize: 12),
+                  style: chatStatusStyle(color: Colors.redAccent),
                 ),
               ),
             if (detailsExpanded &&
@@ -494,10 +495,7 @@ class ChatMessageBubble extends StatelessWidget {
                 message.delivery != ChatDelivery.sending)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  _details(context),
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
-                ),
+                child: Text(_details(context), style: chatStatusStyle()),
               ),
           ],
         ),
@@ -620,10 +618,7 @@ class ChatMessageBubble extends StatelessWidget {
   Widget _image(BuildContext context) {
     final url = message.mediaUrl;
     if (url == null || url.scheme != 'https' || url.host.isEmpty) {
-      return const Text(
-        'Image unavailable',
-        style: TextStyle(color: Colors.white60),
-      );
+      return Text('Image unavailable', style: chatCaptionStyle());
     }
     return Semantics(
       label: 'Image message. Open preview',
@@ -675,17 +670,22 @@ class ChatMessageBubble extends StatelessWidget {
 /// occupies the same slot (a [TextButton]) as "Failed to send. Tap to retry."
 /// so the bubble does not shift when a send fails.
 class ChatSendingLabel extends StatelessWidget {
-  const ChatSendingLabel({super.key, this.fontSize = 12});
+  const ChatSendingLabel({super.key});
 
-  /// Matches the sibling failure text; null keeps the theme size.
-  final double? fontSize;
   @override
   Widget build(BuildContext context) => TextButton(
     key: const ValueKey('chat-message-sending'),
     onPressed: null,
-    child: Text(
-      'Sending…',
-      style: TextStyle(color: Colors.white54, fontSize: fontSize),
-    ),
+    child: Text('Sending…', style: chatStatusStyle()),
   );
 }
+
+/// Small status line under a bubble ("Sending…", "Failed to send…",
+/// delivery details). Always explicit so Material button/theme defaults never
+/// change its size on Android.
+TextStyle chatStatusStyle({Color color = Colors.white54}) =>
+    TextStyle(color: color, fontSize: AppSizes.chatStatusFont, height: 1.3);
+
+/// Muted secondary text inside a bubble (deleted/unavailable placeholders).
+TextStyle chatCaptionStyle({Color color = Colors.white60}) =>
+    TextStyle(color: color, fontSize: AppSizes.chatCaptionFont);

@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:flutter/material.dart';
@@ -31,11 +32,10 @@ class _TravelStyleScreenState extends State<TravelStyleScreen> {
         _selected.remove(label);
       } else {
         if (_selected.length >= _maxSelection) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'You can select up to $_maxSelection travel styles',
-              ),
+          TravibeToast.show(
+            context,
+            TravibeToastData.info(
+              'You can select up to $_maxSelection travel styles',
             ),
           );
           return;

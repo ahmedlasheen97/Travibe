@@ -116,7 +116,8 @@ The OS handles background notification payload presentation.
 
 getInitialMessage/onMessageOpenedApp queue only a generic inbox intent until the
 existing authenticated Root flow and confirmed identity are ready. Cross-session
-intents are discarded. Foreground activity uses a generic banner. Remote text,
+intents are discarded. Foreground pushes are silent (badge/list refresh only;
+no in-app banner, matching iOS). Remote text,
 recipient IDs, post IDs and URI fields never authorize UI content/navigation.
 Receive and open dedupe keys are separate (bounded 128-key process-local history).
 No local-notification duplication was added.

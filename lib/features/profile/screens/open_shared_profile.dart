@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
@@ -25,10 +26,9 @@ Future<void> openSharedProfile(
   final preferences = PreferencesManager();
   if (!preferences.hasSession || id < 1) return;
   final session = preferences.sessionRevision;
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  void unavailable() => messenger?.showSnackBar(
-    const SnackBar(content: Text(sharedProfileUnavailable)),
-  );
+  final toast = TravibeToast.of(context);
+  void unavailable() =>
+      toast.present(const TravibeToastData.info(sharedProfileUnavailable));
   Future<void> openMine() async {
     if (showMyProfile != null) return showMyProfile();
     await ProfileScreen.open(

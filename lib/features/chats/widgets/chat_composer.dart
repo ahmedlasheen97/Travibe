@@ -1,3 +1,4 @@
+import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 import 'package:flutter/services.dart';
@@ -222,7 +223,10 @@ class _ChatComposerState extends State<ChatComposer>
                   widget.mediaError ??
                       (state.localMessages.isEmpty ? state.error : null) ??
                       widget.audio.error!,
-                  style: const TextStyle(color: Colors.white60),
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontSize: AppSizes.chatCaptionFont,
+                  ),
                 ),
               if (!widget.canSend)
                 Text(

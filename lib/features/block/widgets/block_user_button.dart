@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,9 +15,7 @@ Future<void> confirmBlockChange(
   final error = await cubit.checkStatus(userId);
   if (!context.mounted) return;
   if (error != null) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(error.message)));
+    TravibeToast.show(context, TravibeToastData.error(error.message));
     return;
   }
   if (cubit.state.pending.contains(userId) ||
@@ -37,14 +36,13 @@ Future<void> confirmBlockChange(
   final result = await cubit.setBlocked(userId, blocked);
   if (!context.mounted) return;
   if (result != null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(result.message),
-        action: SnackBarAction(
-          label: 'Retry',
-          onPressed: () =>
-              confirmBlockChange(context, userId, blocked: blocked, name: name),
-        ),
+    TravibeToast.show(
+      context,
+      TravibeToastData.error(
+        result.message,
+        actionLabel: 'Retry',
+        onAction: () =>
+            confirmBlockChange(context, userId, blocked: blocked, name: name),
       ),
     );
   }

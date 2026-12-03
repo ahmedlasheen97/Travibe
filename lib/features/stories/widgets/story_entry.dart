@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
 import 'dart:async';
 
@@ -57,9 +58,10 @@ class _StoryEntryState extends State<StoryEntry> {
       if (draft != null) {
         await _openEditor(draft);
       } else if (_picker.state.error != null) {
-        ScaffoldMessenger.of(
+        TravibeToast.show(
           context,
-        ).showSnackBar(SnackBar(content: Text(_picker.state.error!)));
+          TravibeToastData.error(_picker.state.error!),
+        );
       }
     } finally {
       _opening = false;

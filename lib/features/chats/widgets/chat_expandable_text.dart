@@ -99,6 +99,7 @@ class _ChatExpandableTextState extends State<ChatExpandableText> {
               child: Text(
                 _expanded ? 'Read Less' : 'Read More...',
                 style: const TextStyle(
+                  color: Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),

@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/bottom_nav_style.dart';
@@ -19,9 +21,65 @@ ThemeData darkTheme = ThemeData(
     backgroundColor: Color(0xFF0A0A0A),
     centerTitle: true,
     foregroundColor: Colors.white,
+    // Light status-bar icons on every AppBar, Android and iOS alike.
+    systemOverlayStyle: appSystemOverlayStyle,
     //titleTextStyle: TextStyle(fontSize: AppSizes.sp16, fontWeight: FontWeight.w700, color: Color(0xFF141414)),
   ),
   progressIndicatorTheme: ProgressIndicatorThemeData(color: Colors.white),
+  // Android defaults to InkSparkle and its own zoom transition; keep the iOS
+  // look (plain ripple, horizontal slide) on both platforms.
+  splashFactory: InkRipple.splashFactory,
+  splashColor: Color(0x1FFFFFFF),
+  highlightColor: Color(0x0FFFFFFF),
+  pageTransitionsTheme: PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    },
+  ),
+  // Fallbacks for any Material surface not drawn by our own widgets: never
+  // the white M3 inverse-surface SnackBar or light popup/sheet surfaces.
+  snackBarTheme: SnackBarThemeData(
+    backgroundColor: DarkColors.toastInfo,
+    behavior: SnackBarBehavior.floating,
+    elevation: 0,
+    actionTextColor: DarkColors.primaryColor,
+    contentTextStyle: TextStyle(
+      fontFamily: 'Plus Jakarta Sans',
+      color: Colors.white,
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+    ),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+    ),
+  ),
+  popupMenuTheme: PopupMenuThemeData(
+    color: DarkColors.darkgreyColor,
+    surfaceTintColor: Colors.transparent,
+    elevation: 8,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+    ),
+    textStyle: TextStyle(
+      fontFamily: 'Plus Jakarta Sans',
+      color: Colors.white,
+      fontSize: 14,
+    ),
+  ),
+  bottomSheetTheme: BottomSheetThemeData(
+    backgroundColor: Color(0xFF0A0A0A),
+    modalBackgroundColor: Color(0xFF0A0A0A),
+    surfaceTintColor: Colors.transparent,
+    showDragHandle: false,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+    ),
+  ),
+  dialogTheme: DialogThemeData(
+    backgroundColor: DarkColors.darkgreyColor,
+    surfaceTintColor: Colors.transparent,
+  ),
   // appBarTheme: AppBarTheme(
   //   backgroundColor: Color(0xFFF6F7F9),
   //   titleTextStyle: TextStyle(
@@ -123,7 +181,17 @@ ThemeData darkTheme = ThemeData(
       fontSize: 20,
     ),
     labelMedium: TextStyle(color: Colors.black, fontSize: 16),
-    labelLarge: TextStyle(color: Colors.black, fontSize: 24),
+    // TextButton/menu labels default to this. It was black 24, which made any
+    // button Text without an explicit size (e.g. "Sending…") oversized.
+    labelLarge: TextStyle(
+      color: Colors.white,
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+    ),
+    // Unstyled Texts: explicit white Plus Jakarta Sans sizes, not M3 defaults.
+    bodyLarge: TextStyle(color: Colors.white, fontSize: 16),
+    bodyMedium: TextStyle(color: Colors.white, fontSize: 14),
+    bodySmall: TextStyle(color: Color(0xFFBDBCBB), fontSize: 12),
   ),
   inputDecorationTheme: InputDecorationTheme(
     hintStyle: TextStyle(color: Color(0xFF9E9E9E)),
@@ -210,3 +278,35 @@ ThemeData darkTheme = ThemeData(
     ),
   ],
 );
+
+/// Dark app chrome: light status/navigation icons over a transparent status
+/// bar and a black navigation bar (Android ignores what iOS doesn't use).
+const SystemUiOverlayStyle appSystemOverlayStyle = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.light,
+  statusBarBrightness: Brightness.dark,
+  systemNavigationBarColor: Colors.black,
+  systemNavigationBarIconBrightness: Brightness.light,
+  systemNavigationBarDividerColor: Colors.black,
+);
+
+/// Upper bound for the system font scale so large Android/iOS accessibility
+/// settings don't break fixed-height layouts.
+const double kMaxAppTextScale = 1.3;
+
+/// Wraps the whole app: bounded text scale and dark system bars by default.
+Widget appChromeBuilder(BuildContext context, Widget? child) {
+  final media = MediaQuery.of(context);
+  return MediaQuery(
+    data: media.copyWith(
+      textScaler: media.textScaler.clamp(
+        minScaleFactor: 1.0,
+        maxScaleFactor: kMaxAppTextScale,
+      ),
+    ),
+    child: AnnotatedRegion<SystemUiOverlayStyle>(
+      value: appSystemOverlayStyle,
+      child: child ?? const SizedBox.shrink(),
+    ),
+  );
+}

@@ -162,6 +162,14 @@ class TravibeToast {
     : _controller = TravibeToastScope.maybeOf(context),
       _messenger = ScaffoldMessenger.maybeOf(context);
 
+  /// For callers that already hold a messenger (e.g. a route-local
+  /// [ScaffoldMessenger] key); always uses the floating SnackBar fallback.
+  TravibeToast.messenger(
+    ScaffoldMessengerState? messenger, {
+    this.bottomMargin = 16,
+  }) : _controller = null,
+       _messenger = messenger;
+
   final TravibeToastController? _controller;
   final ScaffoldMessengerState? _messenger;
   final double bottomMargin;

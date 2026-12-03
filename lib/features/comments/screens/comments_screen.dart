@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'dart:async';
@@ -223,9 +224,7 @@ class _CommentsViewState extends State<_CommentsView> {
   Future<void> _like(CommentModel comment) async {
     final error = await context.read<CommentsCubit>().toggleLike(comment);
     if (error != null && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      TravibeToast.show(context, TravibeToastData.error(error.message));
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -190,9 +191,8 @@ class _PostScreenState extends State<PostScreen> {
     }
   }
 
-  void _snack(String message) => ScaffoldMessenger.maybeOf(
-    context,
-  )?.showSnackBar(SnackBar(content: Text(message)));
+  void _snack(String message) =>
+      TravibeToast.show(context, TravibeToastData.info(message));
 
   Future<void> _options() async {
     if (!_active) return;

@@ -1,3 +1,5 @@
+import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_languages.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
@@ -19,8 +21,8 @@ class LanguageButton extends StatelessWidget {
     final source = repo ?? OnboardingRepo.shared;
     var request = source.locales(preferences.getLanguage());
     var saving = false;
-    final selected = await showModalBottomSheet<bool>(
-      context: context,
+    final selected = await showOptionsSheet<bool>(
+      context,
       builder: (context) => StatefulBuilder(
         builder: (context, update) => SafeArea(
           child: SizedBox(
@@ -67,11 +69,10 @@ class LanguageButton extends StatelessWidget {
                             } catch (_) {
                               if (context.mounted) {
                                 update(() => saving = false);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Unable to save language. Please retry.',
-                                    ),
+                                TravibeToast.show(
+                                  context,
+                                  const TravibeToastData.error(
+                                    'Unable to save language. Please retry.',
                                   ),
                                 );
                               }

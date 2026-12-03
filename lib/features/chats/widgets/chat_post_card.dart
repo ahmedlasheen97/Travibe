@@ -26,12 +26,22 @@ class ChatPostCard extends StatelessWidget {
       return Semantics(
         label: 'Post unavailable',
         child: _card(
-          const Row(
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.hide_image_outlined, color: Colors.white60, size: 18),
-              SizedBox(width: 8),
-              Text('Post unavailable', style: TextStyle(color: Colors.white60)),
+              const Icon(
+                Icons.hide_image_outlined,
+                color: Colors.white60,
+                size: 18,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Post unavailable',
+                style: TextStyle(
+                  color: Colors.white60,
+                  fontSize: AppSizes.chatCaptionFont,
+                ),
+              ),
             ],
           ),
         ),

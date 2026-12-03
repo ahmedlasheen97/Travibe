@@ -497,9 +497,10 @@ class _ProfileViewState extends State<_ProfileView> {
       await PostShareActions(verifiedPostUri: url).moreOptions(origin);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to share your profile. Please try again.'),
+      TravibeToast.show(
+        context,
+        const TravibeToastData.error(
+          'Unable to share your profile. Please try again.',
         ),
       );
     }

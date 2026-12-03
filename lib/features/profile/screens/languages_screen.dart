@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:flutter/material.dart';
@@ -31,9 +32,10 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
         _selected.remove(option);
       } else {
         if (_selected.length >= _maxSelection) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('You can select up to $_maxSelection languages'),
+          TravibeToast.show(
+            context,
+            TravibeToastData.info(
+              'You can select up to $_maxSelection languages',
             ),
           );
           return;
