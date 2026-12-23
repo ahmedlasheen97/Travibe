@@ -377,3 +377,9 @@ calls go away once the feed sends `follow_status`.
 
 **Client after.** Nothing changes. Every author is then known, so the
 fallback no longer triggers.
+
+## Voice calls: push details, current call and rating
+
+See "Needed from the backend" in `VOICE_CALLS.md`: calls enabled for two test
+accounts, the iOS fallback alert and Android push options, `GET /calls/current`
+and a rating endpoint.

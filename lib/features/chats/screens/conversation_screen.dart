@@ -3,6 +3,8 @@ import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:travibe/core/notifications/notification_soft_ask.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/features/calls/cubit/call_cubit.dart';
+import 'package:travibe/features/calls/widgets/call_chat_widgets.dart';
 import '../data/chat_history_cache.dart';
 import '../widgets/chat_request_controls.dart';
 import '../widgets/chat_loading.dart';
@@ -424,6 +426,13 @@ class _ConversationScreenState extends State<ConversationScreen>
       _realtime = reverb?.signals.listen(_serverEvent);
       reverb?.addListener(_presenceChanged);
     }
+    final calls = context.read<CallCubit?>();
+    if (!identical(calls, _calls)) {
+      unawaited(_callStates?.cancel() ?? Future.value());
+      _calls = calls;
+      _callStates = calls?.stream.listen(_callChanged);
+      if (calls?.live == true) unawaited(_audio.pause());
+    }
     final covered = ModalRoute.of(context)?.secondaryAnimation;
     if (!identical(covered, _covered)) {
       _covered?.removeStatusListener(_visibility);
@@ -452,7 +461,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _valid) {
-      _audio.resume();
+      if (_calls?.live != true) _audio.resume();
       unawaited(_refresh());
     } else {
       _typingCooldown?.cancel();
@@ -461,6 +470,21 @@ class _ConversationScreenState extends State<ConversationScreen>
       _typingIdle = null;
       unawaited(_sendTyping(false));
       unawaited(_audio.pause());
+    }
+  }
+
+  CallCubit? _calls;
+  StreamSubscription<CallState>? _callStates;
+
+  /// A call takes the microphone and speaker: voice notes stop, and a
+  /// recording is kept as a draft.
+  void _callChanged(CallState state) {
+    if (!mounted) return;
+    if (state is CallLive) {
+      unawaited(_audio.pause());
+    } else if (WidgetsBinding.instance.lifecycleState !=
+        AppLifecycleState.paused) {
+      _audio.resume();
     }
   }
 
@@ -659,6 +683,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     unawaited(_sendTyping(false));
     _uploadCancel.cancel();
     _uploader?.close();
+    unawaited(_callStates?.cancel() ?? Future.value());
     _audio.removeListener(_audioChanged);
     _audio.dispose();
     _hidden.removeListener(_hiddenChanged);
@@ -790,6 +815,9 @@ class _ConversationScreenState extends State<ConversationScreen>
                               ),
                             ),
                           ),
+                          ChatCallButton(
+                            conversation: _details ?? widget.conversation,
+                          ),
                           IconButton(
                             tooltip: 'Conversation options',
                             style: IconButton.styleFrom(
@@ -827,6 +855,10 @@ class _ConversationScreenState extends State<ConversationScreen>
                                   ),
                                 ];
                                 final byId = {for (final m in items) m.id: m};
+                                final liveCall = watchLiveCall(
+                                  context,
+                                  widget.conversation.id,
+                                );
                                 final deletedIds = {
                                   ...state.items
                                       .where((m) => m.isDeleted)
@@ -870,8 +902,31 @@ class _ConversationScreenState extends State<ConversationScreen>
                                         itemCount:
                                             messages.length +
                                             1 +
-                                            (_pendingMedia != null ? 1 : 0),
-                                        itemBuilder: (context, listIndex) {
+                                            (_pendingMedia != null ? 1 : 0) +
+                                            (liveCall != null ? 1 : 0),
+                                        itemBuilder: (context, itemIndex) {
+                                          if (liveCall != null &&
+                                              itemIndex == 0) {
+                                            return Align(
+                                              alignment: liveCall.outgoing
+                                                  ? AlignmentDirectional
+                                                        .centerEnd
+                                                  : AlignmentDirectional
+                                                        .centerStart,
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      vertical: 7,
+                                                    ),
+                                                child: ChatLiveCallCard(
+                                                  call: liveCall,
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                          final listIndex =
+                                              itemIndex -
+                                              (liveCall != null ? 1 : 0);
                                           final pending = _pendingMedia;
                                           if (pending != null &&
                                               listIndex == 0) {
@@ -936,6 +991,7 @@ class _ConversationScreenState extends State<ConversationScreen>
                                               );
                                             }
                                             return messages.isEmpty &&
+                                                    liveCall == null &&
                                                     _pendingMedia == null
                                                 ? const Center(
                                                     child: Text(
@@ -1538,8 +1594,14 @@ class _ConversationScreenState extends State<ConversationScreen>
         ChatMessageAction.copy,
       if (_canEdit(message, user)) ChatMessageAction.edit,
       if (user != null && user.isNotEmpty) ChatMessageAction.deleteForMe,
-      if (mine && operations) ChatMessageAction.deleteForEveryone,
-      if (!mine && user != null && user.isNotEmpty && operations)
+      // The server refuses to delete call entries for everyone.
+      if (mine && operations && message.kind != ChatMessageKind.call)
+        ChatMessageAction.deleteForEveryone,
+      if (!mine &&
+          message.kind != ChatMessageKind.call &&
+          user != null &&
+          user.isNotEmpty &&
+          operations)
         ChatMessageAction.report,
     };
     if (actions.isEmpty) return;

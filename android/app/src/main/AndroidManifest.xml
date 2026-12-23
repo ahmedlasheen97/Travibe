@@ -4,8 +4,13 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Android 13+ notifications; asked only after the in-app soft ask. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- Chat voice messages; asked when the microphone is tapped. -->
+    <!-- Chat voice messages and voice calls; asked when first used. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Voice calls: earpiece/speaker routing, and the foreground service that
+         keeps the microphone on while the app is in the background. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
     <!-- Saving chat media to the gallery on Android 9 and below (MainActivity);
          Android 10+ uses MediaStore without a permission. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
@@ -62,6 +67,16 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Voice calls (flutter_local_notifications): the ongoing-call service
+             and the Decline button of the incoming-call notification. -->
+        <service
+            android:name="com.dexterous.flutterlocalnotifications.ForegroundService"
+            android:exported="false"
+            android:stopWithTask="true"
+            android:foregroundServiceType="microphone" />
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"
+            android:exported="false" />
         <!-- Installs the system Photo Picker backport on Android 4.4-10 so the
              gallery never needs storage permission. -->
         <service

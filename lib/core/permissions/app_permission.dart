@@ -30,11 +30,15 @@ enum AppPermission {
   microphone(
     Icons.mic_rounded,
     'Allow microphone access',
-    'Travibe needs your microphone to record voice messages. You can turn it '
-        'on in Settings.',
+    'Travibe needs your microphone for voice calls and voice messages. You '
+        'can turn it on in Settings.',
+    svg: 'assets/images/icons/microphone-2.svg',
   );
 
-  const AppPermission(this.icon, this.title, this.message);
+  const AppPermission(this.icon, this.title, this.message, {this.svg});
   final IconData icon;
   final String title, message;
+
+  /// The app's own icon, drawn instead of [icon] when there is one.
+  final String? svg;
 }

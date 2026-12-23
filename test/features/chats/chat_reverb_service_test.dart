@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../calls/call_fakes.dart' show callJson;
 import 'package:travibe/features/chats/widgets/chat_reverb_host.dart';
 import 'package:travibe/features/chats/screens/conversation_screen.dart';
 import 'chat_fakes.dart';
@@ -125,6 +126,41 @@ void main() {
       expect(signals.single.name, 'reconcile');
     },
   );
+  test('call.updated reaches this account only, on its own channel', () async {
+    final calls = <String>[];
+    service.calls.listen((call) => calls.add(call.status.name));
+    service.attach('root');
+    final s = sockets.single;
+    void send(Map<String, dynamic> data, [String? channel]) => s.input.add(
+      ChatSocketFrame('call.updated', channel ?? 'private-users.5', data),
+    );
+    send(callJson());
+    s.ack('private-users.5');
+    expect(service.connected, isTrue);
+    send(callJson(status: 'active'));
+    send(callJson(), 'private-users.9');
+    send({'id': 'broken'});
+    send(callJson()..['caller'] = {'id': 8, 'name': 'X'});
+    await settle();
+    expect(calls, ['active']);
+  });
+  test('a live call keeps the socket in the background, offline', () async {
+    service.attach('root');
+    final s = sockets.single..ack('private-users.5');
+    service.holdForCall(true);
+    service.foreground(false);
+    await settle();
+    expect(s.closed, isFalse);
+    expect(presence.calls.last, startsWith('offline'));
+    service.foreground(true);
+    await settle();
+    expect(sockets, hasLength(1));
+    expect(presence.calls.last, startsWith('online'));
+    service.foreground(false);
+    service.holdForCall(false);
+    expect(s.closed, isTrue);
+    expect(sockets, hasLength(1));
+  });
   test('pending recipient and blocked conversations never subscribe', () {
     service.attach('root');
     service.conversation(

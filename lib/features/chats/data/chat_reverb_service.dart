@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/features/calls/data/call_models.dart';
 import 'chat_broadcast_event.dart';
 import 'chat_models.dart';
 import 'chat_repository.dart';
@@ -50,6 +51,13 @@ class ChatReverbService extends ChangeNotifier {
   final _preferences = PreferencesManager();
   final _signals = StreamController<ChatReverbSignal>.broadcast();
   Stream<ChatReverbSignal> get signals => _signals.stream;
+  final _calls = StreamController<Call>.broadcast();
+
+  /// `call.updated`: the latest state of a call of this account.
+  Stream<Call> get calls => _calls.stream;
+
+  /// The private channel is subscribed, so events can arrive.
+  bool get connected => _subscribed.contains('private-users.$_user');
   ReverbSocket? _socket;
   StreamSubscription<ChatSocketFrame>? _frames;
   StreamSubscription<ChatSocketState>? _states;
@@ -62,13 +70,14 @@ class ChatReverbService extends ChangeNotifier {
   ChatConversation? _conversation;
   Set<String> _blocked = {}, _members = {};
   bool _foreground = true, _closed = false, _typing = false;
+  bool _callHold = false;
   final Set<String> _subscribed = {}, _seen = {};
   bool get typing => _typing;
   bool memberOnline(String id) => _members.contains(id);
   String? get activeConversation => _conversation?.id;
   bool get _eligible =>
       !_closed &&
-      _foreground &&
+      (_foreground || _callHold) &&
       _root != null &&
       _user != null &&
       _preferences.hasSession;
@@ -118,16 +127,31 @@ class ChatReverbService extends ChangeNotifier {
     _foreground = value;
     if (!value) {
       _queuePresence(false);
-      _stop();
+      if (_callHold) {
+        _heartbeat?.cancel();
+        _heartbeat = null;
+      } else {
+        _stop();
+      }
     } else {
+      // A socket kept for a call only has to come back online.
+      if (_socket != null) _online();
       _ensure();
     }
+  }
+
+  /// Keeps the socket open in the background while a call is live, so the end
+  /// of the call arrives. The user still appears offline.
+  void holdForCall(bool value) {
+    if (_callHold == value) return;
+    _callHold = value;
+    if (!value && !_foreground) _stop();
   }
 
   /// Connectivity returned: skip pending backoff (and exhausted attempts) and
   /// reconnect now. A healthy subscribed socket is left untouched.
   void reconnectNow() {
-    if (!_eligible || _subscribed.contains('private-users.$_user')) return;
+    if (!_eligible || connected) return;
     _stop();
     _ensure();
   }
@@ -220,6 +244,11 @@ class ChatReverbService extends ChangeNotifier {
       }
     });
     socket.connect();
+    _online();
+  }
+
+  void _online() {
+    if (!_foreground) return;
     _queuePresence(true);
     _heartbeat ??= Timer.periodic(const Duration(seconds: 35), (_) {
       if (_eligible) _queuePresence(true);
@@ -231,13 +260,13 @@ class ChatReverbService extends ChangeNotifier {
     if (_closed ||
         !_preferences.hasSession ||
         _user == null ||
-        (online && !_eligible)) {
+        (online && !(_eligible && _foreground))) {
       return;
     }
     _presenceQueue = _presenceQueue.then((_) async {
       if (_closed ||
           revision != _preferences.sessionRevision ||
-          (online && !_eligible)) {
+          (online && !(_eligible && _foreground))) {
         return;
       }
       try {
@@ -341,6 +370,16 @@ class ChatReverbService extends ChangeNotifier {
       );
       return;
     }
+    if (frame.name == 'call.updated') {
+      if (channel != private) return;
+      try {
+        final call = Call.fromJson(data);
+        if (call.involves(_user!)) _calls.add(call);
+      } catch (_) {
+        // Malformed: the call screen polls and re-reads by itself.
+      }
+      return;
+    }
     ChatBroadcastEvent? event;
     try {
       event = ChatBroadcastEvent.parse(frame.name, data);
@@ -416,6 +455,7 @@ class ChatReverbService extends ChangeNotifier {
     _repository.cancel();
     _stop();
     unawaited(_signals.close());
+    unawaited(_calls.close());
     super.dispose();
   }
 }

@@ -62,6 +62,8 @@ class ApiService {
           endpoint == 'notifications' ||
           endpoint.startsWith('notifications/') ||
           endpoint.startsWith('media/') ||
+          endpoint.startsWith('calls/') ||
+          RegExp(r'^conversations/[^/]+/calls$').hasMatch(endpoint) ||
           endpoint == 'user')
       ? Options(
           extra: {'sessionRevision': PreferencesManager().sessionRevision},

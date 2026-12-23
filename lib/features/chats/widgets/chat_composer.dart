@@ -1,3 +1,4 @@
+import 'package:travibe/features/calls/cubit/call_cubit.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
@@ -61,6 +62,13 @@ class _ChatComposerState extends State<ChatComposer>
   /// Records, or, when the microphone is blocked in Settings, explains why
   /// with the shared permission sheet.
   Future<void> _startRecording() async {
+    if (context.read<CallCubit?>()?.live == true) {
+      TravibeToast.show(
+        context,
+        const TravibeToastData.info('You can’t record during a call.'),
+      );
+      return;
+    }
     await widget.audio.startRecording();
     if (mounted &&
         widget.audio.needsSettings &&

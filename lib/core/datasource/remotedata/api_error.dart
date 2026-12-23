@@ -9,12 +9,16 @@ class ApiError {
   /// Connect/send/receive timed out; the request outcome is unknown.
   final bool isTimeout;
 
+  /// `Retry-After` of a 429, when the server sent whole seconds.
+  final Duration? retryAfter;
+
   ApiError({
     required this.message,
     this.statusCode,
     this.fieldErrors = const {},
     this.isConnectionError = false,
     this.isTimeout = false,
+    this.retryAfter,
   });
 
   /// Shown when there is no user-facing message to show.

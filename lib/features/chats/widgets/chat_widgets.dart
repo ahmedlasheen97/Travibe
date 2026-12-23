@@ -1,3 +1,4 @@
+import 'package:travibe/features/calls/widgets/call_chat_widgets.dart';
 import 'chat_history_image.dart';
 import '../screens/chat_image_viewer.dart';
 export 'chat_attachment_menu.dart';
@@ -342,143 +343,157 @@ class ChatMessageBubble extends StatelessWidget {
           children: [
             if (message.isStoryReply && !message.isDeleted)
               _storyReplyHeader(context),
-            GestureDetector(
-              onTap: message.delivery == ChatDelivery.failed
-                  ? onRetry
-                  : onDetailsTap,
-              child: Semantics(
-                button: onDetailsTap != null || onRetry != null,
-                label: message.delivery == ChatDelivery.failed
-                    ? 'Retry failed message'
-                    : detailsExpanded
-                    ? 'Hide message details'
-                    : 'Show message details',
+            if (message.kind == ChatMessageKind.call && !message.isDeleted)
+              ChatCallMessage(
+                call: message.call,
+                at: message.createdAt,
+                outgoing: outgoing,
+              )
+            else
+              GestureDetector(
                 onTap: message.delivery == ChatDelivery.failed
                     ? onRetry
                     : onDetailsTap,
-                child: Container(
-                  padding:
-                      message.kind == ChatMessageKind.image &&
-                          !message.isDeleted
-                      ? EdgeInsets.zero
-                      : _isPostCard
-                      ? EdgeInsets.all(AppSizes.adaptiveWidth(8))
-                      : message.kind == ChatMessageKind.audio
-                      ? AppSizes.chatVoiceBubblePadding
-                      : const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                  decoration: BoxDecoration(
-                    color:
+                child: Semantics(
+                  button: onDetailsTap != null || onRetry != null,
+                  label: message.delivery == ChatDelivery.failed
+                      ? 'Retry failed message'
+                      : detailsExpanded
+                      ? 'Hide message details'
+                      : 'Show message details',
+                  onTap: message.delivery == ChatDelivery.failed
+                      ? onRetry
+                      : onDetailsTap,
+                  child: Container(
+                    padding:
                         message.kind == ChatMessageKind.image &&
                             !message.isDeleted
-                        ? Colors.transparent
-                        // Shared posts use the grey frame in both directions.
-                        : outgoing && !_isPostCard
-                        ? const Color(0xFF9B3900)
-                        : const Color(0xFF2C2C2C),
-                    borderRadius: message.kind == ChatMessageKind.audio
-                        ? BorderRadius.circular(32)
-                        : BorderRadiusDirectional.only(
-                            topStart: outgoing ? _corner : Radius.zero,
-                            topEnd: outgoing ? Radius.zero : _corner,
-                            bottomStart: _corner,
-                            bottomEnd: _corner,
+                        ? EdgeInsets.zero
+                        : _isPostCard
+                        ? EdgeInsets.all(AppSizes.adaptiveWidth(8))
+                        : message.kind == ChatMessageKind.audio
+                        ? AppSizes.chatVoiceBubblePadding
+                        : const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
                           ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (message.replyTo != null && !message.isDeleted)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _quote(),
-                        ),
-                      if (message.isDeleted)
-                        Text('Message deleted', style: chatCaptionStyle())
-                      else
-                        switch (message.kind) {
-                          ChatMessageKind.text => ChatExpandableText(
-                            text: message.text,
-                            messageId: message.id,
+                    decoration: BoxDecoration(
+                      color:
+                          message.kind == ChatMessageKind.image &&
+                              !message.isDeleted
+                          ? Colors.transparent
+                          // Shared posts use the grey frame in both directions.
+                          : outgoing && !_isPostCard
+                          ? const Color(0xFF9B3900)
+                          : const Color(0xFF2C2C2C),
+                      borderRadius: message.kind == ChatMessageKind.audio
+                          ? BorderRadius.circular(32)
+                          : BorderRadiusDirectional.only(
+                              topStart: outgoing ? _corner : Radius.zero,
+                              topEnd: outgoing ? Radius.zero : _corner,
+                              bottomStart: _corner,
+                              bottomEnd: _corner,
+                            ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (message.replyTo != null && !message.isDeleted)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: _quote(),
                           ),
-                          ChatMessageKind.image => _image(context),
-                          ChatMessageKind.audio =>
-                            audio == null
-                                ? ChatVoiceMessage(
-                                    duration: message.duration,
-                                    outgoing: outgoing,
-                                  )
-                                : AnimatedBuilder(
-                                    animation: audio!,
-                                    builder: (_, _) {
-                                      final current =
-                                          audio!.currentMessageId == message.id;
-                                      final total =
-                                          current &&
-                                              audio!.duration > Duration.zero
-                                          ? audio!.duration
-                                          : message.duration;
-                                      return ChatVoiceMessage(
-                                        duration: total,
-                                        outgoing: outgoing,
-                                        playing: current && audio!.playing,
-                                        position: current
-                                            ? audio!.position
-                                            : null,
-                                        waveform: chatPlaceholderWaveform(
-                                          message.duration?.inMilliseconds,
-                                        ),
-                                        progress:
+                        if (message.isDeleted)
+                          Text('Message deleted', style: chatCaptionStyle())
+                        else
+                          switch (message.kind) {
+                            ChatMessageKind.text => ChatExpandableText(
+                              text: message.text,
+                              messageId: message.id,
+                            ),
+                            ChatMessageKind.image => _image(context),
+                            ChatMessageKind.audio =>
+                              audio == null
+                                  ? ChatVoiceMessage(
+                                      duration: message.duration,
+                                      outgoing: outgoing,
+                                    )
+                                  : AnimatedBuilder(
+                                      animation: audio!,
+                                      builder: (_, _) {
+                                        final current =
+                                            audio!.currentMessageId ==
+                                            message.id;
+                                        final total =
                                             current &&
-                                                audio!.duration.inMilliseconds >
-                                                    0
-                                            ? audio!.position.inMilliseconds /
-                                                  audio!.duration.inMilliseconds
-                                            : 0,
-                                        onToggle: message.mediaUrl == null
-                                            ? null
-                                            : () => audio!.toggle(message),
-                                        onSeek: current
-                                            ? (f) => audio!.seek(message.id, f)
-                                            : null,
-                                      );
-                                    },
-                                  ),
-                          ChatMessageKind.video => ChatVideoMessage(
-                            url: message.mediaUrl,
-                            audio: audio,
-                          ),
-                          ChatMessageKind.post => ChatPostCard(
-                            post: message.sharedPost,
-                            onOpen: _postOpener(context),
-                          ),
-                          ChatMessageKind.unsupported => Text(
-                            'Unsupported message',
-                            style: chatCaptionStyle(),
-                          ),
-                        },
-                      if (message.kind == ChatMessageKind.image &&
-                          message.text.isNotEmpty &&
-                          !message.isDeleted)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            message.text,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: AppSizes.adaptiveFont(15),
-                              height: 1.5,
+                                                audio!.duration > Duration.zero
+                                            ? audio!.duration
+                                            : message.duration;
+                                        return ChatVoiceMessage(
+                                          duration: total,
+                                          outgoing: outgoing,
+                                          playing: current && audio!.playing,
+                                          position: current
+                                              ? audio!.position
+                                              : null,
+                                          waveform: chatPlaceholderWaveform(
+                                            message.duration?.inMilliseconds,
+                                          ),
+                                          progress:
+                                              current &&
+                                                  audio!
+                                                          .duration
+                                                          .inMilliseconds >
+                                                      0
+                                              ? audio!.position.inMilliseconds /
+                                                    audio!
+                                                        .duration
+                                                        .inMilliseconds
+                                              : 0,
+                                          onToggle: message.mediaUrl == null
+                                              ? null
+                                              : () => audio!.toggle(message),
+                                          onSeek: current
+                                              ? (f) =>
+                                                    audio!.seek(message.id, f)
+                                              : null,
+                                        );
+                                      },
+                                    ),
+                            ChatMessageKind.video => ChatVideoMessage(
+                              url: message.mediaUrl,
+                              audio: audio,
+                            ),
+                            ChatMessageKind.post => ChatPostCard(
+                              post: message.sharedPost,
+                              onOpen: _postOpener(context),
+                            ),
+                            ChatMessageKind.call ||
+                            ChatMessageKind.unsupported => Text(
+                              'Unsupported message',
+                              style: chatCaptionStyle(),
+                            ),
+                          },
+                        if (message.kind == ChatMessageKind.image &&
+                            message.text.isNotEmpty &&
+                            !message.isDeleted)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              message.text,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: AppSizes.adaptiveFont(15),
+                                height: 1.5,
+                              ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
             if (outgoing && message.delivery == ChatDelivery.sending)
               const ChatSendingLabel()
             else if (message.delivery == ChatDelivery.failed)
