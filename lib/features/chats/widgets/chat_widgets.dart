@@ -489,6 +489,12 @@ class ChatMessageBubble extends StatelessWidget {
                   style: chatStatusStyle(color: Colors.redAccent),
                 ),
               ),
+            if (_edited && !detailsExpanded)
+              Padding(
+                key: ValueKey('chat-edited-${message.id}'),
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('Edited', style: chatStatusStyle()),
+              ),
             if (detailsExpanded &&
                 !message.isDeleted &&
                 message.delivery != ChatDelivery.failed &&
@@ -502,6 +508,7 @@ class ChatMessageBubble extends StatelessWidget {
       ),
     ),
   );
+  bool get _edited => message.editedAt != null && !message.isDeleted;
   bool get _isPostCard =>
       message.kind == ChatMessageKind.post && !message.isDeleted;
 
@@ -652,8 +659,9 @@ class ChatMessageBubble extends StatelessWidget {
         : MaterialLocalizations.of(
             context,
           ).formatTimeOfDay(TimeOfDay.fromDateTime(at));
-    if (!outgoing) return time;
-    final status = message.delivery == ChatDelivery.sending
+    final status = !outgoing
+        ? ''
+        : message.delivery == ChatDelivery.sending
         ? 'Sending…'
         : message.delivery == ChatDelivery.failed
         ? 'Failed'
@@ -662,7 +670,11 @@ class ChatMessageBubble extends StatelessWidget {
         : message.deliveredAt != null
         ? 'Delivered'
         : 'Sent';
-    return time.isEmpty ? status : '$time · $status';
+    return [
+      time,
+      if (_edited) 'Edited',
+      status,
+    ].where((part) => part.isNotEmpty).join(' · ');
   }
 }
 

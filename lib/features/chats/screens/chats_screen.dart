@@ -171,6 +171,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
           ModalRoute.of(context)?.isCurrent != false &&
           (event.name == 'reconcile' ||
               event.name == 'message.sent' ||
+              event.name == 'message.updated' ||
               event.name.startsWith('notification'))) {
         unawaited(_refresh());
       }

@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/features/chats/data/chat_broadcast_event.dart';
 import 'package:travibe/features/chats/data/chat_reverb_service.dart';
 import 'package:travibe/features/chats/data/chat_repository.dart';
 import 'package:travibe/features/chats/data/chat_presence_repo.dart';
@@ -194,6 +195,36 @@ void main() {
       expect(signals.where((e) => e.name == 'message.sent'), hasLength(1));
     },
   );
+  test('message.updated: chat channel for both, private only for my own; '
+      'quick successive edits all arrive', () async {
+    service.attach('root');
+    service.conversation('screen', thread);
+    final s = sockets.last;
+    s.ack('private-users.5');
+    s.ack('presence-conversations.42');
+    void send(String channel, Map<String, dynamic> changes) => s.input.add(
+      ChatSocketFrame('message.updated', channel, {
+        ...messageEvent(),
+        'edited_at': '2026-11-07T10:05:00Z',
+        ...changes,
+      }),
+    );
+    send('presence-conversations.42', {'sender_id': 7, 'body': 'one'});
+    send('presence-conversations.42', {'sender_id': 7, 'body': 'two'});
+    send('private-users.5', {'body': 'mine'});
+    // Dropped: someone else's on my channel, another thread, a foreign channel.
+    send('private-users.5', {'sender_id': 7, 'body': 'x'});
+    send('presence-conversations.42', {'conversation_id': 43, 'body': 'x'});
+    send('private-users.999', {'body': 'x'});
+    await settle();
+    expect(
+      signals
+          .map((e) => e.event)
+          .whereType<ChatMessageUpdated>()
+          .map((e) => e.message.text),
+      ['one', 'two', 'mine'],
+    );
+  });
   test(
     'all notification events invalidate REST; never use payload routes',
     () async {

@@ -33,7 +33,11 @@ class ChatComposer extends StatefulWidget {
     this.topAccessory,
     this.disabledReason = 'Sending is currently unavailable.',
     this.replySenderName,
+    this.onSaveEdit,
   });
+
+  /// Saves the message being edited; defaults to the cubit's own save.
+  final VoidCallback? onSaveEdit;
 
   /// "You" or the other person's name for the reply bar.
   final String Function(String senderId)? replySenderName;
@@ -72,6 +76,7 @@ class _ChatComposerState extends State<ChatComposer>
   void initState() {
     super.initState();
     _session = widget.composer.state.session;
+    _editingId = widget.composer.state.editing?.id;
     WidgetsBinding.instance.addObserver(this);
     widget.audio.addListener(_audioNotice);
   }
@@ -84,10 +89,16 @@ class _ChatComposerState extends State<ChatComposer>
     TravibeToast.show(context, TravibeToastData.info(message));
   }
 
+  /// Mirrors the cubit, to swap the input text when an edit starts or ends.
+  String? _editingId;
+  void _saveEdit() => (widget.onSaveEdit ?? widget.composer.saveEdit)();
+
   /// Return key: same action as the send button; empty drafts do nothing.
   void _submit() {
     if (!widget.canSend || widget.audio.recording) return;
-    if (widget.selectedMediaTray != null && !widget.uploading) {
+    if (widget.composer.state.editing != null) {
+      _saveEdit();
+    } else if (widget.selectedMediaTray != null && !widget.uploading) {
       widget.onSendAttachments?.call();
     } else if (widget.composer.state.draft.trim().isNotEmpty) {
       widget.composer.send();
@@ -184,7 +195,10 @@ class _ChatComposerState extends State<ChatComposer>
         72 * MediaQuery.textScalerOf(context).scale(14) / 14 +
         (widget.topAccessory == null ? 0 : 52) +
         (widget.selectedMediaTray == null ? 0 : 110) +
-        (widget.composer.state.replyTo == null ? 0 : 60);
+        (widget.composer.state.replyTo == null &&
+                widget.composer.state.editing == null
+            ? 0
+            : 60);
     return (height - safe - 96 - controls).clamp(90.0, 220.0);
   }
 
@@ -205,6 +219,13 @@ class _ChatComposerState extends State<ChatComposer>
         listener: (_, state) {
           if (state.session != _session && _emojiVisible) {
             setState(() => _emojiVisible = false);
+          }
+          if (state.editing?.id != _editingId) {
+            _editingId = state.editing?.id;
+            widget.text.value = TextEditingValue(
+              text: state.draft,
+              selection: TextSelection.collapsed(offset: state.draft.length),
+            );
           }
           if (state.draft.isEmpty && widget.text.text.isNotEmpty) {
             widget.text.clear();
@@ -233,7 +254,38 @@ class _ChatComposerState extends State<ChatComposer>
                   widget.disabledReason,
                   style: const TextStyle(color: Colors.white60, fontSize: 12),
                 ),
-              if (state.replyTo != null)
+              if (state.editing case final editing?)
+                Padding(
+                  key: const ValueKey('chat-edit-bar'),
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: ChatReplyQuote(
+                          title: 'Editing message',
+                          preview: ChatReplyPreview(
+                            id: editing.id,
+                            senderId: editing.senderId,
+                            text: chatReplyText(
+                              kind: editing.kind,
+                              body: editing.text,
+                            ),
+                          ),
+                          lineColor: chatReplyAccent,
+                          titleColor: chatReplyAccent,
+                          background: Colors.white.withValues(alpha: .06),
+                        ),
+                      ),
+                      IconButton(
+                        key: const ValueKey('chat-edit-cancel'),
+                        tooltip: 'Cancel editing',
+                        onPressed: widget.composer.cancelEdit,
+                        icon: const Icon(Icons.close, color: Colors.white70),
+                      ),
+                    ],
+                  ),
+                )
+              else if (state.replyTo != null)
                 Padding(
                   key: const ValueKey('chat-reply-bar'),
                   padding: const EdgeInsets.only(bottom: 8),
@@ -284,7 +336,9 @@ class _ChatComposerState extends State<ChatComposer>
                               key: widget.attachmentAnchor,
                               tooltip: 'Attachments',
                               onPressed:
-                                  widget.uploading || widget.audio.recording
+                                  widget.uploading ||
+                                      widget.audio.recording ||
+                                      state.editing != null
                                   ? null
                                   : _attachments,
                               icon: const Icon(
@@ -362,7 +416,14 @@ class _ChatComposerState extends State<ChatComposer>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    if (!widget.audio.recording &&
+                    if (state.editing != null)
+                      ChatSendButton(
+                        tooltip: 'Save edit',
+                        onPressed: !widget.canSend || state.draft.trim().isEmpty
+                            ? null
+                            : _saveEdit,
+                      )
+                    else if (!widget.audio.recording &&
                         (widget.selectedMediaTray != null ||
                             state.draft.trim().isNotEmpty))
                       // Sending state lives on each bubble ("Sending…"); the

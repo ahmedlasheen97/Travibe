@@ -188,6 +188,27 @@ class ChatLastMessage {
       createdAt = chatDate(json['created_at']),
       updatedAt = chatDate(json['updated_at']),
       deletedAt = chatDate(json['deleted_at']);
+
+  /// The same snapshot with the quoted message's edited text.
+  ChatLastMessage.edited(ChatLastMessage source, this.body)
+    : id = source.id,
+      conversationId = source.conversationId,
+      senderId = source.senderId,
+      type = source.type,
+      media = source.media,
+      poster = source.poster,
+      replyTo = source.replyTo,
+      durationMs = source.durationMs,
+      postId = source.postId,
+      sharedPost = source.sharedPost,
+      story = source.story,
+      storyExpiresAt = source.storyExpiresAt,
+      isDeleted = source.isDeleted,
+      deliveredAt = source.deliveredAt,
+      readAt = source.readAt,
+      createdAt = source.createdAt,
+      updatedAt = source.updatedAt,
+      deletedAt = source.deletedAt;
   final String? id, conversationId, senderId, type, body;
   final Object? media, poster, replyTo;
   final int? durationMs;
@@ -286,6 +307,9 @@ String storyReplyLabel({required bool incoming, required bool available}) =>
 
 enum ChatMessageKind { text, image, audio, video, post, unsupported }
 
+/// The backend rejects edits later than this after `created_at`.
+const chatEditWindow = Duration(hours: 2);
+
 enum ChatDelivery { sending, sent, delivered, seen, failed }
 
 class ChatMessage {
@@ -304,6 +328,7 @@ class ChatMessage {
     this.delivery = ChatDelivery.sent,
     this.conversationId,
     this.updatedAt,
+    this.editedAt,
     this.deletedAt,
     this.deliveredAt,
     this.readAt,
@@ -324,6 +349,9 @@ class ChatMessage {
   final ChatDelivery delivery;
   final String? conversationId;
   final DateTime? updatedAt, deletedAt, deliveredAt, readAt;
+
+  /// When the sender last edited the message; null when never edited.
+  final DateTime? editedAt;
   final bool isDeleted;
   final ChatLastMessage? replyTo;
 
@@ -344,6 +372,41 @@ class ChatMessage {
   /// Expiry doesn't touch the message, so this is checked against [now].
   bool storyAvailable(DateTime now) =>
       story != null && storyExpiresAt != null && now.isBefore(storyExpiresAt!);
+
+  /// Null keeps the current value.
+  ChatMessage copyWith({
+    String? text,
+    ChatLastMessage? replyTo,
+    DateTime? editedAt,
+    DateTime? deliveredAt,
+    DateTime? readAt,
+    ChatDelivery? delivery,
+  }) => ChatMessage(
+    id: id,
+    senderId: senderId,
+    kind: kind,
+    text: text ?? this.text,
+    createdAt: createdAt,
+    mediaUrl: mediaUrl,
+    thumbnailUrl: thumbnailUrl,
+    mediaId: mediaId,
+    mediaWidth: mediaWidth,
+    mediaHeight: mediaHeight,
+    duration: duration,
+    delivery: delivery ?? this.delivery,
+    conversationId: conversationId,
+    updatedAt: updatedAt,
+    editedAt: editedAt ?? this.editedAt,
+    deletedAt: deletedAt,
+    deliveredAt: deliveredAt ?? this.deliveredAt,
+    readAt: readAt ?? this.readAt,
+    isDeleted: isDeleted,
+    replyTo: replyTo ?? this.replyTo,
+    postId: postId,
+    sharedPost: sharedPost,
+    story: story,
+    storyExpiresAt: storyExpiresAt,
+  );
 
   ChatMessage asDeleted() => ChatMessage(
     id: id,
@@ -422,6 +485,7 @@ class ChatMessage {
       text: deleted ? '' : chatString(json['body']) ?? '',
       createdAt: chatDate(json['created_at']),
       updatedAt: chatDate(json['updated_at']),
+      editedAt: deleted ? null : chatDate(json['edited_at']),
       deletedAt: chatDate(json['deleted_at']),
       isDeleted: deleted,
       mediaUrl: url,
@@ -494,11 +558,19 @@ class ChatCapabilities {
 ChatMessage reconcileChatMessage(ChatMessage existing, ChatMessage incoming) {
   if (existing.id != incoming.id) return incoming;
   final oldTime = existing.updatedAt, newTime = incoming.updatedAt;
+  final oldEdit = existing.editedAt, newEdit = incoming.editedAt;
+  // Timestamps have second precision: on a tie the later edit wins.
+  final newerEdit =
+      oldTime != null &&
+      newTime != null &&
+      oldTime.isAtSameMomentAs(newTime) &&
+      oldEdit != null &&
+      (newEdit == null || oldEdit.isAfter(newEdit));
   final selected =
       existing.isDeleted && !incoming.isDeleted ||
           !incoming.isDeleted &&
               oldTime != null &&
-              (newTime == null || oldTime.isAfter(newTime))
+              (newTime == null || oldTime.isAfter(newTime) || newerEdit)
       ? existing
       : incoming;
   DateTime? latest(DateTime? a, DateTime? b) => a == null
@@ -511,33 +583,13 @@ ChatMessage reconcileChatMessage(ChatMessage existing, ChatMessage incoming) {
     latest(existing.deliveredAt, incoming.deliveredAt),
     read,
   );
-  return ChatMessage(
-    id: selected.id,
-    senderId: selected.senderId,
-    kind: selected.kind,
-    text: selected.text,
-    createdAt: selected.createdAt,
-    mediaUrl: selected.mediaUrl,
-    thumbnailUrl: selected.thumbnailUrl,
-    mediaId: selected.mediaId,
-    mediaWidth: selected.mediaWidth,
-    mediaHeight: selected.mediaHeight,
-    duration: selected.duration,
-    conversationId: selected.conversationId,
-    updatedAt: selected.updatedAt,
-    deletedAt: selected.deletedAt,
-    isDeleted: selected.isDeleted,
-    replyTo: selected.replyTo,
-    postId: selected.postId,
-    sharedPost: selected.sharedPost,
-    story: selected.story,
-    storyExpiresAt: selected.storyExpiresAt,
+  return selected.copyWith(
     deliveredAt: delivered,
     readAt: read,
     delivery: read != null
         ? ChatDelivery.seen
         : delivered != null
         ? ChatDelivery.delivered
-        : selected.delivery,
+        : null,
   );
 }

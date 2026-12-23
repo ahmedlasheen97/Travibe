@@ -231,6 +231,42 @@ chat list preview can still show a hidden last message.
 message from the list. Existing local IDs are sent once in the background
 and then the local store is cleared.
 
+## Chat: send the other user an inbox event when a message is edited
+
+`PATCH /messages/{message}` broadcasts `message.updated` on the conversation's
+presence channel and on the **sender's** private channel only. When the
+recipient is looking at their inbox, with the chat closed, nothing tells them
+that the last message changed, so the preview keeps the old text until the
+next fetch.
+
+**Ask:** when a message is edited, also send an event to the other
+participant's private channel (`private-users.{id}`), for example
+`conversation.updated`:
+
+```json
+{
+  "conversation_id": 42,
+  "last_message": { "id": 1001, "body": "New text", "edited_at": "…" }
+}
+```
+
+- `last_message` has the same shape as in `GET /conversations`. If the edited
+  message isn't the last one, the event can be skipped.
+- Same rules as the edit itself: no push notification, no `notification.created`,
+  and no change to unread counts, read ticks or thread order.
+- Sending the existing `message.updated` to the recipient's private channel
+  would work too, if that is simpler. Please tell us which one you choose.
+- Document the event in `docs/openapi.json`.
+
+**Client today:** an open chat updates live. The recipient's inbox shows the
+new preview only on its next fetch (opening it, returning from a chat, app
+resume, pull to refresh). The sender's own inbox already refreshes on
+`message.updated`.
+
+**Client after:** `ChatReverbService` accepts the new event on the private
+channel and `ChatsScreen` refreshes the inbox when it arrives, as it does for
+`message.sent`. This is a small client change; the event is ignored until then.
+
 ## Legal: API for the Terms and Privacy pages
 
 The in-app Terms of Service and Privacy Policy must show the same text as

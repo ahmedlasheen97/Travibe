@@ -135,6 +135,47 @@ void main() {
       expect(adapter.requests.single.method, 'POST');
     },
   );
+  test('editing patches the message body and parses edited_at', () async {
+    adapter.responseData = {
+      'data': {
+        'id': 201,
+        'conversation_id': 42,
+        'sender_id': 5,
+        'type': 'text',
+        'body': 'New text',
+        'media': [],
+        'is_deleted': false,
+        'edited_at': '2026-12-23T12:00:00Z',
+      },
+    };
+    repo = LaravelChatRepository(dio: dio);
+    final edited = await repo.editMessage('201', 'New text');
+    expect(edited.editedAt, DateTime.utc(2026, 12, 23, 12));
+    final request = adapter.requests.single;
+    expect(request.method, 'PATCH');
+    expect(request.path, 'messages/201');
+    expect(request.data, {'body': 'New text'});
+    expect(request.extra['sessionRevision'], preferences.sessionRevision);
+    await expectLater(repo.editMessage('201', ' '), throwsA(isA<ApiError>()));
+    expect(adapter.requests, hasLength(1));
+  });
+  test('a rejected edit explains why', () async {
+    repo = LaravelChatRepository(dio: dio);
+    for (final (status, message) in [
+      (403, 'This message can no longer be edited.'),
+      (404, 'This message is no longer available.'),
+    ]) {
+      adapter.status = status;
+      await expectLater(
+        repo.editMessage('201', 'New text'),
+        throwsA(
+          isA<ApiError>()
+              .having((e) => e.message, 'message', message)
+              .having((e) => e.statusCode, 'statusCode', status),
+        ),
+      );
+    }
+  });
   test(
     'conversation detail uses existing authenticated request configuration',
     () async {
