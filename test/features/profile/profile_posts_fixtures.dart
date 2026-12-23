@@ -7,26 +7,36 @@ import 'package:travibe/features/profile/data/profile_repo.dart';
 import '../saved/fixtures.dart';
 import 'fixtures.dart';
 
-Map<String, dynamic> authorPostJson(int id, int userId, {bool viewer = true}) =>
-    {
-      ...savedPostJson(id, saved: false),
-      'user_id': userId,
-      'user': {'id': userId, 'name': 'Author $userId'},
-      'content': 'Author $userId post $id',
-      if (!viewer) 'is_saved': null,
-      if (!viewer) 'is_liked': null,
-    };
-PostModel authorPost(int id, int userId) =>
-    PostModel.fromJson(authorPostJson(id, userId));
+Map<String, dynamic> authorPostJson(
+  int id,
+  int userId, {
+  bool viewer = true,
+  List<Map<String, dynamic>> media = const [],
+}) => {
+  ...savedPostJson(id, saved: false, media: media),
+  'user_id': userId,
+  'user': {'id': userId, 'name': 'Author $userId'},
+  'content': 'Author $userId post $id',
+  if (!viewer) 'is_saved': null,
+  if (!viewer) 'is_liked': null,
+};
+PostModel authorPost(
+  int id,
+  int userId, {
+  List<Map<String, dynamic>> media = const [],
+}) => PostModel.fromJson(authorPostJson(id, userId, media: media));
 PostsPageModel authorPage(
   int userId,
   List<int> ids, {
   int page = 1,
   int last = 1,
+  Map<int, List<Map<String, dynamic>>> media = const {},
 }) => PostsPageModel(
   pagination: fixtureMeta(current: page, last: last),
 
-  posts: ids.map((id) => authorPost(id, userId)).toList(),
+  posts: ids
+      .map((id) => authorPost(id, userId, media: media[id] ?? const []))
+      .toList(),
   currentPage: page,
   lastPage: last,
   total: ids.length,
@@ -65,6 +75,7 @@ class AuthorPostsRepo extends SavedRepo {
       authors[userId] ?? [],
       page: page,
       last: authorLast,
+      media: media,
     );
   }
 }

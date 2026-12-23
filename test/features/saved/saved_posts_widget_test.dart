@@ -16,6 +16,7 @@ import 'package:travibe/features/home/widgets/post_options_sheet.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/saved/cubit/saved_posts_cubit.dart';
 import '../profile/fixtures.dart';
+import '../../helpers/post_image_viewer_checks.dart';
 import 'fixtures.dart';
 
 void main() {
@@ -231,4 +232,13 @@ void main() {
       expect(tapped, 1);
     },
   );
+
+  testWidgets('Saved: a post image opens the chat media viewer', (
+    tester,
+  ) async {
+    repo.media = {1: postMediaJson()};
+    await show(tester);
+    await saved(tester);
+    await expectImageTapOpensChatViewer(tester);
+  });
 }

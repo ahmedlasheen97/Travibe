@@ -1,3 +1,7 @@
+// Real backend: excluded by default via dart_test.yaml (tag `live`).
+@Tags(['live'])
+library;
+
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';

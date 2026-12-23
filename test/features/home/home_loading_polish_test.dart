@@ -615,6 +615,38 @@ void main() {
     },
   );
   testWidgets(
+    'returning Home from another tab neither scrolls nor refreshes; only a '
+    'Home re-tap does',
+    (tester) async {
+      await show(tester, root: true);
+      api.finish(ids: List.generate(10, (i) => i + 1));
+      await tester.pumpAndSettle();
+      final scroll = tester
+          .widget<CustomScrollView>(find.byType(CustomScrollView).first)
+          .controller!;
+      scroll.jumpTo(80);
+      await tester.pumpAndSettle();
+      final nav = find.byType(BottomNavigationBar);
+      tester.widget<BottomNavigationBar>(nav).onTap!(1);
+      await tester.pumpAndSettle();
+      tester.widget<BottomNavigationBar>(nav).onTap!(0);
+      await tester.pumpAndSettle();
+      expect(scroll.offset, 80);
+      expect(api.reads, hasLength(1));
+      expect(find.byKey(const ValueKey('home-top-loading')), findsNothing);
+
+      tester.widget<BottomNavigationBar>(nav).onTap!(0);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(scroll.offset, 0);
+      expect(api.reads, hasLength(2));
+      expectHomeTopLoader(tester);
+      api.finish(ids: List.generate(10, (i) => i + 1));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
     'returning Home from another bottom tab reuses content without a refresh',
     (tester) async {
       await show(tester, root: true);
@@ -636,7 +668,7 @@ void main() {
     },
   );
   testWidgets(
-    'explicit refresh retains scroll and card state, permits scrolling, and clears on failure',
+    'Home re-tap scrolls to the top, retains card state, permits scrolling, and clears on failure',
     (tester) async {
       final signal = ValueNotifier<int>(0);
       addTearDown(signal.dispose);
@@ -651,8 +683,9 @@ void main() {
       final card = tester.element(find.byType(PostCard).first);
       signal.value++;
       await tester.pump();
-      await tester.pump();
-      expect(scroll.offset, 80);
+      await tester.pump(const Duration(milliseconds: 500));
+      // Smooth scroll to the top runs alongside the refresh.
+      expect(scroll.offset, 0);
       expect(tester.element(find.byType(PostCard).first), same(card));
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expectHomeTopLoader(tester);

@@ -1,5 +1,6 @@
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:flutter/material.dart';
+import 'package:travibe/core/widgets/directional_text.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/utils/formatters.dart';
@@ -133,7 +134,10 @@ class CommentRow extends StatelessWidget {
                     ),
                 ],
               ),
-              Text(comment.content ?? 'Media comment', style: commentTextStyle),
+              DirectionalText(
+                comment.content ?? 'Media comment',
+                style: commentTextStyle,
+              ),
               CommentAction(label: 'Reply', onTap: onReply),
               if (expanded ||
                   comment.repliesCount == null ||

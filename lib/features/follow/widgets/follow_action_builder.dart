@@ -31,11 +31,15 @@ class FollowActionBuilder extends StatelessWidget {
     required this.userId,
     required this.initialFollowing,
     this.initialRequested = false,
+    this.isPrivate = false,
     required this.builder,
   });
   final String userId;
   final bool initialFollowing;
   final bool initialRequested;
+
+  /// A follow becomes a request; shown optimistically as "Requested".
+  final bool isPrivate;
   final Widget Function(
     BuildContext,
     FollowRelation relation,
@@ -52,6 +56,31 @@ class FollowActionBuilder extends StatelessWidget {
         confirmLabel: 'Cancel request',
         cancelLabel: 'Keep',
       );
+
+  /// "Unfollow {name}?" then an optimistic unfollow of [userId] (every card
+  /// and profile updates at once); a failure rolls back with a toast.
+  /// Returns whether the unfollow went through.
+  static Future<bool> confirmUnfollow(
+    BuildContext context, {
+    required String userId,
+    required String name,
+  }) async {
+    final cubit = context.read<FollowCubit>();
+    final toast = TravibeToast.of(context);
+    final confirmed = await showGlassConfirmDialog(
+      context,
+      title: 'Unfollow $name?',
+      message: "Their posts will no longer appear in your Following feed.",
+      confirmLabel: 'Unfollow',
+    );
+    if (!confirmed) return false;
+    final error = await cubit.toggle(userId, currentlyFollowing: true);
+    if (error != null) {
+      toast.present(TravibeToastData.error(error.message));
+      return false;
+    }
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) => BlocBuilder<FollowCubit, FollowState>(
@@ -79,6 +108,7 @@ class FollowActionBuilder extends StatelessWidget {
                   userId,
                   currentlyFollowing: relation == FollowRelation.following,
                   currentlyRequested: relation == FollowRelation.requested,
+                  isPrivate: isPrivate,
                 );
                 if (!context.mounted) return;
                 if (error != null) {

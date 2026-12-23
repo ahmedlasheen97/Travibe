@@ -7,11 +7,15 @@ import 'package:travibe/core/notifications/push_message.dart';
 import 'package:travibe/core/notifications/push_notification_service.dart';
 import 'package:travibe/core/notifications/push_notifications_host.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
+import 'package:travibe/features/follow/cubit/follow_cubit.dart';
+import 'package:travibe/features/follow/data/follow_repo.dart';
 import 'package:travibe/features/notifications/data/notification_model.dart';
 import 'package:travibe/features/notifications/screens/notifications_screen.dart';
 
 import '../../features/notifications/notifications_screen_test.dart'
     show InboxRepo;
+import '../../features/follow/follow_requested_recheck_test.dart'
+    show StatusRepo;
 import 'push_fakes.dart';
 
 class _CountingInbox extends InboxRepo {
@@ -53,7 +57,7 @@ void main() {
     await prefs.clear();
   });
 
-  Future<void> pumpRoot(WidgetTester tester) async {
+  Future<void> pumpRoot(WidgetTester tester, {FollowCubit? follow}) async {
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(390, 844),
@@ -72,7 +76,7 @@ void main() {
     await service.updateAccount('1', expectedSession: prefs.sessionRevision);
     await service.start();
     await drainPush();
-    coordinator.attach(Object(), rootContext);
+    coordinator.attach(Object(), rootContext, follow: follow);
     await tester.pump();
   }
 
@@ -109,4 +113,56 @@ void main() {
     expect(find.byType(NotificationsScreen), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
   });
+
+  group(
+    'a push or realtime notification re-checks pending follow requests',
+    () {
+      late StatusRepo follows;
+      late FollowCubit follow;
+      setUp(() {
+        follows = StatusRepo()
+          ..answers['6'] = const FollowStatus(userId: '6', isFollowing: true);
+        follow = FollowCubit(repo: follows);
+        follow.seed('6', following: false, requested: true); // rawan
+        follow.seed('8', following: true);
+      });
+      tearDown(() => follow.close());
+
+      testWidgets('push: rawan accepted → following', (tester) async {
+        await pumpRoot(tester, follow: follow);
+        client.messages.add(PushMessage(id: 'accepted-1'));
+        await drainPush();
+        await tester.pump();
+        // The coordinator listens from setUp, outside fake async: let the
+        // status answer arrive on the real event loop.
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        expect(follows.checks, ['6']);
+        expect(follow.state.relationOf('6'), FollowRelation.following);
+      });
+
+      testWidgets('realtime notification: rawan accepted → following', (
+        tester,
+      ) async {
+        await pumpRoot(tester, follow: follow);
+        coordinator.notifications.invalidateFromRealtime();
+        await tester.pump();
+        // The coordinator listens from setUp, outside fake async: let the
+        // status answer arrive on the real event loop.
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        expect(follows.checks, ['6']);
+        expect(follow.state.relationOf('6'), FollowRelation.following);
+      });
+
+      testWidgets('nothing pending: no status request', (tester) async {
+        // Her profile says she declined: nothing is pending any more.
+        follow.seed('6', following: false, requested: false);
+        expect(follow.state.requestedIds, isEmpty);
+        await pumpRoot(tester, follow: follow);
+        client.messages.add(PushMessage(id: 'other-1'));
+        await drainPush();
+        await tester.pump();
+        expect(follows.checks, isEmpty);
+      });
+    },
+  );
 }

@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/features/follow/cubit/follow_cubit.dart';
+import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
 
 enum PostOptionAction {
   notInterested,
+
+  /// "Unfollow"; shown only when [PostOptionsSheet.unfollowName] is set.
+  unfollow,
   hidePost,
   report,
   blockUser,
@@ -11,6 +17,25 @@ enum PostOptionAction {
   toggleComments,
   copyLink,
   deletePost,
+}
+
+/// [author]'s name when I follow them, for the ⋮ "Unfollow" row;
+/// null on my own posts, when not following, or without a [FollowCubit].
+/// With no flag from the server, only [FollowCubit] can say I follow them.
+String? unfollowNameFor(
+  BuildContext context,
+  PostAuthorModel author, {
+  required bool own,
+}) {
+  if (own) return null;
+  final state = context.read<FollowCubit?>()?.state;
+  if (state == null) return null;
+  final relation = state.relationOf(
+    author.id,
+    initialFollowing: author.isFollowing,
+    initialRequested: author.followRequested,
+  );
+  return relation == FollowRelation.following ? author.name : null;
 }
 
 /// Actions on someone else's post.
@@ -38,9 +63,13 @@ class PostOptionsSheet extends StatelessWidget {
       PostOptionAction.blockUser,
     },
     this.commentsDisabled = false,
+    this.unfollowName,
   });
 
   final Set<PostOptionAction> actions;
+
+  /// Author name when I follow them: adds "Unfollow" to the sheet.
+  final String? unfollowName;
 
   /// Switches the commenting row to "Turn on commenting".
   final bool commentsDisabled;
@@ -54,12 +83,14 @@ class PostOptionsSheet extends StatelessWidget {
       PostOptionAction.blockUser,
     },
     bool commentsDisabled = false,
+    String? unfollowName,
   }) {
     return showOptionsSheet<PostOptionAction>(
       context,
       builder: (_) => PostOptionsSheet(
         actions: actions,
         commentsDisabled: commentsDisabled,
+        unfollowName: unfollowName,
       ),
     );
   }
@@ -100,6 +131,16 @@ class PostOptionsSheet extends StatelessWidget {
             label: 'Delete post',
             color: DarkColors.dangerColor,
             onTap: () => pick(PostOptionAction.deletePost),
+          ),
+        if (unfollowName != null)
+          OptionSheetTile(
+            key: const ValueKey('post-option-unfollow'),
+            icon: optionSvg(
+              'assets/images/icons/user-remove.svg',
+              tint: DarkColors.greyColor,
+            ),
+            label: 'Unfollow',
+            onTap: () => pick(PostOptionAction.unfollow),
           ),
         if (actions.contains(PostOptionAction.notInterested))
           OptionSheetTile(

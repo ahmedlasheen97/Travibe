@@ -92,10 +92,31 @@ class PushNotificationsCoordinator {
     : notifications = NotificationActivity(repo: repository) {
     _hints = service.activities.listen((_) {
       refreshCount(invalidate: true);
+      _recheckFollowRequests();
+    });
+    _realtime = notifications.invalidations.listen((session) {
+      if (session == PreferencesManager().sessionRevision) {
+        _recheckFollowRequests();
+      }
     });
   }
   final NotificationActivity notifications;
   StreamSubscription<PushActivity>? _hints;
+  StreamSubscription<int>? _realtime;
+
+  /// Root's shared follow state while attached.
+  FollowCubit? _follow;
+
+  /// A push or realtime notification may be "follow request accepted". The
+  /// push carries no trusted sender, so re-read the status of everyone I'm
+  /// still waiting on instead (usually nobody, so no request).
+  void _recheckFollowRequests() {
+    final follow = _follow;
+    if (follow != null && !follow.isClosed) {
+      unawaited(follow.recheckRequested());
+    }
+  }
+
   Animation<double>? _routeAnimation;
   void _returned(AnimationStatus status) {
     if (status == AnimationStatus.dismissed) refreshCount();
@@ -115,6 +136,7 @@ class PushNotificationsCoordinator {
   void dispose() {
     detachAll();
     unawaited(_hints?.cancel() ?? Future<void>.value());
+    unawaited(_realtime?.cancel() ?? Future<void>.value());
     notifications.dispose();
   }
 
@@ -132,6 +154,7 @@ class PushNotificationsCoordinator {
     if (identical(_owner, owner)) return;
     detachAll();
     _owner = owner;
+    _follow = follow;
     _routeAnimation = ModalRoute.of(context)?.secondaryAnimation;
     _routeAnimation?.addStatusListener(_returned);
     refreshCount();
@@ -185,6 +208,7 @@ class PushNotificationsCoordinator {
     _routeAnimation?.removeStatusListener(_returned);
     _routeAnimation = null;
     _owner = null;
+    _follow = null;
     _open = null;
     service.setNavigationHandler(null);
   }

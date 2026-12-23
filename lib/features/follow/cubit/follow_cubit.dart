@@ -32,6 +32,17 @@ class FollowState {
   /// Advances only for confirmed mutations, allowing feed invalidation.
   final int revision;
 
+  /// Whether this session has a confirmed, seeded or optimistic relation
+  /// for [id] (as opposed to only a feed model's default).
+  bool knows(String id) =>
+      following.containsKey(id) || requested.containsKey(id);
+
+  /// Users whose known relation is a pending request (temporary: they may
+  /// have accepted or declined since).
+  Iterable<String> get requestedIds => requested.entries
+      .where((e) => e.value && following[e.key] != true)
+      .map((e) => e.key);
+
   FollowRelation relationOf(
     String id, {
     bool initialFollowing = false,
@@ -43,20 +54,142 @@ class FollowState {
   }
 }
 
+/// When and for which session a server read (a feed page, a cached page)
+/// was taken; see [FollowCubit.acceptReads].
+typedef FollowRead = ({DateTime at, int session});
+
+/// One server-read relation for [FollowCubit.acceptReads].
+typedef FollowSnapshot = ({bool following, bool requested});
+
 /// Scoped to Root, never a process-wide singleton or a persisted account cache.
 class FollowCubit extends Cubit<FollowState> {
-  FollowCubit({FollowRepo? repo})
+  FollowCubit({FollowRepo? repo, DateTime Function()? clock})
     : repo = repo ?? FollowRepo(),
+      _clock = clock ?? DateTime.now,
       super(FollowState()) {
     _preferences.addListener(_sessionChanged);
   }
   final _preferences = PreferencesManager();
+  final DateTime Function() _clock;
   int _generation = 0;
+
+  /// When my latest follow action on a user started or settled. Reads taken
+  /// at or before it are older than what I did, so they never apply.
+  final Map<String, DateTime> _actionAt = {};
+
+  /// When the newest applied server read for a user was taken; an older
+  /// read (e.g. a cached page shown later) never overwrites it.
+  final Map<String, DateTime> _observedAt = {};
+
+  /// Users with a background status re-check in flight.
+  final Set<String> _rechecking = {};
+
+  /// Logout and account switch: nothing of the previous account survives.
   void _sessionChanged() {
     ++_generation;
+    _rechecking.clear();
     _blocked.clear();
     _blockPending.clear();
+    _actionAt.clear();
+    _observedAt.clear();
     if (!isClosed) emit(FollowState());
+  }
+
+  /// Mark a network read taken now; pass it to [acceptReads] with its result.
+  FollowRead startRead() =>
+      (at: _clock(), session: _preferences.sessionRevision);
+
+  /// Mark data saved at [savedAt] (e.g. a cached feed page).
+  FollowRead cachedRead(DateTime savedAt) =>
+      (at: savedAt, session: _preferences.sessionRevision);
+
+  /// Applies server-read relations (e.g. post authors) so every card agrees.
+  /// Callers pass only fields the server actually sent. Skipped for a user
+  /// when the read is from another session, a follow action of mine is in
+  /// progress, my last action settled at or after the read, or a newer read
+  /// already applied. No revision bump: this is not a mutation.
+  void acceptReads(Map<String, FollowSnapshot> relations, FollowRead read) {
+    if (isClosed || read.session != _preferences.sessionRevision) return;
+    final following = {...state.following};
+    final requested = {...state.requested};
+    var changed = false;
+    for (final MapEntry(key: id, value: relation) in relations.entries) {
+      if (state.pending.contains(id)) continue;
+      final action = _actionAt[id];
+      if (action != null && !read.at.isAfter(action)) continue;
+      final seen = _observedAt[id];
+      if (seen != null && read.at.isBefore(seen)) continue;
+      _observedAt[id] = read.at;
+      final isRequested = !relation.following && relation.requested;
+      if (following[id] == relation.following && requested[id] == isRequested) {
+        continue;
+      }
+      following[id] = relation.following;
+      requested[id] = isRequested;
+      changed = true;
+    }
+    if (!changed) return;
+    emit(
+      FollowState(
+        following: following,
+        followsYou: state.followsYou,
+        requested: requested,
+        users: state.users,
+        pending: state.pending,
+        revision: state.revision,
+      ),
+    );
+  }
+
+  /// Refresh, resume or a notification: re-reads the real status of every
+  /// user in [among] (all when null) whose known relation is "requested",
+  /// once each, skipping users already being checked or with a follow action
+  /// of mine in progress. Answers go through [acceptReads], so my own later
+  /// action still wins. Other users are never checked.
+  Future<void> recheckRequested({Iterable<String>? among}) async {
+    if (isClosed || !_preferences.hasSession) return;
+    final scope = among?.toSet();
+    final ids = {
+      for (final id in state.requestedIds)
+        if ((scope == null || scope.contains(id)) &&
+            !state.pending.contains(id) &&
+            !_blockPending.contains(id) &&
+            !_rechecking.contains(id))
+          id,
+    };
+    if (ids.isEmpty) return;
+    _rechecking.addAll(ids);
+    final generation = _generation;
+    await Future.wait([
+      for (final id in ids)
+        () async {
+          final read = startRead();
+          try {
+            final result = await repo.status(id);
+            if (!_current(generation)) return;
+            acceptReads({
+              id: (
+                following: result.isFollowing,
+                requested: !result.isFollowing && result.followRequested,
+              ),
+            }, read);
+          } catch (_) {
+            // Keep "requested"; the next refresh checks again.
+          } finally {
+            if (_current(generation)) _rechecking.remove(id);
+          }
+        }(),
+    ]);
+  }
+
+  /// A new "follow request accepted" notification from [id]: following now.
+  /// Applies only while I am known to be waiting on that request and have no
+  /// follow action on them in progress. Stamped with this device's clock (as
+  /// my actions are), not the server's `created_at`, so clock skew can't
+  /// drop it.
+  void requestAccepted(String id) {
+    if (isClosed || !state.requestedIds.contains(id)) return;
+    acceptReads({id: (following: true, requested: false)}, startRead());
   }
 
   bool _current(int generation) => !isClosed && generation == _generation;
@@ -104,8 +237,15 @@ class FollowCubit extends Cubit<FollowState> {
   /// Records server-read relationship flags (e.g. a loaded profile) so every
   /// card for this user agrees. Fills only unknown values: confirmed
   /// mutations and status checks are never overridden, and no revision bump.
+  /// A known "requested" is temporary, so a read relation replaces it (unless
+  /// my own follow action came later, see [acceptReads]).
   void seed(String id, {bool? following, bool? followsYou, bool? requested}) {
     if (isClosed || state.pending.contains(id)) return;
+    if (following != null && state.requestedIds.contains(id)) {
+      acceptReads({
+        id: (following: following, requested: requested ?? false),
+      }, startRead());
+    }
     final addFollowing = following != null && state.following[id] == null;
     final addFollowsYou = followsYou != null && state.followsYou[id] == null;
     final addRequested = requested != null && state.requested[id] == null;
@@ -163,12 +303,39 @@ class FollowCubit extends Cubit<FollowState> {
     );
   }
 
+  /// Sets (or, when null, forgets) [id]'s following/requested flags without
+  /// touching anything else: used for optimistic updates and their rollback.
+  void _setRelation(
+    String id, {
+    required bool? following,
+    required bool? requested,
+    required Set<String> pending,
+  }) {
+    Map<String, bool> put(Map<String, bool> map, bool? value) => {...map}
+      ..remove(id)
+      ..addAll({id: ?value});
+    emit(
+      FollowState(
+        following: put(state.following, following),
+        followsYou: state.followsYou,
+        requested: put(state.requested, requested),
+        users: state.users,
+        pending: pending,
+        revision: state.revision,
+      ),
+    );
+  }
+
   /// Follows, or — when following or requested — unfollows / cancels the
   /// pending request. Private accounts answer a follow with a request.
+  ///
+  /// Optimistic: every card for [id] shows the new relation at once (a
+  /// request when [isPrivate]); a failure restores the previous one.
   Future<ApiError?> toggle(
     String id, {
     required bool currentlyFollowing,
     bool currentlyRequested = false,
+    bool isPrivate = false,
   }) async {
     if (isClosed || state.pending.contains(id)) return null;
     if (!canInteract(id)) {
@@ -183,13 +350,22 @@ class FollowCubit extends Cubit<FollowState> {
       initialRequested: currentlyRequested,
     );
     final next = relation == FollowRelation.follow;
-    _update(pending: {...state.pending, id});
+    final previousFollowing = state.following[id];
+    final previousRequested = state.requested[id];
+    _actionAt[id] = _clock();
+    _setRelation(
+      id,
+      following: next && !isPrivate,
+      requested: next && isPrivate,
+      pending: {...state.pending, id},
+    );
     try {
       final user = await repo.setFollowing(id, next);
       if (!_current(generation)) return null;
       if (user.id != id) {
         throw ApiError(message: 'Follow returned a different user');
       }
+      _actionAt[id] = _clock();
       _update(
         userId: id,
         following: user.isFollowing,
@@ -202,6 +378,13 @@ class FollowCubit extends Cubit<FollowState> {
     } catch (e) {
       if (!_current(generation)) return null;
       final error = followError(e, following: next);
+      _actionAt[id] = _clock();
+      _setRelation(
+        id,
+        following: previousFollowing,
+        requested: previousRequested,
+        pending: {...state.pending},
+      );
       // A conflict indicates that local state may be stale; reconcile without
       // replaying the mutation or treating the conflict as a successful action.
       if (error.statusCode == 409 && _current(generation)) {
@@ -235,6 +418,7 @@ class FollowCubit extends Cubit<FollowState> {
     try {
       final result = await repo.status(id);
       if (_current(generation)) {
+        _observedAt[id] = _clock();
         _update(
           userId: id,
           following: result.isFollowing,

@@ -39,6 +39,7 @@ class _ProfilePostsScopeState extends State<ProfilePostsScope> {
       likes: context.read<LikesCubit>(),
       saves: context.read<SavesCubit>(),
       activity: context.read<PostActivityCubit>(),
+      follows: context.read<FollowCubit?>(),
     );
     final blocks = context.read<BlockCubit?>();
     _posts.setBlockedUsers(blocks?.state.blockedIds ?? {});

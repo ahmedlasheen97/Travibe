@@ -25,6 +25,7 @@ import 'package:travibe/features/home/cubit/hidden_posts_cubit.dart';
 import 'package:travibe/features/home/cubit/posts_cubit.dart';
 import 'package:travibe/features/home/widgets/own_post_actions.dart';
 import 'package:travibe/features/home/widgets/post_options_sheet.dart';
+import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
 import 'package:travibe/features/home/widgets/post_report_flow.dart';
 
 /// Lives inside Profile's existing CustomScrollView, including its refresh gesture.
@@ -213,6 +214,9 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
                 text: post.content ?? '',
                 image: media.length == 1 ? media.first : null,
                 images: media.length > 1 ? media : null,
+                videoUrls: [
+                  for (final m in post.media) m.isVideo ? m.url : null,
+                ],
                 likes: formatCount(value?.count ?? post.likesCount),
                 onOpen: () => PostScreen.open(context, post: post),
                 onLikesCountTap: () => LikedBySheet.show(
@@ -326,6 +330,7 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
                 if (block != null) PostOptionAction.blockUser,
               },
         commentsDisabled: post.commentsDisabled,
+        unfollowName: unfollowNameFor(context, post.user, own: own),
       );
     } finally {
       _openingOptions = false;
@@ -338,6 +343,12 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
         activity: context.read<PostActivityCubit?>(),
       );
       await runOwnPostAction(context, action: action, post: post, feed: feed);
+    } else if (action == PostOptionAction.unfollow) {
+      await FollowActionBuilder.confirmUnfollow(
+        context,
+        userId: post.user.id,
+        name: post.user.name,
+      );
     } else if (action == PostOptionAction.notInterested && hidden != null) {
       await notInterestedFlow(context, postId: post.id, hidden: hidden);
     } else if (action == PostOptionAction.report && hidden != null) {

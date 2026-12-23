@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/widgets/limited_chip_wrap.dart';
 import 'package:travibe/features/buddies/data/buddies_landing_data.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
 
@@ -86,13 +87,15 @@ class BuddiesTravelerCard extends StatelessWidget {
                       ],
                       if (traveler.interests.isNotEmpty) ...[
                         const SizedBox(height: 16),
-                        Wrap(
+                        // Display-only "+N": tapping the card opens
+                        // the profile.
+                        LimitedChipWrap(
+                          items: traveler.interests,
                           spacing: 4,
                           runSpacing: 8,
-                          children: [
-                            for (final item in traveler.interests)
-                              BuddiesInterestChip(label: item),
-                          ],
+                          chipBuilder: (_, label) =>
+                              BuddiesInterestChip(label: label),
+                          chipWidth: BuddiesInterestChip.widthOf,
                         ),
                       ],
                     ],
@@ -110,6 +113,17 @@ class BuddiesTravelerCard extends StatelessWidget {
 class BuddiesInterestChip extends StatelessWidget {
   const BuddiesInterestChip({super.key, required this.label});
   final String label;
+
+  static const _style = TextStyle(
+    letterSpacing: 0,
+    color: Colors.white,
+    fontSize: 12,
+    height: 16 / 12,
+    fontWeight: FontWeight.w500,
+  );
+
+  static double widthOf(BuildContext context, String label) =>
+      measureChipLabel(context, label, _style, horizontalChrome: 8 * 2);
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
@@ -118,16 +132,7 @@ class BuddiesInterestChip extends StatelessWidget {
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Text(
-        label,
-        style: const TextStyle(
-          letterSpacing: 0,
-          color: Colors.white,
-          fontSize: 12,
-          height: 16 / 12,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
+      child: Text(label, style: _style),
     ),
   );
 }

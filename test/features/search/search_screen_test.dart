@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
@@ -27,6 +29,7 @@ import 'package:travibe/features/search/widgets/person_result_tile.dart';
 import 'package:travibe/features/search/widgets/search_tabs.dart';
 import '../home/home_experience_fixtures.dart';
 import 'search_fixtures.dart';
+import '../../helpers/post_image_viewer_checks.dart';
 
 void main() {
   late SearchFixture repo;
@@ -438,6 +441,30 @@ void main() {
       expect(find.byType(PostOptionsSheet), findsOneWidget);
       expect(find.byType(PostScreen), findsNothing);
       expect(opened, ['1']);
+    });
+
+    testWidgets('Search: a post image opens the chat media viewer', (
+      tester,
+    ) async {
+      // The viewer only shows media while signed in.
+      SharedPreferences.setMockInitialValues({});
+      await PreferencesManager().init();
+      await PreferencesManager().saveToken('search-post-images');
+      addTearDown(PreferencesManager().clear);
+      repo.postsHandler = (_, _) async => PostsPageModel(
+        posts: [
+          PostModel.fromJson({...searchPostJson(1), 'media': postMediaJson()}),
+        ],
+        currentPage: 1,
+        lastPage: 1,
+        total: 1,
+      );
+      final opened = <String>[];
+      await show(tester, onOpenPost: (post) => opened.add(post.id));
+      await type(tester, 'bali');
+      await tester.pumpAndSettle();
+      await expectImageTapOpensChatViewer(tester);
+      expect(opened, isEmpty);
     });
 
     testWidgets('no matches shows "No posts found"', (tester) async {

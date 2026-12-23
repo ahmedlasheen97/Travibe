@@ -43,6 +43,17 @@ class PeopleRepo extends FollowRepo {
   int listCalls = 0;
   Completer<PublicUserModel>? mutationGate;
   ApiError? listError;
+
+  /// `GET /users/{id}/following` calls, and their answers (default: not
+  /// following, no request).
+  final statusChecks = <String>[];
+  final statuses = <String, FollowStatus>{};
+  @override
+  Future<FollowStatus> status(String id) async {
+    statusChecks.add(id);
+    return statuses[id] ?? FollowStatus(userId: id, isFollowing: false);
+  }
+
   @override
   Future<PublicUserModel> setFollowing(String id, bool value) async {
     mutations++;
@@ -79,6 +90,7 @@ class EmptyPostsRepo extends PostsRepo {
   ApiError? error;
   Completer<PostsPageModel>? followingGate;
   List<PostModel> explorePosts = [];
+  List<PostModel> followingPosts = [];
   @override
   Future<PostsPageModel> getPosts({
     FeedType feed = FeedType.explore,
@@ -92,7 +104,7 @@ class EmptyPostsRepo extends PostsRepo {
     if (error != null) throw error!;
     return PostsPageModel(
       pagination: fixtureMeta(current: 1, last: 1),
-      posts: feed == FeedType.explore ? explorePosts : [],
+      posts: feed == FeedType.explore ? explorePosts : followingPosts,
       currentPage: 1,
       lastPage: 1,
       total: 0,

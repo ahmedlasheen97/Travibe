@@ -19,6 +19,7 @@ import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/profile/screens/profile_screen.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
 import 'package:travibe/features/home/widgets/post_options_sheet.dart';
+import '../../helpers/post_image_viewer_checks.dart';
 import 'profile_posts_fixtures.dart';
 
 class ProfileBlocks extends BlockCubit {
@@ -339,6 +340,14 @@ void main() {
       expect(repo.writes.single.id, '101');
     },
   );
+
+  testWidgets('Profile posts: a post image opens the chat media viewer', (
+    tester,
+  ) async {
+    repo.media = {101: postMediaJson()};
+    await show(tester);
+    await expectImageTapOpensChatViewer(tester);
+  });
 }
 
 class _FollowingProfiles extends AuthorProfilesRepo {

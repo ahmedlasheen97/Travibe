@@ -149,6 +149,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     _session.addListener(_sessionChanged);
     _loaded = _list.stream.listen((state) {
       _rememberNew(state.items);
+      _applyAcceptedRequests(state.items);
       // Nothing was read: give the badge cleared on open back.
       if (state.error != null && !_openRead) {
         unawaited(_notifications.refresh(invalidate: true));
@@ -178,6 +179,18 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         }
       }
     });
+  }
+
+  /// An unread "accepted your follow request" means I follow them now.
+  void _applyAcceptedRequests(Iterable<Map<String, dynamic>> items) {
+    for (final item in items) {
+      if (item['type'] != 'follow_request_accepted' ||
+          item['read_at'] != null) {
+        continue;
+      }
+      final actor = InboxNotification.fromJson(item).actor?.id;
+      if (actor != null) _follow.requestAccepted(actor);
+    }
   }
 
   void _sessionChanged() {

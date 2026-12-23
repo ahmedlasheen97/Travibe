@@ -9,6 +9,13 @@ class PostAuthorModel {
   final bool isFollowing;
   final bool isBlocked;
   final bool followRequested;
+  final bool isPrivate;
+
+  /// False when the response carried neither `follow_status` nor
+  /// `is_following`: [isFollowing]/[followRequested] are then only
+  /// defaults, and the UI keeps FollowCubit's last known state instead of
+  /// offering Follow. (Backend ask: docs/BACKEND_REQUESTS.md.)
+  final bool followKnown;
   final int followersCount;
   final int followingCount;
 
@@ -21,20 +28,36 @@ class PostAuthorModel {
     required this.isFollowing,
     required this.isBlocked,
     this.followRequested = false,
+    this.isPrivate = false,
+    this.followKnown = true,
     required this.followersCount,
     required this.followingCount,
   });
 
   factory PostAuthorModel.fromJson(Map<String, dynamic> json) {
+    // `follow_status` (none/requested/following) wins when present.
+    final status = switch (json['follow_status']?.toString()) {
+      final value?
+          when const {'none', 'requested', 'following'}.contains(value) =>
+        value,
+      _ => null,
+    };
+    final hasFlag = json['is_following'] != null;
     return PostAuthorModel(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       username: json['username']?.toString(),
       countryCode: json['country_code']?.toString(),
       avatarUrl: json['avatar_url']?.toString(),
-      isFollowing: parseBool(json['is_following']),
+      isFollowing: status != null
+          ? status == 'following'
+          : parseBool(json['is_following']),
       isBlocked: parseBool(json['is_blocked']),
-      followRequested: parseBool(json['follow_requested']),
+      followRequested: status != null
+          ? status == 'requested'
+          : parseBool(json['follow_requested']),
+      followKnown: status != null || hasFlag,
+      isPrivate: parseBool(json['is_private']),
       followersCount: parseInt(json['followers_count']),
       followingCount: parseInt(json['following_count']),
     );

@@ -313,7 +313,25 @@ class _HomeViewState extends State<_HomeView> {
   void _onResume() {
     _retryQuietly();
     // Home stays mounted behind other tabs; only refresh while it is shown.
-    if (mounted && TickerMode.valuesOf(context).enabled) _refreshIfStale();
+    if (mounted && TickerMode.valuesOf(context).enabled) {
+      _refreshIfStale();
+      _recheckRequested();
+    }
+  }
+
+  /// "Requested" is temporary and For You may not send the follow flag, so
+  /// on refresh/resume ask for the real status of the shown authors I'm
+  /// still waiting on (accepted → following, declined → Follow).
+  void _recheckRequested() {
+    if (!mounted) return;
+    final feed = _activeFeed.state;
+    if (feed is! PostsLoaded) return;
+    unawaited(
+      context.read<FollowCubit?>()?.recheckRequested(
+            among: [for (final post in feed.posts) post.user.id],
+          ) ??
+          Future.value(),
+    );
   }
 
   /// Reconnect/probe/resume: retries only the sections that failed.
@@ -367,7 +385,25 @@ class _HomeViewState extends State<_HomeView> {
 
   final _explicitRefreshes = <PostsCubit, Future<void>>{};
 
-  void _onHomeRetap() => unawaited(_refreshFromUser());
+  /// Home icon tapped while Home is shown: scroll smoothly to the top and,
+  /// at the same time, refresh the feed with the visible top indicator.
+  void _onHomeRetap() {
+    if (!mounted) return;
+    if (_scrollController.hasClients && _scrollController.offset > 0) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scrollController.jumpTo(0);
+      } else {
+        unawaited(
+          _scrollController.animateTo(
+            0,
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      }
+    }
+    unawaited(_refreshFromUser());
+  }
 
   Future<void> _refreshFromUser({bool refreshAncillary = false}) {
     if (!mounted) return Future.value();
@@ -393,6 +429,8 @@ class _HomeViewState extends State<_HomeView> {
         setState(() {
           _explicitRefreshes.remove(feed);
         });
+        // After the new page, so a flag it carries settles first.
+        _recheckRequested();
       }
     });
   }
@@ -446,6 +484,7 @@ class _HomeViewState extends State<_HomeView> {
         likes: _likes,
         saves: _saves,
         activity: _activity,
+        follows: context.read<FollowCubit?>(),
       ),
       PostsCubit(
         feed: FeedType.following,
@@ -454,6 +493,7 @@ class _HomeViewState extends State<_HomeView> {
         likes: _likes,
         saves: _saves,
         activity: _activity,
+        follows: context.read<FollowCubit?>(),
       ),
     ];
     _ownsHidden = context.read<HiddenPostsCubit?>() == null;
@@ -648,13 +688,20 @@ class _HomeViewState extends State<_HomeView> {
       context,
       actions: own ? ownPostActions : otherPostActions,
       commentsDisabled: post.commentsDisabled,
+      unfollowName: unfollowNameFor(context, post.user, own: own),
     );
     if (!mounted || action == null) return;
     if (own) {
       await runOwnPostAction(context, action: action, post: post, feed: feed);
       return;
     }
-    if (action == PostOptionAction.hidePost) {
+    if (action == PostOptionAction.unfollow) {
+      await FollowActionBuilder.confirmUnfollow(
+        context,
+        userId: post.user.id,
+        name: post.user.name,
+      );
+    } else if (action == PostOptionAction.hidePost) {
       await _setPostHidden(post.id, true);
     } else if (action == PostOptionAction.notInterested) {
       await notInterestedFlow(context, postId: post.id, hidden: _hiddenPosts);
@@ -1212,6 +1259,7 @@ class _HomeViewState extends State<_HomeView> {
           userId: post.user.id,
           initialFollowing: post.user.isFollowing,
           initialRequested: post.user.followRequested,
+          isPrivate: post.user.isPrivate,
           builder: (context, relation, pending, onToggle) =>
               BlocSelector<HiddenPostsCubit, HiddenPostsState, bool>(
                 bloc: _hiddenPosts,
@@ -1277,6 +1325,10 @@ class _HomeViewState extends State<_HomeView> {
                                 ? mediaUrls.first
                                 : null,
                             images: mediaUrls.length > 1 ? mediaUrls : null,
+                            videoUrls: [
+                              for (final m in post.media)
+                                m.isVideo ? m.url : null,
+                            ],
                             likes: formatCount(value?.count ?? post.likesCount),
                             onOpen: () => PostScreen.open(context, post: post),
                             onLikesCountTap: postId == null
@@ -1304,7 +1356,10 @@ class _HomeViewState extends State<_HomeView> {
                             comments: formatCount(post.commentsCount),
                             onCommentsTap: () => _openComments(post),
                             onShareTap: () => _openShare(post),
-                            showFollowButton: true,
+                            // Followed authors show only ⋮ (Unfollow is
+                            // in the menu). With no flag from the server,
+                            // FollowCubit decides, else Follow shows.
+                            showFollowButton: !relation.isFollowing,
                             neutralFollowButton: true,
                             isFollowing: relation.isFollowing,
                             isFollowRequested: relation.isRequested,

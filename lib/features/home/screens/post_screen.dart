@@ -208,6 +208,7 @@ class _PostScreenState extends State<PostScreen> {
     );
     final action = await PostOptionsSheet.show(
       context,
+      unfollowName: unfollowNameFor(context, _post.user, own: own),
       actions: own
           ? ownPostActions
           : {
@@ -230,7 +231,13 @@ class _PostScreenState extends State<PostScreen> {
       );
       return;
     }
-    if (action == PostOptionAction.hidePost && hidden != null) {
+    if (action == PostOptionAction.unfollow) {
+      await FollowActionBuilder.confirmUnfollow(
+        context,
+        userId: _post.user.id,
+        name: _post.user.name,
+      );
+    } else if (action == PostOptionAction.hidePost && hidden != null) {
       final error = await hidden.setHidden(_post.id, true);
       if (!mounted) return;
       if (error != null) return _snack(error.message);
@@ -307,12 +314,15 @@ class _PostScreenState extends State<PostScreen> {
       userId: _post.user.id,
       initialFollowing: _post.user.isFollowing,
       initialRequested: _post.user.followRequested,
+      isPrivate: _post.user.isPrivate,
       builder: (context, relation, pending, toggle) => _card(
         following: relation.isFollowing,
         requested: relation.isRequested,
         pending: pending,
         onFollow: _post.user.isBlocked ? null : toggle,
-        showFollow: true,
+        // Followed authors show only ⋮ (Unfollow is in the menu). With no
+        // flag from the server, FollowCubit decides, else Follow shows.
+        showFollow: !relation.isFollowing,
       ),
     );
   }
@@ -328,10 +338,8 @@ class _PostScreenState extends State<PostScreen> {
     final like =
         _likes.value(target) ??
         LikeValue(isLiked: _post.isLiked, count: _post.likesCount);
-    final media = _post.media
-        .map((m) => m.displayUrl)
-        .where((url) => url.isNotEmpty)
-        .toList();
+    final shown = _post.media.where((m) => m.displayUrl.isNotEmpty).toList();
+    final media = [for (final m in shown) m.displayUrl];
     return PostCard(
       postId: _post.id,
       authorId: _post.user.id,
@@ -343,6 +351,7 @@ class _PostScreenState extends State<PostScreen> {
       detailPresentation: true,
       image: media.length == 1 ? media.single : null,
       images: media.length > 1 ? media : null,
+      videoUrls: [for (final m in shown) m.isVideo ? m.url : null],
       likes: formatCount(like.count),
       isLiked: like.isLiked,
       isLikePending: like.pending,
