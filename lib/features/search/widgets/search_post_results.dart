@@ -16,6 +16,7 @@ import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
 import 'package:travibe/features/home/widgets/own_post_actions.dart';
 import 'package:travibe/features/home/widgets/post_options_sheet.dart';
+import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
 import 'package:travibe/features/home/widgets/post_report_flow.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
@@ -187,6 +188,7 @@ class _SearchPostResultsState extends State<SearchPostResults> {
           text: post.content ?? '',
           image: media.length == 1 ? media.first : null,
           images: media.length > 1 ? media : null,
+          videoUrls: [for (final m in post.media) m.isVideo ? m.url : null],
           likes: formatCount(like?.count ?? post.likesCount),
           onOpen: () => widget.onOpen != null
               ? widget.onOpen!(post)
@@ -282,6 +284,7 @@ class _SearchPostResultsState extends State<SearchPostResults> {
                 if (block != null) PostOptionAction.blockUser,
               },
         commentsDisabled: post.commentsDisabled,
+        unfollowName: unfollowNameFor(context, post.user, own: own),
       );
     } finally {
       _openingOptions = false;
@@ -294,6 +297,12 @@ class _SearchPostResultsState extends State<SearchPostResults> {
         activity: context.read<PostActivityCubit?>(),
       );
       await runOwnPostAction(context, action: action, post: post, feed: feed);
+    } else if (action == PostOptionAction.unfollow) {
+      await FollowActionBuilder.confirmUnfollow(
+        context,
+        userId: post.user.id,
+        name: post.user.name,
+      );
     } else if (action == PostOptionAction.notInterested && hidden != null) {
       await notInterestedFlow(context, postId: post.id, hidden: hidden);
     } else if (action == PostOptionAction.report && hidden != null) {

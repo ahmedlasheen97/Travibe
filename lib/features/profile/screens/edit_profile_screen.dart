@@ -35,6 +35,7 @@ import 'package:travibe/features/profilesetup/data/profile_setup_repo.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/profile/screens/interests_screen.dart';
+import 'package:travibe/core/widgets/limited_chip_wrap.dart';
 import 'package:travibe/features/profile/screens/languages_screen.dart';
 import 'package:travibe/features/profile/screens/travel_style_screen.dart';
 import 'package:travibe/features/profile/widgets/discard_changes_dialog_widget.dart';
@@ -903,6 +904,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         SizedBox(height: AppSizes.h10),
         if (loading)
           _chipSkeleton(field)
+        else if (field == 'interests')
+          _limitedChips(title, [for (final v in values) v.name])
         else
           Wrap(
             spacing: 10,
@@ -913,6 +916,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ],
           ),
       ],
+    );
+  }
+
+  /// Read-only chips limited to two lines; "+N" opens a sheet with all.
+  Widget _limitedChips(String title, List<String> labels) {
+    Widget chip(BuildContext context, String label) =>
+        TravibeChoiceChip(label: label, selected: false);
+    return LimitedChipWrap(
+      key: const ValueKey('edit-interests-chips'),
+      items: labels,
+      spacing: 10,
+      runSpacing: 10,
+      chipBuilder: chip,
+      chipWidth: TravibeChoiceChip.widthOf,
+      onOverflowTap: () => showAllChipsSheet(
+        context,
+        title: title,
+        items: labels,
+        chipBuilder: chip,
+        spacing: 10,
+        runSpacing: 10,
+      ),
     );
   }
 

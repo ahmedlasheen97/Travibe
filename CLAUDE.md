@@ -25,8 +25,11 @@ dart run tool/reverb_readiness.dart               # probe production Reverb webs
 ```
 
 - `test/live/` contains real two-account chat E2E tests that write to the backend.
-  They are gated by `--dart-define=TRAVIBE_CHAT_E2E_ENABLE=true` plus
-  `TRAVIBE_CHAT_E2E_*` environment variables; never run them without explicit approval.
+  Each file is tagged `@Tags(['live'])` and `dart_test.yaml` sets `exclude_tags: live`,
+  so a plain `flutter test` never loads them (flags can't override it). They are also
+  gated by `--dart-define=TRAVIBE_CHAT_E2E_ENABLE=true` plus `TRAVIBE_CHAT_E2E_*`
+  environment variables; never run them without explicit approval. A new file
+  under `test/live/` must carry the `live` tag.
 - Other opt-in `--dart-define` flags: `CHAT_CAPTURE` (screenshot capture in chat tests),
   `CHAT_LOADING_DIAGNOSTICS`, `PHOTON_DEBUG`, `CHAT_TEST_LOCAL_GALLERY`.
 - Integration entry points must call `IntegrationTestWidgetsFlutterBinding.ensureInitialized()`

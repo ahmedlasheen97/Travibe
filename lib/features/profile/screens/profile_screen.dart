@@ -888,7 +888,7 @@ class _ProfileViewState extends State<_ProfileView> {
       if (profile.interests.isNotEmpty)
         AboutSection(
           title: 'Interests',
-          child: ChipsRow(items: profile.interests),
+          child: ChipsRow(items: profile.interests, limitTitle: 'Interests'),
         ),
       if (profile.travelStyles.isNotEmpty)
         AboutSection(

@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/core/utils/text_direction.dart';
 
 /// Post card caption that collapses with a visible "read more..." link and
 /// expands in place (Home, Profile, Saved). No feed or transport dependencies.
@@ -73,19 +74,11 @@ class _HomePostCaptionState extends State<HomePostCaption> {
     super.dispose();
   }
 
-  // Let Flutter's bidi engine handle runs within a paragraph whose base
-  // direction follows the caption's first letter, including Arabic/Hebrew.
-  static final _letter = RegExp(r'\p{L}', unicode: true);
-  TextDirection _direction(BuildContext context) {
-    final first = _letter.firstMatch(widget.text)?.group(0)?.runes.first;
-    if (first == null) return Directionality.of(context);
-    final rtl =
-        (first >= 0x590 && first <= 0x8ff) ||
-        (first >= 0xfb1d && first <= 0xfdff) ||
-        (first >= 0xfe70 && first <= 0xfefc) ||
-        (first >= 0x1ee00 && first <= 0x1eeff);
-    return rtl ? TextDirection.rtl : TextDirection.ltr;
-  }
+  // Flutter's bidi engine handles runs inside a paragraph whose base
+  // direction follows the caption's first strong character, not the app
+  // language.
+  TextDirection _direction(BuildContext context) =>
+      contentDirectionOr(context, widget.text);
 
   TextSpan _collapsedSpan(TextStyle style, String prefix) => TextSpan(
     style: style,
@@ -177,7 +170,8 @@ class _HomePostCaptionState extends State<HomePostCaption> {
                   ),
               ],
             );
-      return Text.rich(
+      // Full width so an rtl caption's short lines start on the right.
+      final text = Text.rich(
         span,
         key: const ValueKey('home-caption-text'),
         textDirection: direction,
@@ -186,6 +180,9 @@ class _HomePostCaptionState extends State<HomePostCaption> {
         maxLines: _expanded ? null : widget.collapsedLines,
         overflow: TextOverflow.clip,
       );
+      return constraints.hasBoundedWidth
+          ? SizedBox(width: constraints.maxWidth, child: text)
+          : text;
     },
   );
 }

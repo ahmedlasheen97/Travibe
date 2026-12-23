@@ -31,7 +31,8 @@ class CardPosts extends EmptyPostsRepo {
       PostModel.fromJson({
         'id': 1,
         'user_id': 7,
-        'user': {'id': 7, 'name': 'Card author'},
+        // Known "not following": a missing flag would hide Follow.
+        'user': {'id': 7, 'name': 'Card author', 'is_following': false},
         'content': 'A real card fixture',
       }),
     ],
@@ -187,9 +188,10 @@ void main() {
             .first,
       );
       expect(ink.onTap, isNull);
+      // Optimistic: already drawn as followed while the request is pending.
       expect(
         (button(tester, 'Updating…').decoration! as BoxDecoration).color,
-        const Color(0xFF303030),
+        const Color(0xFF262626),
       );
       await cubit.toggle('7', currentlyFollowing: false);
       expect(repo.calls, 1);

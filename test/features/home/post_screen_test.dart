@@ -16,21 +16,24 @@ import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/likes/widgets/liked_by_sheet.dart';
+import '../../helpers/post_image_viewer_checks.dart';
 import '../comments/fixtures.dart';
 import '../likes/fixtures.dart';
 import '../likes/likers_fixtures.dart';
 
-PostModel post({int likes = 123}) => PostModel.fromJson({
-  'id': 10,
-  'user_id': 2,
-  'user': {'id': 2, 'name': 'Ahmed Adel'},
-  'content': 'Bali was everything I needed.',
-  'visibility': 'public',
-  'likes_count': likes,
-  'is_liked': true,
-  'comments_count': 2,
-  'is_saved': false,
-});
+PostModel post({int likes = 123, List<Map<String, dynamic>>? media}) =>
+    PostModel.fromJson({
+      'media': ?media,
+      'id': 10,
+      'user_id': 2,
+      'user': {'id': 2, 'name': 'Ahmed Adel'},
+      'content': 'Bali was everything I needed.',
+      'visibility': 'public',
+      'likes_count': likes,
+      'is_liked': true,
+      'comments_count': 2,
+      'is_saved': false,
+    });
 
 void main() {
   late MemoryCommentsRepo comments;
@@ -199,5 +202,19 @@ void main() {
     expect(find.text('Hide post'), findsOneWidget);
     expect(find.text('Report'), findsOneWidget);
     expect(find.text('Delete post'), findsNothing);
+  });
+
+  testWidgets('Post screen: a post image opens the chat media viewer', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      PostScreen(
+        post: post(media: postMediaJson()),
+        comments: comments,
+      ),
+    );
+    await expectImageTapOpensChatViewer(tester);
+    expect(find.byType(PostScreen), findsOneWidget);
   });
 }

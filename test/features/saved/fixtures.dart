@@ -4,28 +4,39 @@ import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/posts_page_model.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 
-Map<String, dynamic> savedPostJson(int id, {bool saved = true}) => {
+Map<String, dynamic> savedPostJson(
+  int id, {
+  bool saved = true,
+  List<Map<String, dynamic>> media = const [],
+}) => {
   'id': id,
   'user_id': 9,
   'type': 'post',
   'content': 'Saved post $id',
   'user': {'id': 9, 'name': 'Traveler'},
-  'media': <dynamic>[],
+  'media': media,
   'visibility': 'public',
   'is_saved': saved,
   'is_liked': false,
   'likes_count': 2,
   'comments_count': 0,
 };
-PostModel savedPost(int id, {bool saved = true}) =>
-    PostModel.fromJson(savedPostJson(id, saved: saved));
-PostsPageModel savedPage(List<int> ids, {int page = 1, int last = 1}) =>
-    PostsPageModel(
-      posts: ids.map((id) => savedPost(id)).toList(),
-      currentPage: page,
-      lastPage: last,
-      total: ids.length,
-    );
+PostModel savedPost(
+  int id, {
+  bool saved = true,
+  List<Map<String, dynamic>> media = const [],
+}) => PostModel.fromJson(savedPostJson(id, saved: saved, media: media));
+PostsPageModel savedPage(
+  List<int> ids, {
+  int page = 1,
+  int last = 1,
+  Map<int, List<Map<String, dynamic>>> media = const {},
+}) => PostsPageModel(
+  posts: ids.map((id) => savedPost(id, media: media[id] ?? const [])).toList(),
+  currentPage: page,
+  lastPage: last,
+  total: ids.length,
+);
 Map<String, dynamic> savedEnvelope({
   int page = 1,
   int last = 1,
@@ -69,6 +80,9 @@ class SavedRepo extends PostsRepo {
   final reads = <SavedRead>[];
   final writes = <SavedWrite>[];
   List<int> stored = [1];
+
+  /// `media` JSON per post id; posts without an entry have none.
+  Map<int, List<Map<String, dynamic>>> media = {};
   int last = 1;
   bool holdReads = false;
   bool holdWrites = false;
@@ -80,7 +94,7 @@ class SavedRepo extends PostsRepo {
     reads.add(call);
     if (holdReads) return call.result.future;
     if (readError != null) throw readError!;
-    return savedPage(List.of(stored), page: page, last: last);
+    return savedPage(List.of(stored), page: page, last: last, media: media);
   }
 
   @override

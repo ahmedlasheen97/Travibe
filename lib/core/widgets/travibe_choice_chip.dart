@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/core/widgets/limited_chip_wrap.dart';
 
 /// Shared selection chip (Figma, Profile Setup step 2): dark fill, thin grey
 /// border, white text; orange fill and border when selected. Used by Profile
@@ -20,6 +21,25 @@ class TravibeChoiceChip extends StatelessWidget {
   static const fill = Color(0xFF141414);
   static const border = Color(0xFF2A2A2A);
 
+  static TextStyle _style(bool selected) => TextStyle(
+    color: Colors.white,
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+  );
+
+  /// Drawn width of a chip showing [label] (padding and border included).
+  static double widthOf(
+    BuildContext context,
+    String label, {
+    bool selected = false,
+  }) => measureChipLabel(
+    context,
+    label,
+    _style(selected),
+    horizontalChrome: 16 * 2 + 1 * 2,
+  );
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: onTap != null,
@@ -35,15 +55,7 @@ class TravibeChoiceChip extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(50),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            height: 20 / 14,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
+        child: Text(label, style: _style(selected)),
       ),
     ),
   );

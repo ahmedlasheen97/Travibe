@@ -48,7 +48,8 @@ void main() {
     'confirmed response is shared, includes counts and increments revision',
     () async {
       final request = cubit.toggle('7', currentlyFollowing: false);
-      expect(cubit.state.following['7'], isNull);
+      // Optimistic: every card shows Following before the server answers.
+      expect(cubit.state.following['7'], isTrue);
       expect(cubit.state.pending, contains('7'));
       repo.calls.single.result.complete(user('7', true));
       await request;
@@ -167,7 +168,8 @@ void main() {
       () async {
         final request = cubit.toggle('7', currentlyFollowing: false);
         cubit.seed('7', following: false, followsYou: true);
-        expect(cubit.state.following['7'], isNull);
+        // Still the optimistic value, not the seed.
+        expect(cubit.state.following['7'], isTrue);
         expect(cubit.state.followsYou['7'], isNull);
         repo.calls.single.result.complete(user('7', true));
         await request;
@@ -175,5 +177,73 @@ void main() {
         expect(cubit.state.following.containsKey('8'), isFalse);
       },
     );
+  });
+
+  group('optimistic toggle', () {
+    test(
+      'unfollow updates every card at once and confirms on success',
+      () async {
+        cubit.seed('7', following: true);
+        final request = cubit.toggle('7', currentlyFollowing: true);
+        expect(cubit.state.following['7'], isFalse);
+        expect(cubit.state.relationOf('7'), FollowRelation.follow);
+        expect(repo.calls.single.following, isFalse);
+        repo.calls.single.result.complete(user('7', false));
+        expect(await request, isNull);
+        expect(cubit.state.following['7'], isFalse);
+        expect(cubit.state.pending, isEmpty);
+        expect(cubit.state.revision, 1);
+      },
+    );
+
+    test(
+      'a failed unfollow restores Following and returns the error',
+      () async {
+        cubit.seed('7', following: true);
+        final request = cubit.toggle('7', currentlyFollowing: true);
+        expect(cubit.state.following['7'], isFalse);
+        final error = ApiError(message: 'Server busy', statusCode: 503);
+        repo.calls.single.result.completeError(error);
+        expect(await request, same(error));
+        expect(cubit.state.following['7'], isTrue);
+        expect(cubit.state.pending, isEmpty);
+        expect(cubit.state.revision, 0);
+      },
+    );
+
+    test('a failed follow forgets the unknown relation again, so the '
+        "card's server value shows", () async {
+      final request = cubit.toggle('7', currentlyFollowing: false);
+      expect(cubit.state.following['7'], isTrue);
+      repo.calls.single.result.completeError(
+        ApiError(message: 'Offline', statusCode: 503),
+      );
+      await request;
+      expect(cubit.state.following.containsKey('7'), isFalse);
+      expect(cubit.state.requested.containsKey('7'), isFalse);
+      expect(
+        cubit.state.relationOf('7', initialFollowing: false),
+        FollowRelation.follow,
+      );
+    });
+
+    test('following a private account shows Requested at once', () async {
+      final request = cubit.toggle(
+        '7',
+        currentlyFollowing: false,
+        isPrivate: true,
+      );
+      expect(cubit.state.relationOf('7'), FollowRelation.requested);
+      expect(cubit.state.following['7'], isFalse);
+      repo.calls.single.result.complete(
+        PublicUserModel.fromJson({
+          'id': 7,
+          'is_following': false,
+          'follow_requested': true,
+        }),
+      );
+      await request;
+      expect(cubit.state.relationOf('7'), FollowRelation.requested);
+    });
   });
 }

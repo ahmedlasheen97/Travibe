@@ -69,3 +69,33 @@ paths were identified. Screenshot locations were requested from the user.
 The public-profile integration therefore retains existing Travibe components and
 uses the user's written functional requirements. Screenshot fidelity is not
 verified. No Figma content was changed. See `docs/OTHER_USER_PROFILE.md`.
+
+## Voice Call — 2026-12-23
+
+Design: [Travibe (Copy)](https://www.figma.com/design/XyA2KBbpginuYcYfawkQBZ/Travibe--Copy-?node-id=3289-41429)
+
+File key: `XyA2KBbpginuYcYfawkQBZ` (the user's copy, not the original file above).
+Page `3289:41429` "2nd version" → section `3289:41432` "Chat Flow". The voice-call
+frames sit under the "Voice Call" title bar (`3289:46147`): row 1 (y=1895) is the
+caller's flow and row 2 (y=2889) the callee's flow. Voice only, no video.
+Screenshots are in `docs/figma/calls/` (390×844 unless noted).
+
+| Screen | Node ID | Screenshot |
+| --- | --- | --- |
+| Chat before the call (call button in app bar) | `3289:41892` | `chat_entry_call_button.png` |
+| Outgoing: Calling… (Mute / Speaker / End) | `3289:46194` | `outgoing_calling.png` |
+| Chat while ringing: "Tap to return to call - Ringing..." banner, Audio call bubble | `3289:46533` | `chat_outgoing_ringing_banner.png` |
+| Outgoing: ongoing call, timer 02:41 | `3289:46407` | `outgoing_ongoing.png` |
+| Chat after the call: Audio call started / ended bubbles (390×877) | `3289:46750` | `chat_outgoing_call_ended_log.png` |
+| Chat: missed audio call bubble (caller side) | `3289:46895` | `chat_outgoing_missed_log.png` |
+| Call ended (duration, "How was the call quality?" 👍/👎) | `3289:47036` | `call_ended.png` |
+| Incoming voice call (Decline / Accept) | `3289:47292` | `incoming_call.png` |
+| Chat while ringing: "Tap to return to call - Calling you..." banner | `3289:47414` | `chat_incoming_calling_banner.png` |
+| Chat during the call: "Ongoing call · 02:41 · Tap to return" banner, "Calling you" bubble with Open | `3296:48133` | `chat_ongoing_call_banner.png` |
+| Chat after the call: started / ended bubbles (callee side) | `3289:47705` | `chat_incoming_call_ended_log.png` |
+| Chat: missed audio call bubble (callee side) | `3289:47563` | `chat_incoming_missed_log.png` |
+| Home with the ongoing-call banner | `3296:48702` | `home_ongoing_call_banner.png` |
+
+Not captured: the Chats inbox (`3289:41464`) has no call content. The "Chat Flow"
+title frame (`3289:41460`) is a label, not a screen. Inspected with one `get_metadata`
+call and one `get_screenshot` per frame; no `get_design_context` yet.

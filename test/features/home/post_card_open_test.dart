@@ -59,6 +59,7 @@ void main() {
                 onSaveTap: count('save'),
                 onMoreTap: disabled ? null : count('more'),
                 onOpen: count('open'),
+                onImageTap: (index) => count('image$index')(),
               ),
             ),
           ),
@@ -69,15 +70,15 @@ void main() {
   }
 
   for (final responsive in [false, true]) {
-    testWidgets('text, image and empty space open the post '
-        '(responsive: $responsive)', (tester) async {
+    testWidgets('text and empty space open the post; the image opens the '
+        'viewer (responsive: $responsive)', (tester) async {
       await show(tester, responsive: responsive);
       await tester.tap(find.text('Bali was everything I needed.'));
       await tester.tap(find.byType(Image));
       final card = find.byKey(const ValueKey('post-open'));
       await tester.tapAt(tester.getTopRight(card) + const Offset(-4, 4));
       await tester.pump();
-      expect(taps, {'open': 3});
+      expect(taps, {'open': 2, 'image0': 1});
     });
 
     testWidgets('buttons keep their own actions (responsive: $responsive)', (
@@ -166,14 +167,15 @@ void main() {
     expect(taps, {'open': 1});
   });
 
-  testWidgets('swiping the carousel does not open the post', (tester) async {
+  testWidgets('swiping the carousel opens nothing; tapping opens the viewer '
+      'at the shown image', (tester) async {
     await show(tester, images: ['assets/a.png', 'assets/b.png']);
     await tester.drag(find.byType(PageView), const Offset(-300, 0));
     await tester.pumpAndSettle();
     expect(taps, isEmpty);
     await tester.tap(find.byType(PageView));
     await tester.pump();
-    expect(taps, {'open': 1});
+    expect(taps, {'image1': 1});
   });
 
   testWidgets('detail presentation reads "N Likes"', (tester) async {

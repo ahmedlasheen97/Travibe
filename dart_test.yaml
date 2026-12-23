@@ -1,0 +1,14 @@
+# Test runner config, read by `flutter test` (and `dart test`).
+
+tags:
+  # Real-backend E2E tests (test/live/): they write to production data.
+  # Every file under test/live/ must start with `@Tags(['live'])`.
+  live:
+    description: Talks to the real Travibe backend. Run only with approval.
+
+# A plain `flutter test` never loads or runs live tests. Command-line flags
+# cannot undo this (`--tags live` still finds nothing), so a real-backend
+# run is always a deliberate local edit: comment this line out, run
+#   flutter test --tags live test/live/ --dart-define=TRAVIBE_CHAT_E2E_ENABLE=true ...
+# and restore it. Never commit it commented out.
+exclude_tags: live

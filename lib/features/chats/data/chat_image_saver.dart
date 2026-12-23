@@ -3,14 +3,16 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:dio/dio.dart';
+import 'package:travibe/core/media/media_saver.dart';
 import 'chat_device_media.dart';
 
-class ChatImageSaver {
+class ChatImageSaver implements MediaSaver {
   ChatImageSaver({Dio? dio, ChatDeviceMedia? device})
     : _dio = dio ?? Dio(),
       _device = device ?? const ChatDeviceMedia();
   final Dio _dio;
   final ChatDeviceMedia _device;
+  @override
   Future<void> save(
     Uri url, {
     required CancelToken cancel,
@@ -78,6 +80,7 @@ class ChatImageSaver {
   }
 
   /// Stream large videos to an app-temporary file; never bridge 100 MB in RAM.
+  @override
   Future<void> saveVideo(
     Uri url, {
     required CancelToken cancel,
@@ -155,5 +158,6 @@ class ChatImageSaver {
     }
   }
 
+  @override
   void dispose() => _dio.close(force: true);
 }

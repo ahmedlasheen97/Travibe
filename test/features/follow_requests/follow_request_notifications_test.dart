@@ -116,4 +116,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(opened, [NotificationTargetKind.followRequests]);
   });
+
+  testWidgets('an unread "accepted your follow request" in the inbox sets '
+      'following at once', (tester) async {
+    final follow = FollowCubit();
+    addTearDown(follow.close);
+    follow.seed('6', following: false, requested: true); // rawan: accepted
+    follow.seed('8', following: false, requested: true); // already read
+    Map<String, dynamic> unread(int actor) => {
+      ...followNotification('follow_request_accepted', actor: actor),
+      'read_at': null,
+    };
+    final inbox = InboxRepo()
+      ..items = [
+        unread(6),
+        unread(7), // never requested: unchanged
+        followNotification('follow_request_accepted', actor: 8),
+      ];
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: follow,
+        child: app(NotificationsScreen(repo: inbox)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(follow.state.relationOf('6'), FollowRelation.following);
+    expect(follow.state.knows('7'), isFalse);
+    expect(follow.state.relationOf('8'), FollowRelation.requested);
+  });
 }

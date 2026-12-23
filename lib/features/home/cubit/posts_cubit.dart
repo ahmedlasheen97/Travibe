@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:travibe/features/home/cubit/post_activity_cubit.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/home/data/post_model.dart';
@@ -24,6 +25,7 @@ class PostsCubit extends Cubit<PostsState> {
     this.userId,
     this.activity,
     this.cacheFirstPage = false,
+    this.follows,
     DateTime Function()? clock,
   }) : _postsRepo = postsRepo ?? PostsRepo(),
        _clock = clock ?? DateTime.now,
@@ -167,6 +169,28 @@ class PostsCubit extends Cubit<PostsState> {
       likesCount: value.count,
       hasLikeState: true,
     );
+  }
+
+  /// Shared follow state, seeded from authors whose relation the server sent.
+  /// `GET /feed/following` lists only people I follow (and me), so there a
+  /// missing flag still means following.
+  final FollowCubit? follows;
+
+  bool get _followingTimeline => feed == FeedType.following && userId == null;
+
+  void _acceptFollows(List<PostModel> posts, FollowRead? read) {
+    if (read == null) return;
+    follows?.acceptReads({
+      for (final post in posts)
+        if (post.user.id.isNotEmpty)
+          if (post.user.followKnown)
+            post.user.id: (
+              following: post.user.isFollowing,
+              requested: post.user.followRequested,
+            )
+          else if (_followingTimeline)
+            post.user.id: (following: true, requested: false),
+    }, read);
   }
 
   void _acceptLikes(List<PostModel> posts, int revision) => _likes.accept({
@@ -464,6 +488,8 @@ class PostsCubit extends Cubit<PostsState> {
     );
     _acceptCommentCounts(posts, activity?.revision ?? _commentRevision);
     _acceptLikes(posts, _likes.revision);
+    // Cached data is as old as when it was saved.
+    _acceptFollows(posts, follows?.cachedRead(cached.savedAt));
     saves?.accept(
       posts,
       requestRevision: saves!.revision,
@@ -515,6 +541,7 @@ class PostsCubit extends Cubit<PostsState> {
     final commentRevision = activity?.revision ?? _commentRevision;
     final activitySession = activity?.state.session ?? 0;
     final likeRevision = _likes.revision;
+    final followRead = follows?.startRead();
     final saveRevision = saves?.revision ?? 0;
     final saveSession = saves?.session ?? 0;
     try {
@@ -533,6 +560,7 @@ class PostsCubit extends Cubit<PostsState> {
       );
       _acceptCommentCounts(page.posts, commentRevision);
       _acceptLikes(page.posts, likeRevision);
+      _acceptFollows(page.posts, followRead);
       saves?.accept(
         page.posts,
         requestRevision: saveRevision,
@@ -600,6 +628,7 @@ class PostsCubit extends Cubit<PostsState> {
     final commentRevision = activity?.revision ?? _commentRevision;
     final activitySession = activity?.state.session ?? 0;
     final likeRevision = _likes.revision;
+    final followRead = follows?.startRead();
     final saveRevision = saves?.revision ?? 0;
     final saveSession = saves?.session ?? 0;
     try {
@@ -617,6 +646,7 @@ class PostsCubit extends Cubit<PostsState> {
       );
       _acceptCommentCounts(page.posts, commentRevision);
       _acceptLikes(page.posts, likeRevision);
+      _acceptFollows(page.posts, followRead);
       saves?.accept(
         page.posts,
         requestRevision: saveRevision,

@@ -3,6 +3,7 @@ import 'package:travibe/core/utils/viewer_identity.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:travibe/core/widgets/home_post_caption.dart';
+import 'package:travibe/core/widgets/directional_text.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/features/home/cubit/post_activity_cubit.dart';
@@ -15,6 +16,7 @@ import 'package:travibe/core/widgets/action_icon_button.dart';
 import 'package:travibe/core/widgets/display_sized_image.dart';
 import 'package:travibe/core/widgets/image_retry_signal.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
+import 'package:travibe/features/home/widgets/post_image_viewer.dart';
 
 class PostCard extends StatefulWidget {
   final bool responsive;
@@ -41,8 +43,11 @@ class PostCard extends StatefulWidget {
   /// Like count tap (opens "Liked by"); never toggles the like.
   final VoidCallback? onLikesCountTap;
 
-  /// Taps on text, images or empty space; buttons keep their own actions.
+  /// Taps on text or empty space; buttons and images keep their own actions.
   final VoidCallback? onOpen;
+
+  /// Image tap at [index]; null opens the full-screen [PostImageViewer].
+  final void Function(int index)? onImageTap;
   final bool isLiked;
   final bool isLikePending;
   final VoidCallback? onShareTap;
@@ -53,6 +58,10 @@ class PostCard extends StatefulWidget {
   final String? location;
   final String? image; // single image
   final List<String>? images; // carousel
+
+  /// Per item of [image]/[images], in order: the video's URL when that item
+  /// is a video (the image is then its thumbnail), otherwise null.
+  final List<String?>? videoUrls;
   final String likes;
   final String comments;
   final bool showFollowButton;
@@ -87,6 +96,7 @@ class PostCard extends StatefulWidget {
     this.location,
     this.image,
     this.images,
+    this.videoUrls,
     required this.likes,
     required this.comments,
     this.showFollowButton = false,
@@ -102,6 +112,7 @@ class PostCard extends StatefulWidget {
     this.onLikeTap,
     this.onLikesCountTap,
     this.onOpen,
+    this.onImageTap,
     this.isLiked = false,
     this.isLikePending = false,
     this.onShareTap,
@@ -137,6 +148,72 @@ class _PostCardState extends State<PostCard> {
 
   bool get _hasCarousel => widget.images != null && widget.images!.length > 1;
   bool get _hasSingleImage => widget.images == null && widget.image != null;
+
+  List<String> get _imageUrls =>
+      widget.images ?? [if (widget.image != null) widget.image!];
+
+  /// Unique to this card, so the same post shown twice (e.g. Home and
+  /// Profile tabs both mounted) never has two heroes with one tag.
+  Object _heroTag(int index) => (_PostMediaHero, this, index);
+
+  void _openImage(int index) {
+    final onImageTap = widget.onImageTap;
+    if (onImageTap != null) return onImageTap(index);
+    final urls = _imageUrls;
+    if (!urls.any((url) => url.startsWith('https://'))) return;
+    PostImageViewer.open(
+      context,
+      urls: urls,
+      index: index,
+      heroTags: [for (var i = 0; i < urls.length; i++) _heroTag(i)],
+      videoUrls: widget.videoUrls,
+    );
+  }
+
+  bool _isVideo(int index) {
+    final videos = widget.videoUrls;
+    return videos != null && index < videos.length && videos[index] != null;
+  }
+
+  /// [child] (image [index]) as a Hero that opens the viewer on tap; the
+  /// tap stays here instead of opening the post. A video's thumbnail gets a
+  /// light scrim and a centred play icon (outside the Hero, so only the
+  /// image flies).
+  Widget _tappableImage(int index, Widget child) {
+    final video = _isVideo(index);
+    Widget content = Hero(tag: _heroTag(index), child: child);
+    if (video) {
+      content = Stack(
+        alignment: Alignment.center,
+        children: [
+          content,
+          const Positioned.fill(
+            child: IgnorePointer(child: ColoredBox(color: Color(0x40000000))),
+          ),
+          IgnorePointer(
+            child: SvgPicture.asset(
+              'assets/images/home/video-play.svg',
+              key: ValueKey('post-video-play-$index'),
+              width: _r(44),
+              height: _r(44),
+            ),
+          ),
+        ],
+      );
+    }
+    return Semantics(
+      button: true,
+      label:
+          '${video ? 'Play video' : 'View image'} '
+          '${index + 1} of ${_imageUrls.length}',
+      child: GestureDetector(
+        key: ValueKey('post-image-$index'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _openImage(index),
+        child: content,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -407,7 +484,7 @@ class _PostCardState extends State<PostCard> {
 
   Widget _buildText() {
     if (widget.detailPresentation) {
-      return Text(
+      return DirectionalText(
         widget.text,
         style: TextStyle(
           fontFamily: 'Plus Jakarta Sans',
@@ -495,11 +572,14 @@ class _PostCardState extends State<PostCard> {
       borderRadius: BorderRadius.circular(_r(16)),
       // Decoded at display size (perf) and retried on reconnect (main).
       child: LayoutBuilder(
-        builder: (context, constraints) => RetryingPostImage(
-          image: _sized(widget.image!, constraints.maxWidth, height),
-          height: height,
-          width: double.infinity,
-          errorBuilder: (_) => _imageError(height),
+        builder: (context, constraints) => _tappableImage(
+          0,
+          RetryingPostImage(
+            image: _sized(widget.image!, constraints.maxWidth, height),
+            height: height,
+            width: double.infinity,
+            errorBuilder: (_) => _imageError(height),
+          ),
         ),
       ),
     );
@@ -516,14 +596,18 @@ class _PostCardState extends State<PostCard> {
               builder: (context, constraints) => PageView.builder(
                 itemCount: widget.images!.length,
                 onPageChanged: (i) => setState(() => _imageIndex = i),
-                itemBuilder: (context, i) => RetryingPostImage(
-                  image: _sized(
-                    widget.images![i],
-                    constraints.maxWidth,
-                    _h(260),
+                itemBuilder: (context, i) => _tappableImage(
+                  i,
+                  RetryingPostImage(
+                    image: _sized(
+                      widget.images![i],
+                      constraints.maxWidth,
+                      _h(260),
+                    ),
+                    height: _h(260),
+                    width: double.infinity,
+                    errorBuilder: (_) => _imageError(_h(260)),
                   ),
-                  width: double.infinity,
-                  errorBuilder: (_) => _imageError(_h(260)),
                 ),
               ),
             ),
@@ -735,6 +819,9 @@ extension on _PostCardState {
     );
   }
 }
+
+/// Namespace for post card image hero tags.
+abstract final class _PostMediaHero {}
 
 /// Network URL (from the API) or local asset path.
 ImageProvider _imageProvider(String path) {

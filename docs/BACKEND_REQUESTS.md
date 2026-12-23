@@ -280,3 +280,64 @@ English page is shown for every app language.
 **Client after:** `LegalPagesRepo.fetch` calls the endpoint with the app
 language. The parser stays for `content_html`; the screens, cache and
 fallback don't change.
+
+## Posts: always return the viewer's follow state for the post author
+
+Post cards hide **Follow** when you already follow the author and offer
+**Unfollow** in the ⋮ menu instead. For that, the client has to know
+the relation for every post author.
+
+**Ask.** On every post author object (`PostResource.user`, a
+`PublicUserResource`), make these **required** and always computed for the
+signed-in viewer:
+
+- `is_following` (boolean)
+- `follow_status`: `"none"` | `"requested"` | `"following"`. This is new. It
+  replaces the `is_following` + `follow_requested` pair (`follow_requested`
+  is "present only when the caller computed it" today), and one field can't
+  contradict itself. Keep `is_following` for older app versions.
+
+It applies to every response that contains posts:
+
+- `GET /feed/explore`, `GET /feed/following`
+- `GET /posts` (including profile posts, `?user_id=`), `GET /posts/{post}`,
+  and the post returned by `PUT /posts/{post}` and
+  `POST /posts/{post}/restore`
+- `GET /users/me/saved`
+- `GET /search/posts`
+
+Update `docs/openapi.json` too: today `PublicUserResource.required` lists
+only `id, name, username, country_code, created_at, updated_at, is_private`,
+so `is_following` is optional in the contract.
+
+For my own posts the value can be anything, because the client never shows
+Follow on them.
+
+**Confirmed (2026-12-23).** `GET /feed/explore` (Home's For You tab) returns
+the post author **without** `is_following` and **without** `follow_status`
+(seen in the app's debug log). So `GET /feed/explore` is the endpoint to fix
+first. Debug builds log each author of a feed's first page as
+`[post-author] GET /feed/explore user_id=… is_following=… follow_status=…`
+(id and flags only).
+
+The visible result: cards by people I don't follow showed no Follow button
+until I opened the author's profile.
+
+A second symptom: after a private account accepted my request, For You kept
+showing "Requested", because nothing in that response could change it.
+
+**Client today.** `PostAuthorModel.fromJson` reads `follow_status` when it is
+one of the three values, otherwise `is_following` / `follow_requested`. If
+both are missing (or `is_following` is `null`), the card asks `FollowCubit`
+(my own follow taps, a loaded profile, other post responses). If it doesn't
+know the author either, the card shows **Follow**. On `GET /feed/following`
+a missing flag counts as following, because that timeline only lists people
+I follow. So a followed author can wrongly show Follow on For You until
+another response says otherwise. "Requested" is treated as temporary: on
+refresh, Home re-tap and app resume, the app calls
+`GET /users/{user}/following` for shown authors still in "requested", and a
+push or realtime notification re-checks every pending request. Those extra
+calls go away once the feed sends `follow_status`.
+
+**Client after.** Nothing changes. Every author is then known, so the
+fallback no longer triggers.
