@@ -350,13 +350,18 @@ class ChatReverbService extends ChangeNotifier {
     if (event == null) return;
     final cid = switch (event) {
       ChatMessageSent e => e.message.conversationId,
+      ChatMessageUpdated e => e.message.conversationId,
       ChatMessagesRead e => e.conversationId,
       ChatTypingUpdated e => e.conversationId,
     };
     if (channel == presence && cid != _conversation?.id) return;
-    if (channel == private &&
-        (event is! ChatMessageSent || event.message.senderId != _user)) {
-      return;
+    if (channel == private) {
+      final sender = switch (event) {
+        ChatMessageSent e => e.message.senderId,
+        ChatMessageUpdated e => e.message.senderId,
+        _ => null,
+      };
+      if (sender == null || sender != _user) return;
     }
     if (event.key case final String key) {
       if (!_seen.add(key)) return;

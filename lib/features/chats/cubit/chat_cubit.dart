@@ -309,6 +309,8 @@ class ChatComposerState {
     this.session = 0,
     this.replyTo,
     this.localMessages = const [],
+    this.editing,
+    this.pendingEdits = const {},
   });
   final String draft;
   final bool sending;
@@ -316,6 +318,23 @@ class ChatComposerState {
   final int session;
   final ChatMessage? replyTo;
   final List<ChatMessage> localMessages;
+
+  /// My message being edited; [draft] is then its new text.
+  final ChatMessage? editing;
+
+  /// Unconfirmed edits (message ID to new text), shown over the history. The
+  /// history keeps the server's text, so a failed edit just disappears.
+  final Map<String, String> pendingEdits;
+
+  ChatMessage withEdit(ChatMessage message) {
+    final text = pendingEdits[message.id];
+    return text == null || message.isDeleted
+        ? message
+        : message.copyWith(
+            text: text,
+            editedAt: message.editedAt ?? DateTime.now(),
+          );
+  }
 }
 
 class ChatComposerCubit extends Cubit<ChatComposerState> {
@@ -323,6 +342,8 @@ class ChatComposerCubit extends Cubit<ChatComposerState> {
     required this.repository,
     required this.conversation,
     required this.onSent,
+    this.onEdited,
+    this.editRepository,
     this.cacheKey,
     PreferencesManager? preferences,
   }) : _preferences = preferences ?? PreferencesManager(),
@@ -353,6 +374,12 @@ class ChatComposerCubit extends Cubit<ChatComposerState> {
   final ChatRepository repository;
   ChatConversation conversation;
   final void Function(ChatMessage) onSent;
+
+  /// Receives the server's copy of an edited message.
+  final void Function(ChatMessage)? onEdited;
+
+  /// Null when editing is unavailable.
+  final ChatEditRepository? editRepository;
   final PreferencesManager _preferences;
   late final int _ownerSession;
   ChatMessage? _replyTo;
@@ -361,6 +388,12 @@ class ChatComposerCubit extends Cubit<ChatComposerState> {
   final Set<String> _uncertain = {};
   final Map<String, String> _serverIds = {};
   int _sequence = 0;
+  ChatMessage? _editing;
+  final Map<String, String> _edits = {};
+
+  /// Latest edit per message; an older request must not drop a newer text.
+  final Map<String, int> _editRevisions = {};
+  Future<void> _editQueue = Future.value();
   bool retryNeedsConfirmation(String id) => _uncertain.contains(id);
   bool get _anySending =>
       _local.values.any((item) => item.delivery == ChatDelivery.sending);
@@ -374,6 +407,8 @@ class ChatComposerCubit extends Cubit<ChatComposerState> {
       error: error,
       session: session ?? _ownerSession,
       replyTo: _replyTo,
+      editing: _editing,
+      pendingEdits: Map.unmodifiable(_edits),
     ),
   );
 
@@ -399,6 +434,9 @@ class ChatComposerCubit extends Cubit<ChatComposerState> {
     _uncertain.clear();
     _serverIds.clear();
     _replyTo = null;
+    _editing = null;
+    _edits.clear();
+    _editRevisions.clear();
     repository.cancel();
     emit(ChatComposerState(session: _preferences.sessionRevision));
   }
@@ -407,11 +445,81 @@ class ChatComposerCubit extends Cubit<ChatComposerState> {
     if (_ownerSession != _preferences.sessionRevision) return;
     // The sent text already left the composer, so typing during a send is a
     // new draft and must be kept.
-    ChatDrafts.instance.write(conversation.id, value);
+    // An edit's text is never the conversation's draft.
+    if (_editing == null) ChatDrafts.instance.write(conversation.id, value);
     _publish(draft: value, session: _preferences.sessionRevision);
   }
 
-  Future<void> send() => _sendText(state.draft, reply: _replyTo);
+  /// Puts [message]'s text in the composer. The draft and reply are kept and
+  /// come back when the edit ends.
+  void startEdit(ChatMessage message) {
+    if (isClosed ||
+        _ownerSession != _preferences.sessionRevision ||
+        editRepository == null) {
+      return;
+    }
+    _editing = message;
+    _publish(draft: message.text);
+  }
+
+  void cancelEdit() {
+    if (isClosed || _editing == null) return;
+    _editing = null;
+    _publish(draft: ChatDrafts.instance.read(conversation.id));
+  }
+
+  /// Shows the new text at once, then confirms it. Returns an error message
+  /// when the edit failed and was rolled back.
+  Future<String?> saveEdit() async {
+    final original = _editing, repo = editRepository;
+    final text = state.draft;
+    if (isClosed ||
+        original == null ||
+        repo == null ||
+        _ownerSession != _preferences.sessionRevision ||
+        text.trim().isEmpty) {
+      return null;
+    }
+    if (text.trim() == original.text.trim()) {
+      cancelEdit();
+      return null;
+    }
+    final id = original.id;
+    final revision = _editRevisions[id] = (_editRevisions[id] ?? 0) + 1;
+    _edits[id] = text;
+    cancelEdit();
+    bool current() => _ownerSession == _preferences.sessionRevision;
+    void settle() {
+      if (isClosed || _editRevisions[id] != revision) return;
+      _edits.remove(id);
+      _publish(error: state.error);
+    }
+
+    // One at a time, so the server ends up with the last edit.
+    final job = _editQueue.then((_) async {
+      if (!current()) return null;
+      try {
+        final message = await repo.editMessage(id, text);
+        if (!current()) return null;
+        if (!isClosed) onEdited?.call(message);
+        settle();
+        return null;
+      } catch (error) {
+        if (!current()) return null;
+        settle();
+        return error is ApiError
+            ? error.message
+            : 'Unable to edit this message. Please try again.';
+      }
+    });
+    _editQueue = job;
+    return job;
+  }
+
+  Future<void> send() async {
+    if (_editing == null) await _sendText(state.draft, reply: _replyTo);
+  }
+
   Future<void> retry(String id) async {
     final item = _local[id];
     if (item?.delivery != ChatDelivery.failed) return;

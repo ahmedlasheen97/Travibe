@@ -87,6 +87,12 @@ abstract interface class ChatOperationsRepository
   });
 }
 
+abstract interface class ChatEditRepository {
+  /// Replaces the text of the caller's own message. The backend allows it
+  /// within [chatEditWindow] of sending.
+  Future<ChatMessage> editMessage(String messageId, String text);
+}
+
 /// Wire schema seam. Implement only after receiving the Laravel resource,
 /// validation and pagination schemas. These names are internal, not JSON keys.
 abstract interface class ChatWireContract {
@@ -108,6 +114,7 @@ class LaravelChatRepository
     implements
         ChatRepository,
         ChatOperationsRepository,
+        ChatEditRepository,
         ConversationRequestRepository,
         ConversationSearchRepository {
   LaravelChatRepository({
@@ -518,6 +525,34 @@ class LaravelChatRepository
         },
       ),
     );
+  }
+
+  @override
+  Future<ChatMessage> editMessage(String messageId, String text) async {
+    final wire = _require(capabilities.sendText);
+    if (text.trim().isEmpty || text.runes.length > 5000) {
+      throw ApiError(
+        message: 'Enter a message of up to 5000 characters.',
+        statusCode: 422,
+      );
+    }
+    try {
+      return wire.decodeMessage(
+        await _request(
+          'PATCH',
+          'messages/${_id(messageId)}',
+          body: {'body': text},
+        ),
+      );
+    } on ApiError catch (error) {
+      final message = switch (error.statusCode) {
+        403 => 'This message can no longer be edited.',
+        404 => 'This message is no longer available.',
+        _ => null,
+      };
+      if (message == null) rethrow;
+      throw ApiError(message: message, statusCode: error.statusCode);
+    }
   }
 
   @override

@@ -123,6 +123,12 @@ class _ConversationScreenState extends State<ConversationScreen>
         ? widget.conversation.withSending(false)
         : widget.conversation,
     onSent: (message) => unawaited(_receivedSentMessage(message)),
+    onEdited: _applyEdited,
+    // Not `_repo`: leaving the chat must not cancel an edit being saved.
+    editRepository: switch (_readRepo) {
+      final ChatEditRepository repo => repo,
+      _ => null,
+    },
   );
   final _text = TextEditingController();
   final _textFocus = FocusNode();
@@ -303,6 +309,9 @@ class _ConversationScreenState extends State<ConversationScreen>
           unawaited(_refresh());
         }
       });
+    } else if (event is ChatMessageUpdated &&
+        event.message.conversationId == widget.conversation.id) {
+      _applyEdited(event.message);
     } else if (event is ChatMessagesRead &&
         event.conversationId == widget.conversation.id) {
       final user =
@@ -315,6 +324,38 @@ class _ConversationScreenState extends State<ConversationScreen>
       )) {
         _list.appendConfirmed(message, session: _session);
       }
+    }
+  }
+
+  /// Replaces an edited message and its text in loaded quotes.
+  void _applyEdited(ChatMessage message) {
+    if (!mounted || !_valid) return;
+    final items = _list.state.items;
+    if (items.any((item) => item.id == message.id)) {
+      _list.appendConfirmed(message, session: _session);
+    } else if (_list.state.loading) {
+      // The page being loaded may still carry the old text.
+      unawaited(_refresh());
+    }
+    for (final item in items) {
+      final quote = item.replyTo;
+      if (quote?.id == message.id && quote!.body != message.text) {
+        _list.appendConfirmed(
+          item.copyWith(replyTo: ChatLastMessage.edited(quote, message.text)),
+          session: _session,
+        );
+      }
+    }
+    if (_composer.state.replyTo?.id == message.id) _composer.setReply(message);
+  }
+
+  StreamSubscription<dynamic>? _history;
+
+  /// Ends an edit whose message was deleted meanwhile.
+  void _historyChanged(ChatListState<ChatMessage> state) {
+    final id = _composer.state.editing?.id;
+    if (id != null && state.items.any((m) => m.id == id && m.isDeleted)) {
+      _composer.cancelEdit();
     }
   }
 
@@ -346,6 +387,7 @@ class _ConversationScreenState extends State<ConversationScreen>
         }
       }
     }
+    _history = _list.stream.listen(_historyChanged);
     _audio.addListener(_audioChanged);
     _preferences.addListener(_sessionChanged);
     _hidden.addListener(_hiddenChanged);
@@ -607,6 +649,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   void dispose() {
     _covered?.removeStatusListener(_visibility);
     _liveRead?.cancel();
+    unawaited(_history?.cancel() ?? Future.value());
     _storyExpiry?.cancel();
     _reverb?.removeListener(_presenceChanged);
     _reverb?.conversation(this, null);
@@ -774,15 +817,16 @@ class _ConversationScreenState extends State<ConversationScreen>
                               builder: (context, state) {
                                 // Wire adapter returns server-authoritative chronological ordering.
                                 final hidden = _hidden.ids(user);
+                                final items = outbox.pendingEdits.isEmpty
+                                    ? state.items
+                                    : state.items.map(outbox.withEdit).toList();
                                 final messages = [
                                   ...outbox.localMessages.reversed,
-                                  ...state.items.reversed.where(
+                                  ...items.reversed.where(
                                     (m) => !hidden.contains(m.id),
                                   ),
                                 ];
-                                final byId = {
-                                  for (final m in state.items) m.id: m,
-                                };
+                                final byId = {for (final m in items) m.id: m};
                                 final deletedIds = {
                                   ...state.items
                                       .where((m) => m.isDeleted)
@@ -1094,6 +1138,7 @@ class _ConversationScreenState extends State<ConversationScreen>
                               focusNode: _textFocus,
                               replySenderName: (id) =>
                                   _replyName(id, user, participant.name),
+                              onSaveEdit: () => unawaited(_saveEdit()),
                               attachmentAnchor: _attachmentAnchor,
                               audio: _audio,
                               canSend: _canSend,
@@ -1435,8 +1480,48 @@ class _ConversationScreenState extends State<ConversationScreen>
 
   void _startReply(ChatMessage message) {
     if (!_canReplyTo(message)) return;
+    _composer.cancelEdit();
     _composer.setReply(message);
     _textFocus.requestFocus();
+  }
+
+  /// My own sent text, within the backend's edit window.
+  bool _canEdit(ChatMessage message, String? user) {
+    final sent = message.createdAt;
+    return _canSend &&
+        _composer.editRepository != null &&
+        user != null &&
+        user.isNotEmpty &&
+        message.senderId == user &&
+        message.kind == ChatMessageKind.text &&
+        !message.isDeleted &&
+        sent != null &&
+        _now().difference(sent) < chatEditWindow;
+  }
+
+  void _startEdit(ChatMessage message) {
+    if (_uploading ||
+        _sendingSelections ||
+        _selections.isNotEmpty ||
+        _pendingMedia != null ||
+        _audio.recording ||
+        _audio.draft != null) {
+      _notice('Finish or discard the current attachment first.');
+      return;
+    }
+    _composer.startEdit(message);
+    _textFocus.requestFocus();
+  }
+
+  Future<void> _saveEdit() async {
+    if (!_canSend) return;
+    // Taken now: a failure must still show after leaving the chat.
+    final toast = TravibeToast.of(context);
+    final error = await _composer.saveEdit();
+    if (error == null) return;
+    toast.present(TravibeToastData.error(error));
+    // After a timeout the server may have applied the edit anyway.
+    if (mounted && _valid) unawaited(_refresh());
   }
 
   Future<void> _messageOptions(ChatMessage message, String? user) async {
@@ -1451,6 +1536,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     final actions = {
       if (message.kind == ChatMessageKind.text && message.text.isNotEmpty)
         ChatMessageAction.copy,
+      if (_canEdit(message, user)) ChatMessageAction.edit,
       if (user != null && user.isNotEmpty) ChatMessageAction.deleteForMe,
       if (mine && operations) ChatMessageAction.deleteForEveryone,
       if (!mine && user != null && user.isNotEmpty && operations)
@@ -1470,12 +1556,17 @@ class _ConversationScreenState extends State<ConversationScreen>
           final toast = TravibeToast.of(context);
           await Clipboard.setData(ClipboardData(text: message.text));
           toast.present(const TravibeToastData.info('Copied'));
+        case ChatMessageAction.edit:
+          _startEdit(message);
         case ChatMessageAction.deleteForMe:
           if (_audio.currentMessageId == message.id) {
             unawaited(_audio.stopPlayback());
           }
           if (_composer.state.replyTo?.id == message.id) {
             _composer.setReply(null);
+          }
+          if (_composer.state.editing?.id == message.id) {
+            _composer.cancelEdit();
           }
           await _hidden.hide(user, message.id);
         case ChatMessageAction.deleteForEveryone:

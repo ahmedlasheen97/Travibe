@@ -8,7 +8,12 @@ sealed class ChatBroadcastEvent {
   const ChatBroadcastEvent();
   String? get key;
   static ChatBroadcastEvent? parse(String name, Object? payload) {
-    if (!{'message.sent', 'typing.updated', 'messages.read'}.contains(name)) {
+    if (!{
+      'message.sent',
+      'message.updated',
+      'typing.updated',
+      'messages.read',
+    }.contains(name)) {
       return null;
     }
     try {
@@ -23,6 +28,7 @@ sealed class ChatBroadcastEvent {
     if (json == null) throw const FormatException('Invalid chat event.');
     return switch (name) {
       'message.sent' => ChatMessageSent(ChatMessage.fromJson(json)),
+      'message.updated' => ChatMessageUpdated(ChatMessage.fromJson(json)),
       'typing.updated' => ChatTypingUpdated(
         chatId(json['conversation_id']),
         chatId(json['user_id']),
@@ -50,6 +56,15 @@ class ChatMessageSent extends ChatBroadcastEvent {
   final ChatMessage message;
   @override
   String get key => 'message.sent:${message.id}';
+}
+
+/// An edited message (full resource).
+class ChatMessageUpdated extends ChatBroadcastEvent {
+  const ChatMessageUpdated(this.message);
+  final ChatMessage message;
+  // Applying it twice is harmless, and two edits can share a timestamp.
+  @override
+  String? get key => null;
 }
 
 class ChatTypingUpdated extends ChatBroadcastEvent {
@@ -94,25 +109,7 @@ class ChatMessagesRead extends ChatBroadcastEvent {
             (message.readAt != null && !readAt.isAfter(message.readAt!))) {
           return message;
         }
-        return ChatMessage(
-          id: message.id,
-          senderId: message.senderId,
-          conversationId: message.conversationId,
-          kind: message.kind,
-          text: message.text,
-          createdAt: message.createdAt,
-          updatedAt: message.updatedAt,
-          mediaUrl: message.mediaUrl,
-          thumbnailUrl: message.thumbnailUrl,
-          mediaId: message.mediaId,
-          mediaWidth: message.mediaWidth,
-          mediaHeight: message.mediaHeight,
-          duration: message.duration,
-          replyTo: message.replyTo,
-          postId: message.postId,
-          sharedPost: message.sharedPost,
-          story: message.story,
-          storyExpiresAt: message.storyExpiresAt,
+        return message.copyWith(
           delivery: ChatDelivery.seen,
           readAt: readAt,
           deliveredAt: message.deliveredAt ?? readAt,

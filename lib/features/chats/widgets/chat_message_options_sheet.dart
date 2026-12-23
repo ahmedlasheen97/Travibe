@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
 
-enum ChatMessageAction { copy, deleteForMe, deleteForEveryone, report }
+enum ChatMessageAction { copy, edit, deleteForMe, deleteForEveryone, report }
 
 /// Long-press menu on a chat message (Figma: chat/message_menu): handle,
 /// then only the rows that apply.
@@ -41,6 +41,12 @@ class ChatMessageOptionsSheet extends StatelessWidget {
             ChatMessageAction.copy,
             optionSvg('assets/images/icons/copy.svg'),
             'Copy message',
+          ),
+        if (actions.contains(ChatMessageAction.edit))
+          row(
+            ChatMessageAction.edit,
+            optionSvg('assets/images/icons/edit-2.svg'),
+            'Edit',
           ),
         if (actions.contains(ChatMessageAction.deleteForMe))
           row(

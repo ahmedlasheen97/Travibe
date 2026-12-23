@@ -24,7 +24,7 @@ access. Laravel remains authoritative for authorization and account eligibility.
 Documentation access is no longer blocked. Conversation mutations and Message
 schemas are confirmed; the presign envelope inconsistency is resolved by the new
 201 schema. The production contract now enables all documented REST operations.
-Message editing is absent. Deployment is not embedded in the specification; the
+Message editing was added later (2026-12-23, see below). Deployment is not embedded in the specification; the
 user-supplied Reverb configuration was separately checked on 2026-11-08 (below).
 
 ## Conversation operations
@@ -77,7 +77,7 @@ state and preserves known initiator context; Laravel enforces every mutation.
 | GET `/conversations/{id}/messages` | 200 page envelope. Initial latest page is ascending within that page (newest last); page 2 loads older history. `after_id` selects newer IDs ascending. `updated_since` selects created/changed rows ascending by ID, including deleted placeholders. These two cursors are mutually exclusive. `per_page` 1–100, default 15 |
 | POST `/conversations/{id}/messages` | 201 `{data: MessageResource}`. Pending recipient cannot send; initiator can. Blocked pair 403 |
 | DELETE `/messages/{id}` | Sender only; 200 `{message: string}`. Placeholder visible to both; attached media released and preview/unread counter adjusted. Already deleted 404; non-sender 403 |
-| Editing | No PATCH/PUT/edit endpoint in this specification; not implemented |
+| PATCH `/messages/{id}` | Body `{body}`, max 5000 (image caption max 1000). Sender only, within 2 hours of `created_at`: 200 `{data: MessageResource}` with `edited_at`. Later, non-sender or blocked 403; deleted 404; empty text 422. Unread counts, ticks and order don't change. The app edits text messages only |
 
 StoreMessageRequest:
 
@@ -149,6 +149,9 @@ Documented events:
   own user channel; deduplicate by server message ID.
 - `typing.updated`: conversation_id, user_id, is_typing. Ephemeral; repeated true
   events must not be permanently deduplicated by value.
+- `message.updated`: full MessageResource of an edited message, on the same two
+  channels as `message.sent`. The recipient's inbox gets no event; it shows the
+  new preview on its next fetch.
 - `messages.read`: conversation_id, reader_id, last_read_message_id, read_at;
   update only own messages through the cursor and ignore own read echoes.
 - `notification.created`: NotificationResource plus unread_count. message_received

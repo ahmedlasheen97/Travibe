@@ -30,6 +30,18 @@ void main() {
       expect(a.toString(), isNot(contains('Fixture message')));
     },
   );
+  test('message.updated parses edited_at and is never deduplicated', () {
+    final event =
+        ChatBroadcastEvent.parse('message.updated', {
+              ...messageEvent(),
+              'body': 'Edited fixture',
+              'edited_at': '2026-11-07T10:05:00Z',
+            })
+            as ChatMessageUpdated;
+    expect(event.message.text, 'Edited fixture');
+    expect(event.message.editedAt, DateTime.utc(2026, 11, 7, 10, 5));
+    expect(event.key, isNull);
+  });
   test('typing.updated uses exact documented boolean payload', () {
     final event =
         ChatBroadcastEvent.parse('typing.updated', {
