@@ -489,7 +489,9 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                           _tool(
                                             'story-draw-tool',
                                             'Draw',
-                                            icon: Icons.edit_outlined,
+                                            svg:
+                                                'assets/images/icons/edit-2.svg',
+                                            svgTint: Colors.white,
                                             onPressed: () => _setDrawing(true),
                                             last: true,
                                           ),
@@ -528,6 +530,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     IconData? icon,
     String? text,
     String? svg,
+    Color? svgTint,
     required VoidCallback onPressed,
     bool last = false,
   }) => Padding(
@@ -549,7 +552,14 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
               ),
             )
           : svg != null
-          ? SvgPicture.asset(svg, width: 24, height: 24)
+          ? SvgPicture.asset(
+              svg,
+              width: 24,
+              height: 24,
+              colorFilter: svgTint == null
+                  ? null
+                  : ColorFilter.mode(svgTint, BlendMode.srcIn),
+            )
           : Icon(icon, size: 24),
     ),
   );

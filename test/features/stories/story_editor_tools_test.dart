@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -390,6 +391,21 @@ void main() {
       }
       expect(find.byIcon(Icons.location_on_outlined), findsNothing);
       expect(find.byTooltip('Location — coming soon'), findsNothing);
+      // The draw tool uses the app's own pencil, white like its neighbours.
+      final pencil = tester.widget<SvgPicture>(
+        find.descendant(
+          of: find.byKey(const ValueKey('story-draw-tool')),
+          matching: find.byType(SvgPicture),
+        ),
+      );
+      expect(
+        (pencil.bytesLoader as SvgAssetLoader).assetName,
+        'assets/images/icons/edit-2.svg',
+      );
+      expect(
+        pencil.colorFilter,
+        const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+      );
     });
 
     testWidgets('emoji sheet adds a sticker that moves and drags to trash', (
