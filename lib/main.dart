@@ -1,3 +1,5 @@
+import 'package:travibe/features/calls/widgets/call_banner.dart';
+import 'package:travibe/features/calls/widgets/call_host.dart';
 import 'package:travibe/features/chats/widgets/chat_reverb_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -46,6 +48,7 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    final router = this.router ?? RouterGenerator.router;
     final app = ScreenUtilInit(
       designSize: const Size(390, 844),
       minTextAdapt: true,
@@ -56,8 +59,11 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           title: 'Travibe',
           theme: darkTheme,
-          builder: appChromeBuilder,
-          routerConfig: router ?? RouterGenerator.router,
+          builder: (context, child) => appChromeBuilder(
+            context,
+            CallBannerFrame(child: child ?? const SizedBox.shrink()),
+          ),
+          routerConfig: router,
           // The app language is always explicit, never the phone's locale.
           locale: Locale(effectiveAppLanguage(language)),
           supportedLocales: [
@@ -72,7 +78,10 @@ class MyApp extends StatelessWidget {
     final hosted = PushNotificationsHost(
       service: pushNotifications,
       child: ChatReverbHost(
-        child: DeepLinksHost(coordinator: deepLinks, child: app),
+        child: CallHost(
+          navigatorKey: router.routerDelegate.navigatorKey,
+          child: DeepLinksHost(coordinator: deepLinks, child: app),
+        ),
       ),
     );
     return currentUser == null

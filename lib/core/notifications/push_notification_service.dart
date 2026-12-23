@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/features/calls/data/call_models.dart';
 import 'package:travibe/features/notifications/data/push_token_repository.dart';
 
 import 'firebase_messaging_client.dart';
@@ -68,6 +69,11 @@ class PushNotificationService extends ChangeNotifier {
   bool get requestingPermission => _requesting;
   String? get error => _error;
   Stream<PushActivity> get activities => _activities.stream;
+  final _calls = StreamController<String>.broadcast();
+
+  /// IDs named by voice-call pushes: only a hint to read the call from the
+  /// API, which decides whether it is still ringing for this account.
+  Stream<String> get calls => _calls.stream;
   bool get _allowed =>
       _enabled &&
       (_permission == PushPermission.authorized ||
@@ -460,6 +466,12 @@ class PushNotificationService extends ChangeNotifier {
     while (_seen.length > 128) {
       _seen.remove(_seen.first);
     }
+    // Voice calls have their own screen and never open the inbox.
+    if (message.data['type'] == 'call') {
+      final call = CallPush.tryParse(message.data);
+      if (call != null) _calls.add(call.callId);
+      return;
+    }
     // Only an activity hint leaves this service. Without a verified recipient
     // schema no payload text, user ID, URI or post ID is exposed to UI/navigation.
     _activities.add(PushActivity(kind, _revision));
@@ -515,6 +527,7 @@ class PushNotificationService extends ChangeNotifier {
       unawaited(subscription.cancel());
     }
     unawaited(_activities.close());
+    unawaited(_calls.close());
     // App shutdown is not logout: keep a valid server registration for pushes
     // while terminated. Session changes perform explicit revocation/rotation.
     super.dispose();

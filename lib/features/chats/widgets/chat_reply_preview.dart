@@ -49,6 +49,7 @@ class ChatReplyPreview {
       'voice' => ChatMessageKind.audio,
       'video' => ChatMessageKind.video,
       'post' => ChatMessageKind.post,
+      'call' => ChatMessageKind.call,
       _ => ChatMessageKind.unsupported,
     };
     final media = snapshot.media;
@@ -102,6 +103,7 @@ String chatReplyText({
           ? '🎤 Voice note'
           : '🎤 Voice note · ${_clock(duration)}',
     ChatMessageKind.post => 'Shared a post',
+    ChatMessageKind.call => 'Audio call',
     ChatMessageKind.text => text,
     ChatMessageKind.unsupported => text.isEmpty ? 'Message' : text,
   };

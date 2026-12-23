@@ -4,10 +4,13 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
+  connectivity_plus
   emoji_picker_flutter
   file_selector_windows
   firebase_core
   flutter_secure_storage_windows
+  flutter_webrtc
+  livekit_client
   record_windows
   url_launcher_windows
 )

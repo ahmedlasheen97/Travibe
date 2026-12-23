@@ -1,3 +1,4 @@
+import 'package:travibe/features/calls/data/call_models.dart';
 import 'chat_resource_parsers.dart';
 
 /// Conversation resources supplied by the backend contract. Message endpoints
@@ -64,6 +65,7 @@ class ChatConversation {
     this.isAccepted,
     this.lastReadMessageId,
     this.createdAt,
+    this.canCall = false,
   });
   final String id;
   final ChatParticipant participant;
@@ -78,6 +80,9 @@ class ChatConversation {
   final DateTime? lastMessageAt, acceptedAt, createdAt;
   final bool? isMuted, isBlocked, isAccepted;
   final String? lastReadMessageId;
+
+  /// `can_call`: the server allows a voice call here.
+  final bool canCall;
 
   ChatConversation withSending(bool allowed) => ChatConversation(
     id: id,
@@ -95,6 +100,7 @@ class ChatConversation {
     isAccepted: isAccepted,
     lastReadMessageId: lastReadMessageId,
     createdAt: createdAt,
+    canCall: canCall,
   );
 
   ChatConversation withUnread(int value) => ChatConversation(
@@ -113,6 +119,7 @@ class ChatConversation {
     isAccepted: isAccepted,
     lastReadMessageId: lastReadMessageId,
     createdAt: createdAt,
+    canCall: canCall,
   );
 
   factory ChatConversation.fromJson(Map<String, dynamic> json) {
@@ -136,6 +143,9 @@ class ChatConversation {
             )
           : last?.type == 'post'
           ? 'Shared a post'
+          : last?.type == 'call'
+          ? last!.call?.title(outgoing: last.senderId != participant.id) ??
+                'Audio call'
           : last?.body ??
                 switch (last?.type) {
                   'image' => 'Photo',
@@ -156,6 +166,7 @@ class ChatConversation {
       lastReadMessageId: json['last_read_message_id'] == null
           ? null
           : chatId(json['last_read_message_id']),
+      canCall: chatBool(json['can_call']) == true,
       canSend:
           chatBool(json['is_accepted']) == true &&
           chatBool(json['is_blocked']) == false,
@@ -182,6 +193,7 @@ class ChatLastMessage {
       sharedPost = ChatSharedPost.tryParse(json['post']),
       story = ChatSharedStory.tryParse(json['story']),
       storyExpiresAt = chatDate(json['story_expires_at']),
+      call = CallSummary.tryParse(json['call']),
       isDeleted = chatBool(json['is_deleted']),
       deliveredAt = chatDate(json['delivered_at']),
       readAt = chatDate(json['read_at']),
@@ -203,6 +215,7 @@ class ChatLastMessage {
       sharedPost = source.sharedPost,
       story = source.story,
       storyExpiresAt = source.storyExpiresAt,
+      call = source.call,
       isDeleted = source.isDeleted,
       deliveredAt = source.deliveredAt,
       readAt = source.readAt,
@@ -222,6 +235,9 @@ class ChatLastMessage {
 
   /// Non-null marks a story reply; kept after the story is gone.
   final DateTime? storyExpiresAt;
+
+  /// Finished voice call of a `call` message.
+  final CallSummary? call;
   final bool? isDeleted;
   final DateTime? deliveredAt, readAt, createdAt, updatedAt, deletedAt;
 }
@@ -305,7 +321,7 @@ String storyReplyLabel({required bool incoming, required bool available}) =>
     ? 'Replied to your story'
     : 'You replied to their story';
 
-enum ChatMessageKind { text, image, audio, video, post, unsupported }
+enum ChatMessageKind { text, image, audio, video, post, call, unsupported }
 
 /// The backend rejects edits later than this after `created_at`.
 const chatEditWindow = Duration(hours: 2);
@@ -338,6 +354,7 @@ class ChatMessage {
     this.sharedPost,
     this.story,
     this.storyExpiresAt,
+    this.call,
   });
   final String id, senderId, text;
   final ChatMessageKind kind;
@@ -365,6 +382,9 @@ class ChatMessage {
 
   /// Non-null marks a story reply; kept after the story is gone.
   final DateTime? storyExpiresAt;
+
+  /// Finished voice call of a [ChatMessageKind.call]; its sender called.
+  final CallSummary? call;
 
   bool get isStoryReply => storyExpiresAt != null;
 
@@ -406,6 +426,7 @@ class ChatMessage {
     sharedPost: sharedPost,
     story: story,
     storyExpiresAt: storyExpiresAt,
+    call: call,
   );
 
   ChatMessage asDeleted() => ChatMessage(
@@ -474,6 +495,7 @@ class ChatMessage {
         'voice' => ChatMessageKind.audio,
         'video' => ChatMessageKind.video,
         'post' => ChatMessageKind.post,
+        'call' => ChatMessageKind.call,
         _ => ChatMessageKind.unsupported,
       },
       postId: deleted || json['post_id'] == null
@@ -482,6 +504,7 @@ class ChatMessage {
       sharedPost: deleted ? null : ChatSharedPost.tryParse(json['post']),
       story: deleted ? null : ChatSharedStory.tryParse(json['story']),
       storyExpiresAt: deleted ? null : chatDate(json['story_expires_at']),
+      call: deleted ? null : CallSummary.tryParse(json['call']),
       text: deleted ? '' : chatString(json['body']) ?? '',
       createdAt: chatDate(json['created_at']),
       updatedAt: chatDate(json['updated_at']),

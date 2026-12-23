@@ -3,6 +3,7 @@ import 'package:travibe/features/buddies/cubit/buddies_filters_cubit.dart';
 import 'package:travibe/features/stories/cubit/story_likes_cubit.dart';
 import 'package:travibe/features/stories/cubit/stories_cubit.dart';
 import 'package:travibe/core/widgets/upload_progress_ring.dart';
+import 'package:travibe/features/calls/widgets/call_host.dart';
 import 'package:travibe/features/chats/widgets/chat_reverb_host.dart';
 import 'package:travibe/features/chats/data/chat_reverb_service.dart';
 import 'package:travibe/features/chats/cubit/chat_unread_cubit.dart';
@@ -99,6 +100,7 @@ class _RootState extends State<Root> {
   DeepLinkCoordinator? _deepLinks;
   ChatReverbService? _reverb;
   ChatUnreadCubit? _chatUnread;
+  CallHostState? _calls;
   StreamSubscription<BlockState>? _reverbBlocks;
   SessionRevalidator? _revalidator;
   AppLifecycleListener? _lifecycle;
@@ -166,6 +168,17 @@ class _RootState extends State<Root> {
         (state) =>
             reverb?.blockedUsers({...state.blockedIds, ...state.pending}),
       );
+    }
+    final calls = CallScope.maybeOf(context);
+    if (!identical(calls, _calls)) {
+      _calls?.detach(this);
+      _calls = calls;
+      // After the first frame, so a ringing call opens above the Root shell.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && identical(calls, _calls)) {
+          calls?.attach(this, _blockCubit);
+        }
+      });
     }
     final links = DeepLinksScope.maybeOf(context);
     if (!identical(links, _deepLinks)) {
@@ -266,6 +279,7 @@ class _RootState extends State<Root> {
     _deepLinks?.detach(this);
     _reverb?.detach(this);
     _chatUnread?.detach(this);
+    _calls?.detach(this);
     unawaited(_reverbBlocks?.cancel() ?? Future.value());
     _postUploads.close();
     _storyUploads.close();

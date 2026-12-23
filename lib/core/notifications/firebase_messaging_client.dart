@@ -1,5 +1,6 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:travibe/features/calls/data/call_notifications.dart';
 
 import 'firebase_bootstrap.dart';
 import 'push_message.dart';
@@ -21,11 +22,13 @@ abstract interface class MessagingClient {
   Stream<PushMessage> get opened;
 }
 
-/// No UI, navigation, authenticated requests, logs or payload persistence here.
-/// The OS presents notification payloads in the background. Data-only messages
-/// have no verified application work contract; authoritative data reloads on UI.
+/// No navigation, authenticated requests, logs or payload persistence here.
+/// The OS presents notification payloads in the background. Voice calls are the
+/// only data-only message with a contract: Android shows or removes the
+/// incoming-call notification. Authoritative data reloads on UI.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  if (await handleBackgroundCallPush(message.data)) return;
   await FirebaseBootstrap.instance.initialize();
 }
 

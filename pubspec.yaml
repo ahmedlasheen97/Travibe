@@ -72,6 +72,7 @@ dependencies:
   cached_network_image: ^4.0.3
   flutter_cache_manager: ^3.5.0
   flutter_secure_storage: ^11.2.0
+  livekit_client: ^2.16.0
 
 dev_dependencies:
   flutter_test:
@@ -127,6 +128,7 @@ flutter:
     - assets/images/notification/
     - assets/images/icons/
     - assets/images/buddies/
+    - assets/sounds/
   # - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -42,7 +43,7 @@ Future<bool> showPermissionSettingsSheet(
 ) => showPermissionSheet(
   context,
   sheetKey: ValueKey('permission-settings-${permission.name}'),
-  art: PermissionSheetIcon(permission.icon),
+  art: PermissionSheetIcon(permission.icon, svg: permission.svg),
   title: permission.title,
   message: permission.message,
   confirmLabel: 'Open Settings',
@@ -122,10 +123,11 @@ class PermissionSheet extends StatelessWidget {
   );
 }
 
-/// Round orange-tinted badge used as the sheet art for a Material icon.
+/// Round orange-tinted badge used as the sheet art, for [svg] or else a Material icon.
 class PermissionSheetIcon extends StatelessWidget {
-  const PermissionSheetIcon(this.icon, {super.key});
+  const PermissionSheetIcon(this.icon, {super.key, this.svg});
   final IconData icon;
+  final String? svg;
 
   @override
   Widget build(BuildContext context) {
@@ -133,11 +135,22 @@ class PermissionSheetIcon extends StatelessWidget {
     return Container(
       width: size,
       height: size,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: DarkColors.primaryColor.withValues(alpha: .16),
       ),
-      child: Icon(icon, color: DarkColors.primaryColor, size: size * .5),
+      child: svg == null
+          ? Icon(icon, color: DarkColors.primaryColor, size: size * .5)
+          : SvgPicture.asset(
+              svg!,
+              width: size * .5,
+              height: size * .5,
+              colorFilter: const ColorFilter.mode(
+                DarkColors.primaryColor,
+                BlendMode.srcIn,
+              ),
+            ),
     );
   }
 }

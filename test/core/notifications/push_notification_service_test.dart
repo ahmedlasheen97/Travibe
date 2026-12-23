@@ -245,6 +245,33 @@ void main() {
       await sub.cancel();
     },
   );
+  test('a voice-call push names the call and never opens the inbox', () async {
+    const id = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+    var opens = 0;
+    final calls = <String>[], activity = <PushActivity>[];
+    service.setNavigationHandler(() => opens++);
+    final subs = [
+      service.calls.listen(calls.add),
+      service.activities.listen(activity.add),
+    ];
+    await bind();
+    client.messages.add(
+      PushMessage(id: 'a', data: {'type': 'call', 'call_id': id}),
+    );
+    client.taps.add(
+      PushMessage(id: 'a', data: {'type': 'call', 'call_id': id}),
+    );
+    client.taps.add(
+      PushMessage(id: 'b', data: {'type': 'call', 'call_id': '../user'}),
+    );
+    await drainPush();
+    expect(calls, [id, id]);
+    expect(opens, 0);
+    expect(activity, isEmpty);
+    for (final sub in subs) {
+      await sub.cancel();
+    }
+  });
   test(
     'dispose cancels all SDK listeners without treating shutdown as logout',
     () async {

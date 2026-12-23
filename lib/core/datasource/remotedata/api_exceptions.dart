@@ -99,6 +99,7 @@ class ApiExceptions {
       return ApiError(
         message: _nonEmpty(message) ?? ApiError.fallbackMessage,
         statusCode: response.statusCode,
+        retryAfter: _retryAfter(response),
       );
     }
 
@@ -115,6 +116,12 @@ class ApiExceptions {
       message: ApiError.fallbackMessage,
       statusCode: response.statusCode,
     );
+  }
+
+  static Duration? _retryAfter(Response<dynamic> response) {
+    if (response.statusCode != 429) return null;
+    final seconds = int.tryParse(response.headers.value('retry-after') ?? '');
+    return seconds == null || seconds < 0 ? null : Duration(seconds: seconds);
   }
 
   static String? _nonEmpty(String? value) {
