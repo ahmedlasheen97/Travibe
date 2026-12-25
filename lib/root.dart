@@ -50,6 +50,7 @@ import 'package:travibe/core/navigation/my_profile_tab.dart';
 import 'package:travibe/features/onboarding/cubit/session_revalidator.dart';
 import 'package:travibe/features/profile/screens/session_exit.dart';
 import 'package:travibe/core/notifications/notification_soft_ask.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class Root extends StatefulWidget {
   const Root({
@@ -504,11 +505,11 @@ class _RootState extends State<Root> {
                                 height: 22,
                               ),
                               label: [
-                                'Home',
-                                'Explore',
+                                context.l10n.tabHome,
+                                context.l10n.tabExplore,
                                 '',
-                                'Buddies',
-                                'Profile',
+                                context.l10n.tabBuddies,
+                                context.l10n.tabProfile,
                               ][i],
                             ),
                       ],
@@ -548,7 +549,7 @@ class _RootState extends State<Root> {
         _toasts.setSticky(
           _uploadToast,
           TravibeToastData.info(
-            'Uploading your post',
+            context.l10n.uploadingYourPost,
             leading: UploadProgressRing(
               progress: progress,
               ringKey: const ValueKey('post-upload-progress'),
@@ -559,8 +560,8 @@ class _RootState extends State<Root> {
         _toasts.setSticky(
           _uploadToast,
           TravibeToastData.error(
-            overImageLimit ? message : 'Couldn’t publish your post',
-            actionLabel: overImageLimit ? null : 'Retry',
+            overImageLimit ? message : context.l10n.couldntPublishPost,
+            actionLabel: overImageLimit ? null : context.l10n.commonRetry,
             onAction: overImageLimit ? null : _postUploads.retry,
             onClose: () async {
               if (await showDiscardPostDialog(this.context)) {
@@ -575,7 +576,7 @@ class _RootState extends State<Root> {
         _publications.value++;
         _activity.published(post);
         _toasts.show(
-          const TravibeToastData.success('Post published successfully'),
+          TravibeToastData.success(context.l10n.postPublishedSuccessfully),
         );
       case PostUploadIdle():
         _toasts.setSticky(_uploadToast, null);

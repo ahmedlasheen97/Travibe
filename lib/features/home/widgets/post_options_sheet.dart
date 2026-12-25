@@ -4,6 +4,7 @@ import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum PostOptionAction {
   notInterested,
@@ -110,15 +111,15 @@ class PostOptionsSheet extends StatelessWidget {
               tint: DarkColors.greyColor,
             ),
             label: commentsDisabled
-                ? 'Turn on commenting'
-                : 'Turn off commenting',
+                ? context.l10n.turnOnCommenting
+                : context.l10n.turnOffCommenting,
             onTap: () => pick(PostOptionAction.toggleComments),
           ),
         if (actions.contains(PostOptionAction.copyLink))
           OptionSheetTile(
             key: const ValueKey('post-option-copy-link'),
             icon: optionSvg('assets/images/icons/link-2.svg'),
-            label: 'Copy link',
+            label: context.l10n.copyLink,
             onTap: () => pick(PostOptionAction.copyLink),
           ),
         if (actions.contains(PostOptionAction.deletePost))
@@ -128,7 +129,7 @@ class PostOptionsSheet extends StatelessWidget {
               'assets/images/icons/trash.svg',
               tint: DarkColors.dangerColor,
             ),
-            label: 'Delete post',
+            label: context.l10n.deletePost,
             color: DarkColors.dangerColor,
             onTap: () => pick(PostOptionAction.deletePost),
           ),
@@ -139,7 +140,7 @@ class PostOptionsSheet extends StatelessWidget {
               'assets/images/icons/user-remove.svg',
               tint: DarkColors.greyColor,
             ),
-            label: 'Unfollow',
+            label: context.l10n.commonUnfollow,
             onTap: () => pick(PostOptionAction.unfollow),
           ),
         if (actions.contains(PostOptionAction.notInterested))
@@ -149,7 +150,7 @@ class PostOptionsSheet extends StatelessWidget {
               'assets/images/icons/slash.svg',
               tint: DarkColors.greyColor,
             ),
-            label: 'Not interested',
+            label: context.l10n.notInterested,
             onTap: () => pick(PostOptionAction.notInterested),
           ),
         if (actions.contains(PostOptionAction.hidePost))
@@ -159,7 +160,7 @@ class PostOptionsSheet extends StatelessWidget {
               'assets/images/onboarding/eye-slash.svg',
               tint: DarkColors.greyColor,
             ),
-            label: 'Hide post',
+            label: context.l10n.hidePost,
             onTap: () => pick(PostOptionAction.hidePost),
           ),
         if (actions.contains(PostOptionAction.report))
@@ -169,7 +170,7 @@ class PostOptionsSheet extends StatelessWidget {
               'assets/images/icons/flag.svg',
               tint: DarkColors.greyColor,
             ),
-            label: 'Report',
+            label: context.l10n.commonReport,
             onTap: () => pick(PostOptionAction.report),
           ),
         if (actions.contains(PostOptionAction.blockUser))
@@ -179,7 +180,7 @@ class PostOptionsSheet extends StatelessWidget {
               'assets/images/icons/user-remove.svg',
               tint: DarkColors.dangerColor,
             ),
-            label: 'Block user',
+            label: context.l10n.blockUser,
             color: DarkColors.dangerColor,
             onTap: () => pick(PostOptionAction.blockUser),
           ),

@@ -1771,6 +1771,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discover destinations, hotels and hidden gems. We\'re building something special for you.'**
   String get discoverDestinationsHotelsHiddenGemsWere;
+
+  /// No description provided for @greetingFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'there'**
+  String get greetingFallbackName;
+
+  /// No description provided for @reportThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks, we\'ll review this {noun}'**
+  String reportThanks(String noun);
+
+  /// No description provided for @reportAlreadySent.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already reported this {noun}. We\'re reviewing it.'**
+  String reportAlreadySent(String noun);
+
+  /// No description provided for @reportTargetGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This {noun} is no longer available.'**
+  String reportTargetGone(String noun);
+
+  /// No description provided for @reportTargetClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This {noun} can no longer be reported.'**
+  String reportTargetClosed(String noun);
+
+  /// No description provided for @serverDidNotConfirmRequestedHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not confirm the requested hidden state'**
+  String get serverDidNotConfirmRequestedHidden;
+
+  /// No description provided for @unableUpdatePostTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update this post. Please try again.'**
+  String get unableUpdatePostTryAgain;
+
+  /// No description provided for @unableLoadAccountTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your account. Please try again.'**
+  String get unableLoadAccountTryAgain;
+
+  /// No description provided for @postUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is unavailable.'**
+  String get postUnavailable;
+
+  /// No description provided for @unableLoadPostsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load posts. Please try again.'**
+  String get unableLoadPostsTryAgain;
+
+  /// No description provided for @invalidHiddenPostResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid hidden post response'**
+  String get invalidHiddenPostResponse;
+
+  /// No description provided for @unableReadAccountTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read your account. Please try again.'**
+  String get unableReadAccountTryAgain;
+
+  /// No description provided for @unableLoadFollowingCountTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your following count. Please try again.'**
+  String get unableLoadFollowingCountTryAgain;
+
+  /// No description provided for @unableReadProfilePostsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read profile posts. Please try again.'**
+  String get unableReadProfilePostsTryAgain;
+
+  /// No description provided for @serverReturnedInvalidAuthorPostsTry.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned invalid author posts. Please try again.'**
+  String get serverReturnedInvalidAuthorPostsTry;
+
+  /// No description provided for @unableLoadProfilePostsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load profile posts. Please try again.'**
+  String get unableLoadProfilePostsTryAgain;
+
+  /// No description provided for @serverDidNotConfirmBookmarkRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not confirm the bookmark. Please refresh and try again.'**
+  String get serverDidNotConfirmBookmarkRefresh;
+
+  /// No description provided for @unableUpdateBookmarkTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update the bookmark. Please try again.'**
+  String get unableUpdateBookmarkTryAgain;
+
+  /// No description provided for @unableLoadSavedPostsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load saved posts. Please try again.'**
+  String get unableLoadSavedPostsTryAgain;
+
+  /// No description provided for @unableDeletePostTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to delete the post. Please try again.'**
+  String get unableDeletePostTryAgain;
+
+  /// No description provided for @serverDidNotConfirmCommentingChange.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not confirm the commenting change. Please refresh and try again.'**
+  String get serverDidNotConfirmCommentingChange;
+
+  /// No description provided for @unableUpdateCommentingTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update commenting. Please try again.'**
+  String get unableUpdateCommentingTryAgain;
+
+  /// No description provided for @invalidFeedResponseFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid feed response format'**
+  String get invalidFeedResponseFormat;
+
+  /// No description provided for @unableReadFeedResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the feed response'**
+  String get unableReadFeedResponse;
+
+  /// No description provided for @spamOrScam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or scam'**
+  String get spamOrScam;
+
+  /// No description provided for @harassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment'**
+  String get harassment;
+
+  /// No description provided for @inappropriateContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate content'**
+  String get inappropriateContent;
+
+  /// No description provided for @somethingElse.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get somethingElse;
+
+  /// No description provided for @unableConfirmReportRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to confirm the report. Please retry.'**
+  String get unableConfirmReportRetry;
+
+  /// No description provided for @unableSendReportTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to send the report. Please try again.'**
+  String get unableSendReportTryAgain;
+
+  /// No description provided for @noInternetConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get noInternetConnection;
+
+  /// No description provided for @couldntLoadTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load. Try again.'**
+  String get couldntLoadTryAgain;
+
+  /// No description provided for @storyPublishedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Story published successfully'**
+  String get storyPublishedSuccessfully;
+
+  /// No description provided for @postHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Post hidden'**
+  String get postHidden;
+
+  /// No description provided for @commonUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
+  /// No description provided for @loadingPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading posts'**
+  String get loadingPosts;
+
+  /// No description provided for @noPostsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet'**
+  String get noPostsYet;
+
+  /// No description provided for @newPostsFromPeopleFollowWill.
+  ///
+  /// In en, this message translates to:
+  /// **'New posts from people you follow will appear here.'**
+  String get newPostsFromPeopleFollowWill;
+
+  /// No description provided for @commonLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get commonLoadMore;
+
+  /// No description provided for @loadingMorePosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading more posts'**
+  String get loadingMorePosts;
+
+  /// No description provided for @postNoun.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postNoun;
+
+  /// No description provided for @postOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Post options'**
+  String get postOptions;
+
+  /// No description provided for @signInAgainViewPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to view this post.'**
+  String get signInAgainViewPost;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @tabExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get tabExplore;
+
+  /// No description provided for @tabBuddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies'**
+  String get tabBuddies;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get tabProfile;
+
+  /// No description provided for @dontFollowAnyoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You don’t follow anyone yet.'**
+  String get dontFollowAnyoneYet;
+
+  /// No description provided for @followPeopleSeeTheirStoriesAdventures.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow people to see their stories, adventures, and latest posts here.'**
+  String get followPeopleSeeTheirStoriesAdventures;
+
+  /// No description provided for @explorePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore People'**
+  String get explorePeople;
+
+  /// No description provided for @commonYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get commonYou;
+
+  /// No description provided for @moreStories.
+  ///
+  /// In en, this message translates to:
+  /// **'More Stories'**
+  String get moreStories;
+
+  /// No description provided for @unseenStoriesSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **', unseen stories'**
+  String get unseenStoriesSuffix;
+
+  /// No description provided for @viewerUnavailableSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **', viewer unavailable'**
+  String get viewerUnavailableSuffix;
+
+  /// No description provided for @forYou.
+  ///
+  /// In en, this message translates to:
+  /// **'For You'**
+  String get forYou;
+
+  /// No description provided for @feedFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get feedFollowing;
+
+  /// No description provided for @commonSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get commonSearch;
+
+  /// No description provided for @hello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get hello;
+
+  /// No description provided for @helloComma.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, '**
+  String get helloComma;
+
+  /// No description provided for @discoverConnectExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover. Connect. Explore.'**
+  String get discoverConnectExplore;
+
+  /// No description provided for @unreadMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread messages'**
+  String unreadMessages(Object count);
+
+  /// No description provided for @unreadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'{badgeCount} unread notifications'**
+  String unreadNotifications(Object badgeCount);
+
+  /// No description provided for @deleteThisPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this post?'**
+  String get deleteThisPost;
+
+  /// No description provided for @actionCantUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'This action can’t be undone.'**
+  String get actionCantUndone;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @unableCopyLinkTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to copy the link. Please try again.'**
+  String get unableCopyLinkTryAgain;
+
+  /// No description provided for @commentingTurnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Commenting turned off'**
+  String get commentingTurnedOff;
+
+  /// No description provided for @commentingTurnedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Commenting turned on'**
+  String get commentingTurnedOn;
+
+  /// No description provided for @postDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Post deleted'**
+  String get postDeleted;
+
+  /// No description provided for @turnOnCommenting.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on commenting'**
+  String get turnOnCommenting;
+
+  /// No description provided for @turnOffCommenting.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off commenting'**
+  String get turnOffCommenting;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @deletePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete post'**
+  String get deletePost;
+
+  /// No description provided for @commonUnfollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow'**
+  String get commonUnfollow;
+
+  /// No description provided for @notInterested.
+  ///
+  /// In en, this message translates to:
+  /// **'Not interested'**
+  String get notInterested;
+
+  /// No description provided for @hidePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide post'**
+  String get hidePost;
+
+  /// No description provided for @commonReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get commonReport;
+
+  /// No description provided for @blockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Block user'**
+  String get blockUser;
+
+  /// No description provided for @thanksWellReviewPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks, we\'ll review this post'**
+  String get thanksWellReviewPost;
+
+  /// No description provided for @youveAlreadyReportedPostWereReviewing.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already reported this post. We\'re reviewing it.'**
+  String get youveAlreadyReportedPostWereReviewing;
+
+  /// No description provided for @postCanNoLongerReported.
+  ///
+  /// In en, this message translates to:
+  /// **'This post can no longer be reported.'**
+  String get postCanNoLongerReported;
+
+  /// No description provided for @gotWellShowFewerPostsLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it. We\'ll show you fewer posts like this.'**
+  String get gotWellShowFewerPostsLike;
+
+  /// No description provided for @whyReporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting this?'**
+  String get whyReporting;
+
+  /// No description provided for @tellUsMoreOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more (optional)'**
+  String get tellUsMoreOptional;
+
+  /// No description provided for @submitReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Report'**
+  String get submitReport;
+
+  /// No description provided for @suggestedForYouTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for You'**
+  String get suggestedForYouTitle;
+
+  /// No description provided for @suggestedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for you'**
+  String get suggestedForYou;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See All'**
+  String get seeAll;
+
+  /// No description provided for @noSuggestionsRightNow.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggestions right now'**
+  String get noSuggestionsRightNow;
+
+  /// No description provided for @morePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'More people'**
+  String get morePeople;
+
+  /// No description provided for @uploadingYourPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading your post'**
+  String get uploadingYourPost;
+
+  /// No description provided for @couldntPublishPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t publish your post'**
+  String get couldntPublishPost;
+
+  /// No description provided for @postPublishedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Post published successfully'**
+  String get postPublishedSuccessfully;
 }
 
 class _AppLocalizationsDelegate

@@ -2,17 +2,24 @@ import 'package:dio/dio.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// `POST /reports` reasons (`ReportReason` schema in docs/openapi.json).
 enum ReportReason {
-  spamOrScam('Spam or scam', 'spam_or_scam'),
-  harassment('Harassment', 'harassment'),
-  inappropriateContent('Inappropriate content', 'inappropriate_content'),
-  somethingElse('Something else', 'something_else');
+  spamOrScam('spam_or_scam'),
+  harassment('harassment'),
+  inappropriateContent('inappropriate_content'),
+  somethingElse('something_else');
 
-  final String label;
   final String apiValue;
-  const ReportReason(this.label, this.apiValue);
+  const ReportReason(this.apiValue);
+
+  String get label => switch (this) {
+    spamOrScam => L10n.current.spamOrScam,
+    harassment => L10n.current.harassment,
+    inappropriateContent => L10n.current.inappropriateContent,
+    somethingElse => L10n.current.somethingElse,
+  };
 }
 
 /// What the report sheet returns. [description] is only set for
@@ -59,13 +66,13 @@ Future<void> submitReport(
             : note,
     });
     if (response is! Map || response['data'] is! Map) {
-      throw ApiError(message: 'Unable to confirm the report. Please retry.');
+      throw ApiError(message: L10n.current.unableConfirmReportRetry);
     }
   } on ApiError {
     rethrow;
   } on DioException catch (e) {
     throw ApiExceptions.handleError(e);
   } catch (_) {
-    throw ApiError(message: 'Unable to send the report. Please try again.');
+    throw ApiError(message: L10n.current.unableSendReportTryAgain);
   }
 }

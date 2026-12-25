@@ -4,6 +4,7 @@ import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/home/cubit/hidden_posts_cubit.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/home/widgets/report_reason_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Post ⋮ → Report: pick a reason, send `POST /reports`, then confirm.
 /// Returns true when the report was accepted.
@@ -30,22 +31,20 @@ Future<bool> _sendReport(
       submission.reason,
       description: submission.description,
     );
-    toast.present(
-      const TravibeToastData.info("Thanks, we'll review this post"),
-    );
+    toast.present(TravibeToastData.info(L10n.current.thanksWellReviewPost));
     return true;
   } on ApiError catch (error) {
     if (isAlreadyReported(error)) {
       toast.present(
-        const TravibeToastData.info(
-          "You've already reported this post. We're reviewing it.",
+        TravibeToastData.info(
+          L10n.current.youveAlreadyReportedPostWereReviewing,
         ),
       );
     } else {
       toast.present(
         TravibeToastData.error(
           error.message,
-          actionLabel: 'Retry',
+          actionLabel: L10n.current.commonRetry,
           onAction: () {
             if (context.mounted) _sendReport(context, postId, repo, submission);
           },
@@ -53,9 +52,7 @@ Future<bool> _sendReport(
       );
     }
   } on ArgumentError {
-    toast.present(
-      const TravibeToastData.error('This post can no longer be reported.'),
-    );
+    toast.present(TravibeToastData.error(L10n.current.postCanNoLongerReported));
   }
   return false;
 }
@@ -76,8 +73,8 @@ Future<bool> notInterestedFlow(
   if (!hidden.state.hidden.contains(postId)) return false;
   toast.present(
     TravibeToastData.info(
-      "Got it. We'll show you fewer posts like this.",
-      actionLabel: 'Undo',
+      L10n.current.gotWellShowFewerPostsLike,
+      actionLabel: L10n.current.commonUndo,
       onAction: () async {
         // Unhide restores the post at its original position.
         final error = await hidden.setHidden(postId, false);

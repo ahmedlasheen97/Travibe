@@ -6,6 +6,7 @@ import 'package:travibe/core/widgets/custom_button.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 export 'package:travibe/features/home/data/report_reason.dart';
 
@@ -67,7 +68,7 @@ class _ReportReasonSheetState extends State<ReportReasonSheet> {
               const Center(child: SheetHandle()),
               SizedBox(height: AppSizes.ph24),
               Text(
-                'Why are you reporting this?',
+                context.l10n.whyReporting,
                 style: TextStyle(
                   fontFamily: 'Plus Jakarta Sans',
                   color: DarkColors.whiteColor,
@@ -120,7 +121,7 @@ class _ReportReasonSheetState extends State<ReportReasonSheet> {
                   ),
                   cursorColor: DarkColors.whiteColor,
                   decoration: InputDecoration(
-                    hintText: 'Tell us more (optional)',
+                    hintText: context.l10n.tellUsMoreOptional,
                     hintStyle: TextStyle(
                       color: DarkColors.greyColor,
                       fontSize: AppSizes.sp14,
@@ -141,7 +142,7 @@ class _ReportReasonSheetState extends State<ReportReasonSheet> {
               SizedBox(height: AppSizes.ph16),
               CustomButton(
                 key: const ValueKey('report-submit'),
-                title: 'Submit Report',
+                title: context.l10n.submitReport,
                 onPressed: _selected == null ? null : _submit,
               ),
             ],

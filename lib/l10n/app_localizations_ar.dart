@@ -1282,4 +1282,333 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get discoverDestinationsHotelsHiddenGemsWere =>
       'اكتشف الوجهات والفنادق والأماكن المخفية. نحن نبني شيئًا مميزًا من أجلك.';
+
+  @override
+  String get greetingFallbackName => 'صديقي';
+
+  @override
+  String reportThanks(String noun) {
+    String _temp0 = intl.Intl.selectLogic(noun, {
+      'story': 'هذه القصة',
+      'comment': 'هذا التعليق',
+      'other': 'هذا المحتوى',
+    });
+    return 'شكرًا لك، سنراجع $_temp0';
+  }
+
+  @override
+  String reportAlreadySent(String noun) {
+    String _temp0 = intl.Intl.selectLogic(noun, {
+      'story': 'هذه القصة',
+      'comment': 'هذا التعليق',
+      'other': 'هذا المحتوى',
+    });
+    return 'لقد أبلغت عن $_temp0 من قبل. نحن نراجع البلاغ.';
+  }
+
+  @override
+  String reportTargetGone(String noun) {
+    String _temp0 = intl.Intl.selectLogic(noun, {
+      'story': 'هذه القصة لم تعد متاحة.',
+      'comment': 'هذا التعليق لم يعد متاحًا.',
+      'other': 'هذا المحتوى لم يعد متاحًا.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String reportTargetClosed(String noun) {
+    String _temp0 = intl.Intl.selectLogic(noun, {
+      'story': 'هذه القصة',
+      'comment': 'هذا التعليق',
+      'other': 'هذا المحتوى',
+    });
+    return 'لم يعد من الممكن الإبلاغ عن $_temp0.';
+  }
+
+  @override
+  String get serverDidNotConfirmRequestedHidden =>
+      'لم يؤكد الخادم حالة الإخفاء المطلوبة';
+
+  @override
+  String get unableUpdatePostTryAgain =>
+      'تعذر تحديث هذا المنشور. حاول مرة أخرى.';
+
+  @override
+  String get unableLoadAccountTryAgain => 'تعذر تحميل حسابك. حاول مرة أخرى.';
+
+  @override
+  String get postUnavailable => 'هذا المنشور غير متاح.';
+
+  @override
+  String get unableLoadPostsTryAgain => 'تعذر تحميل المنشورات. حاول مرة أخرى.';
+
+  @override
+  String get invalidHiddenPostResponse => 'رد إخفاء المنشور غير صالح';
+
+  @override
+  String get unableReadAccountTryAgain => 'تعذرت قراءة حسابك. حاول مرة أخرى.';
+
+  @override
+  String get unableLoadFollowingCountTryAgain =>
+      'تعذر تحميل عدد من تتابعهم. حاول مرة أخرى.';
+
+  @override
+  String get unableReadProfilePostsTryAgain =>
+      'تعذرت قراءة منشورات الملف الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get serverReturnedInvalidAuthorPostsTry =>
+      'أرسل الخادم منشورات غير صالحة لهذا المستخدم. حاول مرة أخرى.';
+
+  @override
+  String get unableLoadProfilePostsTryAgain =>
+      'تعذر تحميل منشورات الملف الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get serverDidNotConfirmBookmarkRefresh =>
+      'لم يؤكد الخادم حفظ المنشور. حدّث الصفحة وحاول مرة أخرى.';
+
+  @override
+  String get unableUpdateBookmarkTryAgain => 'تعذر تحديث الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get unableLoadSavedPostsTryAgain =>
+      'تعذر تحميل المنشورات المحفوظة. حاول مرة أخرى.';
+
+  @override
+  String get unableDeletePostTryAgain => 'تعذر حذف المنشور. حاول مرة أخرى.';
+
+  @override
+  String get serverDidNotConfirmCommentingChange =>
+      'لم يؤكد الخادم تغيير إعداد التعليقات. حدّث الصفحة وحاول مرة أخرى.';
+
+  @override
+  String get unableUpdateCommentingTryAgain =>
+      'تعذر تحديث إعداد التعليقات. حاول مرة أخرى.';
+
+  @override
+  String get invalidFeedResponseFormat => 'تنسيق رد المنشورات غير صالح';
+
+  @override
+  String get unableReadFeedResponse => 'تعذرت قراءة رد المنشورات';
+
+  @override
+  String get spamOrScam => 'محتوى مزعج أو احتيالي';
+
+  @override
+  String get harassment => 'مضايقة';
+
+  @override
+  String get inappropriateContent => 'محتوى غير لائق';
+
+  @override
+  String get somethingElse => 'سبب آخر';
+
+  @override
+  String get unableConfirmReportRetry => 'تعذر تأكيد البلاغ. حاول مرة أخرى.';
+
+  @override
+  String get unableSendReportTryAgain => 'تعذر إرسال البلاغ. حاول مرة أخرى.';
+
+  @override
+  String get noInternetConnection => 'لا يوجد اتصال بالإنترنت';
+
+  @override
+  String get couldntLoadTryAgain => 'تعذر التحميل. حاول مرة أخرى.';
+
+  @override
+  String get storyPublishedSuccessfully => 'تم نشر القصة بنجاح';
+
+  @override
+  String get postHidden => 'تم إخفاء المنشور';
+
+  @override
+  String get commonUndo => 'تراجع';
+
+  @override
+  String get loadingPosts => 'جارٍ تحميل المنشورات';
+
+  @override
+  String get noPostsYet => 'لا توجد منشورات بعد';
+
+  @override
+  String get newPostsFromPeopleFollowWill =>
+      'ستظهر هنا المنشورات الجديدة ممن تتابعهم.';
+
+  @override
+  String get commonLoadMore => 'تحميل المزيد';
+
+  @override
+  String get loadingMorePosts => 'جارٍ تحميل المزيد من المنشورات';
+
+  @override
+  String get postNoun => 'منشور';
+
+  @override
+  String get postOptions => 'خيارات المنشور';
+
+  @override
+  String get signInAgainViewPost => 'سجّل الدخول مرة أخرى لعرض هذا المنشور.';
+
+  @override
+  String get tabHome => 'الرئيسية';
+
+  @override
+  String get tabExplore => 'استكشاف';
+
+  @override
+  String get tabBuddies => 'رفقاء السفر';
+
+  @override
+  String get tabProfile => 'الحساب';
+
+  @override
+  String get dontFollowAnyoneYet => 'أنت لا تتابع أحدًا بعد.';
+
+  @override
+  String get followPeopleSeeTheirStoriesAdventures =>
+      'تابع أشخاصًا لترى قصصهم ومغامراتهم وأحدث منشوراتهم هنا.';
+
+  @override
+  String get explorePeople => 'استكشاف الأشخاص';
+
+  @override
+  String get commonYou => 'أنت';
+
+  @override
+  String get moreStories => 'المزيد من القصص';
+
+  @override
+  String get unseenStoriesSuffix => '، قصص لم تُشاهد';
+
+  @override
+  String get viewerUnavailableSuffix => '، العرض غير متاح';
+
+  @override
+  String get forYou => 'لك';
+
+  @override
+  String get feedFollowing => 'المتابَعون';
+
+  @override
+  String get commonSearch => 'بحث';
+
+  @override
+  String get hello => 'مرحبًا';
+
+  @override
+  String get helloComma => 'مرحبًا، ';
+
+  @override
+  String get discoverConnectExplore => 'اكتشف. تواصل. استكشف.';
+
+  @override
+  String unreadMessages(Object count) {
+    return 'الرسائل غير المقروءة: $count';
+  }
+
+  @override
+  String unreadNotifications(Object badgeCount) {
+    return 'الإشعارات غير المقروءة: $badgeCount';
+  }
+
+  @override
+  String get deleteThisPost => 'حذف هذا المنشور؟';
+
+  @override
+  String get actionCantUndone => 'لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get commonDelete => 'حذف';
+
+  @override
+  String get linkCopied => 'تم نسخ الرابط';
+
+  @override
+  String get unableCopyLinkTryAgain => 'تعذر نسخ الرابط. حاول مرة أخرى.';
+
+  @override
+  String get commentingTurnedOff => 'تم إيقاف التعليقات';
+
+  @override
+  String get commentingTurnedOn => 'تم تشغيل التعليقات';
+
+  @override
+  String get postDeleted => 'تم حذف المنشور';
+
+  @override
+  String get turnOnCommenting => 'تشغيل التعليقات';
+
+  @override
+  String get turnOffCommenting => 'إيقاف التعليقات';
+
+  @override
+  String get copyLink => 'نسخ الرابط';
+
+  @override
+  String get deletePost => 'حذف المنشور';
+
+  @override
+  String get commonUnfollow => 'إلغاء المتابعة';
+
+  @override
+  String get notInterested => 'غير مهتم';
+
+  @override
+  String get hidePost => 'إخفاء المنشور';
+
+  @override
+  String get commonReport => 'إبلاغ';
+
+  @override
+  String get blockUser => 'حظر المستخدم';
+
+  @override
+  String get thanksWellReviewPost => 'شكرًا لك، سنراجع هذا المنشور';
+
+  @override
+  String get youveAlreadyReportedPostWereReviewing =>
+      'لقد أبلغت عن هذا المنشور من قبل. نحن نراجعه.';
+
+  @override
+  String get postCanNoLongerReported =>
+      'لم يعد من الممكن الإبلاغ عن هذا المنشور.';
+
+  @override
+  String get gotWellShowFewerPostsLike =>
+      'تم. سنعرض لك منشورات أقل من هذا النوع.';
+
+  @override
+  String get whyReporting => 'لماذا تبلغ عن هذا؟';
+
+  @override
+  String get tellUsMoreOptional => 'أخبرنا بالمزيد (اختياري)';
+
+  @override
+  String get submitReport => 'إرسال البلاغ';
+
+  @override
+  String get suggestedForYouTitle => 'مقترح لك';
+
+  @override
+  String get suggestedForYou => 'مقترح لك';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get noSuggestionsRightNow => 'لا توجد اقتراحات الآن';
+
+  @override
+  String get morePeople => 'المزيد من الأشخاص';
+
+  @override
+  String get uploadingYourPost => 'جارٍ رفع منشورك';
+
+  @override
+  String get couldntPublishPost => 'تعذر نشر منشورك';
+
+  @override
+  String get postPublishedSuccessfully => 'تم نشر المنشور بنجاح';
 }

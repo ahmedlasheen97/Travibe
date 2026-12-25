@@ -12,6 +12,7 @@ import 'package:travibe/features/home/data/hidden_post_response.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/features/home/data/feed_page_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum FeedType { explore, following }
 
@@ -74,9 +75,7 @@ class PostsRepo {
       if (response is! Map<String, dynamic> ||
           response['data'] is! List ||
           response['meta'] is! Map) {
-        throw ApiError(
-          message: 'Unable to read profile posts. Please try again.',
-        );
+        throw ApiError(message: L10n.current.unableReadProfilePostsTryAgain);
       }
       for (final raw in response['data'] as List) {
         if (raw is! Map ||
@@ -85,8 +84,7 @@ class PostsRepo {
             (userId != null &&
                 (raw['user_id'] is! int || raw['user_id'] != userId))) {
           throw ApiError(
-            message:
-                'The server returned invalid author posts. Please try again.',
+            message: L10n.current.serverReturnedInvalidAuthorPostsTry,
           );
         }
       }
@@ -102,9 +100,7 @@ class PostsRepo {
     } on DioException catch (error) {
       throw ApiExceptions.handleError(error);
     } catch (_) {
-      throw ApiError(
-        message: 'Unable to load profile posts. Please try again.',
-      );
+      throw ApiError(message: L10n.current.unableLoadProfilePostsTryAgain);
     }
   }
 
@@ -119,8 +115,7 @@ class PostsRepo {
           response['is_saved'] is! bool ||
           response['is_saved'] != saved) {
         throw ApiError(
-          message:
-              'The server did not confirm the bookmark. Please refresh and try again.',
+          message: L10n.current.serverDidNotConfirmBookmarkRefresh,
         );
       }
       return response['is_saved'] as bool;
@@ -129,9 +124,7 @@ class PostsRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } catch (_) {
-      throw ApiError(
-        message: 'Unable to update the bookmark. Please try again.',
-      );
+      throw ApiError(message: L10n.current.unableUpdateBookmarkTryAgain);
     }
   }
 
@@ -150,7 +143,7 @@ class PostsRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } catch (_) {
-      throw ApiError(message: 'Unable to load saved posts. Please try again.');
+      throw ApiError(message: L10n.current.unableLoadSavedPostsTryAgain);
     }
   }
 
@@ -166,7 +159,7 @@ class PostsRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } catch (_) {
-      throw ApiError(message: 'Unable to delete the post. Please try again.');
+      throw ApiError(message: L10n.current.unableDeletePostTryAgain);
     }
   }
 
@@ -181,8 +174,7 @@ class PostsRepo {
       final data = response is Map ? response['data'] : null;
       if (data is! Map || data['comments_disabled'] != disabled) {
         throw ApiError(
-          message:
-              'The server did not confirm the commenting change. Please refresh and try again.',
+          message: L10n.current.serverDidNotConfirmCommentingChange,
         );
       }
       return PostModel.fromJson(Map<String, dynamic>.from(data));
@@ -191,7 +183,7 @@ class PostsRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } catch (_) {
-      throw ApiError(message: 'Unable to update commenting. Please try again.');
+      throw ApiError(message: L10n.current.unableUpdateCommentingTryAgain);
     }
   }
 
@@ -222,9 +214,7 @@ class PostsRepo {
         : await _apiService.delete(endpoint);
     final result = HiddenPostResponse.fromJson(response);
     if (result.isHidden != hidden) {
-      throw ApiError(
-        message: 'The server did not confirm the requested hidden state',
-      );
+      throw ApiError(message: L10n.current.serverDidNotConfirmRequestedHidden);
     }
     if (hidden) unawaited(_feedCache.removePost(postId));
     return result;
@@ -245,7 +235,7 @@ class PostsRepo {
       if (response is! Map<String, dynamic> ||
           response['data'] is! List ||
           response['meta'] is! Map) {
-        throw ApiError(message: 'Invalid feed response format');
+        throw ApiError(message: L10n.current.invalidFeedResponseFormat);
       }
       final page = PostsPageModel.fromCursorJson(response);
       if (cursor == null) {
@@ -260,7 +250,7 @@ class PostsRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } catch (_) {
-      throw ApiError(message: 'Unable to read the feed response');
+      throw ApiError(message: L10n.current.unableReadFeedResponse);
     }
   }
 }

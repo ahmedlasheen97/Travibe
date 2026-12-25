@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/home/widgets/report_reason_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Report for a story or comment: pick a reason in the shared sheet, send it
 /// with [send] (`POST /reports`), then confirm with the same toasts as posts
-/// and messages. [noun] names the target in the toasts ("story",
-/// "comment"). Returns true when the report was accepted.
+/// and messages. [noun] ("story" or "comment") selects the toast texts. Returns true when the report was accepted.
 Future<bool> reportContentFlow(
   BuildContext context, {
   required String noun,
@@ -26,24 +26,22 @@ Future<bool> _sendReport(
   final toast = TravibeToast.of(context);
   try {
     await send(submission);
-    toast.present(TravibeToastData.success("Thanks, we'll review this $noun"));
+    toast.present(TravibeToastData.success(L10n.current.reportThanks(noun)));
     return true;
   } on ApiError catch (error) {
     if (isAlreadyReported(error)) {
       toast.present(
-        TravibeToastData.info(
-          "You've already reported this $noun. We're reviewing it.",
-        ),
+        TravibeToastData.info(L10n.current.reportAlreadySent(noun)),
       );
     } else if (error.statusCode == 404) {
       toast.present(
-        TravibeToastData.error('This $noun is no longer available.'),
+        TravibeToastData.error(L10n.current.reportTargetGone(noun)),
       );
     } else {
       toast.present(
         TravibeToastData.error(
           error.message,
-          actionLabel: 'Retry',
+          actionLabel: L10n.current.commonRetry,
           onAction: () {
             if (context.mounted) _sendReport(context, noun, send, submission);
           },
@@ -52,7 +50,7 @@ Future<bool> _sendReport(
     }
   } on ArgumentError {
     toast.present(
-      TravibeToastData.error('This $noun can no longer be reported.'),
+      TravibeToastData.error(L10n.current.reportTargetClosed(noun)),
     );
   }
   return false;

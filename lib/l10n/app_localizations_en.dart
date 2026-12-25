@@ -1276,4 +1276,320 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get discoverDestinationsHotelsHiddenGemsWere =>
       'Discover destinations, hotels and hidden gems. We\'re building something special for you.';
+
+  @override
+  String get greetingFallbackName => 'there';
+
+  @override
+  String reportThanks(String noun) {
+    return 'Thanks, we\'ll review this $noun';
+  }
+
+  @override
+  String reportAlreadySent(String noun) {
+    return 'You\'ve already reported this $noun. We\'re reviewing it.';
+  }
+
+  @override
+  String reportTargetGone(String noun) {
+    return 'This $noun is no longer available.';
+  }
+
+  @override
+  String reportTargetClosed(String noun) {
+    return 'This $noun can no longer be reported.';
+  }
+
+  @override
+  String get serverDidNotConfirmRequestedHidden =>
+      'The server did not confirm the requested hidden state';
+
+  @override
+  String get unableUpdatePostTryAgain =>
+      'Unable to update this post. Please try again.';
+
+  @override
+  String get unableLoadAccountTryAgain =>
+      'Unable to load your account. Please try again.';
+
+  @override
+  String get postUnavailable => 'This post is unavailable.';
+
+  @override
+  String get unableLoadPostsTryAgain =>
+      'Unable to load posts. Please try again.';
+
+  @override
+  String get invalidHiddenPostResponse => 'Invalid hidden post response';
+
+  @override
+  String get unableReadAccountTryAgain =>
+      'Unable to read your account. Please try again.';
+
+  @override
+  String get unableLoadFollowingCountTryAgain =>
+      'Unable to load your following count. Please try again.';
+
+  @override
+  String get unableReadProfilePostsTryAgain =>
+      'Unable to read profile posts. Please try again.';
+
+  @override
+  String get serverReturnedInvalidAuthorPostsTry =>
+      'The server returned invalid author posts. Please try again.';
+
+  @override
+  String get unableLoadProfilePostsTryAgain =>
+      'Unable to load profile posts. Please try again.';
+
+  @override
+  String get serverDidNotConfirmBookmarkRefresh =>
+      'The server did not confirm the bookmark. Please refresh and try again.';
+
+  @override
+  String get unableUpdateBookmarkTryAgain =>
+      'Unable to update the bookmark. Please try again.';
+
+  @override
+  String get unableLoadSavedPostsTryAgain =>
+      'Unable to load saved posts. Please try again.';
+
+  @override
+  String get unableDeletePostTryAgain =>
+      'Unable to delete the post. Please try again.';
+
+  @override
+  String get serverDidNotConfirmCommentingChange =>
+      'The server did not confirm the commenting change. Please refresh and try again.';
+
+  @override
+  String get unableUpdateCommentingTryAgain =>
+      'Unable to update commenting. Please try again.';
+
+  @override
+  String get invalidFeedResponseFormat => 'Invalid feed response format';
+
+  @override
+  String get unableReadFeedResponse => 'Unable to read the feed response';
+
+  @override
+  String get spamOrScam => 'Spam or scam';
+
+  @override
+  String get harassment => 'Harassment';
+
+  @override
+  String get inappropriateContent => 'Inappropriate content';
+
+  @override
+  String get somethingElse => 'Something else';
+
+  @override
+  String get unableConfirmReportRetry =>
+      'Unable to confirm the report. Please retry.';
+
+  @override
+  String get unableSendReportTryAgain =>
+      'Unable to send the report. Please try again.';
+
+  @override
+  String get noInternetConnection => 'No internet connection';
+
+  @override
+  String get couldntLoadTryAgain => 'Couldn\'t load. Try again.';
+
+  @override
+  String get storyPublishedSuccessfully => 'Story published successfully';
+
+  @override
+  String get postHidden => 'Post hidden';
+
+  @override
+  String get commonUndo => 'Undo';
+
+  @override
+  String get loadingPosts => 'Loading posts';
+
+  @override
+  String get noPostsYet => 'No posts yet';
+
+  @override
+  String get newPostsFromPeopleFollowWill =>
+      'New posts from people you follow will appear here.';
+
+  @override
+  String get commonLoadMore => 'Load more';
+
+  @override
+  String get loadingMorePosts => 'Loading more posts';
+
+  @override
+  String get postNoun => 'Post';
+
+  @override
+  String get postOptions => 'Post options';
+
+  @override
+  String get signInAgainViewPost => 'Sign in again to view this post.';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabExplore => 'Explore';
+
+  @override
+  String get tabBuddies => 'Buddies';
+
+  @override
+  String get tabProfile => 'Profile';
+
+  @override
+  String get dontFollowAnyoneYet => 'You don’t follow anyone yet.';
+
+  @override
+  String get followPeopleSeeTheirStoriesAdventures =>
+      'Follow people to see their stories, adventures, and latest posts here.';
+
+  @override
+  String get explorePeople => 'Explore People';
+
+  @override
+  String get commonYou => 'You';
+
+  @override
+  String get moreStories => 'More Stories';
+
+  @override
+  String get unseenStoriesSuffix => ', unseen stories';
+
+  @override
+  String get viewerUnavailableSuffix => ', viewer unavailable';
+
+  @override
+  String get forYou => 'For You';
+
+  @override
+  String get feedFollowing => 'Following';
+
+  @override
+  String get commonSearch => 'Search';
+
+  @override
+  String get hello => 'Hello';
+
+  @override
+  String get helloComma => 'Hello, ';
+
+  @override
+  String get discoverConnectExplore => 'Discover. Connect. Explore.';
+
+  @override
+  String unreadMessages(Object count) {
+    return '$count unread messages';
+  }
+
+  @override
+  String unreadNotifications(Object badgeCount) {
+    return '$badgeCount unread notifications';
+  }
+
+  @override
+  String get deleteThisPost => 'Delete this post?';
+
+  @override
+  String get actionCantUndone => 'This action can’t be undone.';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get unableCopyLinkTryAgain =>
+      'Unable to copy the link. Please try again.';
+
+  @override
+  String get commentingTurnedOff => 'Commenting turned off';
+
+  @override
+  String get commentingTurnedOn => 'Commenting turned on';
+
+  @override
+  String get postDeleted => 'Post deleted';
+
+  @override
+  String get turnOnCommenting => 'Turn on commenting';
+
+  @override
+  String get turnOffCommenting => 'Turn off commenting';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get deletePost => 'Delete post';
+
+  @override
+  String get commonUnfollow => 'Unfollow';
+
+  @override
+  String get notInterested => 'Not interested';
+
+  @override
+  String get hidePost => 'Hide post';
+
+  @override
+  String get commonReport => 'Report';
+
+  @override
+  String get blockUser => 'Block user';
+
+  @override
+  String get thanksWellReviewPost => 'Thanks, we\'ll review this post';
+
+  @override
+  String get youveAlreadyReportedPostWereReviewing =>
+      'You\'ve already reported this post. We\'re reviewing it.';
+
+  @override
+  String get postCanNoLongerReported => 'This post can no longer be reported.';
+
+  @override
+  String get gotWellShowFewerPostsLike =>
+      'Got it. We\'ll show you fewer posts like this.';
+
+  @override
+  String get whyReporting => 'Why are you reporting this?';
+
+  @override
+  String get tellUsMoreOptional => 'Tell us more (optional)';
+
+  @override
+  String get submitReport => 'Submit Report';
+
+  @override
+  String get suggestedForYouTitle => 'Suggested for You';
+
+  @override
+  String get suggestedForYou => 'Suggested for you';
+
+  @override
+  String get seeAll => 'See All';
+
+  @override
+  String get noSuggestionsRightNow => 'No suggestions right now';
+
+  @override
+  String get morePeople => 'More people';
+
+  @override
+  String get uploadingYourPost => 'Uploading your post';
+
+  @override
+  String get couldntPublishPost => 'Couldn’t publish your post';
+
+  @override
+  String get postPublishedSuccessfully => 'Post published successfully';
 }

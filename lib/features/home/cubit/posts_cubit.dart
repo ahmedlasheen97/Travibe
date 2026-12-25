@@ -12,6 +12,7 @@ import 'package:travibe/features/home/data/posts_page_model.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 part 'posts_state.dart';
 
@@ -145,7 +146,7 @@ class PostsCubit extends Cubit<PostsState> {
   Future<ApiError?> toggleLike(PostModel post) {
     final target = _target(post);
     if (target == null) {
-      return Future.value(ApiError(message: 'This post is unavailable.'));
+      return Future.value(ApiError(message: L10n.current.postUnavailable));
     }
     return _likes.toggle(
       target,
@@ -690,7 +691,7 @@ class PostsCubit extends Cubit<PostsState> {
 
   ApiError _errorFrom(Object error) => error is ApiError
       ? error
-      : ApiError(message: 'Unable to load posts. Please try again.');
+      : ApiError(message: L10n.current.unableLoadPostsTryAgain);
 
   @override
   Future<void> close() async {

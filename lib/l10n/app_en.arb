@@ -465,5 +465,137 @@
   "localGuides": "Local guides",
   "explore": "Explore",
   "comingSoon": "Coming soon",
-  "discoverDestinationsHotelsHiddenGemsWere": "Discover destinations, hotels and hidden gems. We're building something special for you."
+  "discoverDestinationsHotelsHiddenGemsWere": "Discover destinations, hotels and hidden gems. We're building something special for you.",
+  "greetingFallbackName": "there",
+  "reportThanks": "Thanks, we'll review this {noun}",
+  "@reportThanks": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "reportAlreadySent": "You've already reported this {noun}. We're reviewing it.",
+  "@reportAlreadySent": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "reportTargetGone": "This {noun} is no longer available.",
+  "@reportTargetGone": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "reportTargetClosed": "This {noun} can no longer be reported.",
+  "@reportTargetClosed": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDidNotConfirmRequestedHidden": "The server did not confirm the requested hidden state",
+  "unableUpdatePostTryAgain": "Unable to update this post. Please try again.",
+  "unableLoadAccountTryAgain": "Unable to load your account. Please try again.",
+  "postUnavailable": "This post is unavailable.",
+  "unableLoadPostsTryAgain": "Unable to load posts. Please try again.",
+  "invalidHiddenPostResponse": "Invalid hidden post response",
+  "unableReadAccountTryAgain": "Unable to read your account. Please try again.",
+  "unableLoadFollowingCountTryAgain": "Unable to load your following count. Please try again.",
+  "unableReadProfilePostsTryAgain": "Unable to read profile posts. Please try again.",
+  "serverReturnedInvalidAuthorPostsTry": "The server returned invalid author posts. Please try again.",
+  "unableLoadProfilePostsTryAgain": "Unable to load profile posts. Please try again.",
+  "serverDidNotConfirmBookmarkRefresh": "The server did not confirm the bookmark. Please refresh and try again.",
+  "unableUpdateBookmarkTryAgain": "Unable to update the bookmark. Please try again.",
+  "unableLoadSavedPostsTryAgain": "Unable to load saved posts. Please try again.",
+  "unableDeletePostTryAgain": "Unable to delete the post. Please try again.",
+  "serverDidNotConfirmCommentingChange": "The server did not confirm the commenting change. Please refresh and try again.",
+  "unableUpdateCommentingTryAgain": "Unable to update commenting. Please try again.",
+  "invalidFeedResponseFormat": "Invalid feed response format",
+  "unableReadFeedResponse": "Unable to read the feed response",
+  "spamOrScam": "Spam or scam",
+  "harassment": "Harassment",
+  "inappropriateContent": "Inappropriate content",
+  "somethingElse": "Something else",
+  "unableConfirmReportRetry": "Unable to confirm the report. Please retry.",
+  "unableSendReportTryAgain": "Unable to send the report. Please try again.",
+  "noInternetConnection": "No internet connection",
+  "couldntLoadTryAgain": "Couldn't load. Try again.",
+  "storyPublishedSuccessfully": "Story published successfully",
+  "postHidden": "Post hidden",
+  "commonUndo": "Undo",
+  "loadingPosts": "Loading posts",
+  "noPostsYet": "No posts yet",
+  "newPostsFromPeopleFollowWill": "New posts from people you follow will appear here.",
+  "commonLoadMore": "Load more",
+  "loadingMorePosts": "Loading more posts",
+  "postNoun": "Post",
+  "postOptions": "Post options",
+  "signInAgainViewPost": "Sign in again to view this post.",
+  "tabHome": "Home",
+  "tabExplore": "Explore",
+  "tabBuddies": "Buddies",
+  "tabProfile": "Profile",
+  "dontFollowAnyoneYet": "You don’t follow anyone yet.",
+  "followPeopleSeeTheirStoriesAdventures": "Follow people to see their stories, adventures, and latest posts here.",
+  "explorePeople": "Explore People",
+  "commonYou": "You",
+  "moreStories": "More Stories",
+  "unseenStoriesSuffix": ", unseen stories",
+  "viewerUnavailableSuffix": ", viewer unavailable",
+  "forYou": "For You",
+  "feedFollowing": "Following",
+  "commonSearch": "Search",
+  "hello": "Hello",
+  "helloComma": "Hello, ",
+  "discoverConnectExplore": "Discover. Connect. Explore.",
+  "unreadMessages": "{count} unread messages",
+  "@unreadMessages": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "unreadNotifications": "{badgeCount} unread notifications",
+  "@unreadNotifications": {
+    "placeholders": {
+      "badgeCount": {}
+    }
+  },
+  "deleteThisPost": "Delete this post?",
+  "actionCantUndone": "This action can’t be undone.",
+  "commonDelete": "Delete",
+  "linkCopied": "Link copied",
+  "unableCopyLinkTryAgain": "Unable to copy the link. Please try again.",
+  "commentingTurnedOff": "Commenting turned off",
+  "commentingTurnedOn": "Commenting turned on",
+  "postDeleted": "Post deleted",
+  "turnOnCommenting": "Turn on commenting",
+  "turnOffCommenting": "Turn off commenting",
+  "copyLink": "Copy link",
+  "deletePost": "Delete post",
+  "commonUnfollow": "Unfollow",
+  "notInterested": "Not interested",
+  "hidePost": "Hide post",
+  "commonReport": "Report",
+  "blockUser": "Block user",
+  "thanksWellReviewPost": "Thanks, we'll review this post",
+  "youveAlreadyReportedPostWereReviewing": "You've already reported this post. We're reviewing it.",
+  "postCanNoLongerReported": "This post can no longer be reported.",
+  "gotWellShowFewerPostsLike": "Got it. We'll show you fewer posts like this.",
+  "whyReporting": "Why are you reporting this?",
+  "tellUsMoreOptional": "Tell us more (optional)",
+  "submitReport": "Submit Report",
+  "suggestedForYouTitle": "Suggested for You",
+  "suggestedForYou": "Suggested for you",
+  "seeAll": "See All",
+  "noSuggestionsRightNow": "No suggestions right now",
+  "morePeople": "More people",
+  "uploadingYourPost": "Uploading your post",
+  "couldntPublishPost": "Couldn’t publish your post",
+  "postPublishedSuccessfully": "Post published successfully"
 }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/home/data/home_account_cache.dart';
 import 'package:travibe/features/home/data/home_account_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum HomeAccountStatus { loading, loaded, failure }
 
@@ -68,9 +69,7 @@ class HomeAccountCubit extends Cubit<HomeAccountState> {
             account: state.account,
             error: error is ApiError
                 ? error
-                : ApiError(
-                    message: 'Unable to load your account. Please try again.',
-                  ),
+                : ApiError(message: L10n.current.unableLoadAccountTryAgain),
           ),
         );
       }
