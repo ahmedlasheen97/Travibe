@@ -14,8 +14,8 @@ import 'package:travibe/features/buddies/cubit/allow_location_cubit.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:travibe/l10n/l10n.dart';
 
-final showInBuddiesSuccessMessage = L10n.current.youreNowVisibleInBuddies;
-final showInBuddiesMessage = L10n.current.shareCurrentCitySoTravelersIn;
+String get showInBuddiesSuccessMessage => L10n.current.youreNowVisibleInBuddies;
+String get showInBuddiesMessage => L10n.current.shareCurrentCitySoTravelersIn;
 
 /// Opens the current-city search; injectable for tests.
 typedef CityPicker = Future<CitySelection?> Function(BuildContext context);
