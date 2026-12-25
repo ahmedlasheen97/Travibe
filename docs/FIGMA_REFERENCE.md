@@ -99,3 +99,35 @@ Screenshots are in `docs/figma/calls/` (390×844 unless noted).
 Not captured: the Chats inbox (`3289:41464`) has no call content. The "Chat Flow"
 title frame (`3289:41460`) is a label, not a screen. Inspected with one `get_metadata`
 call and one `get_screenshot` per frame; no `get_design_context` yet.
+
+## Arabic (RTL) screens — 2026-12-25
+
+File key: `SI9VCqSKenZVSy5mFZQ8eH`, page `0:1` "Design". "Design - Dark Mode - Arabic"
+(`1908:28113`) is a title label on that page, not a page of its own; the Arabic
+sections sit below it. Screenshots are in `docs/figma/arabic/` (390 px wide).
+
+| Section | Node ID |
+| --- | --- |
+| Home (الصفحة الرئيسية): home, search, comments, post menu, share, story | `1941:28723` |
+| Explore (استكشاف): hotels, flights | `1986:31612` |
+| Profile (ملفي الشخصي): profile, settings, email, followers | `2144:33392` |
+| Profile setup (إعداد الملف الشخصي) | `1920:28580` |
+| Auth (المصادقة): onboarding, login, sign up | `1910:28115` |
+
+| Screen | Node ID | Screenshot |
+| --- | --- | --- |
+| Home | `1941:28740` | `home.png` |
+| Comments | `1941:30398` | `comments.png` |
+| My Profile | `2144:33393` | `my_profile.png` |
+| Settings and Privacy | `2144:34082` | `settings.png` |
+
+- Font: the `Arabic font` variable is **Cairo** (Regular, Medium, SemiBold; text
+  styles `Arabic/md|lg|xl|2xl`). Names and digits stay in Plus Jakarta Sans.
+- Digits are Western (0-9) everywhere.
+- Mirrored: header, stories row, post header and actions, comments, stats, tabs,
+  bottom nav, back arrow and list chevrons. **Not** mirrored: the paper-plane
+  icon and the Home search button, which stays on the right.
+- Post cards inside the Arabic My Profile frame are untranslated English
+  components; the Home cards are the reference.
+- There is no Arabic design for Chat, Calls, Buddies, Notifications or the story
+  viewer. Those screens mirror their English layout.
