@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Presentation shared with Home suggestions; follow mutations stay in
 /// FollowActionBuilder/FollowCubit, supplied through [onPressed].
@@ -30,10 +31,10 @@ class FollowPill extends StatelessWidget {
       ),
     ),
     child: pending
-        ? const SizedBox.square(
+        ? SizedBox.square(
             dimension: 16,
             child: CircularProgressIndicator(
-              semanticsLabel: 'Updating follow status',
+              semanticsLabel: context.l10n.updatingFollowStatus,
               strokeWidth: 2,
             ),
           )

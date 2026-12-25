@@ -825,5 +825,52 @@
   "clearSearch": "Clear search",
   "noPostsFound": "No posts found",
   "postsTab": "Posts",
-  "peopleTab": "People"
+  "peopleTab": "People",
+  "unblockUserBeforeChangingFollowStatus": "Unblock this user before changing follow status.",
+  "followReturnedDifferentUser": "Follow returned a different user",
+  "userUnavailable": "This user is unavailable.",
+  "unableUpdateFollowStatusTryAgain": "Unable to update follow status. Please try again.",
+  "cantFollowAccount": "You can't follow this account.",
+  "alreadyFollowOrRequestedAccount": "You already follow or requested this account.",
+  "followRequestAlreadyHandled": "This follow request was already handled.",
+  "requestAlreadyHandled": "This request was already handled.",
+  "invalidFollowStatusResponse": "Invalid follow status response",
+  "invalidFollowResponse": "Invalid follow response",
+  "serverDidNotConfirmFollowerRemoval": "The server did not confirm follower removal. Please refresh.",
+  "followStatusReturnedDifferentUser": "Follow status returned a different user",
+  "invalidUserListResponse": "Invalid user list response",
+  "removeFollower": "Remove follower?",
+  "removeFromFollowers": "Remove {name} from your followers?",
+  "@removeFromFollowers": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "commonRemove": "Remove",
+  "suggestedPeople": "Suggested people",
+  "followersTitle": "Followers",
+  "followingTitle": "Following",
+  "refreshingPeople": "Refreshing people",
+  "noFollowersYet": "No followers yet",
+  "notFollowingAnyoneYet": "Not following anyone yet",
+  "noPeopleYet": "No people yet",
+  "travelCommunityJustGettingStarted": "Your travel community is just getting started",
+  "discoverTravelersStartBuildingTravelCommunity": "Discover travelers and start building your travel community",
+  "discoverTravelersInBuddies": "Discover travelers in Buddies.",
+  "cancelFollowRequest": "Cancel follow request?",
+  "canRequestFollowAccountAgainLater": "You can request to follow this account again later.",
+  "cancelFollowRequest2": "Cancel request",
+  "keepRequest": "Keep",
+  "unfollow": "Unfollow {name}?",
+  "@unfollow": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "theirPostsWillNoLongerAppear": "Their posts will no longer appear in your Following feed.",
+  "updatingFollowStatus": "Updating follow status",
+  "commonUnblock": "Unblock",
+  "commonBlock": "Block",
+  "removeFollower2": "Remove follower",
+  "followsYou": "Follows you"
 }

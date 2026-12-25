@@ -3127,6 +3127,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People'**
   String get peopleTab;
+
+  /// No description provided for @unblockUserBeforeChangingFollowStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock this user before changing follow status.'**
+  String get unblockUserBeforeChangingFollowStatus;
+
+  /// No description provided for @followReturnedDifferentUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow returned a different user'**
+  String get followReturnedDifferentUser;
+
+  /// No description provided for @userUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This user is unavailable.'**
+  String get userUnavailable;
+
+  /// No description provided for @unableUpdateFollowStatusTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update follow status. Please try again.'**
+  String get unableUpdateFollowStatusTryAgain;
+
+  /// No description provided for @cantFollowAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t follow this account.'**
+  String get cantFollowAccount;
+
+  /// No description provided for @alreadyFollowOrRequestedAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'You already follow or requested this account.'**
+  String get alreadyFollowOrRequestedAccount;
+
+  /// No description provided for @followRequestAlreadyHandled.
+  ///
+  /// In en, this message translates to:
+  /// **'This follow request was already handled.'**
+  String get followRequestAlreadyHandled;
+
+  /// No description provided for @requestAlreadyHandled.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already handled.'**
+  String get requestAlreadyHandled;
+
+  /// No description provided for @invalidFollowStatusResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid follow status response'**
+  String get invalidFollowStatusResponse;
+
+  /// No description provided for @invalidFollowResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid follow response'**
+  String get invalidFollowResponse;
+
+  /// No description provided for @serverDidNotConfirmFollowerRemoval.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not confirm follower removal. Please refresh.'**
+  String get serverDidNotConfirmFollowerRemoval;
+
+  /// No description provided for @followStatusReturnedDifferentUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow status returned a different user'**
+  String get followStatusReturnedDifferentUser;
+
+  /// No description provided for @invalidUserListResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid user list response'**
+  String get invalidUserListResponse;
+
+  /// No description provided for @removeFollower.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove follower?'**
+  String get removeFollower;
+
+  /// No description provided for @removeFromFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from your followers?'**
+  String removeFromFollowers(Object name);
+
+  /// No description provided for @commonRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get commonRemove;
+
+  /// No description provided for @suggestedPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested people'**
+  String get suggestedPeople;
+
+  /// No description provided for @followersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get followersTitle;
+
+  /// No description provided for @followingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get followingTitle;
+
+  /// No description provided for @refreshingPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing people'**
+  String get refreshingPeople;
+
+  /// No description provided for @noFollowersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No followers yet'**
+  String get noFollowersYet;
+
+  /// No description provided for @notFollowingAnyoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not following anyone yet'**
+  String get notFollowingAnyoneYet;
+
+  /// No description provided for @noPeopleYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No people yet'**
+  String get noPeopleYet;
+
+  /// No description provided for @travelCommunityJustGettingStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your travel community is just getting started'**
+  String get travelCommunityJustGettingStarted;
+
+  /// No description provided for @discoverTravelersStartBuildingTravelCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover travelers and start building your travel community'**
+  String get discoverTravelersStartBuildingTravelCommunity;
+
+  /// No description provided for @discoverTravelersInBuddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover travelers in Buddies.'**
+  String get discoverTravelersInBuddies;
+
+  /// No description provided for @cancelFollowRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel follow request?'**
+  String get cancelFollowRequest;
+
+  /// No description provided for @canRequestFollowAccountAgainLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can request to follow this account again later.'**
+  String get canRequestFollowAccountAgainLater;
+
+  /// No description provided for @cancelFollowRequest2.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelFollowRequest2;
+
+  /// No description provided for @keepRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get keepRequest;
+
+  /// No description provided for @unfollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow {name}?'**
+  String unfollow(Object name);
+
+  /// No description provided for @theirPostsWillNoLongerAppear.
+  ///
+  /// In en, this message translates to:
+  /// **'Their posts will no longer appear in your Following feed.'**
+  String get theirPostsWillNoLongerAppear;
+
+  /// No description provided for @updatingFollowStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating follow status'**
+  String get updatingFollowStatus;
+
+  /// No description provided for @commonUnblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get commonUnblock;
+
+  /// No description provided for @commonBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get commonBlock;
+
+  /// No description provided for @removeFollower2.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove follower'**
+  String get removeFollower2;
+
+  /// No description provided for @followsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows you'**
+  String get followsYou;
 }
 
 class _AppLocalizationsDelegate

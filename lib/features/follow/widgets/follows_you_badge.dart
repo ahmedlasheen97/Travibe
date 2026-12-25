@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Grey/white "Follows you" pill shared by profiles and people lists.
 /// [compact] is the smaller list-row variant shown above a user's picture.
@@ -21,7 +22,7 @@ class FollowsYouBadge extends StatelessWidget {
         vertical: compact ? AppSizes.ph2 : AppSizes.ph4,
       ),
       child: Text(
-        'Follows you',
+        context.l10n.followsYou,
         style: TextStyle(
           color: DarkColors.whiteColor,
           fontSize: compact ? AppSizes.sp11 : AppSizes.sp12,

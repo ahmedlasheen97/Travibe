@@ -2055,4 +2055,129 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peopleTab => 'People';
+
+  @override
+  String get unblockUserBeforeChangingFollowStatus =>
+      'Unblock this user before changing follow status.';
+
+  @override
+  String get followReturnedDifferentUser => 'Follow returned a different user';
+
+  @override
+  String get userUnavailable => 'This user is unavailable.';
+
+  @override
+  String get unableUpdateFollowStatusTryAgain =>
+      'Unable to update follow status. Please try again.';
+
+  @override
+  String get cantFollowAccount => 'You can\'t follow this account.';
+
+  @override
+  String get alreadyFollowOrRequestedAccount =>
+      'You already follow or requested this account.';
+
+  @override
+  String get followRequestAlreadyHandled =>
+      'This follow request was already handled.';
+
+  @override
+  String get requestAlreadyHandled => 'This request was already handled.';
+
+  @override
+  String get invalidFollowStatusResponse => 'Invalid follow status response';
+
+  @override
+  String get invalidFollowResponse => 'Invalid follow response';
+
+  @override
+  String get serverDidNotConfirmFollowerRemoval =>
+      'The server did not confirm follower removal. Please refresh.';
+
+  @override
+  String get followStatusReturnedDifferentUser =>
+      'Follow status returned a different user';
+
+  @override
+  String get invalidUserListResponse => 'Invalid user list response';
+
+  @override
+  String get removeFollower => 'Remove follower?';
+
+  @override
+  String removeFromFollowers(Object name) {
+    return 'Remove $name from your followers?';
+  }
+
+  @override
+  String get commonRemove => 'Remove';
+
+  @override
+  String get suggestedPeople => 'Suggested people';
+
+  @override
+  String get followersTitle => 'Followers';
+
+  @override
+  String get followingTitle => 'Following';
+
+  @override
+  String get refreshingPeople => 'Refreshing people';
+
+  @override
+  String get noFollowersYet => 'No followers yet';
+
+  @override
+  String get notFollowingAnyoneYet => 'Not following anyone yet';
+
+  @override
+  String get noPeopleYet => 'No people yet';
+
+  @override
+  String get travelCommunityJustGettingStarted =>
+      'Your travel community is just getting started';
+
+  @override
+  String get discoverTravelersStartBuildingTravelCommunity =>
+      'Discover travelers and start building your travel community';
+
+  @override
+  String get discoverTravelersInBuddies => 'Discover travelers in Buddies.';
+
+  @override
+  String get cancelFollowRequest => 'Cancel follow request?';
+
+  @override
+  String get canRequestFollowAccountAgainLater =>
+      'You can request to follow this account again later.';
+
+  @override
+  String get cancelFollowRequest2 => 'Cancel request';
+
+  @override
+  String get keepRequest => 'Keep';
+
+  @override
+  String unfollow(Object name) {
+    return 'Unfollow $name?';
+  }
+
+  @override
+  String get theirPostsWillNoLongerAppear =>
+      'Their posts will no longer appear in your Following feed.';
+
+  @override
+  String get updatingFollowStatus => 'Updating follow status';
+
+  @override
+  String get commonUnblock => 'Unblock';
+
+  @override
+  String get commonBlock => 'Block';
+
+  @override
+  String get removeFollower2 => 'Remove follower';
+
+  @override
+  String get followsYou => 'Follows you';
 }

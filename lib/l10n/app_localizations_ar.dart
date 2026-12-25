@@ -2083,4 +2083,128 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get peopleTab => 'الأشخاص';
+
+  @override
+  String get unblockUserBeforeChangingFollowStatus =>
+      'ألغِ حظر هذا المستخدم قبل تغيير حالة المتابعة.';
+
+  @override
+  String get followReturnedDifferentUser => 'رد المتابعة يخص مستخدمًا آخر';
+
+  @override
+  String get userUnavailable => 'هذا المستخدم غير متاح.';
+
+  @override
+  String get unableUpdateFollowStatusTryAgain =>
+      'تعذر تحديث حالة المتابعة. حاول مرة أخرى.';
+
+  @override
+  String get cantFollowAccount => 'لا يمكنك متابعة هذا الحساب.';
+
+  @override
+  String get alreadyFollowOrRequestedAccount =>
+      'أنت تتابع هذا الحساب أو طلبت متابعته بالفعل.';
+
+  @override
+  String get followRequestAlreadyHandled =>
+      'تم التعامل مع طلب المتابعة هذا من قبل.';
+
+  @override
+  String get requestAlreadyHandled => 'تم التعامل مع هذا الطلب من قبل.';
+
+  @override
+  String get invalidFollowStatusResponse => 'رد حالة المتابعة غير صالح';
+
+  @override
+  String get invalidFollowResponse => 'رد المتابعة غير صالح';
+
+  @override
+  String get serverDidNotConfirmFollowerRemoval =>
+      'لم يؤكد الخادم إزالة المتابع. حدّث الصفحة.';
+
+  @override
+  String get followStatusReturnedDifferentUser =>
+      'حالة المتابعة تخص مستخدمًا آخر';
+
+  @override
+  String get invalidUserListResponse => 'رد قائمة المستخدمين غير صالح';
+
+  @override
+  String get removeFollower => 'إزالة المتابع؟';
+
+  @override
+  String removeFromFollowers(Object name) {
+    return 'إزالة $name من متابعيك؟';
+  }
+
+  @override
+  String get commonRemove => 'إزالة';
+
+  @override
+  String get suggestedPeople => 'أشخاص مقترحون';
+
+  @override
+  String get followersTitle => 'المتابعون';
+
+  @override
+  String get followingTitle => 'يتابع';
+
+  @override
+  String get refreshingPeople => 'جارٍ تحديث القائمة';
+
+  @override
+  String get noFollowersYet => 'لا يوجد متابعون بعد';
+
+  @override
+  String get notFollowingAnyoneYet => 'لا يتابع أحدًا بعد';
+
+  @override
+  String get noPeopleYet => 'لا يوجد أشخاص بعد';
+
+  @override
+  String get travelCommunityJustGettingStarted => 'مجتمع سفرك ما زال في بدايته';
+
+  @override
+  String get discoverTravelersStartBuildingTravelCommunity =>
+      'اكتشف المسافرين وابدأ في بناء مجتمع سفرك';
+
+  @override
+  String get discoverTravelersInBuddies => 'اكتشف المسافرين في رفقاء السفر.';
+
+  @override
+  String get cancelFollowRequest => 'إلغاء طلب المتابعة؟';
+
+  @override
+  String get canRequestFollowAccountAgainLater =>
+      'يمكنك طلب متابعة هذا الحساب مرة أخرى لاحقًا.';
+
+  @override
+  String get cancelFollowRequest2 => 'إلغاء الطلب';
+
+  @override
+  String get keepRequest => 'الإبقاء عليه';
+
+  @override
+  String unfollow(Object name) {
+    return 'إلغاء متابعة $name؟';
+  }
+
+  @override
+  String get theirPostsWillNoLongerAppear =>
+      'لن تظهر منشوراته بعد الآن في صفحة المتابَعين.';
+
+  @override
+  String get updatingFollowStatus => 'جارٍ تحديث حالة المتابعة';
+
+  @override
+  String get commonUnblock => 'إلغاء الحظر';
+
+  @override
+  String get commonBlock => 'حظر';
+
+  @override
+  String get removeFollower2 => 'إزالة المتابع';
+
+  @override
+  String get followsYou => 'يتابعك';
 }

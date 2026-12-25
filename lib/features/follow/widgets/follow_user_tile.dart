@@ -61,7 +61,7 @@ class FollowUserTile extends StatelessWidget {
               trailing: listType != FollowListType.suggested
                   ? _remove(follow)
                   : PopupMenuButton<String>(
-                      tooltip: 'User options',
+                      tooltip: context.l10n.userOptions,
                       color: DarkColors.darkgreyColor,
                       icon: Icon(
                         Icons.more_vert,
@@ -96,7 +96,9 @@ class FollowUserTile extends StatelessWidget {
                           value: 'block',
                           enabled: !block.pending.contains(user.id),
                           child: Text(
-                            blocked ? 'Unblock' : 'Block',
+                            blocked
+                                ? context.l10n.commonUnblock
+                                : context.l10n.commonBlock,
                             style: TextStyle(
                               color: DarkColors.whiteColor,
                               fontSize: AppSizes.sp14,
@@ -140,7 +142,7 @@ class FollowUserTile extends StatelessWidget {
     if (remove == null) return null;
     return IconButton(
       key: ValueKey('remove-follower-${user.id}'),
-      tooltip: 'Remove follower',
+      tooltip: L10n.current.removeFollower2,
       onPressed: follow.pending.contains(user.id) ? null : remove,
       padding: EdgeInsets.zero,
       constraints: BoxConstraints.tightFor(

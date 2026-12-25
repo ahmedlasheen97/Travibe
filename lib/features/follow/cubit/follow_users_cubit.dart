@@ -6,6 +6,7 @@ import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/follow/data/follow_repo.dart';
 import 'package:travibe/features/search/data/users_page_model.dart';
 import 'package:travibe/core/utils/freshness.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum FollowUsersStatus { initial, loading, loaded, failure }
 
@@ -252,5 +253,5 @@ class FollowUsersCubit extends Cubit<FollowUsersState> {
 
   ApiError _error(Object e) => e is ApiError
       ? e
-      : ApiError(message: 'Unable to load people. Please try again.');
+      : ApiError(message: L10n.current.unableLoadPeopleTryAgain);
 }
