@@ -7,6 +7,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/core/media/media_upload_model.dart';
 import 'package:travibe/core/media/upload_diagnostics.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum MediaUploadStage { uploading, finalizing, processing }
 
@@ -73,16 +74,12 @@ class MediaUploadService {
     _recoveryContentType = null;
   }
 
-  static ApiError _processingPending() => ApiError(
-    message:
-        'The existing photo upload has not finished processing. Your selected photo and edits are kept. Save again to check its status.',
-  );
+  static ApiError _processingPending() =>
+      ApiError(message: L10n.current.existingPhotoUploadHasNotFinished);
 
   /// No writes can be repeated while a previous outcome remains ambiguous.
-  static ApiError _uncertain() => ApiError(
-    message:
-        'The upload result is uncertain. Your photo and edits are kept. Save again to check its status; do not upload it again until the server confirms the result.',
-  );
+  static ApiError _uncertain() =>
+      ApiError(message: L10n.current.uploadResultUncertainPhotoEditsKept);
 
   void close() => _storage.close(force: true);
 
@@ -97,7 +94,7 @@ class MediaUploadService {
   }) async {
     void checkActive() {
       if (!isActive() || cancelToken.isCancelled) {
-        throw ApiError(message: 'Photo upload was cancelled.');
+        throw ApiError(message: L10n.current.photoUploadCancelled);
       }
     }
 
@@ -109,16 +106,13 @@ class MediaUploadService {
           filename.runes.length > 255 ||
           bytes.isEmpty ||
           !allowedContentTypes.contains(contentType)) {
-        throw ApiError(
-          message:
-              'Choose a JPEG, PNG, GIF or WebP photo with a valid filename.',
-        );
+        throw ApiError(message: L10n.current.chooseJpegPngGifOrWebp);
       }
       final limit = contentType.startsWith('video/')
           ? 100 * 1024 * 1024
           : 20 * 1024 * 1024;
       if (bytes.length > limit) {
-        throw ApiError(message: 'The selected media is too large.');
+        throw ApiError(message: L10n.current.selectedMediaTooLarge);
       }
       if (_recoveryMediaId != null) {
         diagnosticStage = UploadDiagnosticStage.polling;
@@ -171,7 +165,7 @@ class MediaUploadService {
       checkActive();
       if (!signed.expiresAt.isAfter(_now().toUtc())) {
         throw ApiError(
-          message: 'Photo upload authorization expired. Save again to retry.',
+          message: L10n.current.photoUploadAuthorizationExpiredSaveAgain,
         );
       }
       diagnosticStage = UploadDiagnosticStage.storage;
@@ -294,9 +288,7 @@ class MediaUploadService {
         }
         if (finalized.status == MediaStatus.failed) {
           _clearRecovery();
-          throw ApiError(
-            message: 'The photo could not be processed. Save again to retry.',
-          );
+          throw ApiError(message: L10n.current.photoCouldNotProcessedSaveAgain);
         }
       }
       diagnosticStage = UploadDiagnosticStage.polling;
@@ -309,21 +301,17 @@ class MediaUploadService {
       // Do not expose signed URLs, storage error bodies, headers or raw errors.
       if (error is FormatException) {
         throw ApiError(
-          message:
-              'The server returned an unexpected upload response. Your photo and edits are kept. Save again to check the existing media status.',
+          message: L10n.current.serverReturnedUnexpectedUploadResponsePhoto,
         );
       }
       if (error is ApiError) rethrow;
       if (_recoveryMediaId != null) {
         if (!_putConfirmed) throw _uncertain();
         throw ApiError(
-          message:
-              'The photo bytes were uploaded, but processing could not be confirmed. Your photo and edits are kept. Save again to check the existing media status.',
+          message: L10n.current.photoBytesWereUploadedButProcessing,
         );
       }
-      throw ApiError(
-        message: 'Unable to upload your photo. Save again to retry.',
-      );
+      throw ApiError(message: L10n.current.unableUploadPhotoSaveAgainRetry);
     }
   }
 
@@ -342,9 +330,7 @@ class MediaUploadService {
       }
       if (media.status == MediaStatus.failed) {
         _clearRecovery();
-        throw ApiError(
-          message: 'The photo could not be processed. Save again to retry.',
-        );
+        throw ApiError(message: L10n.current.photoCouldNotProcessedSaveAgain);
       }
       if (attempt + 1 < maxPolls) await _wait(pollInterval);
     }

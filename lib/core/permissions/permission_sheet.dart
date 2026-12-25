@@ -6,6 +6,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/custom_button.dart';
 import 'package:travibe/core/widgets/glass_surface.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Shared glass permission sheet (soft ask and "Open Settings"). Resolves to
 /// true only when [confirmLabel] is tapped; swiping down or "Not Now" is false.
@@ -15,7 +16,7 @@ Future<bool> showPermissionSheet(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Not Now',
+  String? cancelLabel,
   Key? sheetKey,
 }) async =>
     await showModalBottomSheet<bool>(
@@ -44,9 +45,9 @@ Future<bool> showPermissionSettingsSheet(
   context,
   sheetKey: ValueKey('permission-settings-${permission.name}'),
   art: PermissionSheetIcon(permission.icon, svg: permission.svg),
-  title: permission.title,
-  message: permission.message,
-  confirmLabel: 'Open Settings',
+  title: permission.title(context.l10n),
+  message: permission.message(context.l10n),
+  confirmLabel: context.l10n.commonOpenSettings,
 );
 
 class PermissionSheet extends StatelessWidget {
@@ -56,10 +57,13 @@ class PermissionSheet extends StatelessWidget {
     required this.title,
     required this.message,
     required this.confirmLabel,
-    this.cancelLabel = 'Not Now',
+    this.cancelLabel,
   });
   final Widget art;
-  final String title, message, confirmLabel, cancelLabel;
+  final String title, message, confirmLabel;
+
+  /// Defaults to "Not Now".
+  final String? cancelLabel;
 
   static const _font = 'Plus Jakarta Sans';
 
@@ -112,7 +116,7 @@ class PermissionSheet extends StatelessWidget {
             SizedBox(height: AppSizes.adaptiveHeight(12)),
             CustomButton(
               key: const ValueKey('permission-sheet-cancel'),
-              title: cancelLabel,
+              title: cancelLabel ?? context.l10n.commonNotNow,
               isOutlined: true,
               onPressed: () => Navigator.pop(context, false),
             ),

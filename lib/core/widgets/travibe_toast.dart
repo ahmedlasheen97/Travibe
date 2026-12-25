@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/navigation/bottom_nav_visibility.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum TravibeToastVariant { success, info, error }
 
@@ -417,7 +418,7 @@ class TravibeToastView extends StatelessWidget {
             if (data.onClose != null)
               IconButton(
                 onPressed: onClose,
-                tooltip: 'Dismiss',
+                tooltip: context.l10n.commonDismiss,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
                   Icons.close,

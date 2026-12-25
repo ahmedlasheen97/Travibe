@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ErrorRetryView extends StatelessWidget {
   final String message;
@@ -28,7 +29,7 @@ class ErrorRetryView extends StatelessWidget {
             TextButton(
               onPressed: onRetry,
               child: Text(
-                'Retry',
+                context.l10n.commonRetry,
                 style: TextStyle(color: DarkColors.primaryColor),
               ),
             ),

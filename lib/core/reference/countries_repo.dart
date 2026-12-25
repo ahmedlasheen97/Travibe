@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:travibe/core/constants/api_constants.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Regional-indicator flag for an ISO 3166-1 alpha-2 [code] (e.g. 🇪🇬).
 String countryFlagEmoji(String code) => String.fromCharCodes(
@@ -77,7 +78,7 @@ class CountriesRepo {
     } on DioException catch (error) {
       throw ApiExceptions.handleError(error);
     } on FormatException {
-      throw ApiError(message: 'Unable to read countries. Please try again.');
+      throw ApiError(message: L10n.current.unableReadCountriesTryAgain);
     }
   }
 }

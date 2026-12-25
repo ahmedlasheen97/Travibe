@@ -1,4 +1,258 @@
 {
   "@@locale": "en",
-  "commonRetry": "Retry"
+  "commonRetry": "Retry",
+  "unableLoadResultsTryAgain": "Unable to load results. Please try again.",
+  "unableSynchronizeNotificationsRetry": "Unable to synchronize notifications. Please retry.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "requestCancelledTryAgain": "The request was cancelled. Please try again.",
+  "connectionTimedOutTryAgain": "The connection timed out. Please try again.",
+  "serverTookTooLongRespondTry": "The server took too long to respond. Please try again.",
+  "noInternetConnectionCheckConnectionRetry": "No internet connection. Check your connection and retry.",
+  "unableConnectSecurelyTryAgain": "Unable to connect securely. Please try again.",
+  "serverDidNotConfirmSignOut": "The server did not confirm sign out. Please retry.",
+  "enterCurrentPassword": "Enter your current password.",
+  "accountDeletedSuccessfully": "Account deleted successfully.",
+  "passwordNotAcceptedCheckTryAgain": "The password was not accepted. Check it and try again.",
+  "sessionCouldNotVerifiedSignIn": "Your session could not be verified. Sign in to check your account status.",
+  "deletionResultCouldNotConfirmedDo": "The deletion result could not be confirmed. Do not resubmit automatically. Check whether you can sign in, or contact support to verify your account status.",
+  "accountSessionChanged": "The account session changed.",
+  "videoSavedGallery": "Video Saved to Gallery",
+  "imageSavedGallery": "Image Saved to Gallery",
+  "unableSaveImageCheckConnectionAvailable": "Unable to save image. Check your connection and available storage, then try again.",
+  "imageUnavailable": "Image unavailable",
+  "signInAgainViewImage": "Sign in again to view this image.",
+  "media": "Media",
+  "saveVideoGallery": "Save video to gallery",
+  "saveImageGallery": "Save image to gallery",
+  "existingPhotoUploadHasNotFinished": "The existing photo upload has not finished processing. Your selected photo and edits are kept. Save again to check its status.",
+  "uploadResultUncertainPhotoEditsKept": "The upload result is uncertain. Your photo and edits are kept. Save again to check its status; do not upload it again until the server confirms the result.",
+  "photoUploadCancelled": "Photo upload was cancelled.",
+  "chooseJpegPngGifOrWebp": "Choose a JPEG, PNG, GIF or WebP photo with a valid filename.",
+  "selectedMediaTooLarge": "The selected media is too large.",
+  "photoUploadAuthorizationExpiredSaveAgain": "Photo upload authorization expired. Save again to retry.",
+  "photoCouldNotProcessedSaveAgain": "The photo could not be processed. Save again to retry.",
+  "serverReturnedUnexpectedUploadResponsePhoto": "The server returned an unexpected upload response. Your photo and edits are kept. Save again to check the existing media status.",
+  "photoBytesWereUploadedButProcessing": "The photo bytes were uploaded, but processing could not be confirmed. Your photo and edits are kept. Save again to check the existing media status.",
+  "unableUploadPhotoSaveAgainRetry": "Unable to upload your photo. Save again to retry.",
+  "unableReadCursorPaginationRetry": "Unable to read cursor pagination. Please retry.",
+  "unableReadPaginatedResultsRetry": "Unable to read paginated results. Please retry.",
+  "turnOnNotifications": "Turn on notifications",
+  "getNotifiedWhenSomeoneFollowsLikes": "Get notified when someone follows you, likes your posts or sends you a message",
+  "commonTurnOn": "Turn On",
+  "unableRefreshNotifications": "Unable to refresh notifications.",
+  "unableReceiveNotifications": "Unable to receive notifications.",
+  "unableOpenNotifications": "Unable to open notifications.",
+  "unableReadInitialNotification": "Unable to read the initial notification.",
+  "notificationsCurrentlyUnavailable": "Notifications are currently unavailable.",
+  "unableResetNotificationRegistration": "Unable to reset notification registration.",
+  "unableCheckNotificationPermission": "Unable to check notification permission.",
+  "unableRequestNotificationPermission": "Unable to request notification permission.",
+  "unableRetrieveNotificationToken": "Unable to retrieve the notification token.",
+  "newNotificationTokenNotAvailableYet": "A new notification token is not available yet.",
+  "unableRegisterNotificationsRetry": "Unable to register notifications. Please retry.",
+  "unableRevokePreviousNotificationRegistration": "Unable to revoke the previous notification registration.",
+  "unableRemoveEarlierNotificationRegistrationRetry": "Unable to remove an earlier notification registration. Please retry.",
+  "notificationsAreOff": "Notifications are off",
+  "turnOnNotificationsInSettingsKnow": "Turn on notifications in Settings to know when someone follows you, likes your posts or sends you a message.",
+  "allowPhotoAccess": "Allow photo access",
+  "travibeNeedsAccessPhotosSoCan": "Travibe needs access to your photos so you can add pictures to your posts, stories, profile and chats. You can turn it on in Settings.",
+  "allowSavingPhotos": "Allow saving to Photos",
+  "travibeNeedsPermissionAddPhotosSo": "Travibe needs permission to add photos so it can save media from your conversations. You can turn it on in Settings.",
+  "allowCameraAccess": "Allow camera access",
+  "travibeNeedsCameraTakePhotosPosts": "Travibe needs your camera to take photos for your posts, stories and chats. You can turn it on in Settings.",
+  "allowMicrophoneAccess": "Allow microphone access",
+  "travibeNeedsMicrophoneVoiceCallsVoice": "Travibe needs your microphone for voice calls and voice messages. You can turn it on in Settings.",
+  "openSettingsTravibeChangePermission": "Open Settings › Travibe to change this permission.",
+  "commonNotNow": "Not Now",
+  "commonOpenSettings": "Open Settings",
+  "signInChooseCity": "Sign in to choose a city.",
+  "unableLoadCitySuggestionsTryAgain": "Unable to load city suggestions. Try again.",
+  "unableConfirmCityChooseCityAgain": "Unable to confirm this city. Choose a city again.",
+  "openstreetmapContributors": "© OpenStreetMap contributors",
+  "confirmingCity": "Confirming city…",
+  "findingCities": "Finding cities…",
+  "retryCities": "Retry cities",
+  "noCitiesFoundTryAnotherName": "No cities found. Try another name.",
+  "currentCity": "Current City",
+  "searchCurrentCity": "Search for your current city",
+  "cityRequestTimedOut": "City request timed out.",
+  "citySearchBusyTryAgainIn": "City search is busy. Try again in {seconds} seconds.",
+  "@citySearchBusyTryAgainIn": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "citySearchBusyTryAgainShortly": "City search is busy. Please try again shortly.",
+  "unableReadCountriesTryAgain": "Unable to read countries. Please try again.",
+  "nationality": "Nationality",
+  "unableLoadCountries": "Unable to load countries.",
+  "noCountriesFound": "No countries found.",
+  "searchCountry": "Search country",
+  "fieldRequired": "{text}, required",
+  "@fieldRequired": {
+    "placeholders": {
+      "text": {}
+    }
+  },
+  "hidePassword": "Hide password",
+  "showPassword": "Show password",
+  "commonCancel": "Cancel",
+  "captionReadMore": "read more...",
+  "captionShowLess": " show less",
+  "showAll": "Show all {length}",
+  "@showAll": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "moreOptions": "More options",
+  "mediaPosition": "{image} {index} of {length}",
+  "@mediaPosition": {
+    "placeholders": {
+      "image": {},
+      "index": {},
+      "length": {}
+    }
+  },
+  "playVideo": "Play video",
+  "viewImage": "View image",
+  "openPost": "Open post",
+  "commonUpdating": "Updating…",
+  "followStateFollowing": "Following",
+  "followStateRequested": "Requested",
+  "followAction": "Follow",
+  "sharePost": "Share post",
+  "unsavePost": "Unsave post",
+  "savePost": "Save post",
+  "unlikePost": "Unlike post",
+  "likePost": "Like post",
+  "likeAction": "Like",
+  "viewLikes": "View likes",
+  "recentSearches": "Recent Searches",
+  "clearAll": "Clear All",
+  "removeItem": "Remove {labelOf}",
+  "@removeItem": {
+    "placeholders": {
+      "labelOf": {}
+    }
+  },
+  "showLess": "Show Less",
+  "showMore": "Show More",
+  "commonLoading": "Loading",
+  "commonDismiss": "Dismiss",
+  "uploadedPercent": "Upload {round}%",
+  "@uploadedPercent": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "countThousands": "{count}K",
+  "@countThousands": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "countMillions": "{count}M",
+  "@countMillions": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "timeNow": "now",
+  "timeMinutes": "{count}min",
+  "@timeMinutes": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "timeHours": "{count}h",
+  "@timeHours": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "timeDays": "{count}d",
+  "@timeDays": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "timeWeeks": "{count}w",
+  "@timeWeeks": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "likesCount": "{count, plural, =1{{text} Like} other{{text} Likes}}",
+  "@likesCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCount": "{count, plural, =1{{text} View} other{{text} Views}}",
+  "@viewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "repliesCount": "{count, plural, =1{{text} reply} other{{text} replies}}",
+  "@repliesCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "followersCount": "{count, plural, =1{{text} follower} other{{text} followers}}",
+  "@followersCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "followingCount": "{count} following",
+  "@followingCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "likesSpoken": "{count, plural, =1{{text} like} other{{text} likes}}",
+  "@likesSpoken": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsSpoken": "{count, plural, =1{{text} view} other{{text} views}}",
+  "@viewsSpoken": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  }
 }

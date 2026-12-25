@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/cursor_pagination.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum CursorListStatus { initial, loading, loaded, failure }
 
@@ -106,7 +107,7 @@ class CursorListCubit<T> extends Cubit<CursorListState<T>> {
       if (isClosed || generation != _generation) return;
       final error = e is ApiError
           ? e
-          : ApiError(message: 'Unable to load results. Please try again.');
+          : ApiError(message: L10n.current.unableLoadResultsTryAgain);
       emit(
         CursorListState<T>(
           status: previous.status == CursorListStatus.loaded
@@ -178,8 +179,7 @@ class CursorListCubit<T> extends Cubit<CursorListState<T>> {
             error: e is ApiError
                 ? e
                 : ApiError(
-                    message:
-                        'Unable to synchronize notifications. Please retry.',
+                    message: L10n.current.unableSynchronizeNotificationsRetry,
                   ),
           ),
         );

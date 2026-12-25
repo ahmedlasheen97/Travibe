@@ -6,6 +6,7 @@ import 'city_places_provider.dart';
 import 'city_autocomplete_cubit.dart';
 import 'city_autocomplete_results.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Reuses the Photon selection contract. Opening/typing never mutates a profile.
 Future<CitySelection?> pickCurrentCity(BuildContext context) =>
@@ -43,8 +44,8 @@ class _Picker extends StatelessWidget {
           height: MediaQuery.sizeOf(context).height * .65,
           child: ListView(
             children: [
-              const Text(
-                'Current City',
+              Text(
+                context.l10n.currentCity,
                 style: TextStyle(
                   color: DarkColors.whiteColor,
                   fontSize: 18,
@@ -76,7 +77,7 @@ class _Picker extends StatelessWidget {
                     ),
                     onChanged: context.read<CityAutocompleteCubit>().setText,
                     decoration: InputDecoration(
-                      hintText: 'Search for your current city',
+                      hintText: context.l10n.searchCurrentCity,
                       hintStyle: const TextStyle(color: DarkColors.greyColor),
                       counterStyle: const TextStyle(
                         color: DarkColors.greyColor,

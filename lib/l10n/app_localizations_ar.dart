@@ -10,4 +10,515 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonRetry => 'إعادة المحاولة';
+
+  @override
+  String get unableLoadResultsTryAgain => 'تعذر تحميل النتائج. حاول مرة أخرى.';
+
+  @override
+  String get unableSynchronizeNotificationsRetry =>
+      'تعذرت مزامنة الإشعارات. حاول مرة أخرى.';
+
+  @override
+  String get errorGeneric => 'حدث خطأ ما. حاول مرة أخرى.';
+
+  @override
+  String get requestCancelledTryAgain => 'تم إلغاء الطلب. حاول مرة أخرى.';
+
+  @override
+  String get connectionTimedOutTryAgain => 'انتهت مهلة الاتصال. حاول مرة أخرى.';
+
+  @override
+  String get serverTookTooLongRespondTry =>
+      'استغرق الخادم وقتًا طويلًا للرد. حاول مرة أخرى.';
+
+  @override
+  String get noInternetConnectionCheckConnectionRetry =>
+      'لا يوجد اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get unableConnectSecurelyTryAgain =>
+      'تعذر الاتصال بشكل آمن. حاول مرة أخرى.';
+
+  @override
+  String get serverDidNotConfirmSignOut =>
+      'لم يؤكد الخادم تسجيل الخروج. حاول مرة أخرى.';
+
+  @override
+  String get enterCurrentPassword => 'أدخل كلمة المرور الحالية.';
+
+  @override
+  String get accountDeletedSuccessfully => 'تم حذف الحساب بنجاح.';
+
+  @override
+  String get passwordNotAcceptedCheckTryAgain =>
+      'كلمة المرور غير مقبولة. تحقق منها وحاول مرة أخرى.';
+
+  @override
+  String get sessionCouldNotVerifiedSignIn =>
+      'تعذر التحقق من جلستك. سجّل الدخول للتأكد من حالة حسابك.';
+
+  @override
+  String get deletionResultCouldNotConfirmedDo =>
+      'تعذر تأكيد نتيجة الحذف. لا تُعد الإرسال تلقائيًا. تأكد من إمكانية تسجيل الدخول، أو تواصل مع الدعم للتحقق من حالة حسابك.';
+
+  @override
+  String get accountSessionChanged => 'تغيّرت جلسة الحساب.';
+
+  @override
+  String get videoSavedGallery => 'تم حفظ الفيديو في المعرض';
+
+  @override
+  String get imageSavedGallery => 'تم حفظ الصورة في المعرض';
+
+  @override
+  String get unableSaveImageCheckConnectionAvailable =>
+      'تعذر حفظ الصورة. تحقق من اتصالك ومساحة التخزين المتاحة، ثم حاول مرة أخرى.';
+
+  @override
+  String get imageUnavailable => 'الصورة غير متاحة';
+
+  @override
+  String get signInAgainViewImage => 'سجّل الدخول مرة أخرى لعرض هذه الصورة.';
+
+  @override
+  String get media => 'الوسائط';
+
+  @override
+  String get saveVideoGallery => 'حفظ الفيديو في المعرض';
+
+  @override
+  String get saveImageGallery => 'حفظ الصورة في المعرض';
+
+  @override
+  String get existingPhotoUploadHasNotFinished =>
+      'لم تنتهِ معالجة الصورة المرفوعة بعد. تم الاحتفاظ بصورتك وتعديلاتك. اضغط حفظ مرة أخرى للتحقق من حالتها.';
+
+  @override
+  String get uploadResultUncertainPhotoEditsKept =>
+      'نتيجة الرفع غير مؤكدة. تم الاحتفاظ بصورتك وتعديلاتك. اضغط حفظ مرة أخرى للتحقق من حالتها، ولا ترفعها من جديد حتى يؤكد الخادم النتيجة.';
+
+  @override
+  String get photoUploadCancelled => 'تم إلغاء رفع الصورة.';
+
+  @override
+  String get chooseJpegPngGifOrWebp =>
+      'اختر صورة JPEG أو PNG أو GIF أو WebP باسم ملف صالح.';
+
+  @override
+  String get selectedMediaTooLarge => 'الملف المختار كبير جدًا.';
+
+  @override
+  String get photoUploadAuthorizationExpiredSaveAgain =>
+      'انتهت صلاحية إذن رفع الصورة. اضغط حفظ مرة أخرى لإعادة المحاولة.';
+
+  @override
+  String get photoCouldNotProcessedSaveAgain =>
+      'تعذرت معالجة الصورة. اضغط حفظ مرة أخرى لإعادة المحاولة.';
+
+  @override
+  String get serverReturnedUnexpectedUploadResponsePhoto =>
+      'أرسل الخادم ردًا غير متوقع على الرفع. تم الاحتفاظ بصورتك وتعديلاتك. اضغط حفظ مرة أخرى للتحقق من حالة الصورة.';
+
+  @override
+  String get photoBytesWereUploadedButProcessing =>
+      'تم رفع الصورة، لكن تعذر تأكيد معالجتها. تم الاحتفاظ بصورتك وتعديلاتك. اضغط حفظ مرة أخرى للتحقق من حالة الصورة.';
+
+  @override
+  String get unableUploadPhotoSaveAgainRetry =>
+      'تعذر رفع صورتك. اضغط حفظ مرة أخرى لإعادة المحاولة.';
+
+  @override
+  String get unableReadCursorPaginationRetry =>
+      'تعذرت قراءة بيانات الصفحات. حاول مرة أخرى.';
+
+  @override
+  String get unableReadPaginatedResultsRetry =>
+      'تعذرت قراءة صفحات النتائج. حاول مرة أخرى.';
+
+  @override
+  String get turnOnNotifications => 'تفعيل الإشعارات';
+
+  @override
+  String get getNotifiedWhenSomeoneFollowsLikes =>
+      'اعرف أولًا بأول عندما يتابعك أحد أو يُعجب بمنشوراتك أو يرسل إليك رسالة';
+
+  @override
+  String get commonTurnOn => 'تفعيل';
+
+  @override
+  String get unableRefreshNotifications => 'تعذر تحديث الإشعارات.';
+
+  @override
+  String get unableReceiveNotifications => 'تعذر استلام الإشعارات.';
+
+  @override
+  String get unableOpenNotifications => 'تعذر فتح الإشعارات.';
+
+  @override
+  String get unableReadInitialNotification => 'تعذرت قراءة الإشعار الأول.';
+
+  @override
+  String get notificationsCurrentlyUnavailable => 'الإشعارات غير متاحة حاليًا.';
+
+  @override
+  String get unableResetNotificationRegistration =>
+      'تعذرت إعادة ضبط تسجيل الإشعارات.';
+
+  @override
+  String get unableCheckNotificationPermission =>
+      'تعذر التحقق من إذن الإشعارات.';
+
+  @override
+  String get unableRequestNotificationPermission => 'تعذر طلب إذن الإشعارات.';
+
+  @override
+  String get unableRetrieveNotificationToken =>
+      'تعذر الحصول على رمز الإشعارات.';
+
+  @override
+  String get newNotificationTokenNotAvailableYet =>
+      'رمز الإشعارات الجديد غير متاح بعد.';
+
+  @override
+  String get unableRegisterNotificationsRetry =>
+      'تعذر تسجيل الإشعارات. حاول مرة أخرى.';
+
+  @override
+  String get unableRevokePreviousNotificationRegistration =>
+      'تعذر إلغاء تسجيل الإشعارات السابق.';
+
+  @override
+  String get unableRemoveEarlierNotificationRegistrationRetry =>
+      'تعذرت إزالة تسجيل إشعارات سابق. حاول مرة أخرى.';
+
+  @override
+  String get notificationsAreOff => 'الإشعارات متوقفة';
+
+  @override
+  String get turnOnNotificationsInSettingsKnow =>
+      'فعّل الإشعارات من الإعدادات لتعرف عندما يتابعك أحد أو يُعجب بمنشوراتك أو يرسل إليك رسالة.';
+
+  @override
+  String get allowPhotoAccess => 'السماح بالوصول إلى الصور';
+
+  @override
+  String get travibeNeedsAccessPhotosSoCan =>
+      'يحتاج Travibe إلى الوصول إلى صورك حتى تتمكن من إضافتها إلى منشوراتك وقصصك وملفك الشخصي ومحادثاتك. يمكنك تفعيل ذلك من الإعدادات.';
+
+  @override
+  String get allowSavingPhotos => 'السماح بالحفظ في الصور';
+
+  @override
+  String get travibeNeedsPermissionAddPhotosSo =>
+      'يحتاج Travibe إلى إذن لإضافة الصور حتى يتمكن من حفظ الوسائط من محادثاتك. يمكنك تفعيل ذلك من الإعدادات.';
+
+  @override
+  String get allowCameraAccess => 'السماح بالوصول إلى الكاميرا';
+
+  @override
+  String get travibeNeedsCameraTakePhotosPosts =>
+      'يحتاج Travibe إلى الكاميرا لالتقاط صور لمنشوراتك وقصصك ومحادثاتك. يمكنك تفعيل ذلك من الإعدادات.';
+
+  @override
+  String get allowMicrophoneAccess => 'السماح بالوصول إلى الميكروفون';
+
+  @override
+  String get travibeNeedsMicrophoneVoiceCallsVoice =>
+      'يحتاج Travibe إلى الميكروفون للمكالمات والرسائل الصوتية. يمكنك تفعيل ذلك من الإعدادات.';
+
+  @override
+  String get openSettingsTravibeChangePermission =>
+      'افتح الإعدادات ‹ Travibe لتغيير هذا الإذن.';
+
+  @override
+  String get commonNotNow => 'ليس الآن';
+
+  @override
+  String get commonOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get signInChooseCity => 'سجّل الدخول لاختيار مدينة.';
+
+  @override
+  String get unableLoadCitySuggestionsTryAgain =>
+      'تعذر تحميل اقتراحات المدن. حاول مرة أخرى.';
+
+  @override
+  String get unableConfirmCityChooseCityAgain =>
+      'تعذر تأكيد هذه المدينة. اختر مدينة مرة أخرى.';
+
+  @override
+  String get openstreetmapContributors => '© مساهمو OpenStreetMap';
+
+  @override
+  String get confirmingCity => 'جارٍ تأكيد المدينة…';
+
+  @override
+  String get findingCities => 'جارٍ البحث عن المدن…';
+
+  @override
+  String get retryCities => 'إعادة تحميل المدن';
+
+  @override
+  String get noCitiesFoundTryAnotherName =>
+      'لم يتم العثور على مدن. جرّب اسمًا آخر.';
+
+  @override
+  String get currentCity => 'المدينة الحالية';
+
+  @override
+  String get searchCurrentCity => 'ابحث عن مدينتك الحالية';
+
+  @override
+  String get cityRequestTimedOut => 'انتهت مهلة البحث عن المدينة.';
+
+  @override
+  String citySearchBusyTryAgainIn(Object seconds) {
+    return 'البحث عن المدن مزدحم. حاول مرة أخرى بعد $seconds ث.';
+  }
+
+  @override
+  String get citySearchBusyTryAgainShortly =>
+      'البحث عن المدن مزدحم. حاول مرة أخرى بعد قليل.';
+
+  @override
+  String get unableReadCountriesTryAgain =>
+      'تعذرت قراءة قائمة الدول. حاول مرة أخرى.';
+
+  @override
+  String get nationality => 'الجنسية';
+
+  @override
+  String get unableLoadCountries => 'تعذر تحميل الدول.';
+
+  @override
+  String get noCountriesFound => 'لم يتم العثور على دول.';
+
+  @override
+  String get searchCountry => 'ابحث عن دولة';
+
+  @override
+  String fieldRequired(Object text) {
+    return '$text، مطلوب';
+  }
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get commonCancel => 'إلغاء';
+
+  @override
+  String get captionReadMore => 'اقرأ المزيد...';
+
+  @override
+  String get captionShowLess => ' عرض أقل';
+
+  @override
+  String showAll(Object length) {
+    return 'عرض الكل $length';
+  }
+
+  @override
+  String get moreOptions => 'خيارات إضافية';
+
+  @override
+  String mediaPosition(Object image, Object index, Object length) {
+    return '$image $index من $length';
+  }
+
+  @override
+  String get playVideo => 'تشغيل الفيديو';
+
+  @override
+  String get viewImage => 'عرض الصورة';
+
+  @override
+  String get openPost => 'فتح المنشور';
+
+  @override
+  String get commonUpdating => 'جارٍ التحديث…';
+
+  @override
+  String get followStateFollowing => 'تتابعه';
+
+  @override
+  String get followStateRequested => 'تم الطلب';
+
+  @override
+  String get followAction => 'متابعة';
+
+  @override
+  String get sharePost => 'مشاركة المنشور';
+
+  @override
+  String get unsavePost => 'إلغاء حفظ المنشور';
+
+  @override
+  String get savePost => 'حفظ المنشور';
+
+  @override
+  String get unlikePost => 'إلغاء الإعجاب بالمنشور';
+
+  @override
+  String get likePost => 'الإعجاب بالمنشور';
+
+  @override
+  String get likeAction => 'إعجاب';
+
+  @override
+  String get viewLikes => 'عرض الإعجابات';
+
+  @override
+  String get recentSearches => 'عمليات البحث الأخيرة';
+
+  @override
+  String get clearAll => 'مسح الكل';
+
+  @override
+  String removeItem(Object labelOf) {
+    return 'إزالة $labelOf';
+  }
+
+  @override
+  String get showLess => 'عرض أقل';
+
+  @override
+  String get showMore => 'عرض المزيد';
+
+  @override
+  String get commonLoading => 'جارٍ التحميل';
+
+  @override
+  String get commonDismiss => 'إغلاق';
+
+  @override
+  String uploadedPercent(Object round) {
+    return 'تم رفع $round%';
+  }
+
+  @override
+  String countThousands(Object count) {
+    return '$count ألف';
+  }
+
+  @override
+  String countMillions(Object count) {
+    return '$count مليون';
+  }
+
+  @override
+  String get timeNow => 'الآن';
+
+  @override
+  String timeMinutes(Object count) {
+    return '$count د';
+  }
+
+  @override
+  String timeHours(Object count) {
+    return '$count س';
+  }
+
+  @override
+  String timeDays(Object count) {
+    return '$count ي';
+  }
+
+  @override
+  String timeWeeks(Object count) {
+    return '$count أسبوع';
+  }
+
+  @override
+  String likesCount(num count, String text) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$text إعجاب',
+      many: '$text إعجابًا',
+      few: '$text إعجابات',
+      two: 'إعجابان',
+      one: 'إعجاب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String viewsCount(num count, String text) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$text مشاهدة',
+      many: '$text مشاهدة',
+      few: '$text مشاهدات',
+      two: 'مشاهدتان',
+      one: 'مشاهدة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repliesCount(num count, String text) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$text رد',
+      many: '$text ردًا',
+      few: '$text ردود',
+      two: 'ردان',
+      one: 'رد واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String followersCount(num count, String text) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$text متابع',
+      many: '$text متابعًا',
+      few: '$text متابعين',
+      two: 'متابعان',
+      one: 'متابع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String followingCount(Object count) {
+    return 'يتابع $count';
+  }
+
+  @override
+  String likesSpoken(num count, String text) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$text إعجاب',
+      many: '$text إعجابًا',
+      few: '$text إعجابات',
+      two: 'إعجابان',
+      one: 'إعجاب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String viewsSpoken(num count, String text) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$text مشاهدة',
+      many: '$text مشاهدة',
+      few: '$text مشاهدات',
+      two: 'مشاهدتان',
+      one: 'مشاهدة واحدة',
+    );
+    return '$_temp0';
+  }
 }

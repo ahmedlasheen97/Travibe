@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/app_styles.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Show/hide-password icons shared by every password field.
 abstract final class PasswordEye {
@@ -40,7 +41,7 @@ class FieldLabel extends StatelessWidget {
             ],
           ),
           style: AppStyles.smallSubtitlesStyles,
-          semanticsLabel: '$text, required',
+          semanticsLabel: context.l10n.fieldRequired(text),
         )
       : Text(text, style: AppStyles.smallSubtitlesStyles);
 }
@@ -160,7 +161,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
   );
 
   Widget _eye() {
-    final label = _visible ? 'Hide password' : 'Show password';
+    final label = _visible
+        ? context.l10n.hidePassword
+        : context.l10n.showPassword;
     return SizedBox.square(
       dimension: AppSizes.fieldEyeTapSize,
       child: Tooltip(

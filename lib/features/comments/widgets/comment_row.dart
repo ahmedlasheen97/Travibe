@@ -6,6 +6,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/features/comments/data/comment_model.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 // Explicit styles prevent the app's legacy title decorations from leaking in.
 const commentTextStyle = TextStyle(
@@ -147,7 +148,7 @@ class CommentRow extends StatelessWidget {
                       ? 'Hide replies'
                       : comment.repliesCount == null
                       ? 'View replies'
-                      : 'View ${countLabel(comment.repliesCount!, 'reply', 'replies')}',
+                      : 'View ${countLabel(comment.repliesCount!, context.l10n.repliesCount)}',
                   icon: expanded
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
@@ -165,7 +166,7 @@ class CommentRow extends StatelessWidget {
               enabled: !busy && !likePending && onLike != null,
               onTap: busy || likePending ? null : onLike,
               label:
-                  '${comment.isLiked == true ? 'Unlike' : 'Like'} comment, ${countLabel(comment.likesCount ?? 0, 'like')}',
+                  '${comment.isLiked == true ? 'Unlike' : 'Like'} comment, ${countLabel(comment.likesCount ?? 0, context.l10n.likesSpoken)}',
               child: ExcludeSemantics(
                 child: InkWell(
                   key: ValueKey('comment-like-${comment.id}'),

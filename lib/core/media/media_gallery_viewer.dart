@@ -9,6 +9,7 @@ import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/swipe_down_dismiss.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// One page of a [MediaGalleryViewer].
 class GalleryItem {
@@ -161,7 +162,9 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
         TravibeToast.show(
           context,
           TravibeToastData.success(
-            video ? 'Video Saved to Gallery' : 'Image Saved to Gallery',
+            video
+                ? context.l10n.videoSavedGallery
+                : context.l10n.imageSavedGallery,
           ),
         );
       }
@@ -171,8 +174,8 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
       if (!mounted || !_active) return;
       TravibeToast.show(
         context,
-        const TravibeToastData.error(
-          'Unable to save image. Check your connection and available storage, then try again.',
+        TravibeToastData.error(
+          context.l10n.unableSaveImageCheckConnectionAvailable,
         ),
       );
     } finally {
@@ -214,7 +217,7 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
       fit: BoxFit.contain,
       loadingBuilder: (_, child, progress) =>
           progress == null ? child : const AppActivityIndicator(),
-      errorBuilder: (_, _, _) => const Text('Image unavailable'),
+      errorBuilder: (_, _, _) => Text(context.l10n.imageUnavailable),
     );
     if (item.heroTag != null) image = Hero(tag: item.heroTag!, child: image);
     return InteractiveViewer(
@@ -282,11 +285,9 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
               enabled: !_zoomed,
               onDismiss: () => Navigator.of(context).maybePop(),
               child: !_active
-                  ? const Center(
-                      child: Text('Sign in again to view this image.'),
-                    )
+                  ? Center(child: Text(context.l10n.signInAgainViewImage))
                   : _media.isEmpty
-                  ? const Center(child: Text('Image unavailable'))
+                  ? Center(child: Text(context.l10n.imageUnavailable))
                   : PageView.builder(
                       key: const ValueKey('media-gallery-pages'),
                       controller: _pages,
@@ -296,12 +297,12 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
                     ),
             ),
           ),
-          const Positioned(
+          Positioned(
             top: 22,
             left: 72,
             right: 72,
             child: Text(
-              'Media',
+              context.l10n.media,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.white,
@@ -337,8 +338,8 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
               end: 16,
               child: IconButton.filled(
                 tooltip: _video
-                    ? 'Save video to gallery'
-                    : 'Save image to gallery',
+                    ? context.l10n.saveVideoGallery
+                    : context.l10n.saveImageGallery,
                 style: IconButton.styleFrom(
                   backgroundColor: const Color(0xCC202020),
                   minimumSize: const Size.square(44),

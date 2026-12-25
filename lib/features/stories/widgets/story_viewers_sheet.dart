@@ -14,6 +14,7 @@ import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import 'package:travibe/features/home/widgets/post_options_sheet.dart';
 import 'package:travibe/features/stories/cubit/story_viewers_cubit.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class StoryViewersSheet extends StatelessWidget {
   const StoryViewersSheet({
@@ -87,7 +88,7 @@ class StoryViewersSheet extends StatelessWidget {
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
-                                  countLabel(count, 'View'),
+                                  countLabel(count, context.l10n.viewsCount),
                                   textAlign: TextAlign.start,
                                   style: const TextStyle(
                                     color: Colors.white,

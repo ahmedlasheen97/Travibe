@@ -4,6 +4,7 @@ import 'buddies_diagnostics.dart';
 import 'request_log.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/localdata/secure_storage_manager.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class DioClient {
   final Dio _dio = Dio(
@@ -37,7 +38,7 @@ class DioClient {
               DioException(
                 requestOptions: options,
                 type: DioExceptionType.cancel,
-                message: 'The account session changed.',
+                message: L10n.current.accountSessionChanged,
               ),
             );
           }

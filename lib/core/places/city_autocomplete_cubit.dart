@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'city_places_provider.dart';
 import 'photon_city_places_provider.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class CityAutocompleteState {
   const CityAutocompleteState({
@@ -69,7 +70,7 @@ class CityAutocompleteCubit extends Cubit<CityAutocompleteState> {
     final text = state.text;
     if (!_preferences.hasSession) {
       emit(
-        CityAutocompleteState(text: text, error: 'Sign in to choose a city.'),
+        CityAutocompleteState(text: text, error: L10n.current.signInChooseCity),
       );
       return;
     }
@@ -92,7 +93,7 @@ class CityAutocompleteCubit extends Cubit<CityAutocompleteState> {
           text: text,
           error: error is CityPlacesException
               ? error.message
-              : 'Unable to load city suggestions. Try again.',
+              : L10n.current.unableLoadCitySuggestionsTryAgain,
         ),
       );
     }
@@ -121,7 +122,7 @@ class CityAutocompleteCubit extends Cubit<CityAutocompleteState> {
           text: text,
           error: error is CityPlacesException
               ? error.message
-              : 'Unable to confirm this city. Choose a city again.',
+              : L10n.current.unableConfirmCityChooseCityAgain,
         ),
       );
     }

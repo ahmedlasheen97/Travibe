@@ -525,6 +525,7 @@ class _ProfileViewState extends State<_ProfileView> {
 
   @override
   Widget build(BuildContext context) => TopGlowBackground(
+    mirrorInRtl: false,
     color: DarkColors.backgroundColor,
     fadeOnScroll: true,
     child: Scaffold(

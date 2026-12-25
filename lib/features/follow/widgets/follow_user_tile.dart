@@ -12,6 +12,7 @@ import 'package:travibe/features/follow/screens/follow_users_screen.dart';
 import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
 import 'package:travibe/features/search/widgets/person_result_tile.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// A people row: rounded card with the shared follow pill.
 /// Followers/Following lists drop the ⋮ menu (suggested rows keep it), show
@@ -105,7 +106,10 @@ class FollowUserTile extends StatelessWidget {
                         PopupMenuItem(
                           value: 'followers',
                           child: Text(
-                            countLabel(current.followersCount, 'follower'),
+                            countLabel(
+                              current.followersCount,
+                              context.l10n.followersCount,
+                            ),
                             style: TextStyle(
                               color: DarkColors.whiteColor,
                               fontSize: AppSizes.sp14,
@@ -115,7 +119,7 @@ class FollowUserTile extends StatelessWidget {
                         PopupMenuItem(
                           value: 'following',
                           child: Text(
-                            '${current.followingCount} following',
+                            context.l10n.followingCount(current.followingCount),
                             style: TextStyle(
                               color: DarkColors.whiteColor,
                               fontSize: AppSizes.sp14,
