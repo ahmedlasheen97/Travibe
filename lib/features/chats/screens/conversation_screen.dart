@@ -51,6 +51,7 @@ import 'dart:math' as math;
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/stories/screens/open_shared_story.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ConversationScreen extends StatefulWidget {
   const ConversationScreen({
@@ -157,7 +158,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   /// Failure text on the pending media bubble (its retry is the only one);
   /// null there means the default "Failed to send. Tap to retry.".
   String? _pendingError;
-  static const _uncertainLabel = 'Delivery unknown. Tap to check.';
+  static String get _uncertainLabel => L10n.current.deliveryUnknownTapCheck;
   String? _expandedMessageId;
   late final _hidden = widget.hiddenMessages ?? ChatHiddenMessages.instance;
   late final _reports = widget.messageReports ?? ChatMessageReports();
@@ -519,8 +520,7 @@ class _ConversationScreenState extends State<ConversationScreen>
         } catch (_) {
           if (mounted && _valid && headerEpoch == _headerEpoch) {
             setState(
-              () => _detailError =
-                  'Unable to load this conversation. Please retry.',
+              () => _detailError = context.l10n.unableLoadConversationRetry,
             );
           }
         } finally {
@@ -576,7 +576,7 @@ class _ConversationScreenState extends State<ConversationScreen>
             if (mounted && _valid && headerEpoch == _headerEpoch) {
               setState(
                 () => _syncError =
-                    'Unable to synchronize message updates. Please retry.',
+                    context.l10n.unableSynchronizeMessageUpdatesRetry,
               );
             }
           }
@@ -753,9 +753,9 @@ class _ConversationScreenState extends State<ConversationScreen>
               ? Column(
                   children: [
                     const BackButtonWidget(),
-                    const Expanded(
+                    Expanded(
                       child: Center(
-                        child: Text('Sign in again to use messaging.'),
+                        child: Text(context.l10n.signInAgainUseMessaging),
                       ),
                     ),
                   ],
@@ -819,7 +819,7 @@ class _ConversationScreenState extends State<ConversationScreen>
                             conversation: _details ?? widget.conversation,
                           ),
                           IconButton(
-                            tooltip: 'Conversation options',
+                            tooltip: context.l10n.conversationOptions,
                             style: IconButton.styleFrom(
                               minimumSize: const Size.square(44),
                               maximumSize: const Size.square(44),
@@ -993,9 +993,11 @@ class _ConversationScreenState extends State<ConversationScreen>
                                             return messages.isEmpty &&
                                                     liveCall == null &&
                                                     _pendingMedia == null
-                                                ? const Center(
+                                                ? Center(
                                                     child: Text(
-                                                      'No messages yet',
+                                                      context
+                                                          .l10n
+                                                          .noMessagesYet,
                                                       style: TextStyle(
                                                         color: Colors.white60,
                                                       ),
@@ -1031,7 +1033,7 @@ class _ConversationScreenState extends State<ConversationScreen>
                                                           date,
                                                           DateTime.now(),
                                                         )
-                                                        ? 'Today'
+                                                        ? context.l10n.today
                                                         : DateUtils.isSameDay(
                                                             date,
                                                             DateTime.now()
@@ -1041,7 +1043,7 @@ class _ConversationScreenState extends State<ConversationScreen>
                                                                   ),
                                                                 ),
                                                           )
-                                                        ? 'Yesterday'
+                                                        ? context.l10n.yesterday
                                                         : MaterialLocalizations.of(
                                                             context,
                                                           ).formatMediumDate(
@@ -1201,12 +1203,14 @@ class _ConversationScreenState extends State<ConversationScreen>
                               disabledReason:
                                   (_details ?? widget.conversation).isBlocked ==
                                       true
-                                  ? 'Messaging is blocked for this conversation.'
+                                  ? context.l10n.messagingBlockedConversation
                                   : (_details ?? widget.conversation)
                                             .isAccepted ==
                                         false
-                                  ? 'Accept this request from Message Requests before replying.'
-                                  : 'Sending is currently unavailable.',
+                                  ? context
+                                        .l10n
+                                        .acceptRequestFromMessageRequestsBefore
+                                  : context.l10n.sendingCurrentlyUnavailable,
                               uploading: _uploading || _sendingSelections,
                               onSendAttachments: () =>
                                   unawaited(_sendSelections()),
@@ -1285,8 +1289,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     } catch (_) {
       if (mounted && _valid) {
         setState(
-          () => _requestError =
-              'Unable to accept request. Please try again or refresh.',
+          () => _requestError = context.l10n.unableAcceptRequestTryAgainOr,
         );
       }
     } finally {
@@ -1337,7 +1340,9 @@ class _ConversationScreenState extends State<ConversationScreen>
       );
       if (confirmed == true && mounted && _valid) {
         Navigator.of(context).pop();
-        toast.present(const TravibeToastData.info('Message request declined'));
+        toast.present(
+          TravibeToastData.info(context.l10n.messageRequestDeclined),
+        );
       }
     } finally {
       _requestDialogOpen = false;
@@ -1346,20 +1351,20 @@ class _ConversationScreenState extends State<ConversationScreen>
 
   Future<void> _leaveDraft() async {
     if (_requestBusy) {
-      _notice('Wait for the request update to finish.');
+      _notice(context.l10n.waitRequestUpdateFinish);
       return;
     }
 
     if (_uploading || _sendingSelections) {
-      _notice('Wait for the attachment upload to finish.');
+      _notice(context.l10n.waitAttachmentUploadFinish);
       return;
     }
     if (_managing) return;
     _managing = true;
     try {
       if (await _confirm(
-            'Discard attachment?',
-            'Your unsent recording or attachment will be discarded.',
+            context.l10n.discardAttachment,
+            context.l10n.unsentRecordingOrAttachmentWillDiscarded,
           ) &&
           mounted) {
         setState(() => _allowPop = true);
@@ -1380,7 +1385,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     context,
     title: title,
     message: description,
-    confirmLabel: 'Confirm',
+    confirmLabel: context.l10n.commonConfirm,
     destructive: destructive,
   );
   void _notice(String message) {
@@ -1400,8 +1405,8 @@ class _ConversationScreenState extends State<ConversationScreen>
         // Text/body/time similarity cannot prove correlation without a server
         // client reference. Only an explicit choice may repeat an unknown send.
         if (!await _confirm(
-          'Delivery unknown',
-          'History was refreshed, but this send cannot be identified reliably. Sending again may create a duplicate.',
+          context.l10n.deliveryUnknown,
+          context.l10n.historyRefreshedButSendCannotIdentified,
           destructive: false,
         )) {
           return;
@@ -1416,7 +1421,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   Future<void> _showDetails() async {
     if (_managing || !_valid) return;
     if (_audio.recording) {
-      _notice('Finish or cancel the recording before opening shared media.');
+      _notice(context.l10n.finishOrCancelRecordingBeforeOpening);
       return;
     }
     _managing = true;
@@ -1464,7 +1469,7 @@ class _ConversationScreenState extends State<ConversationScreen>
         _composer.setConversation(_details!);
       });
     } catch (_) {
-      _notice('Unable to update the conversation. Please retry.');
+      _notice(context.l10n.unableUpdateConversationRetry);
     }
   }
 
@@ -1485,19 +1490,17 @@ class _ConversationScreenState extends State<ConversationScreen>
             _audio.draft != null ||
             _pendingMedia != null ||
             _selections.isNotEmpty) {
-          _notice(
-            'Finish or cancel the current send or attachment before deleting this chat.',
-          );
+          _notice(context.l10n.finishOrCancelCurrentSendOr);
           return;
         }
         final deleted = await showDialog<bool>(
           context: context,
           barrierDismissible: false,
           builder: (_) => ChatDeclineRequestDialog(
-            title: 'Delete chat?',
-            description: 'This will remove the chat from your messages.',
-            confirmLabel: 'Delete',
-            failureMessage: 'Unable to delete chat. Please try again.',
+            title: context.l10n.deleteChat,
+            description: context.l10n.willRemoveChatFromMessages,
+            confirmLabel: context.l10n.commonDelete,
+            failureMessage: context.l10n.unableDeleteChatTryAgain,
             onConfirm: () async {
               if (!_valid) throw const FormatException('Session changed.');
               await _repo.remove(widget.conversation.id);
@@ -1524,7 +1527,9 @@ class _ConversationScreenState extends State<ConversationScreen>
   }
 
   static String _replyName(String senderId, String? user, String name) =>
-      user != null && user.isNotEmpty && senderId == user ? 'You' : name;
+      user != null && user.isNotEmpty && senderId == user
+      ? L10n.current.commonYou
+      : name;
 
   bool _canReplyTo(ChatMessage message) =>
       _canSend &&
@@ -1562,7 +1567,7 @@ class _ConversationScreenState extends State<ConversationScreen>
         _pendingMedia != null ||
         _audio.recording ||
         _audio.draft != null) {
-      _notice('Finish or discard the current attachment first.');
+      _notice(context.l10n.finishOrDiscardCurrentAttachmentFirst);
       return;
     }
     _composer.startEdit(message);
@@ -1617,7 +1622,7 @@ class _ConversationScreenState extends State<ConversationScreen>
         case ChatMessageAction.copy:
           final toast = TravibeToast.of(context);
           await Clipboard.setData(ClipboardData(text: message.text));
-          toast.present(const TravibeToastData.info('Copied'));
+          toast.present(TravibeToastData.info(L10n.current.copied));
         case ChatMessageAction.edit:
           _startEdit(message);
         case ChatMessageAction.deleteForMe:
@@ -1634,9 +1639,9 @@ class _ConversationScreenState extends State<ConversationScreen>
         case ChatMessageAction.deleteForEveryone:
           final confirmed = await showGlassConfirmDialog(
             context,
-            title: 'Delete for everyone?',
-            message: 'This message will be removed for both of you.',
-            confirmLabel: 'Delete',
+            title: context.l10n.deleteForEveryone,
+            message: context.l10n.messageWillRemovedBoth,
+            confirmLabel: context.l10n.commonDelete,
           );
           if (!confirmed || !_valid) return;
           await (_repo as ChatOperationsRepository).deleteMessage(message.id);
@@ -1655,7 +1660,7 @@ class _ConversationScreenState extends State<ConversationScreen>
           );
       }
     } catch (_) {
-      _notice('Unable to change this message. Refresh before retrying.');
+      _notice(L10n.current.unableChangeMessageRefreshBeforeRetrying);
     } finally {
       _managing = false;
     }
@@ -1711,7 +1716,7 @@ class _ConversationScreenState extends State<ConversationScreen>
       }
       if (mounted && _valid) {
         TravibeToast.of(context).present(
-          const TravibeToastData.info("Original message isn't available"),
+          TravibeToastData.info(context.l10n.originalMessageIsntAvailable),
         );
       }
     } finally {
@@ -1773,7 +1778,7 @@ class _ConversationScreenState extends State<ConversationScreen>
       );
       if (source == null || !mounted || !_valid) return;
       if (_pendingMedia != null || _audio.draft != null) {
-        _notice('Finish or discard the current attachment first.');
+        _notice(context.l10n.finishOrDiscardCurrentAttachmentFirst);
         return;
       }
       final List<XFile> files;
@@ -1796,18 +1801,18 @@ class _ConversationScreenState extends State<ConversationScreen>
       final selected = <ChatMediaSelection>[];
       for (final image in files) {
         if (await image.length() > 100 * 1024 * 1024) {
-          _notice('Choose media smaller than 100 MB.');
+          _notice(L10n.current.chooseMediaSmallerThan100Mb);
           return;
         }
         final bytes = await image.readAsBytes();
         if (!mounted || !_valid) return;
         final mime = _imageMime(bytes) ?? _videoMime(bytes);
         if (mime == null) {
-          _notice('Choose a supported image or MP4, MOV or WebM video.');
+          _notice(context.l10n.chooseSupportedImageOrMp4Mov);
           return;
         }
         if (!mime.startsWith('video/') && bytes.length > 20 * 1024 * 1024) {
-          _notice('Choose images smaller than 20 MB.');
+          _notice(context.l10n.chooseImagesSmallerThan20Mb);
           return;
         }
         selected.add(
@@ -1826,7 +1831,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     } catch (error) {
       if (!mounted) return;
       if (await PermissionFlow.handleError(context, error)) return;
-      _notice('Unable to select this media. Please try again.');
+      _notice(L10n.current.unableSelectMediaTryAgain);
     } finally {
       _picking = false;
     }
@@ -1878,7 +1883,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     final draft = _audio.draft;
     if (draft == null || _uploading || !_canSend) return;
     if (_pendingMedia != null) {
-      _notice('Finish or discard the current attachment first.');
+      _notice(context.l10n.finishOrDiscardCurrentAttachmentFirst);
       return;
     }
     // The pending bubble owns the bytes now; the composer returns to text.
@@ -1979,9 +1984,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     final previouslyUncertain = media.sendUncertain;
     if (media.kind == ChatMessageKind.image &&
         _composer.state.draft.runes.length > 1000) {
-      setState(
-        () => _mediaError = 'Image captions can contain up to 1000 characters.',
-      );
+      setState(() => _mediaError = context.l10n.imageCaptionsCanContainUp1000);
       return;
     }
     _uploadCancel = CancelToken();
@@ -2051,8 +2054,8 @@ class _ConversationScreenState extends State<ConversationScreen>
           return;
         }
         if (!await _confirm(
-          'Delivery unknown',
-          'History could not confirm this attachment. Sending again may create a duplicate.',
+          context.l10n.deliveryUnknown,
+          context.l10n.historyCouldNotConfirmAttachmentSending,
           destructive: false,
         )) {
           if (mounted) setState(() => _pendingError = _uncertainLabel);

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Compact reference menu anchored to the actual composer control, including
 /// keyboard/SafeArea offsets. Outside-tap and Back dismiss without changing drafts.
@@ -52,8 +53,8 @@ class ChatAttachmentMenu extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _item('Camera', 'camera.svg', onCamera),
-            _item('Gallery', 'gallery.svg', onGallery),
+            _item(context.l10n.cameraSource, 'camera.svg', onCamera),
+            _item(context.l10n.gallerySource, 'gallery.svg', onGallery),
           ],
         ),
       ),

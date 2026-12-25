@@ -22,6 +22,7 @@ import '../data/chat_repository.dart';
 import '../widgets/chat_widgets.dart';
 import 'conversation_screen.dart';
 import 'new_conversation_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({
@@ -333,12 +334,12 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                     !state.items.any((item) => _matches(item, query)))) {
               return const SizedBox.shrink();
             }
-            return const Align(
+            return Align(
               alignment: AlignmentDirectional.centerStart,
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  'Chats',
+                  context.l10n.chats,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -350,9 +351,9 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
           }
           return Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Messages',
+                  context.l10n.messages,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -391,8 +392,8 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                         },
                   child: Text(
                     (_requestCount ?? 0) <= 0
-                        ? 'Requests'
-                        : 'Requests ($_requestCount)',
+                        ? context.l10n.requests
+                        : context.l10n.requests2(_requestCount!),
                     textAlign: TextAlign.end,
                     style: const TextStyle(
                       color: DarkColors.primaryColor,
@@ -423,7 +424,9 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                   const BackButtonWidget(),
                   Expanded(
                     child: Text(
-                      widget.requests ? 'Requests' : 'Chats',
+                      widget.requests
+                          ? context.l10n.requests
+                          : context.l10n.chats,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Colors.white,
@@ -434,7 +437,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                   ),
                   if (!widget.requests)
                     IconButton(
-                      tooltip: 'New conversation',
+                      tooltip: context.l10n.newConversation,
                       style: IconButton.styleFrom(
                         backgroundColor: const Color(0xFF151515),
                         side: const BorderSide(color: Colors.white12),
@@ -476,7 +479,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                 style: const TextStyle(color: Colors.white, fontSize: 14),
                 cursorColor: Colors.white,
                 decoration: InputDecoration(
-                  hintText: 'Search',
+                  hintText: context.l10n.commonSearch,
                   hintFadeDuration: Duration.zero,
                   hintStyle: const TextStyle(color: Colors.white60),
                   prefixIcon: Center(
@@ -491,7 +494,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                   suffixIcon: _search.text.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Clear search',
+                          tooltip: context.l10n.clearSearch,
                           onPressed: () {
                             _search.clear();
                             _searchChanged();
@@ -525,8 +528,8 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                     bloc: _list,
                     builder: (context, state) {
                       if (!_valid) {
-                        return const Center(
-                          child: Text('Sign in again to use messaging.'),
+                        return Center(
+                          child: Text(context.l10n.signInAgainUseMessaging),
                         );
                       }
                       final query = _search.text.trim().toLowerCase();
@@ -568,7 +571,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                                   ErrorRetryView(
                                     key: const ValueKey('chats-load-error'),
                                     message:
-                                        '${widget.requests ? "Couldn't load requests" : "Couldn't load chats"}\n${state.error}',
+                                        '${widget.requests ? context.l10n.couldntLoadRequests : context.l10n.couldntLoadChats}\n${state.error}',
                                     onRetry: _refresh,
                                   )
                                 else if (items.isEmpty &&
@@ -585,8 +588,8 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                                     padding: const EdgeInsets.only(top: 64),
                                     child: Text(
                                       query.isNotEmpty
-                                          ? 'No Results Found'
-                                          : 'No message requests',
+                                          ? context.l10n.noResultsFound
+                                          : context.l10n.noMessageRequests,
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         color: Colors.white60,
@@ -632,8 +635,8 @@ class _EmptyChats extends StatelessWidget {
       children: [
         const ChatEmptyIllustration(),
         const SizedBox(height: 24),
-        const Text(
-          'No messages yet',
+        Text(
+          context.l10n.noMessagesYet,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: Colors.white,
@@ -642,8 +645,8 @@ class _EmptyChats extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'Start a conversation with someone and your chats will appear here.',
+        Text(
+          context.l10n.startConversationWithSomeoneChatsWill,
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.white60, fontSize: 14, height: 1.5),
         ),

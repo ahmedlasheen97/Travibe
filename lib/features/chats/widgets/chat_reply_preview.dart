@@ -3,6 +3,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import '../data/chat_models.dart';
 import '../data/chat_resource_parsers.dart';
 import 'chat_history_image.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// What a reply bar or quoted box shows about the original message.
 class ChatReplyPreview {
@@ -96,19 +97,22 @@ String chatReplyText({
 }) {
   final text = body.trim().replaceAll(RegExp(r'\s+'), ' ');
   final label = switch (kind) {
-    ChatMessageKind.image => text.isEmpty ? '📷 Photo' : '📷 $text',
-    ChatMessageKind.video => '🎥 Video',
+    ChatMessageKind.image => text.isEmpty ? L10n.current.photo : '📷 $text',
+    ChatMessageKind.video => L10n.current.video,
     ChatMessageKind.audio =>
       duration == null || duration <= Duration.zero
-          ? '🎤 Voice note'
-          : '🎤 Voice note · ${_clock(duration)}',
-    ChatMessageKind.post => 'Shared a post',
-    ChatMessageKind.call => 'Audio call',
+          ? L10n.current.voiceNote2
+          : L10n.current.voiceNote3(_clock(duration)),
+    ChatMessageKind.post => L10n.current.sharedAPost,
+    ChatMessageKind.call => L10n.current.audioCall,
     ChatMessageKind.text => text,
-    ChatMessageKind.unsupported => text.isEmpty ? 'Message' : text,
+    ChatMessageKind.unsupported =>
+      text.isEmpty ? L10n.current.messageNoun : text,
   };
   if (!storyReply) return label;
-  return label.isEmpty ? 'Story reply' : 'Story reply · $label';
+  return label.isEmpty
+      ? L10n.current.storyReply
+      : L10n.current.storyReply2(label);
 }
 
 String _clock(Duration value) {
@@ -174,7 +178,9 @@ class ChatReplyQuote extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      preview.deleted ? 'Message deleted' : preview.text,
+                      preview.deleted
+                          ? context.l10n.messageDeleted
+                          : preview.text,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -227,7 +233,7 @@ class ChatReplyQuote extends StatelessWidget {
     }
     return Semantics(
       button: true,
-      label: 'Show original message',
+      label: context.l10n.showOriginalMessage,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

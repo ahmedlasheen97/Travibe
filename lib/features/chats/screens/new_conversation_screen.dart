@@ -18,6 +18,7 @@ import '../data/chat_repository.dart';
 import 'chat_navigation.dart';
 import 'conversation_screen.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class NewConversationScreen extends StatefulWidget {
   const NewConversationScreen({super.key, this.repository, this.search});
@@ -100,7 +101,7 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
         setState(
           () => _error = error is ApiError
               ? error.message
-              : 'Unable to start conversation. Please retry.',
+              : context.l10n.unableStartConversationRetry,
         );
       }
     } finally {
@@ -129,9 +130,9 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
             Row(
               children: [
                 const BackButtonWidget(),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'New conversation',
+                    context.l10n.newConversation,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.white, fontSize: 18),
                   ),
@@ -150,7 +151,7 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
                 _discovery.query(value);
               },
               decoration: InputDecoration(
-                hintText: 'Search people (3+ characters)',
+                hintText: context.l10n.searchPeople3Characters,
                 hintFadeDuration: Duration.zero,
                 filled: true,
                 fillColor: const Color(0xFF141414),
@@ -169,7 +170,7 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
               ),
             ),
             SizedBox(height: AppSizes.h16),
-            if (!_valid) const Text('Sign in again to find people.'),
+            if (!_valid) Text(context.l10n.signInAgainFindPeople),
             if (_error != null)
               Text(_error!, style: const TextStyle(color: Colors.white70)),
             Expanded(
@@ -181,8 +182,8 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
                     return const Center(child: AppActivityIndicator());
                   }
                   if (state.status == ChatDiscoveryStatus.idle) {
-                    return const Center(
-                      child: Text('Enter 3–100 characters to find people.'),
+                    return Center(
+                      child: Text(context.l10n.enter3100CharactersFindPeople),
                     );
                   }
                   return ListView(
@@ -191,7 +192,7 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
                         Text(state.error!.message),
                         TextButton(
                           onPressed: _discovery.retry,
-                          child: const Text('Retry'),
+                          child: Text(context.l10n.commonRetry),
                         ),
                       ],
                       if (state.status == ChatDiscoveryStatus.loaded &&
@@ -200,15 +201,17 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
                           padding: const EdgeInsets.all(24),
                           child: Text(
                             state.filteredCount > 0
-                                ? 'No available people match. Your account and blocked users are hidden.'
-                                : 'No people found. Try another name or username.',
+                                ? context
+                                      .l10n
+                                      .noAvailablePeopleMatchAccountBlocked
+                                : context.l10n.noPeopleFoundTryAnotherName,
                           ),
                         ),
                       for (final user in state.users)
                         ListTile(
                           key: ValueKey('discover-${user.id}'),
                           leading: IconButton(
-                            tooltip: 'View ${user.name} profile',
+                            tooltip: context.l10n.viewProfile(user.name),
                             padding: EdgeInsets.zero,
                             onPressed: _creating
                                 ? null
@@ -236,7 +239,7 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
                       if (state.hasMore && !state.loadingMore)
                         TextButton(
                           onPressed: _discovery.more,
-                          child: const Text('Load more'),
+                          child: Text(context.l10n.commonLoadMore),
                         ),
                     ],
                   );

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/chat_history_cache.dart';
 import '../data/chat_reachability.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Uses Flutter's shared decoded-image cache; no extra URL resolution request.
 /// Dimensions survive route changes for the same signed URL and session.
@@ -157,7 +158,7 @@ class _ChatHistoryImageState extends State<ChatHistoryImage> {
           ? _FailedImage(onRetry: _retry)
           : _image == null
           ? Semantics(
-              label: 'Loading image',
+              label: context.l10n.loadingImage,
               child: const ColoredBox(
                 key: ValueKey('chat-image-download-placeholder'),
                 color: Color(0xFF202020),
@@ -177,7 +178,7 @@ class _FailedImage extends StatelessWidget {
   final VoidCallback onRetry;
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Image failed to load',
+    label: context.l10n.imageFailedLoad,
     child: GestureDetector(
       key: const ValueKey('chat-image-failed-placeholder'),
       behavior: HitTestBehavior.opaque,
@@ -196,11 +197,11 @@ class _FailedImage extends StatelessWidget {
                 size: 40,
               ),
             ),
-            Positioned(
-              right: 4,
+            PositionedDirectional(
+              end: 4,
               bottom: 4,
               child: IconButton(
-                tooltip: 'Retry image',
+                tooltip: context.l10n.retryImage,
                 onPressed: onRetry,
                 iconSize: 18,
                 style: IconButton.styleFrom(

@@ -3457,4 +3457,676 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get travibeNeedsMicrophoneSoOtherPerson =>
       'Travibe needs your microphone so the other person can hear you. It is only on during a call.';
+
+  @override
+  String get messageFallbackName => 'message';
+
+  @override
+  String get unableOpenSettings => 'Unable to open Settings.';
+
+  @override
+  String get unablePlayRecording => 'Unable to play this recording.';
+
+  @override
+  String get microphoneAccessNeededTapMicrophoneTry =>
+      'Microphone access is needed. Tap the microphone to try again.';
+
+  @override
+  String get microphoneAccessUnavailable => 'Microphone access is unavailable.';
+
+  @override
+  String get unableStartRecordingTryAgain =>
+      'Unable to start recording. Please try again.';
+
+  @override
+  String get voiceNoteTooShortTapMic =>
+      'Voice note too short. Tap the mic and record at least 1 second.';
+
+  @override
+  String get recordingTooLargeOrTooLong =>
+      'This recording is too large or too long.';
+
+  @override
+  String get unableFinishRecording => 'Unable to finish this recording.';
+
+  @override
+  String get unablePreviewRecording => 'Unable to preview recording.';
+
+  @override
+  String get unableLoadMessagesRetry =>
+      'Unable to load messages. Please retry.';
+
+  @override
+  String get unableEditMessageTryAgain =>
+      'Unable to edit this message. Please try again.';
+
+  @override
+  String get unableConnectTapFailedMessageRetry =>
+      'Unable to connect. Tap the failed message to retry.';
+
+  @override
+  String get sendNotConfirmedCheckConversationBefore =>
+      'Send was not confirmed. Check the conversation before trying again.';
+
+  @override
+  String get unableIdentifyAccountRetry =>
+      'Unable to identify your account. Please retry.';
+
+  @override
+  String get unableReadSearchPageRetry =>
+      'Unable to read this search page. Please retry.';
+
+  @override
+  String get unavailableUser => 'Unavailable user';
+
+  @override
+  String get sharedAPost => 'Shared a post';
+
+  @override
+  String get photoLabel => 'Photo';
+
+  @override
+  String get voiceMessage => 'Voice message';
+
+  @override
+  String get videoLabel => 'Video';
+
+  @override
+  String get storyUnavailable => 'Story unavailable';
+
+  @override
+  String get repliedStory => 'Replied to your story';
+
+  @override
+  String get repliedTheirStory => 'You replied to their story';
+
+  @override
+  String get typing => 'Typing…';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get lastSeenJustNow => 'Last seen just now';
+
+  @override
+  String lastSeenAgo(Object relative) {
+    return 'Last seen $relative ago';
+  }
+
+  @override
+  String get messagingNotAvailableYetTryAgain =>
+      'Messaging is not available yet. Please try again later.';
+
+  @override
+  String get unableConnectCheckConnectionTryAgain =>
+      'Unable to connect. Check your connection and try again.';
+
+  @override
+  String get deliveryNotYetConfirmed => 'Delivery is not yet confirmed.';
+
+  @override
+  String get signInUseMessaging => 'Sign in to use messaging.';
+
+  @override
+  String get messagingTimedOutRetry => 'Messaging timed out. Please retry.';
+
+  @override
+  String get serverDidNotConfirmOperationRefresh =>
+      'The server did not confirm this operation. Refresh before retrying.';
+
+  @override
+  String get signInAgainUseMessaging => 'Sign in again to use messaging.';
+
+  @override
+  String get messagingNotPermittedAccountOrConversation =>
+      'Messaging is not permitted for this account or conversation.';
+
+  @override
+  String get conversationNoLongerAvailable =>
+      'This conversation is no longer available.';
+
+  @override
+  String get messageOrRequestNotAccepted =>
+      'The message or request was not accepted.';
+
+  @override
+  String get tooManyRequestsWaitBeforeTrying =>
+      'Too many requests. Please wait before trying again.';
+
+  @override
+  String get unableConnectMessagingRetry =>
+      'Unable to connect to messaging. Please retry.';
+
+  @override
+  String get unableReadMessagingResponseRetry =>
+      'Unable to read the messaging response. Please retry.';
+
+  @override
+  String get unableReadConversationRetry =>
+      'Unable to read this conversation. Please retry.';
+
+  @override
+  String get enterAMessage => 'Enter a message.';
+
+  @override
+  String get acceptanceNotConfirmedRefreshBeforeRetrying =>
+      'Acceptance was not confirmed. Refresh before retrying.';
+
+  @override
+  String get serverDidNotConfirmChangeRefresh =>
+      'The server did not confirm this change. Refresh before retrying.';
+
+  @override
+  String get invalidMessagingIdentifier => 'Invalid messaging identifier.';
+
+  @override
+  String get attachmentNotValidMessageType =>
+      'The attachment is not valid for this message type.';
+
+  @override
+  String get enterMessageUp5000Characters =>
+      'Enter a message of up to 5000 characters.';
+
+  @override
+  String get messageCanNoLongerEdited =>
+      'This message can no longer be edited.';
+
+  @override
+  String get messageNoLongerAvailable => 'This message is no longer available.';
+
+  @override
+  String get unableAuthorizeNotificationChannel =>
+      'Unable to authorize the notification channel.';
+
+  @override
+  String get unableReadConversationResponseRetry =>
+      'Unable to read the conversation response. Please retry.';
+
+  @override
+  String get chats => 'Chats';
+
+  @override
+  String get messages => 'Messages';
+
+  @override
+  String get requests => 'Requests';
+
+  @override
+  String requests2(Object requestCount) {
+    return 'Requests ($requestCount)';
+  }
+
+  @override
+  String get newConversation => 'New conversation';
+
+  @override
+  String get couldntLoadRequests => 'Couldn\'t load requests';
+
+  @override
+  String get couldntLoadChats => 'Couldn\'t load chats';
+
+  @override
+  String get noResultsFound => 'No Results Found';
+
+  @override
+  String get noMessageRequests => 'No message requests';
+
+  @override
+  String get noMessagesYet => 'No messages yet';
+
+  @override
+  String get startConversationWithSomeoneChatsWill =>
+      'Start a conversation with someone and your chats will appear here.';
+
+  @override
+  String get conversationDetails => 'Conversation details';
+
+  @override
+  String get unmute => 'Unmute';
+
+  @override
+  String get refreshMessages => 'Refresh messages';
+
+  @override
+  String get signInAgainViewSharedMedia =>
+      'Sign in again to view shared media.';
+
+  @override
+  String get userProfile => 'User Profile';
+
+  @override
+  String get blockUserAction => 'Block User';
+
+  @override
+  String get noSharedMediaInLoadedHistory =>
+      'No shared media in loaded history.';
+
+  @override
+  String get loadOlderMedia => 'Load older media';
+
+  @override
+  String get showingMediaFromLoadedHistory =>
+      'Showing media from loaded history.';
+
+  @override
+  String get deliveryUnknownTapCheck => 'Delivery unknown. Tap to check.';
+
+  @override
+  String get unableLoadConversationRetry =>
+      'Unable to load this conversation. Please retry.';
+
+  @override
+  String get unableSynchronizeMessageUpdatesRetry =>
+      'Unable to synchronize message updates. Please retry.';
+
+  @override
+  String get conversationOptions => 'Conversation options';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get messagingBlockedConversation =>
+      'Messaging is blocked for this conversation.';
+
+  @override
+  String get acceptRequestFromMessageRequestsBefore =>
+      'Accept this request from Message Requests before replying.';
+
+  @override
+  String get sendingCurrentlyUnavailable => 'Sending is currently unavailable.';
+
+  @override
+  String get unableAcceptRequestTryAgainOr =>
+      'Unable to accept request. Please try again or refresh.';
+
+  @override
+  String get messageRequestDeclined => 'Message request declined';
+
+  @override
+  String get waitRequestUpdateFinish =>
+      'Wait for the request update to finish.';
+
+  @override
+  String get waitAttachmentUploadFinish =>
+      'Wait for the attachment upload to finish.';
+
+  @override
+  String get discardAttachment => 'Discard attachment?';
+
+  @override
+  String get unsentRecordingOrAttachmentWillDiscarded =>
+      'Your unsent recording or attachment will be discarded.';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get deliveryUnknown => 'Delivery unknown';
+
+  @override
+  String get historyRefreshedButSendCannotIdentified =>
+      'History was refreshed, but this send cannot be identified reliably. Sending again may create a duplicate.';
+
+  @override
+  String get finishOrCancelRecordingBeforeOpening =>
+      'Finish or cancel the recording before opening shared media.';
+
+  @override
+  String get unableUpdateConversationRetry =>
+      'Unable to update the conversation. Please retry.';
+
+  @override
+  String get finishOrCancelCurrentSendOr =>
+      'Finish or cancel the current send or attachment before deleting this chat.';
+
+  @override
+  String get deleteChat => 'Delete chat?';
+
+  @override
+  String get willRemoveChatFromMessages =>
+      'This will remove the chat from your messages.';
+
+  @override
+  String get unableDeleteChatTryAgain =>
+      'Unable to delete chat. Please try again.';
+
+  @override
+  String get finishOrDiscardCurrentAttachmentFirst =>
+      'Finish or discard the current attachment first.';
+
+  @override
+  String get deleteForEveryone => 'Delete for everyone?';
+
+  @override
+  String get messageWillRemovedBoth =>
+      'This message will be removed for both of you.';
+
+  @override
+  String get unableChangeMessageRefreshBeforeRetrying =>
+      'Unable to change this message. Refresh before retrying.';
+
+  @override
+  String get originalMessageIsntAvailable =>
+      'Original message isn\'t available';
+
+  @override
+  String get chooseMediaSmallerThan100Mb => 'Choose media smaller than 100 MB.';
+
+  @override
+  String get chooseSupportedImageOrMp4Mov =>
+      'Choose a supported image or MP4, MOV or WebM video.';
+
+  @override
+  String get chooseImagesSmallerThan20Mb => 'Choose images smaller than 20 MB.';
+
+  @override
+  String get unableSelectMediaTryAgain =>
+      'Unable to select this media. Please try again.';
+
+  @override
+  String get imageCaptionsCanContainUp1000 =>
+      'Image captions can contain up to 1000 characters.';
+
+  @override
+  String get historyCouldNotConfirmAttachmentSending =>
+      'History could not confirm this attachment. Sending again may create a duplicate.';
+
+  @override
+  String get unableStartConversationRetry =>
+      'Unable to start conversation. Please retry.';
+
+  @override
+  String get searchPeople3Characters => 'Search people (3+ characters)';
+
+  @override
+  String get signInAgainFindPeople => 'Sign in again to find people.';
+
+  @override
+  String get enter3100CharactersFindPeople =>
+      'Enter 3–100 characters to find people.';
+
+  @override
+  String get noAvailablePeopleMatchAccountBlocked =>
+      'No available people match. Your account and blocked users are hidden.';
+
+  @override
+  String get noPeopleFoundTryAnotherName =>
+      'No people found. Try another name or username.';
+
+  @override
+  String viewProfile(Object name) {
+    return 'View $name profile';
+  }
+
+  @override
+  String get cameraSource => 'Camera';
+
+  @override
+  String get gallerySource => 'Gallery';
+
+  @override
+  String get cantRecordDuringCall => 'You can’t record during a call.';
+
+  @override
+  String get editingMessage => 'Editing message';
+
+  @override
+  String get cancelEditing => 'Cancel editing';
+
+  @override
+  String get cancelReply => 'Cancel reply';
+
+  @override
+  String get attachments => 'Attachments';
+
+  @override
+  String get typeMessage => 'Type Message';
+
+  @override
+  String get showEmojiPicker => 'Show emoji picker';
+
+  @override
+  String get saveEdit => 'Save edit';
+
+  @override
+  String get sendAttachments => 'Send attachments';
+
+  @override
+  String get sendMessage => 'Send message';
+
+  @override
+  String get recordVoiceMessage => 'Record voice message';
+
+  @override
+  String get voiceRecordingUnavailable => 'Voice recording unavailable';
+
+  @override
+  String get readLess => 'Read Less';
+
+  @override
+  String get readMore => 'Read More...';
+
+  @override
+  String get loadingImage => 'Loading image';
+
+  @override
+  String get imageFailedLoad => 'Image failed to load';
+
+  @override
+  String get retryImage => 'Retry image';
+
+  @override
+  String get loadingMessages => 'Loading messages';
+
+  @override
+  String get loadingSharedMedia => 'Loading shared media';
+
+  @override
+  String get copyMessage => 'Copy message';
+
+  @override
+  String get deleteForMe => 'Delete for me';
+
+  @override
+  String get deleteForEveryone2 => 'Delete for everyone';
+
+  @override
+  String get viewUserProfile => 'View user profile';
+
+  @override
+  String get deleteChat2 => 'Delete chat';
+
+  @override
+  String get userActionsUnavailableReopenConversation =>
+      'User actions are unavailable. Please reopen this conversation.';
+
+  @override
+  String get unableCompleteActionTryAgain =>
+      'Unable to complete this action. Please try again.';
+
+  @override
+  String get voiceNote => 'Voice note';
+
+  @override
+  String voiceNoteDuration(Object formatVoiceClock) {
+    return 'Voice note · $formatVoiceClock';
+  }
+
+  @override
+  String get failedSendTapRetry => 'Failed to send. Tap to retry.';
+
+  @override
+  String get discardVoiceNote => 'Discard voice note';
+
+  @override
+  String get uploadingAttachment => 'Uploading attachment';
+
+  @override
+  String get cancelUpload => 'Cancel upload';
+
+  @override
+  String get postUnavailable2 => 'Post unavailable';
+
+  @override
+  String sharedPostByOpenPost(Object name) {
+    return 'Shared post by $name. Open post';
+  }
+
+  @override
+  String get refreshing => 'Refreshing';
+
+  @override
+  String get photo => '📷 Photo';
+
+  @override
+  String get video => '🎥 Video';
+
+  @override
+  String get voiceNote2 => '🎤 Voice note';
+
+  @override
+  String voiceNote3(Object clock) {
+    return '🎤 Voice note · $clock';
+  }
+
+  @override
+  String get messageNoun => 'Message';
+
+  @override
+  String get storyReply => 'Story reply';
+
+  @override
+  String storyReply2(Object label) {
+    return 'Story reply · $label';
+  }
+
+  @override
+  String get messageDeleted => 'Message deleted';
+
+  @override
+  String get showOriginalMessage => 'Show original message';
+
+  @override
+  String inProgress(Object label) {
+    return '$label in progress';
+  }
+
+  @override
+  String get acceptRequestReply => 'Accept request to reply';
+
+  @override
+  String get declineMessageRequest => 'Decline message request?';
+
+  @override
+  String get requestWillRemovedFromRequests =>
+      'This request will be removed from your requests.';
+
+  @override
+  String get unableDeclineRequestTryAgain =>
+      'Unable to decline request. Please try again.';
+
+  @override
+  String removeSelectedAttachment(Object index) {
+    return 'Remove selected attachment $index';
+  }
+
+  @override
+  String get sendingAttachments => 'Sending attachments';
+
+  @override
+  String get videoUnavailable => 'Video unavailable';
+
+  @override
+  String get unablePlayVideo => 'Unable to play this video.';
+
+  @override
+  String get pauseVideo => 'Pause video';
+
+  @override
+  String get discardVoiceNote2 => 'Discard voice note?';
+
+  @override
+  String get recordingWillDeleted => 'This recording will be deleted.';
+
+  @override
+  String get sendVoiceNote => 'Send voice note';
+
+  @override
+  String get stopRecording => 'Stop recording';
+
+  @override
+  String get liveMicrophoneLevel => 'Live microphone level';
+
+  @override
+  String get pauseVoiceNote => 'Pause voice note';
+
+  @override
+  String get playVoiceNote => 'Play voice note';
+
+  @override
+  String get voiceMessagePosition => 'Voice message position';
+
+  @override
+  String get loadingConversations => 'Loading conversations';
+
+  @override
+  String get audio => 'Audio';
+
+  @override
+  String get voicePlaybackUnavailable => 'Voice playback unavailable';
+
+  @override
+  String get pauseVoiceMessage => 'Pause voice message';
+
+  @override
+  String get playVoiceMessage => 'Play voice message';
+
+  @override
+  String get retryFailedMessage => 'Retry failed message';
+
+  @override
+  String get hideMessageDetails => 'Hide message details';
+
+  @override
+  String get showMessageDetails => 'Show message details';
+
+  @override
+  String get unsupportedMessage => 'Unsupported message';
+
+  @override
+  String get edited => 'Edited';
+
+  @override
+  String get openStory => 'Open story';
+
+  @override
+  String get imageMessageOpenPreview => 'Image message. Open preview';
+
+  @override
+  String get failed => 'Failed';
+
+  @override
+  String get seen => 'Seen';
+
+  @override
+  String get delivered => 'Delivered';
+
+  @override
+  String get sent => 'Sent';
+
+  @override
+  String get thanksWellReviewMessage => 'Thanks, we\'ll review this message';
+
+  @override
+  String get youveAlreadyReportedMessageWereReviewing =>
+      'You\'ve already reported this message. We\'re reviewing it.';
+
+  @override
+  String get messageCanNoLongerReported =>
+      'This message can no longer be reported.';
 }

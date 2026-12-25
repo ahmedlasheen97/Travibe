@@ -5,6 +5,7 @@ import '../data/chat_models.dart';
 import '../data/chat_repository.dart';
 import '../data/chat_drafts.dart';
 import '../data/chat_history_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ChatListState<T> {
   const ChatListState({
@@ -162,7 +163,7 @@ class ChatListCubit<T> extends Cubit<ChatListState<T>> {
             continuation: before.continuation,
             error: error is ApiError
                 ? error.message
-                : 'Unable to load messages. Please retry.',
+                : L10n.current.unableLoadMessagesRetry,
             session: session,
           ),
         );
@@ -509,7 +510,7 @@ class ChatComposerCubit extends Cubit<ChatComposerState> {
         settle();
         return error is ApiError
             ? error.message
-            : 'Unable to edit this message. Please try again.';
+            : L10n.current.unableEditMessageTryAgain;
       }
     });
     _editQueue = job;
@@ -636,10 +637,10 @@ class ChatComposerCubit extends Cubit<ChatComposerState> {
       _publish(
         session: session,
         error: error is ChatPreSendFailure
-            ? 'Unable to connect. Tap the failed message to retry.'
+            ? L10n.current.unableConnectTapFailedMessageRetry
             : explicitRejection
             ? (error as ApiError).message
-            : 'Send was not confirmed. Check the conversation before trying again.',
+            : L10n.current.sendNotConfirmedCheckConversationBefore,
       );
     }
   }

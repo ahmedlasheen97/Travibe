@@ -14,6 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import '../cubit/chat_cubit.dart';
 import '../cubit/chat_audio_controller.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ChatComposer extends StatefulWidget {
   const ChatComposer({
@@ -32,7 +33,7 @@ class ChatComposer extends StatefulWidget {
     this.selectedMediaTray,
     this.onSendAttachments,
     this.topAccessory,
-    this.disabledReason = 'Sending is currently unavailable.',
+    this.disabledReason,
     this.replySenderName,
     this.onSaveEdit,
   });
@@ -50,7 +51,7 @@ class ChatComposer extends StatefulWidget {
   final bool canSend, uploading;
   final VoidCallback onAttachment, onTyped, onSendVoice;
   final String? mediaError;
-  final String disabledReason;
+  final String? disabledReason;
   final Widget? selectedMediaTray, topAccessory;
   final VoidCallback? onSendAttachments;
   @override
@@ -65,7 +66,7 @@ class _ChatComposerState extends State<ChatComposer>
     if (context.read<CallCubit?>()?.live == true) {
       TravibeToast.show(
         context,
-        const TravibeToastData.info('You can’t record during a call.'),
+        TravibeToastData.info(context.l10n.cantRecordDuringCall),
       );
       return;
     }
@@ -259,7 +260,8 @@ class _ChatComposerState extends State<ChatComposer>
                 ),
               if (!widget.canSend)
                 Text(
-                  widget.disabledReason,
+                  widget.disabledReason ??
+                      context.l10n.sendingCurrentlyUnavailable,
                   style: const TextStyle(color: Colors.white60, fontSize: 12),
                 ),
               if (state.editing case final editing?)
@@ -270,7 +272,7 @@ class _ChatComposerState extends State<ChatComposer>
                     children: [
                       Expanded(
                         child: ChatReplyQuote(
-                          title: 'Editing message',
+                          title: context.l10n.editingMessage,
                           preview: ChatReplyPreview(
                             id: editing.id,
                             senderId: editing.senderId,
@@ -286,7 +288,7 @@ class _ChatComposerState extends State<ChatComposer>
                       ),
                       IconButton(
                         key: const ValueKey('chat-edit-cancel'),
-                        tooltip: 'Cancel editing',
+                        tooltip: context.l10n.cancelEditing,
                         onPressed: widget.composer.cancelEdit,
                         icon: const Icon(Icons.close, color: Colors.white70),
                       ),
@@ -301,8 +303,12 @@ class _ChatComposerState extends State<ChatComposer>
                     children: [
                       Expanded(
                         child: ChatReplyQuote(
-                          title:
-                              'Replying to ${widget.replySenderName?.call(state.replyTo!.senderId) ?? 'message'}',
+                          title: context.l10n.replyingTo(
+                            widget.replySenderName?.call(
+                                  state.replyTo!.senderId,
+                                ) ??
+                                context.l10n.messageFallbackName,
+                          ),
                           preview: ChatReplyPreview.fromMessage(state.replyTo!),
                           lineColor: chatReplyAccent,
                           titleColor: chatReplyAccent,
@@ -311,7 +317,7 @@ class _ChatComposerState extends State<ChatComposer>
                       ),
                       IconButton(
                         key: const ValueKey('chat-reply-cancel'),
-                        tooltip: 'Cancel reply',
+                        tooltip: context.l10n.cancelReply,
                         onPressed: () => widget.composer.setReply(null),
                         icon: const Icon(Icons.close, color: Colors.white70),
                       ),
@@ -342,7 +348,7 @@ class _ChatComposerState extends State<ChatComposer>
                           children: [
                             IconButton(
                               key: widget.attachmentAnchor,
-                              tooltip: 'Attachments',
+                              tooltip: context.l10n.attachments,
                               onPressed:
                                   widget.uploading ||
                                       widget.audio.recording ||
@@ -386,8 +392,8 @@ class _ChatComposerState extends State<ChatComposer>
                                   color: Colors.white,
                                   fontSize: 14,
                                 ),
-                                decoration: const InputDecoration(
-                                  hintText: 'Type Message',
+                                decoration: InputDecoration(
+                                  hintText: context.l10n.typeMessage,
                                   hintFadeDuration: Duration.zero,
                                   filled: false,
                                   hintStyle: TextStyle(color: Colors.white60),
@@ -402,8 +408,8 @@ class _ChatComposerState extends State<ChatComposer>
                             ),
                             IconButton(
                               tooltip: _emojiVisible
-                                  ? 'Show keyboard'
-                                  : 'Show emoji picker',
+                                  ? context.l10n.showKeyboard
+                                  : context.l10n.showEmojiPicker,
                               onPressed:
                                   !widget.canSend || widget.audio.recording
                                   ? null
@@ -426,7 +432,7 @@ class _ChatComposerState extends State<ChatComposer>
                     const SizedBox(width: 8),
                     if (state.editing != null)
                       ChatSendButton(
-                        tooltip: 'Save edit',
+                        tooltip: context.l10n.saveEdit,
                         onPressed: !widget.canSend || state.draft.trim().isEmpty
                             ? null
                             : _saveEdit,
@@ -441,8 +447,8 @@ class _ChatComposerState extends State<ChatComposer>
                         tooltip:
                             widget.selectedMediaTray != null &&
                                 !widget.uploading
-                            ? 'Send attachments'
-                            : 'Send message',
+                            ? context.l10n.sendAttachments
+                            : context.l10n.sendMessage,
                         onPressed: !widget.canSend
                             ? null
                             : widget.selectedMediaTray != null &&
@@ -455,8 +461,8 @@ class _ChatComposerState extends State<ChatComposer>
                         dimension: 48,
                         child: IconButton(
                           tooltip: widget.audio.supported
-                              ? 'Record voice message'
-                              : 'Voice recording unavailable',
+                              ? context.l10n.recordVoiceMessage
+                              : context.l10n.voiceRecordingUnavailable,
                           style: IconButton.styleFrom(
                             backgroundColor: DarkColors.primaryColor,
                             disabledBackgroundColor: const Color(0xFF803D14),

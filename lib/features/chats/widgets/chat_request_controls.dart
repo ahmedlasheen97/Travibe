@@ -5,6 +5,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:travibe/core/widgets/glass_surface.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Small, clipped glass surfaces; no full-screen blur or animation dependency.
 class ChatRequestButton extends StatefulWidget {
@@ -103,7 +104,7 @@ class _ChatRequestButtonState extends State<ChatRequestButton> {
                         child: Center(
                           child: widget.loading
                               ? Semantics(
-                                  label: '${widget.label} in progress',
+                                  label: context.l10n.inProgress(widget.label),
                                   child: const SizedBox.square(
                                     dimension: 20,
                                     child: AppActivityIndicator(),
@@ -149,20 +150,23 @@ class ChatPendingRequestControls extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'Accept request to reply',
+        Text(
+          context.l10n.acceptRequestReply,
           style: TextStyle(color: Colors.white70, fontSize: 14),
         ),
         const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
-              child: ChatRequestButton(label: 'Decline', onPressed: onDecline),
+              child: ChatRequestButton(
+                label: context.l10n.commonDecline,
+                onPressed: onDecline,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: ChatRequestButton(
-                label: 'Accept',
+                label: context.l10n.commonAccept,
                 onPressed: onAccept,
                 loading: accepting,
                 color: DarkColors.primaryColor,
@@ -190,13 +194,13 @@ class ChatDeclineRequestDialog extends StatefulWidget {
   const ChatDeclineRequestDialog({
     super.key,
     required this.onConfirm,
-    this.title = 'Decline message request?',
-    this.description = 'This request will be removed from your requests.',
-    this.confirmLabel = 'Decline',
-    this.failureMessage = 'Unable to decline request. Please try again.',
+    this.title,
+    this.description,
+    this.confirmLabel,
+    this.failureMessage,
   });
   final Future<void> Function() onConfirm;
-  final String title, description, confirmLabel, failureMessage;
+  final String? title, description, confirmLabel, failureMessage;
   @override
   State<ChatDeclineRequestDialog> createState() =>
       _ChatDeclineRequestDialogState();
@@ -241,7 +245,9 @@ class _ChatDeclineRequestDialogState extends State<ChatDeclineRequestDialog> {
       if (mounted && _session == _preferences.sessionRevision) {
         setState(() {
           _busy = false;
-          _error = widget.failureMessage;
+          _error =
+              widget.failureMessage ??
+              context.l10n.unableDeclineRequestTryAgain;
         });
       }
     }
@@ -249,9 +255,9 @@ class _ChatDeclineRequestDialogState extends State<ChatDeclineRequestDialog> {
 
   @override
   Widget build(BuildContext context) => GlassConfirmDialog(
-    title: widget.title,
-    message: widget.description,
-    confirmLabel: widget.confirmLabel,
+    title: widget.title ?? context.l10n.declineMessageRequest,
+    message: widget.description ?? context.l10n.requestWillRemovedFromRequests,
+    confirmLabel: widget.confirmLabel ?? context.l10n.commonDecline,
     loading: _busy,
     error: _error,
     onConfirm: _confirm,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// `m:ss` for voice notes; negative values show 0:00.
 String formatVoiceClock(Duration value) {
@@ -59,7 +60,7 @@ class ChatWaveform extends StatelessWidget {
 
         return Semantics(
           slider: true,
-          label: 'Voice message position',
+          label: context.l10n.voiceMessagePosition,
           value: '${(progress * 100).round()}%',
           child: GestureDetector(
             key: const ValueKey('chat-voice-seek'),

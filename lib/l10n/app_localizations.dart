@@ -5515,6 +5515,1188 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Travibe needs your microphone so the other person can hear you. It is only on during a call.'**
   String get travibeNeedsMicrophoneSoOtherPerson;
+
+  /// No description provided for @messageFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'message'**
+  String get messageFallbackName;
+
+  /// No description provided for @unableOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open Settings.'**
+  String get unableOpenSettings;
+
+  /// No description provided for @unablePlayRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to play this recording.'**
+  String get unablePlayRecording;
+
+  /// No description provided for @microphoneAccessNeededTapMicrophoneTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is needed. Tap the microphone to try again.'**
+  String get microphoneAccessNeededTapMicrophoneTry;
+
+  /// No description provided for @microphoneAccessUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is unavailable.'**
+  String get microphoneAccessUnavailable;
+
+  /// No description provided for @unableStartRecordingTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to start recording. Please try again.'**
+  String get unableStartRecordingTryAgain;
+
+  /// No description provided for @voiceNoteTooShortTapMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note too short. Tap the mic and record at least 1 second.'**
+  String get voiceNoteTooShortTapMic;
+
+  /// No description provided for @recordingTooLargeOrTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording is too large or too long.'**
+  String get recordingTooLargeOrTooLong;
+
+  /// No description provided for @unableFinishRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to finish this recording.'**
+  String get unableFinishRecording;
+
+  /// No description provided for @unablePreviewRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to preview recording.'**
+  String get unablePreviewRecording;
+
+  /// No description provided for @unableLoadMessagesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load messages. Please retry.'**
+  String get unableLoadMessagesRetry;
+
+  /// No description provided for @unableEditMessageTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to edit this message. Please try again.'**
+  String get unableEditMessageTryAgain;
+
+  /// No description provided for @unableConnectTapFailedMessageRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect. Tap the failed message to retry.'**
+  String get unableConnectTapFailedMessageRetry;
+
+  /// No description provided for @sendNotConfirmedCheckConversationBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Send was not confirmed. Check the conversation before trying again.'**
+  String get sendNotConfirmedCheckConversationBefore;
+
+  /// No description provided for @unableIdentifyAccountRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to identify your account. Please retry.'**
+  String get unableIdentifyAccountRetry;
+
+  /// No description provided for @unableReadSearchPageRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read this search page. Please retry.'**
+  String get unableReadSearchPageRetry;
+
+  /// No description provided for @unavailableUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable user'**
+  String get unavailableUser;
+
+  /// No description provided for @sharedAPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared a post'**
+  String get sharedAPost;
+
+  /// No description provided for @photoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photoLabel;
+
+  /// No description provided for @voiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get voiceMessage;
+
+  /// No description provided for @videoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get videoLabel;
+
+  /// No description provided for @storyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Story unavailable'**
+  String get storyUnavailable;
+
+  /// No description provided for @repliedStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied to your story'**
+  String get repliedStory;
+
+  /// No description provided for @repliedTheirStory.
+  ///
+  /// In en, this message translates to:
+  /// **'You replied to their story'**
+  String get repliedTheirStory;
+
+  /// No description provided for @typing.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing…'**
+  String get typing;
+
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get online;
+
+  /// No description provided for @lastSeenJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen just now'**
+  String get lastSeenJustNow;
+
+  /// No description provided for @lastSeenAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen {relative} ago'**
+  String lastSeenAgo(Object relative);
+
+  /// No description provided for @messagingNotAvailableYetTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging is not available yet. Please try again later.'**
+  String get messagingNotAvailableYetTryAgain;
+
+  /// No description provided for @unableConnectCheckConnectionTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect. Check your connection and try again.'**
+  String get unableConnectCheckConnectionTryAgain;
+
+  /// No description provided for @deliveryNotYetConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery is not yet confirmed.'**
+  String get deliveryNotYetConfirmed;
+
+  /// No description provided for @signInUseMessaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use messaging.'**
+  String get signInUseMessaging;
+
+  /// No description provided for @messagingTimedOutRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging timed out. Please retry.'**
+  String get messagingTimedOutRetry;
+
+  /// No description provided for @serverDidNotConfirmOperationRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not confirm this operation. Refresh before retrying.'**
+  String get serverDidNotConfirmOperationRefresh;
+
+  /// No description provided for @signInAgainUseMessaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to use messaging.'**
+  String get signInAgainUseMessaging;
+
+  /// No description provided for @messagingNotPermittedAccountOrConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging is not permitted for this account or conversation.'**
+  String get messagingNotPermittedAccountOrConversation;
+
+  /// No description provided for @conversationNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is no longer available.'**
+  String get conversationNoLongerAvailable;
+
+  /// No description provided for @messageOrRequestNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'The message or request was not accepted.'**
+  String get messageOrRequestNotAccepted;
+
+  /// No description provided for @tooManyRequestsWaitBeforeTrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please wait before trying again.'**
+  String get tooManyRequestsWaitBeforeTrying;
+
+  /// No description provided for @unableConnectMessagingRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect to messaging. Please retry.'**
+  String get unableConnectMessagingRetry;
+
+  /// No description provided for @unableReadMessagingResponseRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the messaging response. Please retry.'**
+  String get unableReadMessagingResponseRetry;
+
+  /// No description provided for @unableReadConversationRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read this conversation. Please retry.'**
+  String get unableReadConversationRetry;
+
+  /// No description provided for @enterAMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a message.'**
+  String get enterAMessage;
+
+  /// No description provided for @acceptanceNotConfirmedRefreshBeforeRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptance was not confirmed. Refresh before retrying.'**
+  String get acceptanceNotConfirmedRefreshBeforeRetrying;
+
+  /// No description provided for @serverDidNotConfirmChangeRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not confirm this change. Refresh before retrying.'**
+  String get serverDidNotConfirmChangeRefresh;
+
+  /// No description provided for @invalidMessagingIdentifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid messaging identifier.'**
+  String get invalidMessagingIdentifier;
+
+  /// No description provided for @attachmentNotValidMessageType.
+  ///
+  /// In en, this message translates to:
+  /// **'The attachment is not valid for this message type.'**
+  String get attachmentNotValidMessageType;
+
+  /// No description provided for @enterMessageUp5000Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a message of up to 5000 characters.'**
+  String get enterMessageUp5000Characters;
+
+  /// No description provided for @messageCanNoLongerEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'This message can no longer be edited.'**
+  String get messageCanNoLongerEdited;
+
+  /// No description provided for @messageNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This message is no longer available.'**
+  String get messageNoLongerAvailable;
+
+  /// No description provided for @unableAuthorizeNotificationChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to authorize the notification channel.'**
+  String get unableAuthorizeNotificationChannel;
+
+  /// No description provided for @unableReadConversationResponseRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the conversation response. Please retry.'**
+  String get unableReadConversationResponseRetry;
+
+  /// No description provided for @chats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get chats;
+
+  /// No description provided for @messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messages;
+
+  /// No description provided for @requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get requests;
+
+  /// No description provided for @requests2.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests ({requestCount})'**
+  String requests2(Object requestCount);
+
+  /// No description provided for @newConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get newConversation;
+
+  /// No description provided for @couldntLoadRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load requests'**
+  String get couldntLoadRequests;
+
+  /// No description provided for @couldntLoadChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load chats'**
+  String get couldntLoadChats;
+
+  /// No description provided for @noResultsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No Results Found'**
+  String get noResultsFound;
+
+  /// No description provided for @noMessageRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No message requests'**
+  String get noMessageRequests;
+
+  /// No description provided for @noMessagesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get noMessagesYet;
+
+  /// No description provided for @startConversationWithSomeoneChatsWill.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a conversation with someone and your chats will appear here.'**
+  String get startConversationWithSomeoneChatsWill;
+
+  /// No description provided for @conversationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation details'**
+  String get conversationDetails;
+
+  /// No description provided for @unmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get unmute;
+
+  /// No description provided for @refreshMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh messages'**
+  String get refreshMessages;
+
+  /// No description provided for @signInAgainViewSharedMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to view shared media.'**
+  String get signInAgainViewSharedMedia;
+
+  /// No description provided for @userProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'User Profile'**
+  String get userProfile;
+
+  /// No description provided for @blockUserAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Block User'**
+  String get blockUserAction;
+
+  /// No description provided for @noSharedMediaInLoadedHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared media in loaded history.'**
+  String get noSharedMediaInLoadedHistory;
+
+  /// No description provided for @loadOlderMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Load older media'**
+  String get loadOlderMedia;
+
+  /// No description provided for @showingMediaFromLoadedHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing media from loaded history.'**
+  String get showingMediaFromLoadedHistory;
+
+  /// No description provided for @deliveryUnknownTapCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery unknown. Tap to check.'**
+  String get deliveryUnknownTapCheck;
+
+  /// No description provided for @unableLoadConversationRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load this conversation. Please retry.'**
+  String get unableLoadConversationRetry;
+
+  /// No description provided for @unableSynchronizeMessageUpdatesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to synchronize message updates. Please retry.'**
+  String get unableSynchronizeMessageUpdatesRetry;
+
+  /// No description provided for @conversationOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation options'**
+  String get conversationOptions;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @messagingBlockedConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging is blocked for this conversation.'**
+  String get messagingBlockedConversation;
+
+  /// No description provided for @acceptRequestFromMessageRequestsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept this request from Message Requests before replying.'**
+  String get acceptRequestFromMessageRequestsBefore;
+
+  /// No description provided for @sendingCurrentlyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending is currently unavailable.'**
+  String get sendingCurrentlyUnavailable;
+
+  /// No description provided for @unableAcceptRequestTryAgainOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to accept request. Please try again or refresh.'**
+  String get unableAcceptRequestTryAgainOr;
+
+  /// No description provided for @messageRequestDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Message request declined'**
+  String get messageRequestDeclined;
+
+  /// No description provided for @waitRequestUpdateFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the request update to finish.'**
+  String get waitRequestUpdateFinish;
+
+  /// No description provided for @waitAttachmentUploadFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the attachment upload to finish.'**
+  String get waitAttachmentUploadFinish;
+
+  /// No description provided for @discardAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard attachment?'**
+  String get discardAttachment;
+
+  /// No description provided for @unsentRecordingOrAttachmentWillDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unsent recording or attachment will be discarded.'**
+  String get unsentRecordingOrAttachmentWillDiscarded;
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get commonConfirm;
+
+  /// No description provided for @deliveryUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery unknown'**
+  String get deliveryUnknown;
+
+  /// No description provided for @historyRefreshedButSendCannotIdentified.
+  ///
+  /// In en, this message translates to:
+  /// **'History was refreshed, but this send cannot be identified reliably. Sending again may create a duplicate.'**
+  String get historyRefreshedButSendCannotIdentified;
+
+  /// No description provided for @finishOrCancelRecordingBeforeOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or cancel the recording before opening shared media.'**
+  String get finishOrCancelRecordingBeforeOpening;
+
+  /// No description provided for @unableUpdateConversationRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update the conversation. Please retry.'**
+  String get unableUpdateConversationRetry;
+
+  /// No description provided for @finishOrCancelCurrentSendOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or cancel the current send or attachment before deleting this chat.'**
+  String get finishOrCancelCurrentSendOr;
+
+  /// No description provided for @deleteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat?'**
+  String get deleteChat;
+
+  /// No description provided for @willRemoveChatFromMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove the chat from your messages.'**
+  String get willRemoveChatFromMessages;
+
+  /// No description provided for @unableDeleteChatTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to delete chat. Please try again.'**
+  String get unableDeleteChatTryAgain;
+
+  /// No description provided for @finishOrDiscardCurrentAttachmentFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or discard the current attachment first.'**
+  String get finishOrDiscardCurrentAttachmentFirst;
+
+  /// No description provided for @deleteForEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for everyone?'**
+  String get deleteForEveryone;
+
+  /// No description provided for @messageWillRemovedBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'This message will be removed for both of you.'**
+  String get messageWillRemovedBoth;
+
+  /// No description provided for @unableChangeMessageRefreshBeforeRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to change this message. Refresh before retrying.'**
+  String get unableChangeMessageRefreshBeforeRetrying;
+
+  /// No description provided for @originalMessageIsntAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Original message isn\'t available'**
+  String get originalMessageIsntAvailable;
+
+  /// No description provided for @chooseMediaSmallerThan100Mb.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose media smaller than 100 MB.'**
+  String get chooseMediaSmallerThan100Mb;
+
+  /// No description provided for @chooseSupportedImageOrMp4Mov.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a supported image or MP4, MOV or WebM video.'**
+  String get chooseSupportedImageOrMp4Mov;
+
+  /// No description provided for @chooseImagesSmallerThan20Mb.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose images smaller than 20 MB.'**
+  String get chooseImagesSmallerThan20Mb;
+
+  /// No description provided for @unableSelectMediaTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to select this media. Please try again.'**
+  String get unableSelectMediaTryAgain;
+
+  /// No description provided for @imageCaptionsCanContainUp1000.
+  ///
+  /// In en, this message translates to:
+  /// **'Image captions can contain up to 1000 characters.'**
+  String get imageCaptionsCanContainUp1000;
+
+  /// No description provided for @historyCouldNotConfirmAttachmentSending.
+  ///
+  /// In en, this message translates to:
+  /// **'History could not confirm this attachment. Sending again may create a duplicate.'**
+  String get historyCouldNotConfirmAttachmentSending;
+
+  /// No description provided for @unableStartConversationRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to start conversation. Please retry.'**
+  String get unableStartConversationRetry;
+
+  /// No description provided for @searchPeople3Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people (3+ characters)'**
+  String get searchPeople3Characters;
+
+  /// No description provided for @signInAgainFindPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to find people.'**
+  String get signInAgainFindPeople;
+
+  /// No description provided for @enter3100CharactersFindPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 3–100 characters to find people.'**
+  String get enter3100CharactersFindPeople;
+
+  /// No description provided for @noAvailablePeopleMatchAccountBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'No available people match. Your account and blocked users are hidden.'**
+  String get noAvailablePeopleMatchAccountBlocked;
+
+  /// No description provided for @noPeopleFoundTryAnotherName.
+  ///
+  /// In en, this message translates to:
+  /// **'No people found. Try another name or username.'**
+  String get noPeopleFoundTryAnotherName;
+
+  /// No description provided for @viewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View {name} profile'**
+  String viewProfile(Object name);
+
+  /// No description provided for @cameraSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get cameraSource;
+
+  /// No description provided for @gallerySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallerySource;
+
+  /// No description provided for @cantRecordDuringCall.
+  ///
+  /// In en, this message translates to:
+  /// **'You can’t record during a call.'**
+  String get cantRecordDuringCall;
+
+  /// No description provided for @editingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing message'**
+  String get editingMessage;
+
+  /// No description provided for @cancelEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel editing'**
+  String get cancelEditing;
+
+  /// No description provided for @cancelReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reply'**
+  String get cancelReply;
+
+  /// No description provided for @attachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get attachments;
+
+  /// No description provided for @typeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Type Message'**
+  String get typeMessage;
+
+  /// No description provided for @showEmojiPicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Show emoji picker'**
+  String get showEmojiPicker;
+
+  /// No description provided for @saveEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save edit'**
+  String get saveEdit;
+
+  /// No description provided for @sendAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Send attachments'**
+  String get sendAttachments;
+
+  /// No description provided for @sendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get sendMessage;
+
+  /// No description provided for @recordVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Record voice message'**
+  String get recordVoiceMessage;
+
+  /// No description provided for @voiceRecordingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice recording unavailable'**
+  String get voiceRecordingUnavailable;
+
+  /// No description provided for @readLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Less'**
+  String get readLess;
+
+  /// No description provided for @readMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read More...'**
+  String get readMore;
+
+  /// No description provided for @loadingImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading image'**
+  String get loadingImage;
+
+  /// No description provided for @imageFailedLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Image failed to load'**
+  String get imageFailedLoad;
+
+  /// No description provided for @retryImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry image'**
+  String get retryImage;
+
+  /// No description provided for @loadingMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading messages'**
+  String get loadingMessages;
+
+  /// No description provided for @loadingSharedMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading shared media'**
+  String get loadingSharedMedia;
+
+  /// No description provided for @copyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy message'**
+  String get copyMessage;
+
+  /// No description provided for @deleteForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for me'**
+  String get deleteForMe;
+
+  /// No description provided for @deleteForEveryone2.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for everyone'**
+  String get deleteForEveryone2;
+
+  /// No description provided for @viewUserProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View user profile'**
+  String get viewUserProfile;
+
+  /// No description provided for @deleteChat2.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat'**
+  String get deleteChat2;
+
+  /// No description provided for @userActionsUnavailableReopenConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'User actions are unavailable. Please reopen this conversation.'**
+  String get userActionsUnavailableReopenConversation;
+
+  /// No description provided for @unableCompleteActionTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to complete this action. Please try again.'**
+  String get unableCompleteActionTryAgain;
+
+  /// No description provided for @voiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note'**
+  String get voiceNote;
+
+  /// No description provided for @voiceNoteDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note · {formatVoiceClock}'**
+  String voiceNoteDuration(Object formatVoiceClock);
+
+  /// No description provided for @failedSendTapRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send. Tap to retry.'**
+  String get failedSendTapRetry;
+
+  /// No description provided for @discardVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard voice note'**
+  String get discardVoiceNote;
+
+  /// No description provided for @uploadingAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading attachment'**
+  String get uploadingAttachment;
+
+  /// No description provided for @cancelUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel upload'**
+  String get cancelUpload;
+
+  /// No description provided for @postUnavailable2.
+  ///
+  /// In en, this message translates to:
+  /// **'Post unavailable'**
+  String get postUnavailable2;
+
+  /// No description provided for @sharedPostByOpenPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared post by {name}. Open post'**
+  String sharedPostByOpenPost(Object name);
+
+  /// No description provided for @refreshing.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing'**
+  String get refreshing;
+
+  /// No description provided for @photo.
+  ///
+  /// In en, this message translates to:
+  /// **'📷 Photo'**
+  String get photo;
+
+  /// No description provided for @video.
+  ///
+  /// In en, this message translates to:
+  /// **'🎥 Video'**
+  String get video;
+
+  /// No description provided for @voiceNote2.
+  ///
+  /// In en, this message translates to:
+  /// **'🎤 Voice note'**
+  String get voiceNote2;
+
+  /// No description provided for @voiceNote3.
+  ///
+  /// In en, this message translates to:
+  /// **'🎤 Voice note · {clock}'**
+  String voiceNote3(Object clock);
+
+  /// No description provided for @messageNoun.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get messageNoun;
+
+  /// No description provided for @storyReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Story reply'**
+  String get storyReply;
+
+  /// No description provided for @storyReply2.
+  ///
+  /// In en, this message translates to:
+  /// **'Story reply · {label}'**
+  String storyReply2(Object label);
+
+  /// No description provided for @messageDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Message deleted'**
+  String get messageDeleted;
+
+  /// No description provided for @showOriginalMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original message'**
+  String get showOriginalMessage;
+
+  /// No description provided for @inProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} in progress'**
+  String inProgress(Object label);
+
+  /// No description provided for @acceptRequestReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept request to reply'**
+  String get acceptRequestReply;
+
+  /// No description provided for @declineMessageRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline message request?'**
+  String get declineMessageRequest;
+
+  /// No description provided for @requestWillRemovedFromRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'This request will be removed from your requests.'**
+  String get requestWillRemovedFromRequests;
+
+  /// No description provided for @unableDeclineRequestTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to decline request. Please try again.'**
+  String get unableDeclineRequestTryAgain;
+
+  /// No description provided for @removeSelectedAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove selected attachment {index}'**
+  String removeSelectedAttachment(Object index);
+
+  /// No description provided for @sendingAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending attachments'**
+  String get sendingAttachments;
+
+  /// No description provided for @videoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Video unavailable'**
+  String get videoUnavailable;
+
+  /// No description provided for @unablePlayVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to play this video.'**
+  String get unablePlayVideo;
+
+  /// No description provided for @pauseVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause video'**
+  String get pauseVideo;
+
+  /// No description provided for @discardVoiceNote2.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard voice note?'**
+  String get discardVoiceNote2;
+
+  /// No description provided for @recordingWillDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording will be deleted.'**
+  String get recordingWillDeleted;
+
+  /// No description provided for @sendVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Send voice note'**
+  String get sendVoiceNote;
+
+  /// No description provided for @stopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get stopRecording;
+
+  /// No description provided for @liveMicrophoneLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Live microphone level'**
+  String get liveMicrophoneLevel;
+
+  /// No description provided for @pauseVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause voice note'**
+  String get pauseVoiceNote;
+
+  /// No description provided for @playVoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Play voice note'**
+  String get playVoiceNote;
+
+  /// No description provided for @voiceMessagePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message position'**
+  String get voiceMessagePosition;
+
+  /// No description provided for @loadingConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading conversations'**
+  String get loadingConversations;
+
+  /// No description provided for @audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get audio;
+
+  /// No description provided for @voicePlaybackUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice playback unavailable'**
+  String get voicePlaybackUnavailable;
+
+  /// No description provided for @pauseVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause voice message'**
+  String get pauseVoiceMessage;
+
+  /// No description provided for @playVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Play voice message'**
+  String get playVoiceMessage;
+
+  /// No description provided for @retryFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry failed message'**
+  String get retryFailedMessage;
+
+  /// No description provided for @hideMessageDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide message details'**
+  String get hideMessageDetails;
+
+  /// No description provided for @showMessageDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message details'**
+  String get showMessageDetails;
+
+  /// No description provided for @unsupportedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported message'**
+  String get unsupportedMessage;
+
+  /// No description provided for @edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get edited;
+
+  /// No description provided for @openStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Open story'**
+  String get openStory;
+
+  /// No description provided for @imageMessageOpenPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Image message. Open preview'**
+  String get imageMessageOpenPreview;
+
+  /// No description provided for @failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get failed;
+
+  /// No description provided for @seen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get seen;
+
+  /// No description provided for @delivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get delivered;
+
+  /// No description provided for @sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get sent;
+
+  /// No description provided for @thanksWellReviewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks, we\'ll review this message'**
+  String get thanksWellReviewMessage;
+
+  /// No description provided for @youveAlreadyReportedMessageWereReviewing.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already reported this message. We\'re reviewing it.'**
+  String get youveAlreadyReportedMessageWereReviewing;
+
+  /// No description provided for @messageCanNoLongerReported.
+  ///
+  /// In en, this message translates to:
+  /// **'This message can no longer be reported.'**
+  String get messageCanNoLongerReported;
 }
 
 class _AppLocalizationsDelegate

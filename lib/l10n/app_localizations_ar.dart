@@ -3480,4 +3480,665 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get travibeNeedsMicrophoneSoOtherPerson =>
       'يحتاج Travibe إلى الميكروفون ليسمعك الطرف الآخر. لا يعمل إلا أثناء المكالمة.';
+
+  @override
+  String get messageFallbackName => 'رسالة';
+
+  @override
+  String get unableOpenSettings => 'تعذر فتح الإعدادات.';
+
+  @override
+  String get unablePlayRecording => 'تعذر تشغيل هذا التسجيل.';
+
+  @override
+  String get microphoneAccessNeededTapMicrophoneTry =>
+      'نحتاج إلى إذن الميكروفون. اضغط على الميكروفون للمحاولة مرة أخرى.';
+
+  @override
+  String get microphoneAccessUnavailable => 'الوصول إلى الميكروفون غير متاح.';
+
+  @override
+  String get unableStartRecordingTryAgain => 'تعذر بدء التسجيل. حاول مرة أخرى.';
+
+  @override
+  String get voiceNoteTooShortTapMic =>
+      'الرسالة الصوتية قصيرة جدًا. اضغط على الميكروفون وسجّل ثانية واحدة على الأقل.';
+
+  @override
+  String get recordingTooLargeOrTooLong =>
+      'هذا التسجيل كبير جدًا أو طويل جدًا.';
+
+  @override
+  String get unableFinishRecording => 'تعذر إنهاء هذا التسجيل.';
+
+  @override
+  String get unablePreviewRecording => 'تعذرت معاينة التسجيل.';
+
+  @override
+  String get unableLoadMessagesRetry => 'تعذر تحميل الرسائل. حاول مرة أخرى.';
+
+  @override
+  String get unableEditMessageTryAgain =>
+      'تعذر تعديل هذه الرسالة. حاول مرة أخرى.';
+
+  @override
+  String get unableConnectTapFailedMessageRetry =>
+      'تعذر الاتصال. اضغط على الرسالة التي لم تُرسل لإعادة المحاولة.';
+
+  @override
+  String get sendNotConfirmedCheckConversationBefore =>
+      'لم يتم تأكيد الإرسال. تحقق من المحادثة قبل المحاولة مرة أخرى.';
+
+  @override
+  String get unableIdentifyAccountRetry =>
+      'تعذر التعرف على حسابك. حاول مرة أخرى.';
+
+  @override
+  String get unableReadSearchPageRetry =>
+      'تعذرت قراءة صفحة البحث. حاول مرة أخرى.';
+
+  @override
+  String get unavailableUser => 'مستخدم غير متاح';
+
+  @override
+  String get sharedAPost => 'شارك منشورًا';
+
+  @override
+  String get photoLabel => 'صورة';
+
+  @override
+  String get voiceMessage => 'رسالة صوتية';
+
+  @override
+  String get videoLabel => 'فيديو';
+
+  @override
+  String get storyUnavailable => 'القصة غير متاحة';
+
+  @override
+  String get repliedStory => 'رد على قصتك';
+
+  @override
+  String get repliedTheirStory => 'رددت على قصته';
+
+  @override
+  String get typing => 'يكتب الآن…';
+
+  @override
+  String get online => 'متصل الآن';
+
+  @override
+  String get lastSeenJustNow => 'آخر ظهور الآن';
+
+  @override
+  String lastSeenAgo(Object relative) {
+    return 'آخر ظهور منذ $relative';
+  }
+
+  @override
+  String get messagingNotAvailableYetTryAgain =>
+      'المراسلة غير متاحة بعد. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get unableConnectCheckConnectionTryAgain =>
+      'تعذر الاتصال. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get deliveryNotYetConfirmed => 'لم يتم تأكيد التسليم بعد.';
+
+  @override
+  String get signInUseMessaging => 'سجّل الدخول لاستخدام المراسلة.';
+
+  @override
+  String get messagingTimedOutRetry =>
+      'انتهت مهلة الاتصال بالمراسلة. حاول مرة أخرى.';
+
+  @override
+  String get serverDidNotConfirmOperationRefresh =>
+      'لم يؤكد الخادم هذه العملية. حدّث الصفحة قبل المحاولة مرة أخرى.';
+
+  @override
+  String get signInAgainUseMessaging =>
+      'سجّل الدخول مرة أخرى لاستخدام المراسلة.';
+
+  @override
+  String get messagingNotPermittedAccountOrConversation =>
+      'المراسلة غير مسموح بها لهذا الحساب أو هذه المحادثة.';
+
+  @override
+  String get conversationNoLongerAvailable => 'هذه المحادثة لم تعد متاحة.';
+
+  @override
+  String get messageOrRequestNotAccepted => 'لم يتم قبول الرسالة أو الطلب.';
+
+  @override
+  String get tooManyRequestsWaitBeforeTrying =>
+      'طلبات كثيرة جدًا. انتظر قليلًا قبل المحاولة مرة أخرى.';
+
+  @override
+  String get unableConnectMessagingRetry =>
+      'تعذر الاتصال بالمراسلة. حاول مرة أخرى.';
+
+  @override
+  String get unableReadMessagingResponseRetry =>
+      'تعذرت قراءة رد المراسلة. حاول مرة أخرى.';
+
+  @override
+  String get unableReadConversationRetry =>
+      'تعذرت قراءة هذه المحادثة. حاول مرة أخرى.';
+
+  @override
+  String get enterAMessage => 'اكتب رسالة.';
+
+  @override
+  String get acceptanceNotConfirmedRefreshBeforeRetrying =>
+      'لم يتم تأكيد القبول. حدّث الصفحة قبل المحاولة مرة أخرى.';
+
+  @override
+  String get serverDidNotConfirmChangeRefresh =>
+      'لم يؤكد الخادم هذا التغيير. حدّث الصفحة قبل المحاولة مرة أخرى.';
+
+  @override
+  String get invalidMessagingIdentifier => 'معرّف المراسلة غير صالح.';
+
+  @override
+  String get attachmentNotValidMessageType =>
+      'المرفق غير صالح لهذا النوع من الرسائل.';
+
+  @override
+  String get enterMessageUp5000Characters => 'اكتب رسالة من 5000 حرف كحد أقصى.';
+
+  @override
+  String get messageCanNoLongerEdited => 'لم يعد من الممكن تعديل هذه الرسالة.';
+
+  @override
+  String get messageNoLongerAvailable => 'هذه الرسالة لم تعد متاحة.';
+
+  @override
+  String get unableAuthorizeNotificationChannel =>
+      'تعذر السماح بقناة الإشعارات.';
+
+  @override
+  String get unableReadConversationResponseRetry =>
+      'تعذرت قراءة رد المحادثة. حاول مرة أخرى.';
+
+  @override
+  String get chats => 'الدردشات';
+
+  @override
+  String get messages => 'الرسائل';
+
+  @override
+  String get requests => 'الطلبات';
+
+  @override
+  String requests2(Object requestCount) {
+    return 'الطلبات ($requestCount)';
+  }
+
+  @override
+  String get newConversation => 'محادثة جديدة';
+
+  @override
+  String get couldntLoadRequests => 'تعذر تحميل الطلبات';
+
+  @override
+  String get couldntLoadChats => 'تعذر تحميل الدردشات';
+
+  @override
+  String get noResultsFound => 'لم يتم العثور على نتائج';
+
+  @override
+  String get noMessageRequests => 'لا توجد طلبات مراسلة';
+
+  @override
+  String get noMessagesYet => 'لا توجد رسائل بعد';
+
+  @override
+  String get startConversationWithSomeoneChatsWill =>
+      'ابدأ محادثة مع أحد الأشخاص وستظهر دردشاتك هنا.';
+
+  @override
+  String get conversationDetails => 'تفاصيل المحادثة';
+
+  @override
+  String get unmute => 'إلغاء الكتم';
+
+  @override
+  String get refreshMessages => 'تحديث الرسائل';
+
+  @override
+  String get signInAgainViewSharedMedia =>
+      'سجّل الدخول مرة أخرى لعرض الوسائط المشتركة.';
+
+  @override
+  String get userProfile => 'الملف الشخصي للمستخدم';
+
+  @override
+  String get blockUserAction => 'حظر المستخدم';
+
+  @override
+  String get noSharedMediaInLoadedHistory =>
+      'لا توجد وسائط مشتركة في الرسائل المحمّلة.';
+
+  @override
+  String get loadOlderMedia => 'تحميل وسائط أقدم';
+
+  @override
+  String get showingMediaFromLoadedHistory =>
+      'تظهر الوسائط من الرسائل المحمّلة فقط.';
+
+  @override
+  String get deliveryUnknownTapCheck => 'حالة التسليم غير معروفة. اضغط للتحقق.';
+
+  @override
+  String get unableLoadConversationRetry =>
+      'تعذر تحميل هذه المحادثة. حاول مرة أخرى.';
+
+  @override
+  String get unableSynchronizeMessageUpdatesRetry =>
+      'تعذرت مزامنة تحديثات الرسائل. حاول مرة أخرى.';
+
+  @override
+  String get conversationOptions => 'خيارات المحادثة';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get yesterday => 'أمس';
+
+  @override
+  String get messagingBlockedConversation => 'المراسلة محظورة في هذه المحادثة.';
+
+  @override
+  String get acceptRequestFromMessageRequestsBefore =>
+      'اقبل هذا الطلب من طلبات المراسلة قبل الرد.';
+
+  @override
+  String get sendingCurrentlyUnavailable => 'الإرسال غير متاح حاليًا.';
+
+  @override
+  String get unableAcceptRequestTryAgainOr =>
+      'تعذر قبول الطلب. حاول مرة أخرى أو حدّث الصفحة.';
+
+  @override
+  String get messageRequestDeclined => 'تم رفض طلب المراسلة';
+
+  @override
+  String get waitRequestUpdateFinish => 'انتظر حتى يكتمل تحديث الطلب.';
+
+  @override
+  String get waitAttachmentUploadFinish => 'انتظر حتى يكتمل رفع المرفق.';
+
+  @override
+  String get discardAttachment => 'تجاهل المرفق؟';
+
+  @override
+  String get unsentRecordingOrAttachmentWillDiscarded =>
+      'سيتم تجاهل التسجيل أو المرفق الذي لم يُرسل.';
+
+  @override
+  String get commonConfirm => 'تأكيد';
+
+  @override
+  String get deliveryUnknown => 'حالة التسليم غير معروفة';
+
+  @override
+  String get historyRefreshedButSendCannotIdentified =>
+      'تم تحديث المحادثة، لكن لا يمكن التأكد من هذه الرسالة. قد يؤدي الإرسال مرة أخرى إلى تكرارها.';
+
+  @override
+  String get finishOrCancelRecordingBeforeOpening =>
+      'أنهِ التسجيل أو ألغِه قبل فتح الوسائط المشتركة.';
+
+  @override
+  String get unableUpdateConversationRetry =>
+      'تعذر تحديث المحادثة. حاول مرة أخرى.';
+
+  @override
+  String get finishOrCancelCurrentSendOr =>
+      'أنهِ الإرسال أو المرفق الحالي أو ألغِه قبل حذف هذه الدردشة.';
+
+  @override
+  String get deleteChat => 'حذف الدردشة؟';
+
+  @override
+  String get willRemoveChatFromMessages =>
+      'سيؤدي هذا إلى إزالة الدردشة من رسائلك.';
+
+  @override
+  String get unableDeleteChatTryAgain => 'تعذر حذف الدردشة. حاول مرة أخرى.';
+
+  @override
+  String get finishOrDiscardCurrentAttachmentFirst =>
+      'أنهِ المرفق الحالي أو تجاهله أولًا.';
+
+  @override
+  String get deleteForEveryone => 'الحذف لدى الجميع؟';
+
+  @override
+  String get messageWillRemovedBoth => 'ستتم إزالة هذه الرسالة لديكما.';
+
+  @override
+  String get unableChangeMessageRefreshBeforeRetrying =>
+      'تعذر تغيير هذه الرسالة. حدّث الصفحة قبل المحاولة مرة أخرى.';
+
+  @override
+  String get originalMessageIsntAvailable => 'الرسالة الأصلية غير متاحة';
+
+  @override
+  String get chooseMediaSmallerThan100Mb => 'اختر وسائط أصغر من 100 ميجابايت.';
+
+  @override
+  String get chooseSupportedImageOrMp4Mov =>
+      'اختر صورة مدعومة أو فيديو MP4 أو MOV أو WebM.';
+
+  @override
+  String get chooseImagesSmallerThan20Mb => 'اختر صورًا أصغر من 20 ميجابايت.';
+
+  @override
+  String get unableSelectMediaTryAgain =>
+      'تعذر اختيار هذه الوسائط. حاول مرة أخرى.';
+
+  @override
+  String get imageCaptionsCanContainUp1000 =>
+      'يمكن أن يحتوي وصف الصورة على 1000 حرف كحد أقصى.';
+
+  @override
+  String get historyCouldNotConfirmAttachmentSending =>
+      'تعذر تأكيد هذا المرفق من سجل المحادثة. قد يؤدي الإرسال مرة أخرى إلى تكراره.';
+
+  @override
+  String get unableStartConversationRetry =>
+      'تعذر بدء المحادثة. حاول مرة أخرى.';
+
+  @override
+  String get searchPeople3Characters => 'ابحث عن أشخاص (3 أحرف أو أكثر)';
+
+  @override
+  String get signInAgainFindPeople => 'سجّل الدخول مرة أخرى للعثور على أشخاص.';
+
+  @override
+  String get enter3100CharactersFindPeople =>
+      'أدخل من 3 إلى 100 حرف للعثور على أشخاص.';
+
+  @override
+  String get noAvailablePeopleMatchAccountBlocked =>
+      'لا يوجد أشخاص متاحون مطابقون. حسابك والمستخدمون المحظورون لا يظهرون.';
+
+  @override
+  String get noPeopleFoundTryAnotherName =>
+      'لم يتم العثور على أشخاص. جرّب اسمًا أو اسم مستخدم آخر.';
+
+  @override
+  String viewProfile(Object name) {
+    return 'عرض الملف الشخصي لـ$name';
+  }
+
+  @override
+  String get cameraSource => 'الكاميرا';
+
+  @override
+  String get gallerySource => 'المعرض';
+
+  @override
+  String get cantRecordDuringCall => 'لا يمكنك التسجيل أثناء المكالمة.';
+
+  @override
+  String get editingMessage => 'تعديل الرسالة';
+
+  @override
+  String get cancelEditing => 'إلغاء التعديل';
+
+  @override
+  String get cancelReply => 'إلغاء الرد';
+
+  @override
+  String get attachments => 'المرفقات';
+
+  @override
+  String get typeMessage => 'اكتب رسالة';
+
+  @override
+  String get showEmojiPicker => 'إظهار الرموز التعبيرية';
+
+  @override
+  String get saveEdit => 'حفظ التعديل';
+
+  @override
+  String get sendAttachments => 'إرسال المرفقات';
+
+  @override
+  String get sendMessage => 'إرسال الرسالة';
+
+  @override
+  String get recordVoiceMessage => 'تسجيل رسالة صوتية';
+
+  @override
+  String get voiceRecordingUnavailable => 'تسجيل الصوت غير متاح';
+
+  @override
+  String get readLess => 'قراءة أقل';
+
+  @override
+  String get readMore => 'قراءة المزيد...';
+
+  @override
+  String get loadingImage => 'جارٍ تحميل الصورة';
+
+  @override
+  String get imageFailedLoad => 'تعذر تحميل الصورة';
+
+  @override
+  String get retryImage => 'إعادة تحميل الصورة';
+
+  @override
+  String get loadingMessages => 'جارٍ تحميل الرسائل';
+
+  @override
+  String get loadingSharedMedia => 'جارٍ تحميل الوسائط المشتركة';
+
+  @override
+  String get copyMessage => 'نسخ الرسالة';
+
+  @override
+  String get deleteForMe => 'حذف لدي فقط';
+
+  @override
+  String get deleteForEveryone2 => 'حذف لدى الجميع';
+
+  @override
+  String get viewUserProfile => 'عرض الملف الشخصي للمستخدم';
+
+  @override
+  String get deleteChat2 => 'حذف الدردشة';
+
+  @override
+  String get userActionsUnavailableReopenConversation =>
+      'إجراءات المستخدم غير متاحة. أعد فتح هذه المحادثة.';
+
+  @override
+  String get unableCompleteActionTryAgain =>
+      'تعذر إكمال هذا الإجراء. حاول مرة أخرى.';
+
+  @override
+  String get voiceNote => 'رسالة صوتية';
+
+  @override
+  String voiceNoteDuration(Object formatVoiceClock) {
+    return 'رسالة صوتية · $formatVoiceClock';
+  }
+
+  @override
+  String get failedSendTapRetry => 'فشل الإرسال. اضغط لإعادة المحاولة.';
+
+  @override
+  String get discardVoiceNote => 'تجاهل الرسالة الصوتية';
+
+  @override
+  String get uploadingAttachment => 'جارٍ رفع المرفق';
+
+  @override
+  String get cancelUpload => 'إلغاء الرفع';
+
+  @override
+  String get postUnavailable2 => 'المنشور غير متاح';
+
+  @override
+  String sharedPostByOpenPost(Object name) {
+    return 'منشور شاركه $name. فتح المنشور';
+  }
+
+  @override
+  String get refreshing => 'جارٍ التحديث';
+
+  @override
+  String get photo => '📷 صورة';
+
+  @override
+  String get video => '🎥 فيديو';
+
+  @override
+  String get voiceNote2 => '🎤 رسالة صوتية';
+
+  @override
+  String voiceNote3(Object clock) {
+    return '🎤 رسالة صوتية · $clock';
+  }
+
+  @override
+  String get messageNoun => 'رسالة';
+
+  @override
+  String get storyReply => 'رد على قصة';
+
+  @override
+  String storyReply2(Object label) {
+    return 'رد على قصة · $label';
+  }
+
+  @override
+  String get messageDeleted => 'تم حذف الرسالة';
+
+  @override
+  String get showOriginalMessage => 'إظهار الرسالة الأصلية';
+
+  @override
+  String inProgress(Object label) {
+    return '$label: جارٍ التنفيذ';
+  }
+
+  @override
+  String get acceptRequestReply => 'اقبل الطلب للرد';
+
+  @override
+  String get declineMessageRequest => 'رفض طلب المراسلة؟';
+
+  @override
+  String get requestWillRemovedFromRequests =>
+      'ستتم إزالة هذا الطلب من طلباتك.';
+
+  @override
+  String get unableDeclineRequestTryAgain => 'تعذر رفض الطلب. حاول مرة أخرى.';
+
+  @override
+  String removeSelectedAttachment(Object index) {
+    return 'إزالة المرفق المختار $index';
+  }
+
+  @override
+  String get sendingAttachments => 'جارٍ إرسال المرفقات';
+
+  @override
+  String get videoUnavailable => 'الفيديو غير متاح';
+
+  @override
+  String get unablePlayVideo => 'تعذر تشغيل هذا الفيديو.';
+
+  @override
+  String get pauseVideo => 'إيقاف الفيديو مؤقتًا';
+
+  @override
+  String get discardVoiceNote2 => 'تجاهل الرسالة الصوتية؟';
+
+  @override
+  String get recordingWillDeleted => 'سيتم حذف هذا التسجيل.';
+
+  @override
+  String get sendVoiceNote => 'إرسال الرسالة الصوتية';
+
+  @override
+  String get stopRecording => 'إيقاف التسجيل';
+
+  @override
+  String get liveMicrophoneLevel => 'مستوى الميكروفون المباشر';
+
+  @override
+  String get pauseVoiceNote => 'إيقاف الرسالة الصوتية مؤقتًا';
+
+  @override
+  String get playVoiceNote => 'تشغيل الرسالة الصوتية';
+
+  @override
+  String get voiceMessagePosition => 'موضع الرسالة الصوتية';
+
+  @override
+  String get loadingConversations => 'جارٍ تحميل المحادثات';
+
+  @override
+  String get audio => 'صوت';
+
+  @override
+  String get voicePlaybackUnavailable => 'تشغيل الصوت غير متاح';
+
+  @override
+  String get pauseVoiceMessage => 'إيقاف الرسالة الصوتية مؤقتًا';
+
+  @override
+  String get playVoiceMessage => 'تشغيل الرسالة الصوتية';
+
+  @override
+  String get retryFailedMessage => 'إعادة إرسال الرسالة';
+
+  @override
+  String get hideMessageDetails => 'إخفاء تفاصيل الرسالة';
+
+  @override
+  String get showMessageDetails => 'إظهار تفاصيل الرسالة';
+
+  @override
+  String get unsupportedMessage => 'رسالة غير مدعومة';
+
+  @override
+  String get edited => 'تم التعديل';
+
+  @override
+  String get openStory => 'فتح القصة';
+
+  @override
+  String get imageMessageOpenPreview => 'رسالة تحتوي على صورة. فتح المعاينة';
+
+  @override
+  String get failed => 'فشل الإرسال';
+
+  @override
+  String get seen => 'تمت المشاهدة';
+
+  @override
+  String get delivered => 'تم التسليم';
+
+  @override
+  String get sent => 'تم الإرسال';
+
+  @override
+  String get thanksWellReviewMessage => 'شكرًا لك، سنراجع هذه الرسالة';
+
+  @override
+  String get youveAlreadyReportedMessageWereReviewing =>
+      'لقد أبلغت عن هذه الرسالة من قبل. نحن نراجعها.';
+
+  @override
+  String get messageCanNoLongerReported =>
+      'لم يعد من الممكن الإبلاغ عن هذه الرسالة.';
 }

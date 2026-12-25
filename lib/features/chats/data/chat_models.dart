@@ -1,5 +1,6 @@
 import 'package:travibe/features/calls/data/call_models.dart';
 import 'chat_resource_parsers.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Conversation resources supplied by the backend contract. Message endpoints
 /// have their own contract; a last-message snapshot does not enable sending.
@@ -30,7 +31,7 @@ class ChatParticipant {
   factory ChatParticipant.fromJson(Map<String, dynamic> json) =>
       ChatParticipant(
         id: json['id'] == null ? '' : chatId(json['id']),
-        name: chatString(json['name']) ?? 'Unavailable user',
+        name: chatString(json['name']) ?? L10n.current.unavailableUser,
         username: chatString(json['username']),
         countryCode: chatString(json['country_code']),
         avatarUrl: chatString(json['avatar_url']),
@@ -127,7 +128,7 @@ class ChatConversation {
     final snapshot = chatObject(json['last_message']);
     final last = snapshot == null ? null : ChatLastMessage.fromJson(snapshot);
     final participant = other == null
-        ? const ChatParticipant(id: '', name: 'Unavailable user')
+        ? ChatParticipant(id: '', name: L10n.current.unavailableUser)
         : ChatParticipant.fromJson(other);
     return ChatConversation(
       id: chatId(json['id']),
@@ -142,15 +143,15 @@ class ChatConversation {
               available: true,
             )
           : last?.type == 'post'
-          ? 'Shared a post'
+          ? L10n.current.sharedAPost
           : last?.type == 'call'
           ? last!.call?.title(outgoing: last.senderId != participant.id) ??
-                'Audio call'
+                L10n.current.audioCall
           : last?.body ??
                 switch (last?.type) {
-                  'image' => 'Photo',
-                  'voice' => 'Voice message',
-                  'video' => 'Video',
+                  'image' => L10n.current.photoLabel,
+                  'voice' => L10n.current.voiceMessage,
+                  'video' => L10n.current.videoLabel,
                   _ => '',
                 },
       unread: chatCount(json['unread_count']) ?? 0,
@@ -272,7 +273,7 @@ class ChatSharedPost {
     return ChatSharedPost(
       id: chatId(json['id']),
       author: user == null
-          ? const ChatParticipant(id: '', name: 'Travibe member')
+          ? ChatParticipant(id: '', name: L10n.current.travibeMember)
           : ChatParticipant.fromJson(user),
       content: chatString(json['content']),
       imageUrl:
@@ -316,10 +317,10 @@ class ChatSharedStory {
 /// message came from the other person).
 String storyReplyLabel({required bool incoming, required bool available}) =>
     !available
-    ? 'Story unavailable'
+    ? L10n.current.storyUnavailable
     : incoming
-    ? 'Replied to your story'
-    : 'You replied to their story';
+    ? L10n.current.repliedStory
+    : L10n.current.repliedTheirStory;
 
 enum ChatMessageKind { text, image, audio, video, post, call, unsupported }
 

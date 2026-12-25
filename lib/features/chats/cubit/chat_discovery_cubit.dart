@@ -4,6 +4,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/search/data/search_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum ChatDiscoveryStatus { idle, loading, loaded, failure }
 
@@ -139,17 +140,13 @@ class ChatDiscoveryCubit extends Cubit<ChatDiscoveryState> {
           .getCurrentUserId());
       if (!valid || generation != _generation) return;
       if (int.tryParse(identity) == null) {
-        throw ApiError(
-          message: 'Unable to identify your account. Please retry.',
-        );
+        throw ApiError(message: L10n.current.unableIdentifyAccountRetry);
       }
       final page = await _repo.searchUsers(term, page: more ? _page + 1 : 1);
       if (!valid || generation != _generation) return;
       final expected = more ? _page + 1 : 1;
       if (page.currentPage != expected) {
-        throw ApiError(
-          message: 'Unable to read this search page. Please retry.',
-        );
+        throw ApiError(message: L10n.current.unableReadSearchPageRetry);
       }
       _page = page.currentPage;
       final candidates = page.users
@@ -186,7 +183,7 @@ class ChatDiscoveryCubit extends Cubit<ChatDiscoveryState> {
           hasMore: previous.hasMore,
           error: error is ApiError
               ? error
-              : ApiError(message: 'Unable to search people. Please try again.'),
+              : ApiError(message: L10n.current.unableSearchPeopleTryAgain),
         ),
       );
     }

@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Home's dark loading palette/timing, using the requested Flutter-only loader.
 /// Bones are presentation-only and never enter repositories or session caches.
 class ChatSkeleton extends StatelessWidget {
-  const ChatSkeleton({
-    super.key,
-    required this.child,
-    this.label = 'Loading messages',
-  });
+  const ChatSkeleton({super.key, required this.child, this.label});
   final Widget child;
-  final String label;
+  final String? label;
   @override
   Widget build(BuildContext context) => Semantics(
-    label: label,
+    label: label ?? context.l10n.loadingMessages,
     child: ExcludeSemantics(
       child: IgnorePointer(
         child: Skeletonizer.zone(
@@ -62,7 +59,7 @@ class ChatMediaSkeleton extends StatelessWidget {
   const ChatMediaSkeleton({super.key});
   @override
   Widget build(BuildContext context) => ChatSkeleton(
-    label: 'Loading shared media',
+    label: context.l10n.loadingSharedMedia,
     child: GridView.count(
       crossAxisCount: 3,
       shrinkWrap: true,

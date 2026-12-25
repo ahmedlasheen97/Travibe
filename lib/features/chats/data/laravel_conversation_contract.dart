@@ -2,6 +2,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'chat_models.dart';
 import 'chat_repository.dart';
 import 'chat_resource_parsers.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Verified against docs/openapi.json downloaded from authorized docs.
 class LaravelConversationContract implements ChatWireContract {
@@ -70,9 +71,7 @@ class LaravelConversationContract implements ChatWireContract {
     try {
       return parse();
     } on FormatException {
-      throw ApiError(
-        message: 'Unable to read the conversation response. Please retry.',
-      );
+      throw ApiError(message: L10n.current.unableReadConversationResponseRetry);
     }
   }
 
@@ -126,7 +125,7 @@ class LaravelConversationContract implements ChatWireContract {
   Map<String, dynamic> textBody(String text) {
     if (text.trim().isEmpty || text.runes.length > 5000) {
       throw ApiError(
-        message: 'Enter a message of up to 5000 characters.',
+        message: L10n.current.enterMessageUp5000Characters,
         statusCode: 422,
       );
     }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum ChatMessageAction { copy, edit, deleteForMe, deleteForEveryone, report }
 
@@ -40,19 +41,19 @@ class ChatMessageOptionsSheet extends StatelessWidget {
           row(
             ChatMessageAction.copy,
             optionSvg('assets/images/icons/copy.svg'),
-            'Copy message',
+            context.l10n.copyMessage,
           ),
         if (actions.contains(ChatMessageAction.edit))
           row(
             ChatMessageAction.edit,
             optionSvg('assets/images/icons/edit-2.svg'),
-            'Edit',
+            context.l10n.commonEdit,
           ),
         if (actions.contains(ChatMessageAction.deleteForMe))
           row(
             ChatMessageAction.deleteForMe,
             optionSvg('assets/images/icons/trash.svg'),
-            'Delete for me',
+            context.l10n.deleteForMe,
           ),
         if (actions.contains(ChatMessageAction.deleteForEveryone))
           row(
@@ -61,14 +62,14 @@ class ChatMessageOptionsSheet extends StatelessWidget {
               'assets/images/icons/trash.svg',
               tint: DarkColors.dangerColor,
             ),
-            'Delete for everyone',
+            context.l10n.deleteForEveryone2,
             color: DarkColors.dangerColor,
           ),
         if (actions.contains(ChatMessageAction.report))
           row(
             ChatMessageAction.report,
             optionSvg('assets/images/icons/flag.svg'),
-            'Report',
+            context.l10n.commonReport,
           ),
       ],
     );

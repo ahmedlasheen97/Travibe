@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import '../cubit/chat_audio_controller.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Explicit user-initiated playback; no URL loads or autoplay at row creation.
 class ChatVideoMessage extends StatefulWidget {
@@ -149,7 +150,7 @@ class _ChatVideoMessageState extends State<ChatVideoMessage>
   Widget build(BuildContext context) {
     if (!_valid || widget.url == null) {
       return Text(
-        'Video unavailable',
+        context.l10n.videoUnavailable,
         style: TextStyle(
           color: Colors.white60,
           fontSize: AppSizes.chatCaptionFont,
@@ -189,7 +190,7 @@ class _ChatVideoMessageState extends State<ChatVideoMessage>
             ),
           if (_error)
             Text(
-              'Unable to play this video.',
+              context.l10n.unablePlayVideo,
               style: TextStyle(
                 color: Colors.white60,
                 fontSize: AppSizes.chatCaptionFont,
@@ -199,8 +200,8 @@ class _ChatVideoMessageState extends State<ChatVideoMessage>
             children: [
               IconButton(
                 tooltip: player?.value.isPlaying == true
-                    ? 'Pause video'
-                    : 'Play video',
+                    ? context.l10n.pauseVideo
+                    : context.l10n.playVideo,
                 onPressed: _busy ? null : _toggle,
                 icon: _busy
                     ? const SizedBox.square(
@@ -216,7 +217,7 @@ class _ChatVideoMessageState extends State<ChatVideoMessage>
               ),
               Expanded(
                 child: Text(
-                  'Video',
+                  context.l10n.videoLabel,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: AppSizes.chatCaptionFont,
