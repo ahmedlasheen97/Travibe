@@ -801,5 +801,29 @@
   "retryPeople": "Retry people",
   "writeMessage": "Write Message",
   "commonSending": "Sending…",
-  "openingShareAction": "Opening share action"
+  "openingShareAction": "Opening share action",
+  "unableSearch": "Unable to search {people}. Please try again.",
+  "@unableSearch": {
+    "placeholders": {
+      "people": {}
+    }
+  },
+  "unableReadUserSearchResponseRetry": "Unable to read the user search response. Please retry.",
+  "unableSearchPeopleTryAgain": "Unable to search people. Please try again.",
+  "unableReadPostSearchResponseRetry": "Unable to read the post search response. Please retry.",
+  "unableSearchPostsTryAgain": "Unable to search posts. Please try again.",
+  "unableReadUserSearchListResponse": "Unable to read the user search/list response. Please retry.",
+  "typeAtLeast3CharactersSearch": "Type at least 3 characters to search",
+  "useNoMoreThan100Characters": "Use no more than 100 characters",
+  "noPeopleFound2": "No people found for “{searchTerm}”",
+  "@noPeopleFound2": {
+    "placeholders": {
+      "searchTerm": {}
+    }
+  },
+  "searchTravelersPosts": "Search for travelers, posts..",
+  "clearSearch": "Clear search",
+  "noPostsFound": "No posts found",
+  "postsTab": "Posts",
+  "peopleTab": "People"
 }

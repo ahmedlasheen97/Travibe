@@ -2032,4 +2032,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openingShareAction => 'جارٍ فتح المشاركة';
+
+  @override
+  String unableSearch(Object people) {
+    return 'تعذر البحث. حاول مرة أخرى.';
+  }
+
+  @override
+  String get unableReadUserSearchResponseRetry =>
+      'تعذرت قراءة رد البحث عن المستخدمين. حاول مرة أخرى.';
+
+  @override
+  String get unableSearchPeopleTryAgain =>
+      'تعذر البحث عن أشخاص. حاول مرة أخرى.';
+
+  @override
+  String get unableReadPostSearchResponseRetry =>
+      'تعذرت قراءة رد البحث عن المنشورات. حاول مرة أخرى.';
+
+  @override
+  String get unableSearchPostsTryAgain =>
+      'تعذر البحث عن منشورات. حاول مرة أخرى.';
+
+  @override
+  String get unableReadUserSearchListResponse =>
+      'تعذرت قراءة رد قائمة المستخدمين. حاول مرة أخرى.';
+
+  @override
+  String get typeAtLeast3CharactersSearch => 'اكتب 3 أحرف على الأقل للبحث';
+
+  @override
+  String get useNoMoreThan100Characters => 'استخدم 100 حرف كحد أقصى';
+
+  @override
+  String noPeopleFound2(Object searchTerm) {
+    return 'لم يتم العثور على أشخاص لـ«$searchTerm»';
+  }
+
+  @override
+  String get searchTravelersPosts => 'ابحث عن مسافرين ومنشورات..';
+
+  @override
+  String get clearSearch => 'مسح البحث';
+
+  @override
+  String get noPostsFound => 'لم يتم العثور على منشورات';
+
+  @override
+  String get postsTab => 'المنشورات';
+
+  @override
+  String get peopleTab => 'الأشخاص';
 }

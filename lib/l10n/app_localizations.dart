@@ -3043,6 +3043,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opening share action'**
   String get openingShareAction;
+
+  /// No description provided for @unableSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to search {people}. Please try again.'**
+  String unableSearch(Object people);
+
+  /// No description provided for @unableReadUserSearchResponseRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the user search response. Please retry.'**
+  String get unableReadUserSearchResponseRetry;
+
+  /// No description provided for @unableSearchPeopleTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to search people. Please try again.'**
+  String get unableSearchPeopleTryAgain;
+
+  /// No description provided for @unableReadPostSearchResponseRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the post search response. Please retry.'**
+  String get unableReadPostSearchResponseRetry;
+
+  /// No description provided for @unableSearchPostsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to search posts. Please try again.'**
+  String get unableSearchPostsTryAgain;
+
+  /// No description provided for @unableReadUserSearchListResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the user search/list response. Please retry.'**
+  String get unableReadUserSearchListResponse;
+
+  /// No description provided for @typeAtLeast3CharactersSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 3 characters to search'**
+  String get typeAtLeast3CharactersSearch;
+
+  /// No description provided for @useNoMoreThan100Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use no more than 100 characters'**
+  String get useNoMoreThan100Characters;
+
+  /// No description provided for @noPeopleFound2.
+  ///
+  /// In en, this message translates to:
+  /// **'No people found for “{searchTerm}”'**
+  String noPeopleFound2(Object searchTerm);
+
+  /// No description provided for @searchTravelersPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for travelers, posts..'**
+  String get searchTravelersPosts;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @noPostsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts found'**
+  String get noPostsFound;
+
+  /// No description provided for @postsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get postsTab;
+
+  /// No description provided for @peopleTab.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get peopleTab;
 }
 
 class _AppLocalizationsDelegate

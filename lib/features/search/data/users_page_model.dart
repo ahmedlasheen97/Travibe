@@ -1,6 +1,7 @@
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/utils/json_parsers.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class UsersPageModel {
   final List<PublicUserModel> users;
@@ -25,9 +26,7 @@ class UsersPageModel {
           (item) =>
               item is! Map || item['id'] is! int || (item['id'] as int) < 1,
         )) {
-      throw ApiError(
-        message: 'Unable to read the user search/list response. Please retry.',
-      );
+      throw ApiError(message: L10n.current.unableReadUserSearchListResponse);
     }
     final meta = Map<String, dynamic>.from(json['meta'] ?? {});
 

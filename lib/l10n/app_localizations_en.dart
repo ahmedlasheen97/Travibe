@@ -2003,4 +2003,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openingShareAction => 'Opening share action';
+
+  @override
+  String unableSearch(Object people) {
+    return 'Unable to search $people. Please try again.';
+  }
+
+  @override
+  String get unableReadUserSearchResponseRetry =>
+      'Unable to read the user search response. Please retry.';
+
+  @override
+  String get unableSearchPeopleTryAgain =>
+      'Unable to search people. Please try again.';
+
+  @override
+  String get unableReadPostSearchResponseRetry =>
+      'Unable to read the post search response. Please retry.';
+
+  @override
+  String get unableSearchPostsTryAgain =>
+      'Unable to search posts. Please try again.';
+
+  @override
+  String get unableReadUserSearchListResponse =>
+      'Unable to read the user search/list response. Please retry.';
+
+  @override
+  String get typeAtLeast3CharactersSearch =>
+      'Type at least 3 characters to search';
+
+  @override
+  String get useNoMoreThan100Characters => 'Use no more than 100 characters';
+
+  @override
+  String noPeopleFound2(Object searchTerm) {
+    return 'No people found for “$searchTerm”';
+  }
+
+  @override
+  String get searchTravelersPosts => 'Search for travelers, posts..';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get noPostsFound => 'No posts found';
+
+  @override
+  String get postsTab => 'Posts';
+
+  @override
+  String get peopleTab => 'People';
 }

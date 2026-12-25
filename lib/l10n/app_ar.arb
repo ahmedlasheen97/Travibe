@@ -490,5 +490,19 @@
   "retryPeople": "إعادة تحميل الأشخاص",
   "writeMessage": "اكتب رسالة",
   "commonSending": "جارٍ الإرسال…",
-  "openingShareAction": "جارٍ فتح المشاركة"
+  "openingShareAction": "جارٍ فتح المشاركة",
+  "unableSearch": "تعذر البحث. حاول مرة أخرى.",
+  "unableReadUserSearchResponseRetry": "تعذرت قراءة رد البحث عن المستخدمين. حاول مرة أخرى.",
+  "unableSearchPeopleTryAgain": "تعذر البحث عن أشخاص. حاول مرة أخرى.",
+  "unableReadPostSearchResponseRetry": "تعذرت قراءة رد البحث عن المنشورات. حاول مرة أخرى.",
+  "unableSearchPostsTryAgain": "تعذر البحث عن منشورات. حاول مرة أخرى.",
+  "unableReadUserSearchListResponse": "تعذرت قراءة رد قائمة المستخدمين. حاول مرة أخرى.",
+  "typeAtLeast3CharactersSearch": "اكتب 3 أحرف على الأقل للبحث",
+  "useNoMoreThan100Characters": "استخدم 100 حرف كحد أقصى",
+  "noPeopleFound2": "لم يتم العثور على أشخاص لـ«{searchTerm}»",
+  "searchTravelersPosts": "ابحث عن مسافرين ومنشورات..",
+  "clearSearch": "مسح البحث",
+  "noPostsFound": "لم يتم العثور على منشورات",
+  "postsTab": "المنشورات",
+  "peopleTab": "الأشخاص"
 }

@@ -19,6 +19,7 @@ import 'package:travibe/features/search/widgets/person_result_tile.dart';
 import 'package:travibe/features/search/widgets/search_field.dart';
 import 'package:travibe/features/search/widgets/search_post_results.dart';
 import 'package:travibe/features/search/widgets/search_tabs.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SearchScreen extends StatelessWidget {
   const SearchScreen({
@@ -95,8 +96,8 @@ class _SearchViewState extends State<_SearchView> {
           appBar: AppBar(
             centerTitle: true,
             leading: const BackButtonWidget(),
-            title: const Text(
-              'Search',
+            title: Text(
+              context.l10n.commonSearch,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 17,
@@ -173,7 +174,7 @@ class _SearchViewState extends State<_SearchView> {
             }
             if (snapshot.hasError || snapshot.data == null) {
               return ErrorRetryView(
-                message: 'Unable to load your account. Please try again.',
+                message: context.l10n.unableLoadAccountTryAgain,
                 onRetry: () => setState(() {
                   _viewerId = widget.repo.getCurrentUserId();
                 }),
@@ -204,9 +205,9 @@ class _SearchViewState extends State<_SearchView> {
         const SizedBox(height: 8),
         Expanded(
           child: state.isTooShort
-              ? _message('Type at least 3 characters to search')
+              ? _message(context.l10n.typeAtLeast3CharactersSearch)
               : state.isTooLong
-              ? _message('Use no more than 100 characters')
+              ? _message(context.l10n.useNoMoreThan100Characters)
               : state.tab == SearchTab.people
               ? _buildPeople(state, cubit)
               : SearchPostResults(state: state, onOpen: widget.onOpenPost),
@@ -225,7 +226,7 @@ class _SearchViewState extends State<_SearchView> {
 
       case SearchStatus.loaded:
         if (state.people.isEmpty) {
-          return _message('No people found for “${state.searchTerm}”');
+          return _message(context.l10n.noPeopleFound2(state.searchTerm));
         }
         return BlocBuilder<BlockCubit, BlockState>(
           builder: (context, block) {
@@ -235,7 +236,7 @@ class _SearchViewState extends State<_SearchView> {
                 )
                 .toList();
             if (people.isEmpty) {
-              return _message('No people found for “${state.searchTerm}”');
+              return _message(context.l10n.noPeopleFound2(state.searchTerm));
             }
             return NotificationListener<ScrollNotification>(
               onNotification: (notification) {
