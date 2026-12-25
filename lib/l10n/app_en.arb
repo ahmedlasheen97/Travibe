@@ -641,5 +641,75 @@
   "removePhoto": "Remove photo",
   "discardPost": "Discard Post?",
   "postWontSaved": "Your post won’t be saved.",
-  "commonDiscard": "Discard"
+  "commonDiscard": "Discard",
+  "commentNoun": "comment",
+  "commentDeleted": "This comment was deleted.",
+  "waitLikeUpdateFinish": "Wait for the like update to finish.",
+  "cannotEditComment": "You cannot edit this comment.",
+  "cannotDeleteComment": "You cannot delete this comment.",
+  "unableLoadCommentsTryAgain": "Unable to load comments. Please try again.",
+  "invalidCommentResponse": "Invalid comment response",
+  "enterAComment": "Enter a comment.",
+  "commentsMust2000CharactersOrFewer": "Comments must be 2000 characters or fewer.",
+  "commentsReturnedDifferentThread": "Comments returned for a different thread",
+  "commentReturnedDifferentResource": "Comment returned for a different resource",
+  "commentReturnedDifferentThread": "Comment returned for a different thread",
+  "invalidCommentDeletionResponse": "Invalid comment deletion response",
+  "serverDidNotReturnCommentCount": "The server did not return a comment count",
+  "deleteComment": "Delete comment?",
+  "repliesMayAlsoAffectedDeletedReplies": "Replies may also be affected. Deleted replies are restored individually.",
+  "restore": "Restore: {commentNoun}",
+  "@restore": {
+    "placeholders": {
+      "commentNoun": {}
+    }
+  },
+  "comments": "Comments",
+  "replies": "Replies",
+  "countRefreshFailed": "Count refresh failed: {message}",
+  "@countRefreshFailed": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "discardComment": "Discard comment?",
+  "commentWontPosted": "Your comment won’t be posted.",
+  "dismissError": "Dismiss error",
+  "editingComment": "Editing comment",
+  "replyingTo": "Replying to {value}",
+  "@replyingTo": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "user": "User",
+  "newCommentsUnavailable": "New comments are unavailable.",
+  "editComment": "Edit comment",
+  "addAComment": "Add a comment",
+  "addAReply": "Add a reply",
+  "commonSend": "Send",
+  "commonSave": "Save",
+  "mediaComment": "Media comment",
+  "noCommentsYet": "No comments yet",
+  "noRepliesYet": "No replies yet",
+  "loadMoreReplies": "Load more replies",
+  "commonReply": "Reply",
+  "hideReplies": "Hide replies",
+  "viewReplies": "View replies",
+  "view": "View {countLabel}",
+  "@view": {
+    "placeholders": {
+      "countLabel": {}
+    }
+  },
+  "comment": "{value} comment, {countLabel}",
+  "@comment": {
+    "placeholders": {
+      "value": {},
+      "countLabel": {}
+    }
+  },
+  "unlike": "Unlike",
+  "commentOptions": "Comment options",
+  "commonEdit": "Edit"
 }

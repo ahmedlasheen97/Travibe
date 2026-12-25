@@ -1690,4 +1690,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonDiscard => 'Discard';
+
+  @override
+  String get commentNoun => 'comment';
+
+  @override
+  String get commentDeleted => 'This comment was deleted.';
+
+  @override
+  String get waitLikeUpdateFinish => 'Wait for the like update to finish.';
+
+  @override
+  String get cannotEditComment => 'You cannot edit this comment.';
+
+  @override
+  String get cannotDeleteComment => 'You cannot delete this comment.';
+
+  @override
+  String get unableLoadCommentsTryAgain =>
+      'Unable to load comments. Please try again.';
+
+  @override
+  String get invalidCommentResponse => 'Invalid comment response';
+
+  @override
+  String get enterAComment => 'Enter a comment.';
+
+  @override
+  String get commentsMust2000CharactersOrFewer =>
+      'Comments must be 2000 characters or fewer.';
+
+  @override
+  String get commentsReturnedDifferentThread =>
+      'Comments returned for a different thread';
+
+  @override
+  String get commentReturnedDifferentResource =>
+      'Comment returned for a different resource';
+
+  @override
+  String get commentReturnedDifferentThread =>
+      'Comment returned for a different thread';
+
+  @override
+  String get invalidCommentDeletionResponse =>
+      'Invalid comment deletion response';
+
+  @override
+  String get serverDidNotReturnCommentCount =>
+      'The server did not return a comment count';
+
+  @override
+  String get deleteComment => 'Delete comment?';
+
+  @override
+  String get repliesMayAlsoAffectedDeletedReplies =>
+      'Replies may also be affected. Deleted replies are restored individually.';
+
+  @override
+  String restore(Object commentNoun) {
+    return 'Restore: $commentNoun';
+  }
+
+  @override
+  String get comments => 'Comments';
+
+  @override
+  String get replies => 'Replies';
+
+  @override
+  String countRefreshFailed(Object message) {
+    return 'Count refresh failed: $message';
+  }
+
+  @override
+  String get discardComment => 'Discard comment?';
+
+  @override
+  String get commentWontPosted => 'Your comment won’t be posted.';
+
+  @override
+  String get dismissError => 'Dismiss error';
+
+  @override
+  String get editingComment => 'Editing comment';
+
+  @override
+  String replyingTo(Object value) {
+    return 'Replying to $value';
+  }
+
+  @override
+  String get user => 'User';
+
+  @override
+  String get newCommentsUnavailable => 'New comments are unavailable.';
+
+  @override
+  String get editComment => 'Edit comment';
+
+  @override
+  String get addAComment => 'Add a comment';
+
+  @override
+  String get addAReply => 'Add a reply';
+
+  @override
+  String get commonSend => 'Send';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get mediaComment => 'Media comment';
+
+  @override
+  String get noCommentsYet => 'No comments yet';
+
+  @override
+  String get noRepliesYet => 'No replies yet';
+
+  @override
+  String get loadMoreReplies => 'Load more replies';
+
+  @override
+  String get commonReply => 'Reply';
+
+  @override
+  String get hideReplies => 'Hide replies';
+
+  @override
+  String get viewReplies => 'View replies';
+
+  @override
+  String view(Object countLabel) {
+    return 'View $countLabel';
+  }
+
+  @override
+  String comment(Object value, Object countLabel) {
+    return '$value comment, $countLabel';
+  }
+
+  @override
+  String get unlike => 'Unlike';
+
+  @override
+  String get commentOptions => 'Comment options';
+
+  @override
+  String get commonEdit => 'Edit';
 }

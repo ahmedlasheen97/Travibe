@@ -8,6 +8,7 @@ import 'package:travibe/features/comments/data/comments_repo.dart';
 import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 part 'comments_state.dart';
 
@@ -315,7 +316,7 @@ class CommentsCubit extends Cubit<CommentsState> {
     if (parentId != null && state.deleted.containsKey(parentId)) {
       return Future.value(
         CommentMutationResult(
-          error: ApiError(message: 'This comment was deleted.'),
+          error: ApiError(message: L10n.current.commentDeleted),
         ),
       );
     }
@@ -330,7 +331,7 @@ class CommentsCubit extends Cubit<CommentsState> {
     if (isLikePending(comment.id)) {
       return Future.value(
         CommentMutationResult(
-          error: ApiError(message: 'Wait for the like update to finish.'),
+          error: ApiError(message: L10n.current.waitLikeUpdateFinish),
         ),
       );
     }
@@ -340,7 +341,7 @@ class CommentsCubit extends Cubit<CommentsState> {
       return Future.value(
         CommentMutationResult(
           error: ApiError(
-            message: request.validationError ?? 'You cannot edit this comment.',
+            message: request.validationError ?? L10n.current.cannotEditComment,
           ),
         ),
       );
@@ -364,7 +365,7 @@ class CommentsCubit extends Cubit<CommentsState> {
     if (isLikePending(comment.id)) {
       return Future.value(
         CommentMutationResult(
-          error: ApiError(message: 'Wait for the like update to finish.'),
+          error: ApiError(message: L10n.current.waitLikeUpdateFinish),
         ),
       );
     }
@@ -372,7 +373,7 @@ class CommentsCubit extends Cubit<CommentsState> {
     if (!current.permissions.canDelete) {
       return Future.value(
         CommentMutationResult(
-          error: ApiError(message: 'You cannot delete this comment.'),
+          error: ApiError(message: L10n.current.cannotDeleteComment),
         ),
       );
     }
@@ -505,7 +506,7 @@ class CommentsCubit extends Cubit<CommentsState> {
 
   ApiError _error(Object error) => error is ApiError
       ? error
-      : ApiError(message: 'Unable to load comments. Please try again.');
+      : ApiError(message: L10n.current.unableLoadCommentsTryAgain);
 
   @override
   Future<void> close() async {

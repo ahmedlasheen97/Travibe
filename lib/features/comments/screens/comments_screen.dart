@@ -18,6 +18,7 @@ import 'package:travibe/features/comments/data/comments_repo.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/core/utils/viewer_identity.dart';
 import 'package:travibe/features/home/widgets/report_content_flow.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class CommentsScreen extends StatelessWidget {
   const CommentsScreen({
@@ -231,10 +232,9 @@ class _CommentsViewState extends State<_CommentsView> {
   Future<void> _delete(CommentModel comment) async {
     final confirmed = await showGlassConfirmDialog(
       context,
-      title: 'Delete comment?',
-      message:
-          'Replies may also be affected. Deleted replies are restored individually.',
-      confirmLabel: 'Delete',
+      title: context.l10n.deleteComment,
+      message: context.l10n.repliesMayAlsoAffectedDeletedReplies,
+      confirmLabel: context.l10n.commonDelete,
     );
     if (!confirmed || !mounted) return;
     final cubit = context.read<CommentsCubit>();
@@ -304,7 +304,7 @@ class _CommentsViewState extends State<_CommentsView> {
         TextButton(
           onPressed: state.busy ? null : () => _restore(comment.id),
           child: Text(
-            'Restore: ${comment.content ?? 'comment'}',
+            context.l10n.restore(comment.content ?? context.l10n.commentNoun),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: commentTextStyle.copyWith(color: DarkColors.greyColor),
@@ -316,7 +316,7 @@ class _CommentsViewState extends State<_CommentsView> {
   Widget _title(CommentsState state) => Row(
     children: [
       Text(
-        widget.parentId == null ? 'Comments' : 'Replies',
+        widget.parentId == null ? context.l10n.comments : context.l10n.replies,
         style: commentTextStyle.copyWith(
           fontSize: 18,
           height: 24 / 18,
@@ -345,7 +345,7 @@ class _CommentsViewState extends State<_CommentsView> {
           Expanded(child: _thread(state)),
           if (state.syncError != null)
             _message(
-              'Count refresh failed: ${state.syncError!.message}',
+              context.l10n.countRefreshFailed(state.syncError!.message),
               onRetry: state.busy || state.syncing ? null : cubit.synchronize,
             ),
           if (_mutationError != null)
@@ -398,9 +398,9 @@ class _CommentsViewState extends State<_CommentsView> {
     try {
       final discard = await showGlassConfirmDialog(
         context,
-        title: 'Discard comment?',
-        message: 'Your comment won’t be posted.',
-        confirmLabel: 'Discard',
+        title: context.l10n.discardComment,
+        message: context.l10n.commentWontPosted,
+        confirmLabel: context.l10n.commonDiscard,
       );
       if (discard && mounted) {
         _text.clear();
@@ -479,7 +479,7 @@ class _CommentsViewState extends State<_CommentsView> {
                 const SizedBox(height: 24),
                 if (state.syncError != null)
                   _message(
-                    'Count refresh failed: ${state.syncError!.message}',
+                    context.l10n.countRefreshFailed(state.syncError!.message),
                     onRetry: state.busy || state.syncing
                         ? null
                         : cubit.synchronize,
@@ -531,11 +531,11 @@ class _CommentsViewState extends State<_CommentsView> {
           ),
         ),
         if (onRetry != null)
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
         if (onDismiss != null)
           IconButton(
             onPressed: onDismiss,
-            tooltip: 'Dismiss error',
+            tooltip: context.l10n.dismissError,
             icon: const Icon(Icons.close, size: 20, color: commentMutedColor),
           ),
       ],
@@ -563,8 +563,10 @@ class _CommentsViewState extends State<_CommentsView> {
                 Expanded(
                   child: Text(
                     _editing != null
-                        ? 'Editing comment'
-                        : 'Replying to ${_replying!.user?.name ?? 'User'}',
+                        ? context.l10n.editingComment
+                        : context.l10n.replyingTo(
+                            _replying!.user?.name ?? context.l10n.user,
+                          ),
                     style: commentTextStyle.copyWith(
                       color: DarkColors.greyColor,
                     ),
@@ -579,12 +581,12 @@ class _CommentsViewState extends State<_CommentsView> {
                           _text.clear();
                           _mutationError = null;
                         }),
-                  child: const Text('Cancel'),
+                  child: Text(context.l10n.commonCancel),
                 ),
               ],
             ),
           if (unavailable && _editing == null)
-            const Text('New comments are unavailable.', style: commentTextStyle)
+            Text(context.l10n.newCommentsUnavailable, style: commentTextStyle)
           else
             ClipRRect(
               borderRadius: BorderRadius.circular(50),
@@ -620,10 +622,10 @@ class _CommentsViewState extends State<_CommentsView> {
                           textCapitalization: TextCapitalization.sentences,
                           decoration: InputDecoration(
                             hintText: _editing != null
-                                ? 'Edit comment'
+                                ? context.l10n.editComment
                                 : _parentId == null
-                                ? 'Add a comment'
-                                : 'Add a reply',
+                                ? context.l10n.addAComment
+                                : context.l10n.addAReply,
                             hintStyle: commentTextStyle.copyWith(
                               color: DarkColors.greyColor,
                               fontWeight: FontWeight.w500,
@@ -651,7 +653,9 @@ class _CommentsViewState extends State<_CommentsView> {
                                 child: IconButton(
                                   padding: EdgeInsets.zero,
                                   onPressed: state.busy ? null : _submit,
-                                  tooltip: _editing == null ? 'Send' : 'Save',
+                                  tooltip: _editing == null
+                                      ? context.l10n.commonSend
+                                      : context.l10n.commonSave,
                                   icon: state.busy
                                       ? const SizedBox.square(
                                           dimension: 20,
@@ -738,9 +742,9 @@ class _CommentsViewState extends State<_CommentsView> {
                       state.known[widget.parentId] != null)
                     Text(
                       state.deleted.containsKey(widget.parentId)
-                          ? 'This comment was deleted.'
+                          ? context.l10n.commentDeleted
                           : state.known[widget.parentId]!.content ??
-                                'Media comment',
+                                context.l10n.mediaComment,
                       style: commentTextStyle,
                     ),
                   if (thread.refreshing && thread.comments.isEmpty)
@@ -751,9 +755,9 @@ class _CommentsViewState extends State<_CommentsView> {
                       onRetry: () => cubit.load(parentId: widget.parentId),
                     ),
                   if (thread.comments.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.all(24),
-                      child: Center(child: Text('No comments yet')),
+                      child: Center(child: Text(context.l10n.noCommentsYet)),
                     ),
                   _restoreControls(state, widget.parentId),
                 ],
@@ -797,7 +801,10 @@ class _CommentsViewState extends State<_CommentsView> {
               _commentRow(comment, state),
             if (_expanded.contains(comment.id))
               Padding(
-                padding: EdgeInsets.only(left: depth < 2 ? 40 : 0, top: 12),
+                padding: EdgeInsetsDirectional.only(
+                  start: depth < 2 ? 40 : 0,
+                  top: 12,
+                ),
                 child: _replies(comment.id, state, depth + 1),
               ),
           ],
@@ -864,7 +871,7 @@ class _CommentsViewState extends State<_CommentsView> {
               onRetry: () => cubit.load(parentId: parentId),
             ),
           if (thread.comments.isEmpty)
-            const Text('No replies yet', style: commentTextStyle),
+            Text(context.l10n.noRepliesYet, style: commentTextStyle),
           for (final comment in thread.comments)
             _comment(comment, state, depth),
           _pagination(thread, parentId),
@@ -888,7 +895,11 @@ class _CommentsViewState extends State<_CommentsView> {
     return thread.hasMore
         ? TextButton(
             onPressed: () => cubit.more(parentId: parentId),
-            child: Text(parentId == null ? 'Load more' : 'Load more replies'),
+            child: Text(
+              parentId == null
+                  ? context.l10n.commonLoadMore
+                  : context.l10n.loadMoreReplies,
+            ),
           )
         : const SizedBox.shrink();
   }

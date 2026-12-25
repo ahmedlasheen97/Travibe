@@ -2509,6 +2509,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get commonDiscard;
+
+  /// No description provided for @commentNoun.
+  ///
+  /// In en, this message translates to:
+  /// **'comment'**
+  String get commentNoun;
+
+  /// No description provided for @commentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This comment was deleted.'**
+  String get commentDeleted;
+
+  /// No description provided for @waitLikeUpdateFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the like update to finish.'**
+  String get waitLikeUpdateFinish;
+
+  /// No description provided for @cannotEditComment.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot edit this comment.'**
+  String get cannotEditComment;
+
+  /// No description provided for @cannotDeleteComment.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot delete this comment.'**
+  String get cannotDeleteComment;
+
+  /// No description provided for @unableLoadCommentsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load comments. Please try again.'**
+  String get unableLoadCommentsTryAgain;
+
+  /// No description provided for @invalidCommentResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid comment response'**
+  String get invalidCommentResponse;
+
+  /// No description provided for @enterAComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a comment.'**
+  String get enterAComment;
+
+  /// No description provided for @commentsMust2000CharactersOrFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments must be 2000 characters or fewer.'**
+  String get commentsMust2000CharactersOrFewer;
+
+  /// No description provided for @commentsReturnedDifferentThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments returned for a different thread'**
+  String get commentsReturnedDifferentThread;
+
+  /// No description provided for @commentReturnedDifferentResource.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment returned for a different resource'**
+  String get commentReturnedDifferentResource;
+
+  /// No description provided for @commentReturnedDifferentThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment returned for a different thread'**
+  String get commentReturnedDifferentThread;
+
+  /// No description provided for @invalidCommentDeletionResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid comment deletion response'**
+  String get invalidCommentDeletionResponse;
+
+  /// No description provided for @serverDidNotReturnCommentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not return a comment count'**
+  String get serverDidNotReturnCommentCount;
+
+  /// No description provided for @deleteComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment?'**
+  String get deleteComment;
+
+  /// No description provided for @repliesMayAlsoAffectedDeletedReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies may also be affected. Deleted replies are restored individually.'**
+  String get repliesMayAlsoAffectedDeletedReplies;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore: {commentNoun}'**
+  String restore(Object commentNoun);
+
+  /// No description provided for @comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get comments;
+
+  /// No description provided for @replies.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies'**
+  String get replies;
+
+  /// No description provided for @countRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Count refresh failed: {message}'**
+  String countRefreshFailed(Object message);
+
+  /// No description provided for @discardComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard comment?'**
+  String get discardComment;
+
+  /// No description provided for @commentWontPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your comment won’t be posted.'**
+  String get commentWontPosted;
+
+  /// No description provided for @dismissError.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss error'**
+  String get dismissError;
+
+  /// No description provided for @editingComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing comment'**
+  String get editingComment;
+
+  /// No description provided for @replyingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to {value}'**
+  String replyingTo(Object value);
+
+  /// No description provided for @user.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get user;
+
+  /// No description provided for @newCommentsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'New comments are unavailable.'**
+  String get newCommentsUnavailable;
+
+  /// No description provided for @editComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit comment'**
+  String get editComment;
+
+  /// No description provided for @addAComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment'**
+  String get addAComment;
+
+  /// No description provided for @addAReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reply'**
+  String get addAReply;
+
+  /// No description provided for @commonSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get commonSend;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// No description provided for @mediaComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Media comment'**
+  String get mediaComment;
+
+  /// No description provided for @noCommentsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet'**
+  String get noCommentsYet;
+
+  /// No description provided for @noRepliesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No replies yet'**
+  String get noRepliesYet;
+
+  /// No description provided for @loadMoreReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more replies'**
+  String get loadMoreReplies;
+
+  /// No description provided for @commonReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get commonReply;
+
+  /// No description provided for @hideReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide replies'**
+  String get hideReplies;
+
+  /// No description provided for @viewReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'View replies'**
+  String get viewReplies;
+
+  /// No description provided for @view.
+  ///
+  /// In en, this message translates to:
+  /// **'View {countLabel}'**
+  String view(Object countLabel);
+
+  /// No description provided for @comment.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} comment, {countLabel}'**
+  String comment(Object value, Object countLabel);
+
+  /// No description provided for @unlike.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlike'**
+  String get unlike;
+
+  /// No description provided for @commentOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment options'**
+  String get commentOptions;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
 }
 
 class _AppLocalizationsDelegate

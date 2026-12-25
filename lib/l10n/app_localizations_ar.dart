@@ -1707,4 +1707,152 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonDiscard => 'تجاهل';
+
+  @override
+  String get commentNoun => 'تعليق';
+
+  @override
+  String get commentDeleted => 'تم حذف هذا التعليق.';
+
+  @override
+  String get waitLikeUpdateFinish => 'انتظر حتى يكتمل تحديث الإعجاب.';
+
+  @override
+  String get cannotEditComment => 'لا يمكنك تعديل هذا التعليق.';
+
+  @override
+  String get cannotDeleteComment => 'لا يمكنك حذف هذا التعليق.';
+
+  @override
+  String get unableLoadCommentsTryAgain =>
+      'تعذر تحميل التعليقات. حاول مرة أخرى.';
+
+  @override
+  String get invalidCommentResponse => 'رد التعليق غير صالح';
+
+  @override
+  String get enterAComment => 'اكتب تعليقًا.';
+
+  @override
+  String get commentsMust2000CharactersOrFewer =>
+      'يجب ألا يزيد التعليق عن 2000 حرف.';
+
+  @override
+  String get commentsReturnedDifferentThread =>
+      'التعليقات المستلمة تخص محادثة أخرى';
+
+  @override
+  String get commentReturnedDifferentResource =>
+      'التعليق المستلم يخص محتوى آخر';
+
+  @override
+  String get commentReturnedDifferentThread =>
+      'التعليق المستلم يخص محادثة أخرى';
+
+  @override
+  String get invalidCommentDeletionResponse => 'رد حذف التعليق غير صالح';
+
+  @override
+  String get serverDidNotReturnCommentCount => 'لم يُرسل الخادم عدد التعليقات';
+
+  @override
+  String get deleteComment => 'حذف التعليق؟';
+
+  @override
+  String get repliesMayAlsoAffectedDeletedReplies =>
+      'قد تتأثر الردود أيضًا. تتم استعادة الردود المحذوفة كلٌّ على حدة.';
+
+  @override
+  String restore(Object commentNoun) {
+    return 'استعادة: $commentNoun';
+  }
+
+  @override
+  String get comments => 'تعليقات';
+
+  @override
+  String get replies => 'الردود';
+
+  @override
+  String countRefreshFailed(Object message) {
+    return 'تعذر تحديث العدد: $message';
+  }
+
+  @override
+  String get discardComment => 'تجاهل التعليق؟';
+
+  @override
+  String get commentWontPosted => 'لن يتم نشر تعليقك.';
+
+  @override
+  String get dismissError => 'إخفاء الخطأ';
+
+  @override
+  String get editingComment => 'تعديل التعليق';
+
+  @override
+  String replyingTo(Object value) {
+    return 'رد على $value';
+  }
+
+  @override
+  String get user => 'مستخدم';
+
+  @override
+  String get newCommentsUnavailable => 'التعليقات الجديدة غير متاحة.';
+
+  @override
+  String get editComment => 'تعديل التعليق';
+
+  @override
+  String get addAComment => 'أضف تعليقًا';
+
+  @override
+  String get addAReply => 'أضف ردًا';
+
+  @override
+  String get commonSend => 'إرسال';
+
+  @override
+  String get commonSave => 'حفظ';
+
+  @override
+  String get mediaComment => 'تعليق وسائط';
+
+  @override
+  String get noCommentsYet => 'لا توجد تعليقات بعد';
+
+  @override
+  String get noRepliesYet => 'لا توجد ردود بعد';
+
+  @override
+  String get loadMoreReplies => 'تحميل المزيد من الردود';
+
+  @override
+  String get commonReply => 'رد';
+
+  @override
+  String get hideReplies => 'إخفاء الردود';
+
+  @override
+  String get viewReplies => 'عرض الردود';
+
+  @override
+  String view(Object countLabel) {
+    return 'عرض $countLabel';
+  }
+
+  @override
+  String comment(Object value, Object countLabel) {
+    return '$value بالتعليق، $countLabel';
+  }
+
+  @override
+  String get unlike => 'إلغاء الإعجاب';
+
+  @override
+  String get commentOptions => 'خيارات التعليق';
+
+  @override
+  String get commonEdit => 'تعديل';
 }

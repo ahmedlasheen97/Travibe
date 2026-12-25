@@ -118,7 +118,7 @@ class CommentRow extends StatelessWidget {
                   UserProfileLink(
                     userId: comment.user?.id,
                     child: Text(
-                      comment.user?.name ?? 'User',
+                      comment.user?.name ?? context.l10n.user,
                       style: commentTextStyle.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -136,19 +136,24 @@ class CommentRow extends StatelessWidget {
                 ],
               ),
               DirectionalText(
-                comment.content ?? 'Media comment',
+                comment.content ?? context.l10n.mediaComment,
                 style: commentTextStyle,
               ),
-              CommentAction(label: 'Reply', onTap: onReply),
+              CommentAction(label: context.l10n.commonReply, onTap: onReply),
               if (expanded ||
                   comment.repliesCount == null ||
                   comment.repliesCount! > 0)
                 CommentAction(
                   label: expanded
-                      ? 'Hide replies'
+                      ? context.l10n.hideReplies
                       : comment.repliesCount == null
-                      ? 'View replies'
-                      : 'View ${countLabel(comment.repliesCount!, context.l10n.repliesCount)}',
+                      ? context.l10n.viewReplies
+                      : context.l10n.view(
+                          countLabel(
+                            comment.repliesCount!,
+                            context.l10n.repliesCount,
+                          ),
+                        ),
                   icon: expanded
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
@@ -165,8 +170,12 @@ class CommentRow extends StatelessWidget {
               toggled: comment.isLiked == true,
               enabled: !busy && !likePending && onLike != null,
               onTap: busy || likePending ? null : onLike,
-              label:
-                  '${comment.isLiked == true ? 'Unlike' : 'Like'} comment, ${countLabel(comment.likesCount ?? 0, context.l10n.likesSpoken)}',
+              label: context.l10n.comment(
+                comment.isLiked == true
+                    ? context.l10n.unlike
+                    : context.l10n.likeAction,
+                countLabel(comment.likesCount ?? 0, context.l10n.likesSpoken),
+              ),
               child: ExcludeSemantics(
                 child: InkWell(
                   key: ValueKey('comment-like-${comment.id}'),
@@ -206,7 +215,7 @@ class CommentRow extends StatelessWidget {
               SizedBox(
                 height: 32,
                 child: PopupMenuButton<String>(
-                  tooltip: 'Comment options',
+                  tooltip: context.l10n.commentOptions,
                   padding: EdgeInsets.zero,
                   icon: const Icon(
                     Icons.more_horiz,
@@ -221,16 +230,19 @@ class CommentRow extends StatelessWidget {
                   },
                   itemBuilder: (_) => [
                     if (comment.permissions.canEdit)
-                      const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Text(context.l10n.commonEdit),
+                      ),
                     if (comment.permissions.canDelete)
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'delete',
-                        child: Text('Delete'),
+                        child: Text(context.l10n.commonDelete),
                       ),
                     if (onReport != null)
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'report',
-                        child: Text('Report'),
+                        child: Text(context.l10n.commonReport),
                       ),
                   ],
                 ),
