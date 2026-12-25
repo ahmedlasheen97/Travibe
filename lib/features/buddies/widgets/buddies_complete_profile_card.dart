@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Figma "Complete your profile" card (docs/figma/buddiesflow/
 /// complete_profile_card.png): artwork in a brown circle on the left; title,
@@ -45,7 +46,7 @@ class BuddiesCompleteProfileCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Complete your profile',
+                context.l10n.completeYourProfile,
                 style: TextStyle(
                   letterSpacing: 0,
                   color: Colors.white,
@@ -56,7 +57,7 @@ class BuddiesCompleteProfileCard extends StatelessWidget {
               ),
               SizedBox(height: AppSizes.adaptiveHeight(2)),
               Text(
-                'Add more details so people can get to know you more.',
+                context.l10n.addMoreDetailsSoPeopleCan,
                 style: TextStyle(
                   letterSpacing: 0,
                   color: DarkColors.greyColor,
@@ -81,7 +82,7 @@ class BuddiesCompleteProfileCard extends StatelessWidget {
                     shape: const StadiumBorder(),
                   ),
                   child: Text(
-                    'Complete Profile',
+                    context.l10n.completeProfileAction,
                     style: TextStyle(
                       letterSpacing: 0,
                       fontSize: AppSizes.adaptiveFont(16),

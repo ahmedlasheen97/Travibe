@@ -13,6 +13,7 @@ import '../data/buddies_filters.dart';
 import 'package:travibe/core/reference/nationality_labels.dart';
 import 'package:travibe/core/widgets/country_picker_field.dart';
 import 'package:travibe/core/widgets/country_search_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BuddiesFiltersScreen extends StatefulWidget {
   const BuddiesFiltersScreen({
@@ -140,7 +141,7 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
         setState(
           () => _failed[kind] = error is ApiError
               ? error.message
-              : 'Unable to load ${kind.path} options.',
+              : context.l10n.unableLoadFilterOptions(kind.path),
         );
       }
     } finally {
@@ -174,15 +175,15 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
               Text(_failed[kind]!),
               TextButton(
                 onPressed: () => _load(kind),
-                child: Text('Retry $title'),
+                child: Text(context.l10n.retryNamed(title)),
               ),
             ],
           ),
         if (!_loading.contains(kind) &&
             !_failed.containsKey(kind) &&
             items.isEmpty)
-          const Text(
-            'Options are unavailable.',
+          Text(
+            context.l10n.optionsAreUnavailable,
             style: TextStyle(
               color: DarkColors.greyColor,
               fontSize: 18,
@@ -212,9 +213,9 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
             children: [
               for (final slug in missing)
                 InputChip(
-                  label: Text('Selected: $slug'),
-                  tooltip:
-                      'Previously applied selection; not in the available $title options',
+                  label: Text(context.l10n.selectedNamed(slug)),
+                  tooltip: context.l10n
+                      .previouslyAppliedSelectionNotInAvailable(title),
                   backgroundColor: DarkColors.primaryColor,
                   labelStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
                     color: Colors.white,
@@ -265,19 +266,17 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
             leading: Navigator.of(context).canPop()
                 ? const BackButtonWidget()
                 : null,
-            title: const Text('Filters'),
+            title: Text(context.l10n.filters),
           ),
-          body: const Center(
-            child: Text('Your session changed. Reopen filters.'),
-          ),
+          body: Center(child: Text(context.l10n.sessionChangedReopenFilters)),
         )
       : Scaffold(
           backgroundColor: DarkColors.backgroundColor,
           appBar: AppBar(
             centerTitle: true,
             surfaceTintColor: Colors.transparent,
-            title: const Text(
-              'Filters',
+            title: Text(
+              context.l10n.filters,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -302,10 +301,10 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
                   vertical: 20,
                 ),
                 children: [
-                  const Text('Gender', style: _sectionTitle),
+                  Text(context.l10n.gender, style: _sectionTitle),
                   for (final entry in {
-                    'male': 'Male',
-                    'female': 'Female',
+                    'male': context.l10n.genderMale,
+                    'female': context.l10n.genderFemale,
                   }.entries)
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
@@ -341,10 +340,10 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Divider(color: Color(0xFF292929), thickness: 1),
                   ),
-                  const Text('Nationality', style: _sectionTitle),
+                  Text(context.l10n.nationality, style: _sectionTitle),
                   const SizedBox(height: 12),
                   CountryPickerField(
-                    hint: 'Select nationality',
+                    hint: context.l10n.selectNationality,
                     onTap: _pickNationality,
                   ),
                   if (_nationality.isNotEmpty) const SizedBox(height: 12),
@@ -380,9 +379,12 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Divider(color: Color(0xFF292929), thickness: 1),
                   ),
-                  _catalog(ReferenceKind.languages, 'Languages'),
-                  _catalog(ReferenceKind.interests, 'Interests'),
-                  _catalog(ReferenceKind.travelStyles, 'Travel Style'),
+                  _catalog(ReferenceKind.languages, context.l10n.languages),
+                  _catalog(ReferenceKind.interests, context.l10n.interests),
+                  _catalog(
+                    ReferenceKind.travelStyles,
+                    context.l10n.travelStyle,
+                  ),
                 ],
               ),
             ),
@@ -408,8 +410,8 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
                             values.clear();
                           }
                         }),
-                        child: const Text(
-                          'Reset',
+                        child: Text(
+                          context.l10n.reset,
                           style: TextStyle(
                             color: DarkColors.greyColor,
                             fontSize: 18,
@@ -432,7 +434,7 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
                               ),
                         ),
                         onPressed: _apply,
-                        child: const Text('Apply'),
+                        child: Text(context.l10n.apply),
                       ),
                     ),
                   ],

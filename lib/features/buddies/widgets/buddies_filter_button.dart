@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Figma "Filters" pill for Buddies listings and search, with an orange badge
 /// counting the applied filter values.
@@ -17,7 +18,9 @@ class BuddiesFilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: count == 0 ? 'Filters' : 'Filters, $count active',
+    label: count == 0
+        ? context.l10n.filters
+        : context.l10n.filtersActive(count),
     excludeSemantics: true,
     child: FilledButton(
       onPressed: onPressed,
@@ -44,8 +47,8 @@ class BuddiesFilterButton extends StatelessWidget {
         children: [
           SvgPicture.asset('assets/images/interactions/buddies-filter.svg'),
           SizedBox(width: AppSizes.adaptiveWidth(8)),
-          const Flexible(
-            child: Text('Filters', overflow: TextOverflow.ellipsis),
+          Flexible(
+            child: Text(context.l10n.filters, overflow: TextOverflow.ellipsis),
           ),
           if (count > 0) ...[
             SizedBox(width: AppSizes.adaptiveWidth(8)),

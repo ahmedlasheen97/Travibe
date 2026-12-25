@@ -5,6 +5,7 @@ import '../data/buddies_home_response.dart';
 import '../data/buddies_repo.dart';
 import 'dart:async';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BuddiesState {
   const BuddiesState({this.home, this.loading = false, this.error});
@@ -81,7 +82,7 @@ class BuddiesCubit extends Cubit<BuddiesState> {
       emit(
         BuddiesState(
           error: ApiError(
-            message: 'Sign in to discover travelers.',
+            message: L10n.current.signInDiscoverTravelers,
             statusCode: 401,
           ),
         ),
@@ -129,7 +130,7 @@ class BuddiesCubit extends Cubit<BuddiesState> {
       if (!current()) return;
       final failure = error is ApiError
           ? error
-          : ApiError(message: 'Unable to load travelers. Please try again.');
+          : ApiError(message: L10n.current.unableLoadTravelersTryAgain);
       emit(
         BuddiesState(
           home: [401, 403].contains(failure.statusCode) ? null : state.home,

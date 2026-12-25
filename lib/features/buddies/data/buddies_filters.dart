@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 @immutable
 class BuddiesFilters {
@@ -60,10 +61,14 @@ class BuddiesFilters {
 }
 
 enum BuddiesListing {
-  city('in-your-city', 'In Your City'),
-  interests('with-same-interests', 'With Same Interests');
+  city('in-your-city'),
+  interests('with-same-interests');
 
-  const BuddiesListing(this.path, this.title);
-  final String path, title;
+  const BuddiesListing(this.path);
+  final String path;
+  String get title => switch (this) {
+    city => L10n.current.inYourCity,
+    interests => L10n.current.withSameInterests,
+  };
   String get endpoint => 'buddies/$path';
 }

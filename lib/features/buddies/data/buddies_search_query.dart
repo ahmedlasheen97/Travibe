@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'buddies_filters.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 @immutable
 class BuddiesSearchQuery {
@@ -11,7 +12,7 @@ class BuddiesSearchQuery {
   }) : city = city.trim(),
        filters = filters ?? BuddiesFilters() {
     if (this.city.isEmpty || this.city.runes.length > 120) {
-      throw ArgumentError.value(city, 'city', 'Use 1–120 characters.');
+      throw ArgumentError.value(city, 'city', L10n.current.use1120Characters);
     }
     if (countryCode != null && !RegExp(r'^[A-Z]{2}$').hasMatch(countryCode!)) {
       throw ArgumentError.value(countryCode, 'countryCode');

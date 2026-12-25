@@ -3445,6 +3445,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unblock {thisUser}? Existing follow relationships will remain.'**
   String unblockExistingFollowRelationshipsWillRemain(Object thisUser);
+
+  /// No description provided for @buddiesHeadlineAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'adventure'**
+  String get buddiesHeadlineAccent;
+
+  /// No description provided for @signInAllowLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to allow location.'**
+  String get signInAllowLocation;
+
+  /// No description provided for @unableSaveCurrentCityTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save your current city. Try again.'**
+  String get unableSaveCurrentCityTryAgain;
+
+  /// No description provided for @chooseCurrentCityFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your current city first.'**
+  String get chooseCurrentCityFirst;
+
+  /// No description provided for @citySavedRetryTurningOnBuddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Your city is saved. Retry turning on Buddies.'**
+  String get citySavedRetryTurningOnBuddies;
+
+  /// No description provided for @unableTurnOnBuddiesTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to turn on Buddies. Try again.'**
+  String get unableTurnOnBuddiesTryAgain;
+
+  /// No description provided for @signInDiscoverTravelers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to discover travelers.'**
+  String get signInDiscoverTravelers;
+
+  /// No description provided for @unableLoadTravelersTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load travelers. Please try again.'**
+  String get unableLoadTravelersTryAgain;
+
+  /// No description provided for @paginationDidNotAdvancePullDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Pagination did not advance. Pull down to refresh.'**
+  String get paginationDidNotAdvancePullDown;
+
+  /// No description provided for @recentDestinationCouldNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent destination could not be saved.'**
+  String get recentDestinationCouldNotSaved;
+
+  /// No description provided for @signInSearchTravelers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to search travelers.'**
+  String get signInSearchTravelers;
+
+  /// No description provided for @unableSearchTravelersTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to search travelers. Please try again.'**
+  String get unableSearchTravelersTryAgain;
+
+  /// No description provided for @inYourCity.
+  ///
+  /// In en, this message translates to:
+  /// **'In Your City'**
+  String get inYourCity;
+
+  /// No description provided for @withSameInterests.
+  ///
+  /// In en, this message translates to:
+  /// **'With Same Interests'**
+  String get withSameInterests;
+
+  /// No description provided for @unableReadRecentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read recent searches.'**
+  String get unableReadRecentSearches;
+
+  /// No description provided for @unableReadTravelerDiscoveryTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read traveler discovery. Please try again.'**
+  String get unableReadTravelerDiscoveryTryAgain;
+
+  /// No description provided for @serverReturnedInvalidSearchPageLink.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an invalid search page link.'**
+  String get serverReturnedInvalidSearchPageLink;
+
+  /// No description provided for @serverReturnedInvalidPaginationLink.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an invalid pagination link.'**
+  String get serverReturnedInvalidPaginationLink;
+
+  /// No description provided for @serverReturnedUnsafePaginationLink.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an unsafe pagination link.'**
+  String get serverReturnedUnsafePaginationLink;
+
+  /// No description provided for @unableReadTravelerSearchTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the traveler search. Please try again.'**
+  String get unableReadTravelerSearchTryAgain;
+
+  /// No description provided for @unableReadTravelerListTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the traveler list. Please try again.'**
+  String get unableReadTravelerListTryAgain;
+
+  /// No description provided for @use1120Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 1–120 characters.'**
+  String get use1120Characters;
+
+  /// No description provided for @unableLoadFilterOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load {path} options.'**
+  String unableLoadFilterOptions(Object path);
+
+  /// No description provided for @retryNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry {title}'**
+  String retryNamed(Object title);
+
+  /// No description provided for @optionsAreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Options are unavailable.'**
+  String get optionsAreUnavailable;
+
+  /// No description provided for @selectedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {slug}'**
+  String selectedNamed(Object slug);
+
+  /// No description provided for @previouslyAppliedSelectionNotInAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Previously applied selection; not in the available {title} options'**
+  String previouslyAppliedSelectionNotInAvailable(Object title);
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @sessionChangedReopenFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed. Reopen filters.'**
+  String get sessionChangedReopenFilters;
+
+  /// No description provided for @gender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get gender;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get genderFemale;
+
+  /// No description provided for @selectNationality.
+  ///
+  /// In en, this message translates to:
+  /// **'Select nationality'**
+  String get selectNationality;
+
+  /// No description provided for @languages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get languages;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @noCurrentCityAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No current city is available.'**
+  String get noCurrentCityAvailable;
+
+  /// No description provided for @noTravelersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No travelers found.'**
+  String get noTravelersFound;
+
+  /// No description provided for @buddiesHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Find people for your next '**
+  String get buddiesHeadline;
+
+  /// No description provided for @travelerDiscoveryNotAvailableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Traveler discovery is not available yet.'**
+  String get travelerDiscoveryNotAvailableYet;
+
+  /// No description provided for @noTravelersFoundYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No travelers found yet.'**
+  String get noTravelersFoundYet;
+
+  /// No description provided for @destinationSearchUnavailableUntilApiIntegration.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination search is unavailable until API integration is verified'**
+  String get destinationSearchUnavailableUntilApiIntegration;
+
+  /// No description provided for @chooseDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Destination'**
+  String get chooseDestination;
+
+  /// No description provided for @searchByDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by destination'**
+  String get searchByDestination;
+
+  /// No description provided for @typeAtLeast2CharactersChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least 2 characters and choose a city.'**
+  String get typeAtLeast2CharactersChoose;
+
+  /// No description provided for @noBuddiesFoundInCityYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No buddies found in this city yet.'**
+  String get noBuddiesFoundInCityYet;
+
+  /// No description provided for @resultsAvailableButRecentDestinationCould.
+  ///
+  /// In en, this message translates to:
+  /// **'Results are available, but the recent destination could not be saved.'**
+  String get resultsAvailableButRecentDestinationCould;
+
+  /// No description provided for @completeYourProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile'**
+  String get completeYourProfile;
+
+  /// No description provided for @addMoreDetailsSoPeopleCan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more details so people can get to know you more.'**
+  String get addMoreDetailsSoPeopleCan;
+
+  /// No description provided for @completeProfileAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Profile'**
+  String get completeProfileAction;
+
+  /// No description provided for @filtersActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters, {count} active'**
+  String filtersActive(Object count);
+
+  /// No description provided for @loadingBuddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading buddies'**
+  String get loadingBuddies;
+
+  /// No description provided for @seeAllNavigationPendingDesignVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'See All — navigation pending design verification'**
+  String get seeAllNavigationPendingDesignVerification;
+
+  /// No description provided for @seeAllTravelers.
+  ///
+  /// In en, this message translates to:
+  /// **'See all travelers'**
+  String get seeAllTravelers;
+
+  /// No description provided for @loadingTravelers.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading travelers'**
+  String get loadingTravelers;
+
+  /// No description provided for @meetPeopleInCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet People in Your City'**
+  String get meetPeopleInCity;
+
+  /// No description provided for @turnOnVisibilityShareCurrentCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on visibility to share your current city and let others discover you.'**
+  String get turnOnVisibilityShareCurrentCity;
+
+  /// No description provided for @turnOnVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn On Visibility'**
+  String get turnOnVisibility;
+
+  /// No description provided for @canTurnOffFromSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'You can turn this off from settings.'**
+  String get canTurnOffFromSettings;
+
+  /// No description provided for @youreNowVisibleInBuddies.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re now visible in Buddies.'**
+  String get youreNowVisibleInBuddies;
+
+  /// No description provided for @shareCurrentCitySoTravelersIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your current city so travelers in your city can discover you.'**
+  String get shareCurrentCitySoTravelersIn;
+
+  /// No description provided for @showMeInBuddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me in Buddies'**
+  String get showMeInBuddies;
+
+  /// No description provided for @youllAppearTravelersIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll appear to travelers in {city}.'**
+  String youllAppearTravelersIn(Object city);
+
+  /// No description provided for @turnOnAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn On'**
+  String get turnOnAction;
+
+  /// No description provided for @chooseCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose City'**
+  String get chooseCity;
+
+  /// No description provided for @changeCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Change City'**
+  String get changeCity;
+
+  /// No description provided for @wellShowCityNotExactLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll show your city, not your exact location.'**
+  String get wellShowCityNotExactLocation;
 }
 
 class _AppLocalizationsDelegate

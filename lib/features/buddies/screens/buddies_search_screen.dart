@@ -24,6 +24,7 @@ import '../data/buddies_filters.dart';
 import '../data/buddies_repo.dart';
 import '../widgets/buddies_traveler_card.dart';
 import 'buddies_filters_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BuddiesSearchScreen extends StatelessWidget {
   const BuddiesSearchScreen({
@@ -197,8 +198,8 @@ class _SearchViewState extends State<_SearchView> {
                   ),
                 ),
               ),
-              title: const Text(
-                'Search',
+              title: Text(
+                context.l10n.commonSearch,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -245,7 +246,7 @@ class _SearchViewState extends State<_SearchView> {
                           letterSpacing: 0,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Search by destination',
+                          hintText: context.l10n.searchByDestination,
                           hintStyle: const TextStyle(
                             color: Color(0xFFBDBCBB),
                             fontSize: 14,
@@ -269,7 +270,7 @@ class _SearchViewState extends State<_SearchView> {
                           suffixIcon: city.text.isEmpty
                               ? null
                               : IconButton(
-                                  tooltip: 'Clear search',
+                                  tooltip: context.l10n.clearSearch,
                                   onPressed: () {
                                     _pendingRecent = null;
                                     _text.clear();
@@ -299,7 +300,7 @@ class _SearchViewState extends State<_SearchView> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
                         child: Wrap(
                           spacing: 16,
                           runSpacing: 8,
@@ -353,20 +354,20 @@ class _SearchViewState extends State<_SearchView> {
                             if (!showRecents &&
                                 city.text.trim().runes.length < 2 &&
                                 city.selected == null)
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.all(24),
                                 child: Text(
-                                  'Type at least 2 characters and choose a city.',
+                                  context.l10n.typeAtLeast2CharactersChoose,
                                 ),
                               ),
                             if (!state.loading &&
                                 state.page != null &&
                                 state.error == null &&
                                 items.isEmpty)
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.all(24),
                                 child: Text(
-                                  'No buddies found in this city yet.',
+                                  context.l10n.noBuddiesFoundInCityYet,
                                 ),
                               ),
                             if (state.loading &&
@@ -438,7 +439,9 @@ class _SearchViewState extends State<_SearchView> {
                               const BuddiesGridSkeleton(rows: 1),
                             if (state.recentError != null)
                               Text(
-                                'Results are available, but the recent destination could not be saved.',
+                                context
+                                    .l10n
+                                    .resultsAvailableButRecentDestinationCould,
                               ),
                             if (state.error != null) ...[
                               Text(state.error!.message),
@@ -465,13 +468,13 @@ class _SearchViewState extends State<_SearchView> {
                                           decoration: TextDecoration.none,
                                         ),
                                   ),
-                                  child: const Text('Retry'),
+                                  child: Text(context.l10n.commonRetry),
                                 ),
                             ] else if (!state.loading &&
                                 state.page?.next != null)
                               TextButton(
                                 onPressed: cubit.loadMore,
-                                child: const Text('Load more'),
+                                child: Text(context.l10n.commonLoadMore),
                               ),
                           ],
                         ),

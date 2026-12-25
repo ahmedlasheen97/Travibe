@@ -10,6 +10,7 @@ import '../data/buddies_page.dart';
 import '../data/buddies_repo.dart';
 import '../data/buddies_search_query.dart';
 import '../data/recent_destination.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BuddiesSearchState {
   BuddiesSearchState({
@@ -152,7 +153,7 @@ class BuddiesSearchCubit extends Cubit<BuddiesSearchState> {
           error: state.error,
           recentError: error is ApiError
               ? error
-              : ApiError(message: 'Recent destination could not be saved.'),
+              : ApiError(message: L10n.current.recentDestinationCouldNotSaved),
         ),
       );
     }
@@ -206,7 +207,7 @@ class BuddiesSearchCubit extends Cubit<BuddiesSearchState> {
       emit(
         state.results(
           error: ApiError(
-            message: 'Sign in to search travelers.',
+            message: L10n.current.signInSearchTravelers,
             statusCode: 401,
           ),
         ),
@@ -230,9 +231,7 @@ class BuddiesSearchCubit extends Cubit<BuddiesSearchState> {
           ? null
           : BuddiesRepo.searchPaginationKey(next);
       if (nextKey != null && _visited.contains(nextKey)) {
-        throw ApiError(
-          message: 'Pagination did not advance. Pull down to refresh.',
-        );
+        throw ApiError(message: L10n.current.paginationDidNotAdvancePullDown);
       }
       final page = await _repo.search(query: query, next: next);
       if (!current()) return;
@@ -243,9 +242,7 @@ class BuddiesSearchCubit extends Cubit<BuddiesSearchState> {
           (!reset && page.currentPage <= state.page!.currentPage) ||
           returnedNext != null &&
               (_visited.contains(returnedNext) || returnedNext == nextKey)) {
-        throw ApiError(
-          message: 'Pagination did not advance. Pull down to refresh.',
-        );
+        throw ApiError(message: L10n.current.paginationDidNotAdvancePullDown);
       }
       _pages.add(page.currentPage);
       if (nextKey != null) _visited.add(nextKey);
@@ -261,7 +258,7 @@ class BuddiesSearchCubit extends Cubit<BuddiesSearchState> {
       if (!current()) return;
       final failure = error is ApiError
           ? error
-          : ApiError(message: 'Unable to search travelers. Please try again.');
+          : ApiError(message: L10n.current.unableSearchTravelersTryAgain);
       final denied = [401, 403].contains(failure.statusCode);
       emit(
         state.results(

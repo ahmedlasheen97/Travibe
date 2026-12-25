@@ -2262,4 +2262,238 @@ class AppLocalizationsAr extends AppLocalizations {
   String unblockExistingFollowRelationshipsWillRemain(Object thisUser) {
     return 'إلغاء حظر $thisUser؟ ستبقى المتابعات الحالية كما هي.';
   }
+
+  @override
+  String get buddiesHeadlineAccent => 'مغامرتك القادمة';
+
+  @override
+  String get signInAllowLocation => 'سجّل الدخول للسماح باستخدام الموقع.';
+
+  @override
+  String get unableSaveCurrentCityTryAgain =>
+      'تعذر حفظ مدينتك الحالية. حاول مرة أخرى.';
+
+  @override
+  String get chooseCurrentCityFirst => 'اختر مدينتك الحالية أولًا.';
+
+  @override
+  String get citySavedRetryTurningOnBuddies =>
+      'تم حفظ مدينتك. حاول تشغيل رفقاء السفر مرة أخرى.';
+
+  @override
+  String get unableTurnOnBuddiesTryAgain =>
+      'تعذر تشغيل رفقاء السفر. حاول مرة أخرى.';
+
+  @override
+  String get signInDiscoverTravelers => 'سجّل الدخول لاكتشاف المسافرين.';
+
+  @override
+  String get unableLoadTravelersTryAgain =>
+      'تعذر تحميل المسافرين. حاول مرة أخرى.';
+
+  @override
+  String get paginationDidNotAdvancePullDown =>
+      'تعذر تحميل الصفحة التالية. اسحب لأسفل للتحديث.';
+
+  @override
+  String get recentDestinationCouldNotSaved => 'تعذر حفظ الوجهة الأخيرة.';
+
+  @override
+  String get signInSearchTravelers => 'سجّل الدخول للبحث عن مسافرين.';
+
+  @override
+  String get unableSearchTravelersTryAgain =>
+      'تعذر البحث عن مسافرين. حاول مرة أخرى.';
+
+  @override
+  String get inYourCity => 'في مدينتك';
+
+  @override
+  String get withSameInterests => 'بنفس اهتماماتك';
+
+  @override
+  String get unableReadRecentSearches => 'تعذرت قراءة عمليات البحث الأخيرة.';
+
+  @override
+  String get unableReadTravelerDiscoveryTryAgain =>
+      'تعذرت قراءة قائمة اكتشاف المسافرين. حاول مرة أخرى.';
+
+  @override
+  String get serverReturnedInvalidSearchPageLink =>
+      'أرسل الخادم رابط صفحة بحث غير صالح.';
+
+  @override
+  String get serverReturnedInvalidPaginationLink =>
+      'أرسل الخادم رابط صفحة غير صالح.';
+
+  @override
+  String get serverReturnedUnsafePaginationLink =>
+      'أرسل الخادم رابط صفحة غير آمن.';
+
+  @override
+  String get unableReadTravelerSearchTryAgain =>
+      'تعذرت قراءة نتائج البحث عن المسافرين. حاول مرة أخرى.';
+
+  @override
+  String get unableReadTravelerListTryAgain =>
+      'تعذرت قراءة قائمة المسافرين. حاول مرة أخرى.';
+
+  @override
+  String get use1120Characters => 'استخدم من 1 إلى 120 حرفًا.';
+
+  @override
+  String unableLoadFilterOptions(Object path) {
+    return 'تعذر تحميل الخيارات.';
+  }
+
+  @override
+  String retryNamed(Object title) {
+    return 'إعادة تحميل $title';
+  }
+
+  @override
+  String get optionsAreUnavailable => 'الخيارات غير متاحة.';
+
+  @override
+  String selectedNamed(Object slug) {
+    return 'المختار: $slug';
+  }
+
+  @override
+  String previouslyAppliedSelectionNotInAvailable(Object title) {
+    return 'اختيار مطبّق سابقًا، غير موجود ضمن خيارات $title المتاحة';
+  }
+
+  @override
+  String get filters => 'عوامل التصفية';
+
+  @override
+  String get sessionChangedReopenFilters =>
+      'تغيّرت جلستك. أعد فتح عوامل التصفية.';
+
+  @override
+  String get gender => 'الجنس';
+
+  @override
+  String get genderMale => 'ذكر';
+
+  @override
+  String get genderFemale => 'أنثى';
+
+  @override
+  String get selectNationality => 'اختر الجنسية';
+
+  @override
+  String get languages => 'اللغات';
+
+  @override
+  String get reset => 'إعادة ضبط';
+
+  @override
+  String get apply => 'تطبيق';
+
+  @override
+  String get noCurrentCityAvailable => 'لا توجد مدينة حالية متاحة.';
+
+  @override
+  String get noTravelersFound => 'لم يتم العثور على مسافرين.';
+
+  @override
+  String get buddiesHeadline => 'ابحث عن رفقاء سفر من أجل ';
+
+  @override
+  String get travelerDiscoveryNotAvailableYet =>
+      'اكتشاف المسافرين غير متاح بعد.';
+
+  @override
+  String get noTravelersFoundYet => 'لم يتم العثور على مسافرين بعد.';
+
+  @override
+  String get destinationSearchUnavailableUntilApiIntegration =>
+      'البحث عن الوجهات غير متاح حاليًا';
+
+  @override
+  String get chooseDestination => 'اختر الوجهة';
+
+  @override
+  String get searchByDestination => 'ابحث بالوجهة';
+
+  @override
+  String get typeAtLeast2CharactersChoose =>
+      'اكتب حرفين على الأقل واختر مدينة.';
+
+  @override
+  String get noBuddiesFoundInCityYet => 'لا يوجد رفقاء سفر في هذه المدينة بعد.';
+
+  @override
+  String get resultsAvailableButRecentDestinationCould =>
+      'النتائج متاحة، لكن تعذر حفظ الوجهة الأخيرة.';
+
+  @override
+  String get completeYourProfile => 'أكمل ملفك الشخصي';
+
+  @override
+  String get addMoreDetailsSoPeopleCan =>
+      'أضف مزيدًا من التفاصيل ليتعرف الناس عليك أكثر.';
+
+  @override
+  String get completeProfileAction => 'إكمال الملف الشخصي';
+
+  @override
+  String filtersActive(Object count) {
+    return 'عوامل التصفية، $count مفعّلة';
+  }
+
+  @override
+  String get loadingBuddies => 'جارٍ تحميل رفقاء السفر';
+
+  @override
+  String get seeAllNavigationPendingDesignVerification => 'عرض كل المسافرين';
+
+  @override
+  String get seeAllTravelers => 'عرض كل المسافرين';
+
+  @override
+  String get loadingTravelers => 'جارٍ تحميل المسافرين';
+
+  @override
+  String get meetPeopleInCity => 'تعرّف على أشخاص في مدينتك';
+
+  @override
+  String get turnOnVisibilityShareCurrentCity =>
+      'شغّل الظهور لمشاركة مدينتك الحالية والسماح للآخرين باكتشافك.';
+
+  @override
+  String get turnOnVisibility => 'تشغيل الظهور';
+
+  @override
+  String get canTurnOffFromSettings => 'يمكنك إيقاف هذا من الإعدادات.';
+
+  @override
+  String get youreNowVisibleInBuddies => 'أنت ظاهر الآن في رفقاء السفر.';
+
+  @override
+  String get shareCurrentCitySoTravelersIn =>
+      'شارك مدينتك الحالية ليتمكن المسافرون فيها من اكتشافك.';
+
+  @override
+  String get showMeInBuddies => 'أظهرني في رفقاء السفر';
+
+  @override
+  String youllAppearTravelersIn(Object city) {
+    return 'ستظهر للمسافرين في $city.';
+  }
+
+  @override
+  String get turnOnAction => 'تشغيل';
+
+  @override
+  String get chooseCity => 'اختيار المدينة';
+
+  @override
+  String get changeCity => 'تغيير المدينة';
+
+  @override
+  String get wellShowCityNotExactLocation =>
+      'سنعرض مدينتك، وليس موقعك بالتحديد.';
 }

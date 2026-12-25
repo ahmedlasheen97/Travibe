@@ -2236,4 +2236,240 @@ class AppLocalizationsEn extends AppLocalizations {
   String unblockExistingFollowRelationshipsWillRemain(Object thisUser) {
     return 'Unblock $thisUser? Existing follow relationships will remain.';
   }
+
+  @override
+  String get buddiesHeadlineAccent => 'adventure';
+
+  @override
+  String get signInAllowLocation => 'Sign in to allow location.';
+
+  @override
+  String get unableSaveCurrentCityTryAgain =>
+      'Unable to save your current city. Try again.';
+
+  @override
+  String get chooseCurrentCityFirst => 'Choose your current city first.';
+
+  @override
+  String get citySavedRetryTurningOnBuddies =>
+      'Your city is saved. Retry turning on Buddies.';
+
+  @override
+  String get unableTurnOnBuddiesTryAgain =>
+      'Unable to turn on Buddies. Try again.';
+
+  @override
+  String get signInDiscoverTravelers => 'Sign in to discover travelers.';
+
+  @override
+  String get unableLoadTravelersTryAgain =>
+      'Unable to load travelers. Please try again.';
+
+  @override
+  String get paginationDidNotAdvancePullDown =>
+      'Pagination did not advance. Pull down to refresh.';
+
+  @override
+  String get recentDestinationCouldNotSaved =>
+      'Recent destination could not be saved.';
+
+  @override
+  String get signInSearchTravelers => 'Sign in to search travelers.';
+
+  @override
+  String get unableSearchTravelersTryAgain =>
+      'Unable to search travelers. Please try again.';
+
+  @override
+  String get inYourCity => 'In Your City';
+
+  @override
+  String get withSameInterests => 'With Same Interests';
+
+  @override
+  String get unableReadRecentSearches => 'Unable to read recent searches.';
+
+  @override
+  String get unableReadTravelerDiscoveryTryAgain =>
+      'Unable to read traveler discovery. Please try again.';
+
+  @override
+  String get serverReturnedInvalidSearchPageLink =>
+      'The server returned an invalid search page link.';
+
+  @override
+  String get serverReturnedInvalidPaginationLink =>
+      'The server returned an invalid pagination link.';
+
+  @override
+  String get serverReturnedUnsafePaginationLink =>
+      'The server returned an unsafe pagination link.';
+
+  @override
+  String get unableReadTravelerSearchTryAgain =>
+      'Unable to read the traveler search. Please try again.';
+
+  @override
+  String get unableReadTravelerListTryAgain =>
+      'Unable to read the traveler list. Please try again.';
+
+  @override
+  String get use1120Characters => 'Use 1–120 characters.';
+
+  @override
+  String unableLoadFilterOptions(Object path) {
+    return 'Unable to load $path options.';
+  }
+
+  @override
+  String retryNamed(Object title) {
+    return 'Retry $title';
+  }
+
+  @override
+  String get optionsAreUnavailable => 'Options are unavailable.';
+
+  @override
+  String selectedNamed(Object slug) {
+    return 'Selected: $slug';
+  }
+
+  @override
+  String previouslyAppliedSelectionNotInAvailable(Object title) {
+    return 'Previously applied selection; not in the available $title options';
+  }
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get sessionChangedReopenFilters =>
+      'Your session changed. Reopen filters.';
+
+  @override
+  String get gender => 'Gender';
+
+  @override
+  String get genderMale => 'Male';
+
+  @override
+  String get genderFemale => 'Female';
+
+  @override
+  String get selectNationality => 'Select nationality';
+
+  @override
+  String get languages => 'Languages';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get noCurrentCityAvailable => 'No current city is available.';
+
+  @override
+  String get noTravelersFound => 'No travelers found.';
+
+  @override
+  String get buddiesHeadline => 'Find people for your next ';
+
+  @override
+  String get travelerDiscoveryNotAvailableYet =>
+      'Traveler discovery is not available yet.';
+
+  @override
+  String get noTravelersFoundYet => 'No travelers found yet.';
+
+  @override
+  String get destinationSearchUnavailableUntilApiIntegration =>
+      'Destination search is unavailable until API integration is verified';
+
+  @override
+  String get chooseDestination => 'Choose Destination';
+
+  @override
+  String get searchByDestination => 'Search by destination';
+
+  @override
+  String get typeAtLeast2CharactersChoose =>
+      'Type at least 2 characters and choose a city.';
+
+  @override
+  String get noBuddiesFoundInCityYet => 'No buddies found in this city yet.';
+
+  @override
+  String get resultsAvailableButRecentDestinationCould =>
+      'Results are available, but the recent destination could not be saved.';
+
+  @override
+  String get completeYourProfile => 'Complete your profile';
+
+  @override
+  String get addMoreDetailsSoPeopleCan =>
+      'Add more details so people can get to know you more.';
+
+  @override
+  String get completeProfileAction => 'Complete Profile';
+
+  @override
+  String filtersActive(Object count) {
+    return 'Filters, $count active';
+  }
+
+  @override
+  String get loadingBuddies => 'Loading buddies';
+
+  @override
+  String get seeAllNavigationPendingDesignVerification =>
+      'See All — navigation pending design verification';
+
+  @override
+  String get seeAllTravelers => 'See all travelers';
+
+  @override
+  String get loadingTravelers => 'Loading travelers';
+
+  @override
+  String get meetPeopleInCity => 'Meet People in Your City';
+
+  @override
+  String get turnOnVisibilityShareCurrentCity =>
+      'Turn on visibility to share your current city and let others discover you.';
+
+  @override
+  String get turnOnVisibility => 'Turn On Visibility';
+
+  @override
+  String get canTurnOffFromSettings => 'You can turn this off from settings.';
+
+  @override
+  String get youreNowVisibleInBuddies => 'You\'re now visible in Buddies.';
+
+  @override
+  String get shareCurrentCitySoTravelersIn =>
+      'Share your current city so travelers in your city can discover you.';
+
+  @override
+  String get showMeInBuddies => 'Show me in Buddies';
+
+  @override
+  String youllAppearTravelersIn(Object city) {
+    return 'You\'ll appear to travelers in $city.';
+  }
+
+  @override
+  String get turnOnAction => 'Turn On';
+
+  @override
+  String get chooseCity => 'Choose City';
+
+  @override
+  String get changeCity => 'Change City';
+
+  @override
+  String get wellShowCityNotExactLocation =>
+      'We\'ll show your city, not your exact location.';
 }
