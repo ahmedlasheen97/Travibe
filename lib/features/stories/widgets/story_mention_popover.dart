@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import 'package:travibe/features/profile/data/profile_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Name and avatar shown on the popover.
 typedef StoryMentionProfile = ({String name, String? avatarUrl});
@@ -94,8 +95,8 @@ class StoryMentionPopover extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
-                        'View profile',
+                      Text(
+                        context.l10n.viewProfile2,
                         style: TextStyle(
                           color: Colors.white60,
                           fontFamily: 'Plus Jakarta Sans',
@@ -138,9 +139,11 @@ class StoryMentionPopover extends StatelessWidget {
           width: width,
           child: Semantics(
             button: true,
-            label: 'View profile of ${profile?.name ?? '@$username'}',
+            label: context.l10n.viewProfileOf(profile?.name ?? '@$username'),
             child: Column(
               key: const ValueKey('story-mention-popover'),
+              // The pointer is placed from the left edge.
+              textDirection: TextDirection.ltr,
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: below ? [pointer, card] : [card, pointer],

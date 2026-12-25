@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Only the authenticated ID and known future expiry establish an own active
 /// story. Names, absent expiry and stale session data are never ownership proof.
@@ -23,9 +24,9 @@ class YourStoryButton extends StatefulWidget {
     this.onViewStory,
     this.onViewPicture,
     this.onTapWithoutStory,
-    this.viewStoryLabel = 'View Story',
-    this.addStoryLabel = 'Add to Story',
-    this.semanticsLabel = 'Your Story',
+    this.viewStoryLabel,
+    this.addStoryLabel,
+    this.semanticsLabel,
     this.showAddStory = true,
     this.now,
   });
@@ -39,7 +40,7 @@ class YourStoryButton extends StatefulWidget {
 
   /// Tap without an active story; defaults to [onAddStory].
   final VoidCallback? onTapWithoutStory;
-  final String viewStoryLabel, addStoryLabel, semanticsLabel;
+  final String? viewStoryLabel, addStoryLabel, semanticsLabel;
 
   /// Shows the [addStoryLabel] row in the menu (Home); Profile hides it.
   final bool showAddStory;
@@ -222,8 +223,10 @@ class _YourStoryButtonState extends State<YourStoryButton> {
                     },
               style: rowStyle,
               semanticsLabel: widget.onViewStory == null
-                  ? '${widget.viewStoryLabel}. Viewer unavailable.'
-                  : widget.viewStoryLabel,
+                  ? context.l10n.viewerUnavailable(
+                      widget.viewStoryLabel ?? context.l10n.viewStory,
+                    )
+                  : widget.viewStoryLabel ?? context.l10n.viewStory,
               leadingIcon: SvgPicture.asset(
                 'assets/images/interactions/story.svg',
                 width: 24,
@@ -233,10 +236,10 @@ class _YourStoryButtonState extends State<YourStoryButton> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(widget.viewStoryLabel),
+                  Text(widget.viewStoryLabel ?? context.l10n.viewStory),
                   if (widget.onViewStory == null)
-                    const Text(
-                      'Viewer unavailable',
+                    Text(
+                      context.l10n.viewerUnavailable2,
                       style: TextStyle(fontSize: 11, color: Colors.white60),
                     ),
                 ],
@@ -255,7 +258,7 @@ class _YourStoryButtonState extends State<YourStoryButton> {
                   _menu.close();
                   widget.onAddStory?.call();
                 },
-                child: Text(widget.addStoryLabel),
+                child: Text(widget.addStoryLabel ?? context.l10n.addToStory),
               ),
             if (widget.onViewPicture case final viewPicture?)
               MenuItemButton(
@@ -270,19 +273,22 @@ class _YourStoryButtonState extends State<YourStoryButton> {
                   _menu.close();
                   viewPicture();
                 },
-                child: const Text('View profile picture'),
+                child: Text(context.l10n.viewProfilePicture),
               ),
           ],
           child: Semantics(
             button: true,
             label: _hasActiveStory
                 ? widget.showAddStory
-                      ? '${widget.semanticsLabel}. ${widget.viewStoryLabel} or '
-                            '${widget.addStoryLabel}'
-                      : '${widget.semanticsLabel}. ${widget.viewStoryLabel}'
+                      ? context.l10n.or(
+                          widget.semanticsLabel ?? context.l10n.yourStory,
+                          widget.viewStoryLabel ?? context.l10n.viewStory,
+                          widget.addStoryLabel ?? context.l10n.addToStory,
+                        )
+                      : '${(widget.semanticsLabel ?? context.l10n.yourStory)}. ${(widget.viewStoryLabel ?? context.l10n.viewStory)}'
                 : widget.onTapWithoutStory != null
-                ? widget.semanticsLabel
-                : '${widget.semanticsLabel}. ${widget.addStoryLabel}',
+                ? (widget.semanticsLabel ?? context.l10n.yourStory)
+                : '${(widget.semanticsLabel ?? context.l10n.yourStory)}. ${(widget.addStoryLabel ?? context.l10n.addToStory)}',
             child: GestureDetector(
               key: const ValueKey('your-story-bubble'),
               behavior: HitTestBehavior.opaque,

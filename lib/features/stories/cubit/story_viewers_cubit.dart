@@ -5,6 +5,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class StoryViewersState {
   const StoryViewersState({
@@ -115,7 +116,7 @@ class StoryViewersCubit extends Cubit<StoryViewersState> {
       if (!_allowed || generation != _generation) return;
       final api = error is ApiError
           ? error
-          : ApiError(message: 'Unable to load viewers. Please retry.');
+          : ApiError(message: L10n.current.unableLoadViewersRetry);
       final revoked = [401, 403, 404].contains(api.statusCode);
       emit(
         StoryViewersState(

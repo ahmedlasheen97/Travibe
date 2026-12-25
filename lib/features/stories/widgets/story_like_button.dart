@@ -5,6 +5,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/stories/cubit/story_likes_cubit.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/widgets/story_glass.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class StoryLikeButton extends StatelessWidget {
   const StoryLikeButton({
@@ -32,10 +33,10 @@ class StoryLikeButton extends StatelessWidget {
               child: IconButton(
                 key: const ValueKey('story-like'),
                 tooltip: refresh
-                    ? 'Refresh like status'
+                    ? context.l10n.refreshLikeStatus
                     : liked
-                    ? 'Unlike Story'
-                    : 'Like Story',
+                    ? context.l10n.unlikeStory
+                    : context.l10n.likeStory,
                 isSelected: liked,
                 onPressed: pending
                     ? null

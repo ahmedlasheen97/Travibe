@@ -6697,6 +6697,666 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This message can no longer be reported.'**
   String get messageCanNoLongerReported;
+
+  /// No description provided for @unableLoadStoriesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load Stories. Please retry.'**
+  String get unableLoadStoriesRetry;
+
+  /// No description provided for @storyNoLongerAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This Story is no longer available.'**
+  String get storyNoLongerAvailableTitle;
+
+  /// No description provided for @unableUpdateStoryLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update this Story like.'**
+  String get unableUpdateStoryLike;
+
+  /// No description provided for @likeStatusCouldNotConfirmedTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Like status could not be confirmed. Tap again to refresh its status before making another change.'**
+  String get likeStatusCouldNotConfirmedTap;
+
+  /// No description provided for @imageCouldNotOpenedChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'This image could not be opened. Please choose another photo.'**
+  String get imageCouldNotOpenedChooseAnother;
+
+  /// No description provided for @cameraUnavailableOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is unavailable on this device.'**
+  String get cameraUnavailableOnDevice;
+
+  /// No description provided for @photoPickerUnavailableOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo picker is unavailable on this device.'**
+  String get photoPickerUnavailableOnDevice;
+
+  /// No description provided for @unableTakePhotoTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to take a photo. Please try again.'**
+  String get unableTakePhotoTryAgain;
+
+  /// No description provided for @unableOpenThatPhotoTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open that photo. Please try again.'**
+  String get unableOpenThatPhotoTryAgain;
+
+  /// No description provided for @preparingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing photo…'**
+  String get preparingPhoto;
+
+  /// No description provided for @uploadingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo…'**
+  String get uploadingPhoto;
+
+  /// No description provided for @processingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing photo…'**
+  String get processingPhoto;
+
+  /// No description provided for @publishingStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing Story…'**
+  String get publishingStory;
+
+  /// No description provided for @couldntMentionSomePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t mention some people'**
+  String get couldntMentionSomePeople;
+
+  /// No description provided for @couldntPublishStoryCheckConnectionTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t publish your story. Check your connection and try again.'**
+  String get couldntPublishStoryCheckConnectionTry;
+
+  /// No description provided for @signedOutSoStoryWasntPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'You signed out, so your story wasn’t posted.'**
+  String get signedOutSoStoryWasntPosted;
+
+  /// No description provided for @signInWithVerifiedEmailPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with a verified email to publish a Story.'**
+  String get signInWithVerifiedEmailPublish;
+
+  /// No description provided for @couldntPublishStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t publish your story'**
+  String get couldntPublishStory;
+
+  /// No description provided for @storyResponseDidNotMatchAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'The Story response did not match this author.'**
+  String get storyResponseDidNotMatchAuthor;
+
+  /// No description provided for @sessionHasExpiredSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get sessionHasExpiredSignInAgain;
+
+  /// No description provided for @doNotHaveAccessStory.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to this Story.'**
+  String get doNotHaveAccessStory;
+
+  /// No description provided for @storyHasExpiredOrNoLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'This Story has expired or is no longer available.'**
+  String get storyHasExpiredOrNoLonger;
+
+  /// No description provided for @deletionCouldNotConfirmedRetryWill.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion could not be confirmed. Retry will check whether this story still exists first.'**
+  String get deletionCouldNotConfirmedRetryWill;
+
+  /// No description provided for @storyHasNoAvailablePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'This Story has no available photo.'**
+  String get storyHasNoAvailablePhoto;
+
+  /// No description provided for @storyContainsUnsupportedTextDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'This Story contains an unsupported text document.'**
+  String get storyContainsUnsupportedTextDocument;
+
+  /// No description provided for @unableLoadStoryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load this Story. Please retry.'**
+  String get unableLoadStoryRetry;
+
+  /// No description provided for @unableDisplayStoryPhotoRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to display this Story photo. Please retry.'**
+  String get unableDisplayStoryPhotoRetry;
+
+  /// No description provided for @unableLoadViewersRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load viewers. Please retry.'**
+  String get unableLoadViewersRetry;
+
+  /// No description provided for @weCouldntConfirmStoryPostedWell.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t confirm your story was posted. We’ll check before trying again.'**
+  String get weCouldntConfirmStoryPostedWell;
+
+  /// No description provided for @unableReshareStoryTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to reshare this story. Please try again.'**
+  String get unableReshareStoryTryAgain;
+
+  /// No description provided for @youveAlreadyResharedStory.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already reshared this story.'**
+  String get youveAlreadyResharedStory;
+
+  /// No description provided for @cantReshareStory.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t reshare this story.'**
+  String get cantReshareStory;
+
+  /// No description provided for @thisStoryExpiredLower.
+  ///
+  /// In en, this message translates to:
+  /// **'This story has expired.'**
+  String get thisStoryExpiredLower;
+
+  /// No description provided for @unableSendReplyTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to send your reply. Please try again.'**
+  String get unableSendReplyTryAgain;
+
+  /// No description provided for @cantReplyStory.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t reply to this story.'**
+  String get cantReplyStory;
+
+  /// No description provided for @unableReadStoriesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read Stories. Please retry.'**
+  String get unableReadStoriesRetry;
+
+  /// No description provided for @unableReadStoryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read this Story. Please retry.'**
+  String get unableReadStoryRetry;
+
+  /// No description provided for @unableConfirmView.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to confirm this view.'**
+  String get unableConfirmView;
+
+  /// No description provided for @storyLikeCouldNotUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'This Story like could not be updated.'**
+  String get storyLikeCouldNotUpdated;
+
+  /// No description provided for @unableUpdateStoryLikeRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update this Story like. Please retry.'**
+  String get unableUpdateStoryLikeRetry;
+
+  /// No description provided for @deletionCouldNotConfirmedRefreshStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion could not be confirmed. Refresh Stories before retrying.'**
+  String get deletionCouldNotConfirmedRefreshStories;
+
+  /// No description provided for @unableReadStoryViewers.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read Story viewers.'**
+  String get unableReadStoryViewers;
+
+  /// No description provided for @unableConfirmWhetherStoryPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to confirm whether the Story was posted.'**
+  String get unableConfirmWhetherStoryPosted;
+
+  /// No description provided for @anyoneCanSeeStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can see your story.'**
+  String get anyoneCanSeeStory;
+
+  /// No description provided for @onlyPeopleWhoFollowCanSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people who follow you can see your story.'**
+  String get onlyPeopleWhoFollowCanSee;
+
+  /// No description provided for @circle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get circle;
+
+  /// No description provided for @rectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get rectangle;
+
+  /// No description provided for @unableOpenStoryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open this story. Please retry.'**
+  String get unableOpenStoryRetry;
+
+  /// No description provided for @somePeopleCantMentioned.
+  ///
+  /// In en, this message translates to:
+  /// **'Some people can\'t be mentioned.'**
+  String get somePeopleCantMentioned;
+
+  /// No description provided for @storyCanContainAtMost30.
+  ///
+  /// In en, this message translates to:
+  /// **'A Story can contain at most 30 emojis.'**
+  String get storyCanContainAtMost30;
+
+  /// No description provided for @storyCanContainAtMost50.
+  ///
+  /// In en, this message translates to:
+  /// **'A Story can contain at most 50 text elements.'**
+  String get storyCanContainAtMost50;
+
+  /// No description provided for @publishStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish Story'**
+  String get publishStory;
+
+  /// No description provided for @addText.
+  ///
+  /// In en, this message translates to:
+  /// **'Add text'**
+  String get addText;
+
+  /// No description provided for @draw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get draw;
+
+  /// No description provided for @mentionSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention someone'**
+  String get mentionSomeone;
+
+  /// No description provided for @mentioned.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentioned: {map}'**
+  String mentioned(Object map);
+
+  /// No description provided for @undoLastStroke.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last stroke'**
+  String get undoLastStroke;
+
+  /// No description provided for @brushSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush size {round}'**
+  String brushSize(Object round);
+
+  /// No description provided for @brushColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush color'**
+  String get brushColor;
+
+  /// No description provided for @storyAudience.
+  ///
+  /// In en, this message translates to:
+  /// **'Story audience: {label}'**
+  String storyAudience(Object label);
+
+  /// No description provided for @storyReshared.
+  ///
+  /// In en, this message translates to:
+  /// **'Story reshared'**
+  String get storyReshared;
+
+  /// No description provided for @replySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply sent'**
+  String get replySent;
+
+  /// No description provided for @deleteStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete story'**
+  String get deleteStory;
+
+  /// No description provided for @deleteStory2.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete story?'**
+  String get deleteStory2;
+
+  /// No description provided for @storyWillRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This story will be removed.'**
+  String get storyWillRemoved;
+
+  /// No description provided for @nextStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Story'**
+  String get nextStory;
+
+  /// No description provided for @storyOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Story options'**
+  String get storyOptions;
+
+  /// No description provided for @closeStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Story'**
+  String get closeStory;
+
+  /// No description provided for @resharedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} • reshared from @{handle}'**
+  String resharedFrom(Object time, Object handle);
+
+  /// No description provided for @resharedFromOpenProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Reshared from {name}. Open profile'**
+  String resharedFromOpenProfile(Object name);
+
+  /// No description provided for @reshare.
+  ///
+  /// In en, this message translates to:
+  /// **'Reshare'**
+  String get reshare;
+
+  /// No description provided for @discardStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard story?'**
+  String get discardStory;
+
+  /// No description provided for @storyWontPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your story won’t be posted.'**
+  String get storyWontPosted;
+
+  /// No description provided for @postAStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a Story'**
+  String get postAStory;
+
+  /// No description provided for @takeAPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a Photo'**
+  String get takeAPhotoTitle;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @storyAudienceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Story audience'**
+  String get storyAudienceTitle;
+
+  /// No description provided for @unableDisplayPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to display this photo.'**
+  String get unableDisplayPhoto;
+
+  /// No description provided for @dropHereDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop here to delete'**
+  String get dropHereDelete;
+
+  /// No description provided for @editText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text: {text}'**
+  String editText(Object text);
+
+  /// No description provided for @emoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji {emoji}'**
+  String emoji(Object emoji);
+
+  /// No description provided for @refreshLikeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh like status'**
+  String get refreshLikeStatus;
+
+  /// No description provided for @unlikeStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlike Story'**
+  String get unlikeStory;
+
+  /// No description provided for @likeStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Like Story'**
+  String get likeStory;
+
+  /// No description provided for @viewProfile2.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get viewProfile2;
+
+  /// No description provided for @viewProfileOf.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile of {username}'**
+  String viewProfileOf(Object username);
+
+  /// No description provided for @canMentionUpPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'You can mention up to {maxMentions} people.'**
+  String canMentionUpPeople(Object maxMentions);
+
+  /// No description provided for @followPeopleMentionThemOrSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow people to mention them, or search by name.'**
+  String get followPeopleMentionThemOrSearch;
+
+  /// No description provided for @mention.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention'**
+  String get mention;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get commonAdd;
+
+  /// No description provided for @searchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people'**
+  String get searchPeople;
+
+  /// No description provided for @peopleMentionCanReshareStory.
+  ///
+  /// In en, this message translates to:
+  /// **'People you mention can reshare this story'**
+  String get peopleMentionCanReshareStory;
+
+  /// No description provided for @sendMessage2.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Message'**
+  String get sendMessage2;
+
+  /// No description provided for @sendReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reply'**
+  String get sendReply;
+
+  /// No description provided for @writeSomething.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something…'**
+  String get writeSomething;
+
+  /// No description provided for @uploadingYourStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading your story'**
+  String get uploadingYourStory;
+
+  /// No description provided for @postAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Post anyway'**
+  String get postAnyway;
+
+  /// No description provided for @somePeopleCouldntMentioned.
+  ///
+  /// In en, this message translates to:
+  /// **'Some people couldn\'t be mentioned'**
+  String get somePeopleCouldntMentioned;
+
+  /// No description provided for @onlyCanSeeWhoViewedStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see who viewed your story.'**
+  String get onlyCanSeeWhoViewedStory;
+
+  /// No description provided for @noViewersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No viewers yet.'**
+  String get noViewersYet;
+
+  /// No description provided for @openSProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}\'s profile'**
+  String openSProfile(Object name);
+
+  /// No description provided for @likedThisStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked this story'**
+  String get likedThisStory;
+
+  /// No description provided for @viewerOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer options'**
+  String get viewerOptions;
+
+  /// No description provided for @viewStory.
+  ///
+  /// In en, this message translates to:
+  /// **'View Story'**
+  String get viewStory;
+
+  /// No description provided for @addToStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Story'**
+  String get addToStory;
+
+  /// No description provided for @yourStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Story'**
+  String get yourStory;
+
+  /// No description provided for @viewerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{viewStoryLabel}. Viewer unavailable.'**
+  String viewerUnavailable(Object viewStoryLabel);
+
+  /// No description provided for @viewerUnavailable2.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer unavailable'**
+  String get viewerUnavailable2;
+
+  /// No description provided for @viewProfilePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile picture'**
+  String get viewProfilePicture;
+
+  /// No description provided for @or.
+  ///
+  /// In en, this message translates to:
+  /// **'{semanticsLabel}. {viewStoryLabel} or {addStoryLabel}'**
+  String or(Object semanticsLabel, Object viewStoryLabel, Object addStoryLabel);
 }
 
 class _AppLocalizationsDelegate

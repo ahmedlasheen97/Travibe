@@ -1618,5 +1618,178 @@
   "sent": "Sent",
   "thanksWellReviewMessage": "Thanks, we'll review this message",
   "youveAlreadyReportedMessageWereReviewing": "You've already reported this message. We're reviewing it.",
-  "messageCanNoLongerReported": "This message can no longer be reported."
+  "messageCanNoLongerReported": "This message can no longer be reported.",
+  "unableLoadStoriesRetry": "Unable to load Stories. Please retry.",
+  "storyNoLongerAvailableTitle": "This Story is no longer available.",
+  "unableUpdateStoryLike": "Unable to update this Story like.",
+  "likeStatusCouldNotConfirmedTap": "Like status could not be confirmed. Tap again to refresh its status before making another change.",
+  "imageCouldNotOpenedChooseAnother": "This image could not be opened. Please choose another photo.",
+  "cameraUnavailableOnDevice": "The camera is unavailable on this device.",
+  "photoPickerUnavailableOnDevice": "The photo picker is unavailable on this device.",
+  "unableTakePhotoTryAgain": "Unable to take a photo. Please try again.",
+  "unableOpenThatPhotoTryAgain": "Unable to open that photo. Please try again.",
+  "preparingPhoto": "Preparing photo…",
+  "uploadingPhoto": "Uploading photo…",
+  "processingPhoto": "Processing photo…",
+  "publishingStory": "Publishing Story…",
+  "couldntMentionSomePeople": "Couldn't mention some people",
+  "couldntPublishStoryCheckConnectionTry": "Couldn’t publish your story. Check your connection and try again.",
+  "signedOutSoStoryWasntPosted": "You signed out, so your story wasn’t posted.",
+  "signInWithVerifiedEmailPublish": "Sign in with a verified email to publish a Story.",
+  "couldntPublishStory": "Couldn’t publish your story",
+  "storyResponseDidNotMatchAuthor": "The Story response did not match this author.",
+  "sessionHasExpiredSignInAgain": "Your session has expired. Please sign in again.",
+  "doNotHaveAccessStory": "You do not have access to this Story.",
+  "storyHasExpiredOrNoLonger": "This Story has expired or is no longer available.",
+  "deletionCouldNotConfirmedRetryWill": "Deletion could not be confirmed. Retry will check whether this story still exists first.",
+  "storyHasNoAvailablePhoto": "This Story has no available photo.",
+  "storyContainsUnsupportedTextDocument": "This Story contains an unsupported text document.",
+  "unableLoadStoryRetry": "Unable to load this Story. Please retry.",
+  "unableDisplayStoryPhotoRetry": "Unable to display this Story photo. Please retry.",
+  "unableLoadViewersRetry": "Unable to load viewers. Please retry.",
+  "weCouldntConfirmStoryPostedWell": "We couldn’t confirm your story was posted. We’ll check before trying again.",
+  "unableReshareStoryTryAgain": "Unable to reshare this story. Please try again.",
+  "youveAlreadyResharedStory": "You've already reshared this story.",
+  "cantReshareStory": "You can't reshare this story.",
+  "thisStoryExpiredLower": "This story has expired.",
+  "unableSendReplyTryAgain": "Unable to send your reply. Please try again.",
+  "cantReplyStory": "You can't reply to this story.",
+  "unableReadStoriesRetry": "Unable to read Stories. Please retry.",
+  "unableReadStoryRetry": "Unable to read this Story. Please retry.",
+  "unableConfirmView": "Unable to confirm this view.",
+  "storyLikeCouldNotUpdated": "This Story like could not be updated.",
+  "unableUpdateStoryLikeRetry": "Unable to update this Story like. Please retry.",
+  "deletionCouldNotConfirmedRefreshStories": "Deletion could not be confirmed. Refresh Stories before retrying.",
+  "unableReadStoryViewers": "Unable to read Story viewers.",
+  "unableConfirmWhetherStoryPosted": "Unable to confirm whether the Story was posted.",
+  "anyoneCanSeeStory": "Anyone can see your story.",
+  "onlyPeopleWhoFollowCanSee": "Only people who follow you can see your story.",
+  "circle": "Circle",
+  "rectangle": "Rectangle",
+  "unableOpenStoryRetry": "Unable to open this story. Please retry.",
+  "somePeopleCantMentioned": "Some people can't be mentioned.",
+  "storyCanContainAtMost30": "A Story can contain at most 30 emojis.",
+  "storyCanContainAtMost50": "A Story can contain at most 50 text elements.",
+  "publishStory": "Publish Story",
+  "addText": "Add text",
+  "draw": "Draw",
+  "mentionSomeone": "Mention someone",
+  "mentioned": "Mentioned: {map}",
+  "@mentioned": {
+    "placeholders": {
+      "map": {}
+    }
+  },
+  "undoLastStroke": "Undo last stroke",
+  "brushSize": "Brush size {round}",
+  "@brushSize": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "brushColor": "Brush color",
+  "storyAudience": "Story audience: {label}",
+  "@storyAudience": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "storyReshared": "Story reshared",
+  "replySent": "Reply sent",
+  "deleteStory": "Delete story",
+  "deleteStory2": "Delete story?",
+  "storyWillRemoved": "This story will be removed.",
+  "nextStory": "Next Story",
+  "storyOptions": "Story options",
+  "closeStory": "Close Story",
+  "resharedFrom": "{time} • reshared from @{handle}",
+  "@resharedFrom": {
+    "placeholders": {
+      "time": {},
+      "handle": {}
+    }
+  },
+  "resharedFromOpenProfile": "Reshared from {name}. Open profile",
+  "@resharedFromOpenProfile": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "reshare": "Reshare",
+  "discardStory": "Discard story?",
+  "storyWontPosted": "Your story won’t be posted.",
+  "postAStory": "Post a Story",
+  "takeAPhotoTitle": "Take a Photo",
+  "chooseFromGallery": "Choose from Gallery",
+  "storyAudienceTitle": "Story audience",
+  "unableDisplayPhoto": "Unable to display this photo.",
+  "dropHereDelete": "Drop here to delete",
+  "editText": "Edit text: {text}",
+  "@editText": {
+    "placeholders": {
+      "text": {}
+    }
+  },
+  "emoji": "Emoji {emoji}",
+  "@emoji": {
+    "placeholders": {
+      "emoji": {}
+    }
+  },
+  "refreshLikeStatus": "Refresh like status",
+  "unlikeStory": "Unlike Story",
+  "likeStory": "Like Story",
+  "viewProfile2": "View profile",
+  "viewProfileOf": "View profile of {username}",
+  "@viewProfileOf": {
+    "placeholders": {
+      "username": {}
+    }
+  },
+  "canMentionUpPeople": "You can mention up to {maxMentions} people.",
+  "@canMentionUpPeople": {
+    "placeholders": {
+      "maxMentions": {}
+    }
+  },
+  "followPeopleMentionThemOrSearch": "Follow people to mention them, or search by name.",
+  "mention": "Mention",
+  "commonAdd": "Add",
+  "searchPeople": "Search people",
+  "peopleMentionCanReshareStory": "People you mention can reshare this story",
+  "sendMessage2": "Send Message",
+  "sendReply": "Send reply",
+  "writeSomething": "Write something…",
+  "uploadingYourStory": "Uploading your story",
+  "postAnyway": "Post anyway",
+  "somePeopleCouldntMentioned": "Some people couldn't be mentioned",
+  "onlyCanSeeWhoViewedStory": "Only you can see who viewed your story.",
+  "noViewersYet": "No viewers yet.",
+  "openSProfile": "Open {name}'s profile",
+  "@openSProfile": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "likedThisStory": "Liked this story",
+  "viewerOptions": "Viewer options",
+  "viewStory": "View Story",
+  "addToStory": "Add to Story",
+  "yourStory": "Your Story",
+  "viewerUnavailable": "{viewStoryLabel}. Viewer unavailable.",
+  "@viewerUnavailable": {
+    "placeholders": {
+      "viewStoryLabel": {}
+    }
+  },
+  "viewerUnavailable2": "Viewer unavailable",
+  "viewProfilePicture": "View profile picture",
+  "or": "{semanticsLabel}. {viewStoryLabel} or {addStoryLabel}",
+  "@or": {
+    "placeholders": {
+      "semanticsLabel": {},
+      "viewStoryLabel": {},
+      "addStoryLabel": {}
+    }
+  }
 }

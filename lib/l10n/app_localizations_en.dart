@@ -4129,4 +4129,392 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get messageCanNoLongerReported =>
       'This message can no longer be reported.';
+
+  @override
+  String get unableLoadStoriesRetry => 'Unable to load Stories. Please retry.';
+
+  @override
+  String get storyNoLongerAvailableTitle =>
+      'This Story is no longer available.';
+
+  @override
+  String get unableUpdateStoryLike => 'Unable to update this Story like.';
+
+  @override
+  String get likeStatusCouldNotConfirmedTap =>
+      'Like status could not be confirmed. Tap again to refresh its status before making another change.';
+
+  @override
+  String get imageCouldNotOpenedChooseAnother =>
+      'This image could not be opened. Please choose another photo.';
+
+  @override
+  String get cameraUnavailableOnDevice =>
+      'The camera is unavailable on this device.';
+
+  @override
+  String get photoPickerUnavailableOnDevice =>
+      'The photo picker is unavailable on this device.';
+
+  @override
+  String get unableTakePhotoTryAgain =>
+      'Unable to take a photo. Please try again.';
+
+  @override
+  String get unableOpenThatPhotoTryAgain =>
+      'Unable to open that photo. Please try again.';
+
+  @override
+  String get preparingPhoto => 'Preparing photo…';
+
+  @override
+  String get uploadingPhoto => 'Uploading photo…';
+
+  @override
+  String get processingPhoto => 'Processing photo…';
+
+  @override
+  String get publishingStory => 'Publishing Story…';
+
+  @override
+  String get couldntMentionSomePeople => 'Couldn\'t mention some people';
+
+  @override
+  String get couldntPublishStoryCheckConnectionTry =>
+      'Couldn’t publish your story. Check your connection and try again.';
+
+  @override
+  String get signedOutSoStoryWasntPosted =>
+      'You signed out, so your story wasn’t posted.';
+
+  @override
+  String get signInWithVerifiedEmailPublish =>
+      'Sign in with a verified email to publish a Story.';
+
+  @override
+  String get couldntPublishStory => 'Couldn’t publish your story';
+
+  @override
+  String get storyResponseDidNotMatchAuthor =>
+      'The Story response did not match this author.';
+
+  @override
+  String get sessionHasExpiredSignInAgain =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get doNotHaveAccessStory => 'You do not have access to this Story.';
+
+  @override
+  String get storyHasExpiredOrNoLonger =>
+      'This Story has expired or is no longer available.';
+
+  @override
+  String get deletionCouldNotConfirmedRetryWill =>
+      'Deletion could not be confirmed. Retry will check whether this story still exists first.';
+
+  @override
+  String get storyHasNoAvailablePhoto => 'This Story has no available photo.';
+
+  @override
+  String get storyContainsUnsupportedTextDocument =>
+      'This Story contains an unsupported text document.';
+
+  @override
+  String get unableLoadStoryRetry => 'Unable to load this Story. Please retry.';
+
+  @override
+  String get unableDisplayStoryPhotoRetry =>
+      'Unable to display this Story photo. Please retry.';
+
+  @override
+  String get unableLoadViewersRetry => 'Unable to load viewers. Please retry.';
+
+  @override
+  String get weCouldntConfirmStoryPostedWell =>
+      'We couldn’t confirm your story was posted. We’ll check before trying again.';
+
+  @override
+  String get unableReshareStoryTryAgain =>
+      'Unable to reshare this story. Please try again.';
+
+  @override
+  String get youveAlreadyResharedStory =>
+      'You\'ve already reshared this story.';
+
+  @override
+  String get cantReshareStory => 'You can\'t reshare this story.';
+
+  @override
+  String get thisStoryExpiredLower => 'This story has expired.';
+
+  @override
+  String get unableSendReplyTryAgain =>
+      'Unable to send your reply. Please try again.';
+
+  @override
+  String get cantReplyStory => 'You can\'t reply to this story.';
+
+  @override
+  String get unableReadStoriesRetry => 'Unable to read Stories. Please retry.';
+
+  @override
+  String get unableReadStoryRetry => 'Unable to read this Story. Please retry.';
+
+  @override
+  String get unableConfirmView => 'Unable to confirm this view.';
+
+  @override
+  String get storyLikeCouldNotUpdated =>
+      'This Story like could not be updated.';
+
+  @override
+  String get unableUpdateStoryLikeRetry =>
+      'Unable to update this Story like. Please retry.';
+
+  @override
+  String get deletionCouldNotConfirmedRefreshStories =>
+      'Deletion could not be confirmed. Refresh Stories before retrying.';
+
+  @override
+  String get unableReadStoryViewers => 'Unable to read Story viewers.';
+
+  @override
+  String get unableConfirmWhetherStoryPosted =>
+      'Unable to confirm whether the Story was posted.';
+
+  @override
+  String get anyoneCanSeeStory => 'Anyone can see your story.';
+
+  @override
+  String get onlyPeopleWhoFollowCanSee =>
+      'Only people who follow you can see your story.';
+
+  @override
+  String get circle => 'Circle';
+
+  @override
+  String get rectangle => 'Rectangle';
+
+  @override
+  String get unableOpenStoryRetry => 'Unable to open this story. Please retry.';
+
+  @override
+  String get somePeopleCantMentioned => 'Some people can\'t be mentioned.';
+
+  @override
+  String get storyCanContainAtMost30 =>
+      'A Story can contain at most 30 emojis.';
+
+  @override
+  String get storyCanContainAtMost50 =>
+      'A Story can contain at most 50 text elements.';
+
+  @override
+  String get publishStory => 'Publish Story';
+
+  @override
+  String get addText => 'Add text';
+
+  @override
+  String get draw => 'Draw';
+
+  @override
+  String get mentionSomeone => 'Mention someone';
+
+  @override
+  String mentioned(Object map) {
+    return 'Mentioned: $map';
+  }
+
+  @override
+  String get undoLastStroke => 'Undo last stroke';
+
+  @override
+  String brushSize(Object round) {
+    return 'Brush size $round';
+  }
+
+  @override
+  String get brushColor => 'Brush color';
+
+  @override
+  String storyAudience(Object label) {
+    return 'Story audience: $label';
+  }
+
+  @override
+  String get storyReshared => 'Story reshared';
+
+  @override
+  String get replySent => 'Reply sent';
+
+  @override
+  String get deleteStory => 'Delete story';
+
+  @override
+  String get deleteStory2 => 'Delete story?';
+
+  @override
+  String get storyWillRemoved => 'This story will be removed.';
+
+  @override
+  String get nextStory => 'Next Story';
+
+  @override
+  String get storyOptions => 'Story options';
+
+  @override
+  String get closeStory => 'Close Story';
+
+  @override
+  String resharedFrom(Object time, Object handle) {
+    return '$time • reshared from @$handle';
+  }
+
+  @override
+  String resharedFromOpenProfile(Object name) {
+    return 'Reshared from $name. Open profile';
+  }
+
+  @override
+  String get reshare => 'Reshare';
+
+  @override
+  String get discardStory => 'Discard story?';
+
+  @override
+  String get storyWontPosted => 'Your story won’t be posted.';
+
+  @override
+  String get postAStory => 'Post a Story';
+
+  @override
+  String get takeAPhotoTitle => 'Take a Photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from Gallery';
+
+  @override
+  String get storyAudienceTitle => 'Story audience';
+
+  @override
+  String get unableDisplayPhoto => 'Unable to display this photo.';
+
+  @override
+  String get dropHereDelete => 'Drop here to delete';
+
+  @override
+  String editText(Object text) {
+    return 'Edit text: $text';
+  }
+
+  @override
+  String emoji(Object emoji) {
+    return 'Emoji $emoji';
+  }
+
+  @override
+  String get refreshLikeStatus => 'Refresh like status';
+
+  @override
+  String get unlikeStory => 'Unlike Story';
+
+  @override
+  String get likeStory => 'Like Story';
+
+  @override
+  String get viewProfile2 => 'View profile';
+
+  @override
+  String viewProfileOf(Object username) {
+    return 'View profile of $username';
+  }
+
+  @override
+  String canMentionUpPeople(Object maxMentions) {
+    return 'You can mention up to $maxMentions people.';
+  }
+
+  @override
+  String get followPeopleMentionThemOrSearch =>
+      'Follow people to mention them, or search by name.';
+
+  @override
+  String get mention => 'Mention';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get searchPeople => 'Search people';
+
+  @override
+  String get peopleMentionCanReshareStory =>
+      'People you mention can reshare this story';
+
+  @override
+  String get sendMessage2 => 'Send Message';
+
+  @override
+  String get sendReply => 'Send reply';
+
+  @override
+  String get writeSomething => 'Write something…';
+
+  @override
+  String get uploadingYourStory => 'Uploading your story';
+
+  @override
+  String get postAnyway => 'Post anyway';
+
+  @override
+  String get somePeopleCouldntMentioned => 'Some people couldn\'t be mentioned';
+
+  @override
+  String get onlyCanSeeWhoViewedStory =>
+      'Only you can see who viewed your story.';
+
+  @override
+  String get noViewersYet => 'No viewers yet.';
+
+  @override
+  String openSProfile(Object name) {
+    return 'Open $name\'s profile';
+  }
+
+  @override
+  String get likedThisStory => 'Liked this story';
+
+  @override
+  String get viewerOptions => 'Viewer options';
+
+  @override
+  String get viewStory => 'View Story';
+
+  @override
+  String get addToStory => 'Add to Story';
+
+  @override
+  String get yourStory => 'Your Story';
+
+  @override
+  String viewerUnavailable(Object viewStoryLabel) {
+    return '$viewStoryLabel. Viewer unavailable.';
+  }
+
+  @override
+  String get viewerUnavailable2 => 'Viewer unavailable';
+
+  @override
+  String get viewProfilePicture => 'View profile picture';
+
+  @override
+  String or(
+    Object semanticsLabel,
+    Object viewStoryLabel,
+    Object addStoryLabel,
+  ) {
+    return '$semanticsLabel. $viewStoryLabel or $addStoryLabel';
+  }
 }

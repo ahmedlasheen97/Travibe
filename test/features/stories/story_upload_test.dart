@@ -589,7 +589,7 @@ void main() {
     test('failed → red with Retry and X; no developer wording', () {
       var retried = 0, discarded = 0;
       final toast = storyUploadToast(
-        const StoryUploadFailed(message: StoryUploadCubit.failureMessage),
+        StoryUploadFailed(message: StoryUploadCubit.failureMessage),
         onRetry: () => retried++,
         onDiscard: () => discarded++,
       )!;
@@ -604,7 +604,7 @@ void main() {
     test('mention 422 → red with "Post anyway" and X', () {
       var anyway = 0, retried = 0, discarded = 0;
       final toast = storyUploadToast(
-        const StoryUploadFailed(
+        StoryUploadFailed(
           message: StoryPublishCubit.mentionsRejectedMessage,
           mentionsRejected: true,
         ),

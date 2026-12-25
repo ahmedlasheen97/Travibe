@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/block/widgets/block_user_button.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class StoryOtherOptionsSheet extends StatelessWidget {
   const StoryOtherOptionsSheet({
@@ -46,8 +47,8 @@ class StoryOtherOptionsSheet extends StatelessWidget {
               height: 24,
               excludeFromSemantics: true,
             ),
-            title: const Text(
-              'Report',
+            title: Text(
+              context.l10n.commonReport,
               style: TextStyle(
                 color: Colors.white,
                 fontFamily: 'Plus Jakarta Sans',
@@ -73,8 +74,8 @@ class StoryOtherOptionsSheet extends StatelessWidget {
                     height: 24,
                     excludeFromSemantics: true,
                   ),
-            title: const Text(
-              'Block user',
+            title: Text(
+              context.l10n.blockUser,
               style: TextStyle(
                 color: Colors.red,
                 fontFamily: 'Plus Jakarta Sans',

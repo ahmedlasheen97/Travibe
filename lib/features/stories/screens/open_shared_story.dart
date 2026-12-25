@@ -7,11 +7,12 @@ import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/notifications/screens/notification_navigation.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Loads one story (`GET stories/{id}`).
 typedef SharedStoryLoader = Future<StoryDetail> Function(int id);
 
-const sharedStoryUnavailable = 'Story unavailable';
+String get sharedStoryUnavailable => L10n.current.storyUnavailable;
 
 /// Opens a story from a chat story-reply card: load it fresh, then show the
 /// same single-story viewer notifications use. A story that is gone (403/404,
@@ -30,10 +31,7 @@ Future<void> openSharedStory(
   bool stale() =>
       !preferences.hasSession || session != preferences.sessionRevision;
   void gone() {
-    TravibeToast.show(
-      context,
-      const TravibeToastData.info(sharedStoryUnavailable),
-    );
+    TravibeToast.show(context, TravibeToastData.info(sharedStoryUnavailable));
     onUnavailable?.call();
   }
 
@@ -53,9 +51,7 @@ Future<void> openSharedStory(
     if (context.mounted && !stale()) {
       TravibeToast.show(
         context,
-        const TravibeToastData.error(
-          'Unable to open this story. Please retry.',
-        ),
+        TravibeToastData.error(context.l10n.unableOpenStoryRetry),
       );
     }
     return;

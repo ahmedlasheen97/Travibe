@@ -1,16 +1,18 @@
+import 'package:travibe/l10n/l10n.dart';
+
 /// Story-specific choices with verified backend visibility values.
 enum StoryAudience {
   public,
   followers;
 
   String get label => switch (this) {
-    public => 'Public',
-    followers => 'Followers',
+    public => L10n.current.visibilityPublic,
+    followers => L10n.current.visibilityFollowers,
   };
 
   String get description => switch (this) {
-    public => 'Anyone can see your story.',
-    followers => 'Only people who follow you can see your story.',
+    public => L10n.current.anyoneCanSeeStory,
+    followers => L10n.current.onlyPeopleWhoFollowCanSee,
   };
 
   String get visibility => switch (this) {

@@ -5,6 +5,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class StoryLikesState {
   StoryLikesState(Map<int, LikeValue> values, Set<int> refreshRequired)
@@ -63,7 +64,7 @@ class StoryLikesCubit extends Cubit<StoryLikesState> {
       return null;
     }
     if (detail.expiresAt?.isAfter(DateTime.now()) == false) {
-      return ApiError(message: 'This Story has expired.', statusCode: 404);
+      return ApiError(message: L10n.current.storyHasExpired, statusCode: 404);
     }
     final id = detail.id;
     final sessionRevision = session.sessionRevision;
@@ -107,7 +108,7 @@ class StoryLikesCubit extends Cubit<StoryLikesState> {
       if (fresh.id != id ||
           fresh.userId != detail.userId ||
           fresh.expiresAt?.isAfter(DateTime.now()) == false) {
-        throw ApiError(message: 'This Story is no longer available.');
+        throw ApiError(message: L10n.current.storyNoLongerAvailableTitle);
       }
       _versions[id] = ++_revision;
       emit(
@@ -121,7 +122,7 @@ class StoryLikesCubit extends Cubit<StoryLikesState> {
       if (!active()) return null;
       final api = error is ApiError
           ? error
-          : ApiError(message: 'Unable to update this Story like.');
+          : ApiError(message: L10n.current.unableUpdateStoryLike);
       final uncertain =
           recovery ||
           confirmed ||
@@ -136,8 +137,7 @@ class StoryLikesCubit extends Cubit<StoryLikesState> {
       );
       return uncertain
           ? ApiError(
-              message:
-                  'Like status could not be confirmed. Tap again to refresh its status before making another change.',
+              message: L10n.current.likeStatusCouldNotConfirmedTap,
               statusCode: api.statusCode,
             )
           : api;

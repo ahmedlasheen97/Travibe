@@ -12,6 +12,7 @@ import 'package:travibe/features/stories/data/story_elements.dart';
 import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import 'package:travibe/features/stories/data/mentions_repo.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// What the Mention sheet's "Add" returns.
 class StoryMentionSelection {
@@ -130,7 +131,7 @@ class _StoryMentionSheetState extends State<StoryMentionSheet> {
         _results = const [];
         _error = error is ApiError
             ? error.message
-            : 'Unable to load people. Please try again.';
+            : context.l10n.unableLoadPeopleTryAgain;
       });
     }
   }
@@ -152,8 +153,8 @@ class _StoryMentionSheetState extends State<StoryMentionSheet> {
         _checked.length >= StoryElements.maxMentions) {
       TravibeToast.show(
         context,
-        const TravibeToastData.info(
-          'You can mention up to ${StoryElements.maxMentions} people.',
+        TravibeToastData.info(
+          context.l10n.canMentionUpPeople(StoryElements.maxMentions),
         ),
       );
       return;
@@ -176,8 +177,8 @@ class _StoryMentionSheetState extends State<StoryMentionSheet> {
     } else if (rows.isEmpty) {
       body = _message(
         _term.isEmpty
-            ? 'Follow people to mention them, or search by name.'
-            : 'No people found.',
+            ? context.l10n.followPeopleMentionThemOrSearch
+            : context.l10n.noPeopleFound,
       );
     } else {
       body = ListView.builder(
@@ -213,8 +214,8 @@ class _StoryMentionSheetState extends State<StoryMentionSheet> {
               children: [
                 const Center(child: SheetHandle()),
                 const SizedBox(height: 20),
-                const Text(
-                  'Mention',
+                Text(
+                  context.l10n.mention,
                   style: TextStyle(
                     color: Colors.white,
                     fontFamily: _font,
@@ -259,7 +260,7 @@ class _StoryMentionSheetState extends State<StoryMentionSheet> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  child: const Text('Add'),
+                  child: Text(context.l10n.commonAdd),
                 ),
               ],
             ),
@@ -284,7 +285,7 @@ class _StoryMentionSheetState extends State<StoryMentionSheet> {
       style: const TextStyle(color: Colors.white, fontSize: 15),
       decoration: InputDecoration(
         counterText: '',
-        hintText: 'Search people',
+        hintText: context.l10n.searchPeople,
         hintStyle: TextStyle(
           color: Colors.white.withValues(alpha: 0.5),
           fontSize: 15,
@@ -400,9 +401,9 @@ class StoryReshareToggle extends StatelessWidget {
   Widget build(BuildContext context) => MergeSemantics(
     child: Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Text(
-            'People you mention can reshare this story',
+            context.l10n.peopleMentionCanReshareStory,
             style: TextStyle(
               color: Colors.white,
               fontFamily: _font,

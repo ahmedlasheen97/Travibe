@@ -7,6 +7,7 @@ import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/features/stories/cubit/story_picker_cubit.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class PostStorySheet extends StatelessWidget {
   const PostStorySheet({super.key, required this.picker});
@@ -50,8 +51,8 @@ class PostStorySheet extends StatelessWidget {
             children: [
               const Center(child: SheetHandle()),
               const SizedBox(height: 32),
-              const Text(
-                'Post a Story',
+              Text(
+                context.l10n.postAStory,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -97,7 +98,7 @@ class PostStorySheet extends StatelessWidget {
                         width: 24,
                         height: 24,
                       ),
-                label: const Text('Take a Photo'),
+                label: Text(context.l10n.takeAPhotoTitle),
               ),
               const SizedBox(height: 12),
               TextButton.icon(
@@ -135,7 +136,7 @@ class PostStorySheet extends StatelessWidget {
                           BlendMode.srcIn,
                         ),
                       ),
-                label: const Text('Choose from Gallery'),
+                label: Text(context.l10n.chooseFromGallery),
               ),
               if (state.error != null)
                 Padding(

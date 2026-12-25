@@ -11,6 +11,7 @@ import 'package:travibe/features/stories/data/story_elements.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
 import 'package:travibe/features/stories/widgets/story_image_exporter.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum StoryPublishStatus {
   idle,
@@ -52,10 +53,10 @@ class StoryPublishState {
       status == StoryPublishStatus.processing ||
       status == StoryPublishStatus.publishing;
   String get progress => switch (status) {
-    StoryPublishStatus.preparing => 'Preparing photo…',
-    StoryPublishStatus.uploading => 'Uploading photo…',
-    StoryPublishStatus.processing => 'Processing photo…',
-    StoryPublishStatus.publishing => 'Publishing Story…',
+    StoryPublishStatus.preparing => L10n.current.preparingPhoto,
+    StoryPublishStatus.uploading => L10n.current.uploadingPhoto,
+    StoryPublishStatus.processing => L10n.current.processingPhoto,
+    StoryPublishStatus.publishing => L10n.current.publishingStory,
     _ => '',
   };
 }
@@ -104,10 +105,11 @@ class StoryPublishCubit extends Cubit<StoryPublishState> {
   /// Whether the Story was (or will be) posted without its hidden mentions.
   bool get droppedMentions => _dropMentions;
 
-  static const mentionsRejectedMessage = "Couldn't mention some people";
+  static String get mentionsRejectedMessage =>
+      L10n.current.couldntMentionSomePeople;
 
-  static const failureMessage =
-      'Couldn’t publish your story. Check your connection and try again.';
+  static String get failureMessage =>
+      L10n.current.couldntPublishStoryCheckConnectionTry;
 
   bool _active() =>
       !isClosed &&
@@ -122,9 +124,7 @@ class StoryPublishCubit extends Cubit<StoryPublishState> {
       StoryPublishState(
         sessionEnded: true,
         status: StoryPublishStatus.failure,
-        error: ApiError(
-          message: 'You signed out, so your story wasn’t posted.',
-        ),
+        error: ApiError(message: L10n.current.signedOutSoStoryWasntPosted),
       ),
     );
   }
@@ -203,9 +203,7 @@ class StoryPublishCubit extends Cubit<StoryPublishState> {
       emit(
         StoryPublishState(
           status: StoryPublishStatus.failure,
-          error: ApiError(
-            message: 'Sign in with a verified email to publish a Story.',
-          ),
+          error: ApiError(message: L10n.current.signInWithVerifiedEmailPublish),
         ),
       );
       return;

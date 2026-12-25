@@ -8,6 +8,7 @@ import 'package:travibe/features/stories/data/mentions_repo.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/features/stories/widgets/story_mention_sheet.dart';
 import 'package:travibe/features/stories/widgets/story_mention_text.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class StoryTextEntryResult {
   const StoryTextEntryResult({required this.text, required this.allowReshare});
@@ -131,7 +132,7 @@ class _StoryTextEntryState extends State<StoryTextEntry> {
             // Same spot as the editor's back button / Post (Figma
             // text_mode.png): X discards this edit, Done places the bubble.
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 12, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 12, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -151,7 +152,7 @@ class _StoryTextEntryState extends State<StoryTextEntry> {
                       ),
                     ),
                     onPressed: _done,
-                    child: const Text('Done'),
+                    child: Text(context.l10n.commonDone),
                   ),
                 ],
               ),
@@ -176,8 +177,8 @@ class _StoryTextEntryState extends State<StoryTextEntry> {
                       fontWeight: FontWeight.w600,
                       fontFamily: _font,
                     ),
-                    decoration: const InputDecoration(
-                      hintText: 'Write something…',
+                    decoration: InputDecoration(
+                      hintText: context.l10n.writeSomething,
                       hintStyle: TextStyle(color: Colors.white54),
                       filled: false,
                       border: InputBorder.none,

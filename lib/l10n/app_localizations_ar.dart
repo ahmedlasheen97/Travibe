@@ -4141,4 +4141,382 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get messageCanNoLongerReported =>
       'لم يعد من الممكن الإبلاغ عن هذه الرسالة.';
+
+  @override
+  String get unableLoadStoriesRetry => 'تعذر تحميل القصص. حاول مرة أخرى.';
+
+  @override
+  String get storyNoLongerAvailableTitle => 'هذه القصة لم تعد متاحة.';
+
+  @override
+  String get unableUpdateStoryLike => 'تعذر تحديث الإعجاب بهذه القصة.';
+
+  @override
+  String get likeStatusCouldNotConfirmedTap =>
+      'تعذر تأكيد حالة الإعجاب. اضغط مرة أخرى لتحديثها قبل إجراء تغيير آخر.';
+
+  @override
+  String get imageCouldNotOpenedChooseAnother =>
+      'تعذر فتح هذه الصورة. اختر صورة أخرى.';
+
+  @override
+  String get cameraUnavailableOnDevice => 'الكاميرا غير متاحة على هذا الجهاز.';
+
+  @override
+  String get photoPickerUnavailableOnDevice =>
+      'اختيار الصور غير متاح على هذا الجهاز.';
+
+  @override
+  String get unableTakePhotoTryAgain => 'تعذر التقاط صورة. حاول مرة أخرى.';
+
+  @override
+  String get unableOpenThatPhotoTryAgain =>
+      'تعذر فتح هذه الصورة. حاول مرة أخرى.';
+
+  @override
+  String get preparingPhoto => 'جارٍ تجهيز الصورة…';
+
+  @override
+  String get uploadingPhoto => 'جارٍ رفع الصورة…';
+
+  @override
+  String get processingPhoto => 'جارٍ معالجة الصورة…';
+
+  @override
+  String get publishingStory => 'جارٍ نشر القصة…';
+
+  @override
+  String get couldntMentionSomePeople => 'تعذرت الإشارة إلى بعض الأشخاص';
+
+  @override
+  String get couldntPublishStoryCheckConnectionTry =>
+      'تعذر نشر قصتك. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get signedOutSoStoryWasntPosted =>
+      'سجّلت الخروج، لذلك لم يتم نشر قصتك.';
+
+  @override
+  String get signInWithVerifiedEmailPublish =>
+      'سجّل الدخول ببريد إلكتروني مؤكد لنشر قصة.';
+
+  @override
+  String get couldntPublishStory => 'تعذر نشر قصتك';
+
+  @override
+  String get storyResponseDidNotMatchAuthor => 'رد القصة لا يخص هذا المستخدم.';
+
+  @override
+  String get sessionHasExpiredSignInAgain =>
+      'انتهت جلستك. سجّل الدخول مرة أخرى.';
+
+  @override
+  String get doNotHaveAccessStory => 'لا يمكنك الوصول إلى هذه القصة.';
+
+  @override
+  String get storyHasExpiredOrNoLonger =>
+      'انتهت صلاحية هذه القصة أو لم تعد متاحة.';
+
+  @override
+  String get deletionCouldNotConfirmedRetryWill =>
+      'تعذر تأكيد الحذف. عند إعادة المحاولة سنتحقق أولًا من وجود القصة.';
+
+  @override
+  String get storyHasNoAvailablePhoto => 'لا توجد صورة متاحة لهذه القصة.';
+
+  @override
+  String get storyContainsUnsupportedTextDocument =>
+      'تحتوي هذه القصة على نص غير مدعوم.';
+
+  @override
+  String get unableLoadStoryRetry => 'تعذر تحميل هذه القصة. حاول مرة أخرى.';
+
+  @override
+  String get unableDisplayStoryPhotoRetry =>
+      'تعذر عرض صورة هذه القصة. حاول مرة أخرى.';
+
+  @override
+  String get unableLoadViewersRetry => 'تعذر تحميل المشاهدين. حاول مرة أخرى.';
+
+  @override
+  String get weCouldntConfirmStoryPostedWell =>
+      'تعذر تأكيد نشر قصتك. سنتحقق قبل المحاولة مرة أخرى.';
+
+  @override
+  String get unableReshareStoryTryAgain =>
+      'تعذرت إعادة نشر هذه القصة. حاول مرة أخرى.';
+
+  @override
+  String get youveAlreadyResharedStory => 'لقد أعدت نشر هذه القصة من قبل.';
+
+  @override
+  String get cantReshareStory => 'لا يمكنك إعادة نشر هذه القصة.';
+
+  @override
+  String get thisStoryExpiredLower => 'انتهت صلاحية هذه القصة.';
+
+  @override
+  String get unableSendReplyTryAgain => 'تعذر إرسال ردك. حاول مرة أخرى.';
+
+  @override
+  String get cantReplyStory => 'لا يمكنك الرد على هذه القصة.';
+
+  @override
+  String get unableReadStoriesRetry => 'تعذرت قراءة القصص. حاول مرة أخرى.';
+
+  @override
+  String get unableReadStoryRetry => 'تعذرت قراءة هذه القصة. حاول مرة أخرى.';
+
+  @override
+  String get unableConfirmView => 'تعذر تأكيد هذه المشاهدة.';
+
+  @override
+  String get storyLikeCouldNotUpdated => 'تعذر تحديث الإعجاب بهذه القصة.';
+
+  @override
+  String get unableUpdateStoryLikeRetry =>
+      'تعذر تحديث الإعجاب بهذه القصة. حاول مرة أخرى.';
+
+  @override
+  String get deletionCouldNotConfirmedRefreshStories =>
+      'تعذر تأكيد الحذف. حدّث القصص قبل المحاولة مرة أخرى.';
+
+  @override
+  String get unableReadStoryViewers => 'تعذرت قراءة مشاهدي القصة.';
+
+  @override
+  String get unableConfirmWhetherStoryPosted => 'تعذر التأكد من نشر القصة.';
+
+  @override
+  String get anyoneCanSeeStory => 'يمكن لأي شخص مشاهدة قصتك.';
+
+  @override
+  String get onlyPeopleWhoFollowCanSee => 'يمكن لمتابعيك فقط مشاهدة قصتك.';
+
+  @override
+  String get circle => 'دائرة';
+
+  @override
+  String get rectangle => 'مستطيل';
+
+  @override
+  String get unableOpenStoryRetry => 'تعذر فتح هذه القصة. حاول مرة أخرى.';
+
+  @override
+  String get somePeopleCantMentioned => 'لا يمكن الإشارة إلى بعض الأشخاص.';
+
+  @override
+  String get storyCanContainAtMost30 =>
+      'يمكن أن تحتوي القصة على 30 رمزًا تعبيريًا كحد أقصى.';
+
+  @override
+  String get storyCanContainAtMost50 =>
+      'يمكن أن تحتوي القصة على 50 نصًا كحد أقصى.';
+
+  @override
+  String get publishStory => 'نشر القصة';
+
+  @override
+  String get addText => 'إضافة نص';
+
+  @override
+  String get draw => 'رسم';
+
+  @override
+  String get mentionSomeone => 'الإشارة إلى شخص';
+
+  @override
+  String mentioned(Object map) {
+    return 'تمت الإشارة إلى: $map';
+  }
+
+  @override
+  String get undoLastStroke => 'التراجع عن آخر خط';
+
+  @override
+  String brushSize(Object round) {
+    return 'حجم الفرشاة $round';
+  }
+
+  @override
+  String get brushColor => 'لون الفرشاة';
+
+  @override
+  String storyAudience(Object label) {
+    return 'جمهور القصة: $label';
+  }
+
+  @override
+  String get storyReshared => 'تمت إعادة نشر القصة';
+
+  @override
+  String get replySent => 'تم إرسال الرد';
+
+  @override
+  String get deleteStory => 'حذف القصة';
+
+  @override
+  String get deleteStory2 => 'حذف القصة؟';
+
+  @override
+  String get storyWillRemoved => 'ستتم إزالة هذه القصة.';
+
+  @override
+  String get nextStory => 'القصة التالية';
+
+  @override
+  String get storyOptions => 'خيارات القصة';
+
+  @override
+  String get closeStory => 'إغلاق القصة';
+
+  @override
+  String resharedFrom(Object time, Object handle) {
+    return '$time • أُعيد نشرها من @$handle';
+  }
+
+  @override
+  String resharedFromOpenProfile(Object name) {
+    return 'أُعيد نشرها من $name. فتح الملف الشخصي';
+  }
+
+  @override
+  String get reshare => 'إعادة النشر';
+
+  @override
+  String get discardStory => 'تجاهل القصة؟';
+
+  @override
+  String get storyWontPosted => 'لن يتم نشر قصتك.';
+
+  @override
+  String get postAStory => 'نشر قصة';
+
+  @override
+  String get takeAPhotoTitle => 'التقاط صورة';
+
+  @override
+  String get chooseFromGallery => 'اختيار من المعرض';
+
+  @override
+  String get storyAudienceTitle => 'جمهور القصة';
+
+  @override
+  String get unableDisplayPhoto => 'تعذر عرض هذه الصورة.';
+
+  @override
+  String get dropHereDelete => 'أفلت هنا للحذف';
+
+  @override
+  String editText(Object text) {
+    return 'تعديل النص: $text';
+  }
+
+  @override
+  String emoji(Object emoji) {
+    return 'رمز تعبيري $emoji';
+  }
+
+  @override
+  String get refreshLikeStatus => 'تحديث حالة الإعجاب';
+
+  @override
+  String get unlikeStory => 'إلغاء الإعجاب بالقصة';
+
+  @override
+  String get likeStory => 'الإعجاب بالقصة';
+
+  @override
+  String get viewProfile2 => 'عرض الملف الشخصي';
+
+  @override
+  String viewProfileOf(Object username) {
+    return 'عرض الملف الشخصي لـ$username';
+  }
+
+  @override
+  String canMentionUpPeople(Object maxMentions) {
+    return 'يمكنك الإشارة إلى $maxMentions شخصًا كحد أقصى.';
+  }
+
+  @override
+  String get followPeopleMentionThemOrSearch =>
+      'تابع أشخاصًا للإشارة إليهم، أو ابحث بالاسم.';
+
+  @override
+  String get mention => 'إشارة';
+
+  @override
+  String get commonAdd => 'إضافة';
+
+  @override
+  String get searchPeople => 'ابحث عن أشخاص';
+
+  @override
+  String get peopleMentionCanReshareStory =>
+      'يمكن للأشخاص الذين تشير إليهم إعادة نشر هذه القصة';
+
+  @override
+  String get sendMessage2 => 'أرسل رسالة';
+
+  @override
+  String get sendReply => 'إرسال الرد';
+
+  @override
+  String get writeSomething => 'اكتب شيئًا…';
+
+  @override
+  String get uploadingYourStory => 'جارٍ رفع قصتك';
+
+  @override
+  String get postAnyway => 'النشر على أي حال';
+
+  @override
+  String get somePeopleCouldntMentioned => 'تعذرت الإشارة إلى بعض الأشخاص';
+
+  @override
+  String get onlyCanSeeWhoViewedStory => 'فقط أنت تستطيع رؤية من شاهد قصتك.';
+
+  @override
+  String get noViewersYet => 'لا يوجد مشاهدون بعد.';
+
+  @override
+  String openSProfile(Object name) {
+    return 'فتح الملف الشخصي لـ$name';
+  }
+
+  @override
+  String get likedThisStory => 'أعجب بهذه القصة';
+
+  @override
+  String get viewerOptions => 'خيارات المشاهد';
+
+  @override
+  String get viewStory => 'عرض القصة';
+
+  @override
+  String get addToStory => 'إضافة إلى القصة';
+
+  @override
+  String get yourStory => 'قصتك';
+
+  @override
+  String viewerUnavailable(Object viewStoryLabel) {
+    return '$viewStoryLabel. العرض غير متاح.';
+  }
+
+  @override
+  String get viewerUnavailable2 => 'العرض غير متاح';
+
+  @override
+  String get viewProfilePicture => 'عرض صورة الملف الشخصي';
+
+  @override
+  String or(
+    Object semanticsLabel,
+    Object viewStoryLabel,
+    Object addStoryLabel,
+  ) {
+    return '$semanticsLabel. $viewStoryLabel أو $addStoryLabel';
+  }
 }

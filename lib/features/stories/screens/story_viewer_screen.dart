@@ -227,7 +227,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
       setState(() => _reshareDone.add(detail.id));
       TravibeToast.show(
         context,
-        const TravibeToastData.success('Story reshared'),
+        TravibeToastData.success(context.l10n.storyReshared),
       );
       widget.onReshared?.call();
     } catch (error) {
@@ -260,7 +260,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
       if (mounted && !_closing) {
         TravibeToast.show(
           context,
-          const TravibeToastData.success('Reply sent'),
+          TravibeToastData.success(context.l10n.replySent),
         );
       }
       return true;
@@ -332,8 +332,8 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                 const SizedBox(height: 16),
                 ListTile(
                   leading: const Icon(Icons.delete_outline, color: Colors.red),
-                  title: const Text(
-                    'Delete story',
+                  title: Text(
+                    context.l10n.deleteStory,
                     style: TextStyle(
                       color: Colors.red,
                       fontFamily: 'Plus Jakarta Sans',
@@ -349,9 +349,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
         if (delete != true || !mounted || !currentOwner()) return;
         final confirmed = await showGlassConfirmDialog(
           context,
-          title: 'Delete story?',
-          message: 'This story will be removed.',
-          confirmLabel: 'Delete',
+          title: context.l10n.deleteStory2,
+          message: context.l10n.storyWillRemoved,
+          confirmLabel: context.l10n.commonDelete,
         );
         if (!confirmed || !currentOwner()) return;
         final operation = _viewer.deleteCurrent();
@@ -533,7 +533,13 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                           )) {
                             return;
                           }
-                          details.localPosition.dx < constraints.maxWidth / 2
+                          // Arabic reads right to left: right is back.
+                          final left =
+                              details.localPosition.dx <
+                              constraints.maxWidth / 2;
+                          left ==
+                                  (Directionality.of(context) ==
+                                      TextDirection.ltr)
                               ? _viewer.previous()
                               : _viewer.next();
                         },
@@ -564,12 +570,12 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                             TextButton(
                               key: const ValueKey('story-viewer-retry'),
                               onPressed: _viewer.retry,
-                              child: const Text('Retry'),
+                              child: Text(context.l10n.commonRetry),
                             ),
                             TextButton(
                               key: const ValueKey('story-viewer-skip'),
                               onPressed: _viewer.next,
-                              child: const Text('Next Story'),
+                              child: Text(context.l10n.nextStory),
                             ),
                           ],
                         ),
@@ -631,7 +637,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                                       key: const ValueKey(
                                         'story-other-options',
                                       ),
-                                      tooltip: 'Story options',
+                                      tooltip: context.l10n.storyOptions,
                                       icon: const Icon(
                                         Icons.more_vert,
                                         color: Colors.white,
@@ -659,7 +665,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                           children: [
                             Flexible(
                               child: Align(
-                                alignment: Alignment.centerLeft,
+                                alignment: AlignmentDirectional.centerStart,
                                 child: StoryGlass(
                                   key: const ValueKey('story-views-glass'),
                                   child: Material(
@@ -722,7 +728,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                                 type: MaterialType.transparency,
                                 child: IconButton(
                                   key: const ValueKey('story-owner-options'),
-                                  tooltip: 'Story options',
+                                  tooltip: context.l10n.storyOptions,
                                   constraints: const BoxConstraints.tightFor(
                                     width: 48,
                                     height: 48,
@@ -759,8 +765,8 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                             for (var i = 0; i < state.count; i++)
                               Expanded(
                                 child: Padding(
-                                  padding: EdgeInsets.only(
-                                    right: i == state.count - 1 ? 0 : 4,
+                                  padding: EdgeInsetsDirectional.only(
+                                    end: i == state.count - 1 ? 0 : 4,
                                   ),
                                   child: LinearProgressIndicator(
                                     key: ValueKey('story-progress-$i'),
@@ -783,16 +789,17 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                             if (state.detail != null)
                               Expanded(
                                 child: Align(
-                                  alignment: Alignment.centerLeft,
+                                  alignment: AlignmentDirectional.centerStart,
                                   child: StoryGlass(
                                     key: const ValueKey('story-author-glass'),
                                     child: Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        12,
-                                        8,
-                                        16,
-                                        8,
-                                      ),
+                                      padding:
+                                          const EdgeInsetsDirectional.fromSTEB(
+                                            12,
+                                            8,
+                                            16,
+                                            8,
+                                          ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
@@ -836,7 +843,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                             const SizedBox(width: 8),
                             IconButton(
                               key: const ValueKey('story-viewer-close'),
-                              tooltip: 'Close Story',
+                              tooltip: context.l10n.closeStory,
                               onPressed: _close,
                               icon: const Icon(
                                 Icons.close,
@@ -885,7 +892,10 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
     final label = Text(
       from == null
           ? time
-          : '$time • reshared from @${handle == null || handle.isEmpty ? from.name : handle}',
+          : context.l10n.resharedFrom(
+              time,
+              handle == null || handle.isEmpty ? from.name : handle,
+            ),
       key: const ValueKey('story-posting-time'),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -894,7 +904,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
     if (from == null) return label;
     return Semantics(
       button: true,
-      label: 'Reshared from ${from.name}. Open profile',
+      label: context.l10n.resharedFromOpenProfile(from.name),
       excludeSemantics: true,
       child: GestureDetector(
         key: const ValueKey('story-reshared-from'),
@@ -940,6 +950,6 @@ class _ReshareButton extends StatelessWidget {
             ),
           )
         : const Icon(Icons.repeat_rounded, size: 22),
-    label: const Text('Reshare'),
+    label: Text(context.l10n.reshare),
   );
 }

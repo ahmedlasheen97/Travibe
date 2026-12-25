@@ -1,3 +1,5 @@
+import 'package:travibe/l10n/l10n.dart';
+
 /// Shape of Home's stories row (Settings → Story Style). Profile pictures and
 /// the story viewer stay circular whatever this is set to.
 enum StoryStyle {
@@ -8,8 +10,8 @@ enum StoryStyle {
   static const fallback = StoryStyle.circle;
 
   String get label => switch (this) {
-    StoryStyle.circle => 'Circle',
-    StoryStyle.rectangle => 'Rectangle',
+    StoryStyle.circle => L10n.current.circle,
+    StoryStyle.rectangle => L10n.current.rectangle,
   };
 
   static StoryStyle parse(String? value) => StoryStyle.values.firstWhere(

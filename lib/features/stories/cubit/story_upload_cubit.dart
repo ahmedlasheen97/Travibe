@@ -12,6 +12,7 @@ import 'package:travibe/features/stories/data/stories_repo.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/widgets/story_image_exporter.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// What the editor hands over when Post is tapped; the editor then closes.
 class StoryUploadJob {
@@ -98,7 +99,7 @@ class StoryUploadCubit extends Cubit<StoryUploadState> {
   StoryPublishCubit? _publisher;
   StreamSubscription<StoryPublishState>? _subscription;
 
-  static const failureMessage = 'Couldn’t publish your story';
+  static String get failureMessage => L10n.current.couldntPublishStory;
 
   int get pending => _queue.length + (_job == null ? 0 : 1);
 

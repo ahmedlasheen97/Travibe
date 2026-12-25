@@ -3,6 +3,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/features/stories/data/story_audience.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Uses existing Travibe sheet styling pending the current audience reference.
 Future<StoryAudience?> showStoryAudienceSheet(
@@ -23,8 +24,8 @@ Future<StoryAudience?> showStoryAudienceSheet(
         children: [
           const Center(child: SheetHandle()),
           const SizedBox(height: 24),
-          const Text(
-            'Story audience',
+          Text(
+            context.l10n.storyAudienceTitle,
             style: TextStyle(
               fontFamily: 'Plus Jakarta Sans',
               fontSize: 18,
