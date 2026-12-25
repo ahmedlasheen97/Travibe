@@ -527,8 +527,8 @@ class _SendPostSheetState extends State<SendPostSheet> {
     ),
   ];
 
-  static final _actionSpinner = Semantics(
-    label: L10n.current.openingShareAction,
+  Widget get _actionSpinner => Semantics(
+    label: context.l10n.openingShareAction,
     child: const AppActivityIndicator(),
   );
 

@@ -12,7 +12,7 @@ class SearchTabs extends StatelessWidget {
     required this.onSelected,
   });
 
-  static final _labels = {
+  static Map<SearchTab, String> get _labels => {
     SearchTab.posts: L10n.current.postsTab,
     SearchTab.people: L10n.current.peopleTab,
   };

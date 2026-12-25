@@ -11,7 +11,7 @@ import 'package:travibe/l10n/l10n.dart';
 /// Loads an authorized post (`GET posts/{id}` plus block/deleted checks).
 typedef SharedPostLoader = Future<NotificationContent> Function(int id);
 
-final sharedPostUnavailable = L10n.current.postNoLongerAvailable;
+String get sharedPostUnavailable => L10n.current.postNoLongerAvailable;
 
 Future<NotificationContent> _defaultLoad(int id) async {
   final resolver = NotificationTargetsRepository();
