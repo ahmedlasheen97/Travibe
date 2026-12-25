@@ -3300,4 +3300,184 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewOnWebsite => 'عرض على الموقع';
+
+  @override
+  String get commonAccept => 'قبول';
+
+  @override
+  String get callNotificationIncoming => 'مكالمة صوتية واردة';
+
+  @override
+  String get callChannelIncoming => 'المكالمات الواردة';
+
+  @override
+  String get callChannelIncomingDescription => 'يرن عندما يتصل بك شخص ما.';
+
+  @override
+  String get callNotificationOngoing => 'مكالمة صوتية جارية';
+
+  @override
+  String get callChannelOngoing => 'المكالمة الجارية';
+
+  @override
+  String get callChannelOngoingDescription => 'يظهر أثناء المكالمة.';
+
+  @override
+  String get cantCallPersonRightNow => 'لا يمكنك الاتصال بهذا الشخص الآن.';
+
+  @override
+  String tooManyCallsTryAgainIn(Object inSeconds) {
+    return 'مكالمات كثيرة جدًا. حاول مرة أخرى بعد $inSeconds ثانية.';
+  }
+
+  @override
+  String get unableConnectCallTryAgain => 'تعذر الاتصال. حاول مرة أخرى.';
+
+  @override
+  String get callCouldNotSecuredSoEnded =>
+      'تعذر تأمين هذه المكالمة، لذلك تم إنهاؤها.';
+
+  @override
+  String get callDisconnected => 'انقطعت المكالمة.';
+
+  @override
+  String get travibeMember => 'عضو في Travibe';
+
+  @override
+  String get audioCall => 'مكالمة صوتية';
+
+  @override
+  String get declinedAudioCall => 'مكالمة صوتية مرفوضة';
+
+  @override
+  String get cancelledAudioCall => 'مكالمة صوتية ملغاة';
+
+  @override
+  String get missedAudioCall => 'مكالمة صوتية فائتة';
+
+  @override
+  String get callUnavailable => 'هذه المكالمة غير متاحة.';
+
+  @override
+  String get unableReadCallTryAgain => 'تعذرت قراءة المكالمة. حاول مرة أخرى.';
+
+  @override
+  String get minimizeCall => 'تصغير المكالمة';
+
+  @override
+  String get incomingVoiceCall => 'مكالمة صوتية واردة';
+
+  @override
+  String get voiceCall => 'مكالمة صوتية';
+
+  @override
+  String get reconnecting => 'جارٍ إعادة الاتصال...';
+
+  @override
+  String get isCallingYou => 'يتصل بك...';
+
+  @override
+  String get calling => 'جارٍ الاتصال...';
+
+  @override
+  String get connecting => 'جارٍ التوصيل...';
+
+  @override
+  String get mute => 'كتم';
+
+  @override
+  String get speaker => 'مكبر الصوت';
+
+  @override
+  String get end => 'إنهاء';
+
+  @override
+  String get callEnded => 'انتهت المكالمة';
+
+  @override
+  String get callDeclined => 'تم رفض المكالمة';
+
+  @override
+  String get noAnswer => 'لا يوجد رد';
+
+  @override
+  String get missedCall => 'مكالمة فائتة';
+
+  @override
+  String get lineBusyTryAgainLater => 'الخط مشغول. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get answeredOnAnotherDevice => 'تم الرد من جهاز آخر';
+
+  @override
+  String get callFailed => 'فشلت المكالمة';
+
+  @override
+  String voiceCallToday(Object of) {
+    return 'مكالمة صوتية · اليوم، $of';
+  }
+
+  @override
+  String get tryAgainAction => 'حاول مرة أخرى';
+
+  @override
+  String get thanksFeedback => 'شكرًا على رأيك';
+
+  @override
+  String get howCallQuality => 'كيف كانت جودة المكالمة؟';
+
+  @override
+  String get good => 'جيدة';
+
+  @override
+  String get bad => 'سيئة';
+
+  @override
+  String ongoingCallTapReturn(Object elapsed) {
+    return 'مكالمة جارية · $elapsed · اضغط للعودة';
+  }
+
+  @override
+  String get ongoingCallTapReturn2 => 'مكالمة جارية · اضغط للعودة';
+
+  @override
+  String get tapReturnCallCalling => 'اضغط للعودة إلى المكالمة - يتصل بك...';
+
+  @override
+  String get tapReturnCallConnecting =>
+      'اضغط للعودة إلى المكالمة - جارٍ التوصيل...';
+
+  @override
+  String get tapReturnCallRinging => 'اضغط للعودة إلى المكالمة - يرن...';
+
+  @override
+  String get voiceCallTooltip => 'مكالمة صوتية';
+
+  @override
+  String get callingYou => 'يتصل بك';
+
+  @override
+  String startedAt(Object time) {
+    return 'بدأت في $time';
+  }
+
+  @override
+  String at(Object ended) {
+    return 'في $ended';
+  }
+
+  @override
+  String endedAt(Object ended) {
+    return 'انتهت في $ended';
+  }
+
+  @override
+  String get openAction => 'فتح';
+
+  @override
+  String get useMicrophoneCalls => 'استخدام الميكروفون في المكالمات';
+
+  @override
+  String get travibeNeedsMicrophoneSoOtherPerson =>
+      'يحتاج Travibe إلى الميكروفون ليسمعك الطرف الآخر. لا يعمل إلا أثناء المكالمة.';
 }

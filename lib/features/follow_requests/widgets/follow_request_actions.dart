@@ -65,7 +65,7 @@ class FollowRequestActions extends StatelessWidget {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: _pillShape,
                 ),
-                child: Text('Accept', style: label),
+                child: Text(context.l10n.commonAccept, style: label),
               ),
               SizedBox(width: declineAsPill ? AppSizes.w8 : AppSizes.w4),
               if (declineAsPill)

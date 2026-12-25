@@ -3,6 +3,7 @@ import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 import 'package:travibe/core/permissions/permission_sheet.dart';
 import 'package:travibe/features/chats/data/chat_device_media.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 typedef CallMicrophoneCheck = Future<bool> Function(BuildContext context);
 
@@ -32,11 +33,9 @@ Future<bool> ensureCallMicrophone(
             AppPermission.microphone.icon,
             svg: AppPermission.microphone.svg,
           ),
-          title: 'Use your microphone for calls',
-          message:
-              'Travibe needs your microphone so the other person can hear '
-              'you. It is only on during a call.',
-          confirmLabel: 'Continue',
+          title: context.l10n.useMicrophoneCalls,
+          message: context.l10n.travibeNeedsMicrophoneSoOtherPerson,
+          confirmLabel: context.l10n.commonContinue,
         );
         return agreed &&
             await device.microphone(request: true) ==

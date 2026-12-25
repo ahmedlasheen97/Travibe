@@ -7,6 +7,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import '../cubit/call_cubit.dart';
 import 'call_host.dart';
 import 'call_timer.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// "Tap to return" bar under the status bar, above every screen of the app
 /// while a call is live and its screen is closed.
@@ -80,17 +81,17 @@ class _Banner extends StatelessWidget {
                 CallTimer(
                   since: connectedAt,
                   builder: (_, elapsed) =>
-                      _text('Ongoing call · $elapsed · Tap to return'),
+                      _text(context.l10n.ongoingCallTapReturn(elapsed)),
                 ),
               CallLive(phase: CallPhase.active || CallPhase.rejoinable) =>
-                _text('Ongoing call · Tap to return'),
+                _text(context.l10n.ongoingCallTapReturn2),
               CallLive(phase: CallPhase.incoming) => _text(
-                'Tap to return to call - Calling you...',
+                context.l10n.tapReturnCallCalling,
               ),
               CallLive(phase: CallPhase.connecting) => _text(
-                'Tap to return to call - Connecting...',
+                context.l10n.tapReturnCallConnecting,
               ),
-              _ => _text('Tap to return to call - Ringing...'),
+              _ => _text(context.l10n.tapReturnCallRinging),
             },
           ),
         ),

@@ -8,6 +8,7 @@ import '../data/call_models.dart';
 import '../data/call_notifications.dart';
 import '../data/call_ringer.dart';
 import '../data/calls_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 part 'call_state.dart';
 
@@ -173,7 +174,7 @@ class CallCubit extends Cubit<CallState> {
           _unavailable.add(conversationId);
           fail(
             CallOutcome.failed,
-            message: 'You can’t call this person right now.',
+            message: L10n.current.cantCallPersonRightNow,
           );
         case 429:
           final wait =
@@ -191,7 +192,7 @@ class CallCubit extends Cubit<CallState> {
   }
 
   static String _waitMessage(Duration wait) =>
-      'Too many calls. Try again in ${wait.inSeconds + 1} seconds.';
+      L10n.current.tooManyCallsTryAgainIn(wait.inSeconds + 1);
 
   /// "Try again" on a failed call.
   Future<void> retry() async {
@@ -453,7 +454,7 @@ class CallCubit extends Cubit<CallState> {
       unawaited(_endOnServer(id));
       _finish(
         CallOutcome.failed,
-        message: 'Unable to connect the call. Please try again.',
+        message: L10n.current.unableConnectCallTryAgain,
         canRetry: _live!.outgoing,
       );
     }
@@ -496,7 +497,7 @@ class CallCubit extends Cubit<CallState> {
         unawaited(_endOnServer(live.callId!));
         _finish(
           CallOutcome.failed,
-          message: 'This call could not be secured, so it was ended.',
+          message: L10n.current.callCouldNotSecuredSoEnded,
         );
       case CallAudioEvent.disconnected:
         unawaited(_recover(op));
@@ -513,7 +514,7 @@ class CallCubit extends Cubit<CallState> {
     if (call?.status == CallStatus.ended) return _apply(call!);
     if (_rejoins++ < 2) return _join(op);
     unawaited(_endOnServer(id));
-    _finish(CallOutcome.failed, message: 'The call was disconnected.');
+    _finish(CallOutcome.failed, message: L10n.current.callDisconnected);
   }
 
   Future<void> toggleMute() async {
@@ -559,7 +560,7 @@ class CallCubit extends Cubit<CallState> {
     } else if (lost) {
       _finish(
         CallOutcome.failed,
-        message: 'Unable to connect the call. Please try again.',
+        message: L10n.current.unableConnectCallTryAgain,
         canRetry: live.outgoing,
       );
     } else {

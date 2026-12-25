@@ -5185,6 +5185,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View on website'**
   String get viewOnWebsite;
+
+  /// No description provided for @commonAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get commonAccept;
+
+  /// No description provided for @callNotificationIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming voice call'**
+  String get callNotificationIncoming;
+
+  /// No description provided for @callChannelIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming calls'**
+  String get callChannelIncoming;
+
+  /// No description provided for @callChannelIncomingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings when someone calls you.'**
+  String get callChannelIncomingDescription;
+
+  /// No description provided for @callNotificationOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing voice call'**
+  String get callNotificationOngoing;
+
+  /// No description provided for @callChannelOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing call'**
+  String get callChannelOngoing;
+
+  /// No description provided for @callChannelOngoingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown while you are in a call.'**
+  String get callChannelOngoingDescription;
+
+  /// No description provided for @cantCallPersonRightNow.
+  ///
+  /// In en, this message translates to:
+  /// **'You can’t call this person right now.'**
+  String get cantCallPersonRightNow;
+
+  /// No description provided for @tooManyCallsTryAgainIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many calls. Try again in {inSeconds} seconds.'**
+  String tooManyCallsTryAgainIn(Object inSeconds);
+
+  /// No description provided for @unableConnectCallTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect the call. Please try again.'**
+  String get unableConnectCallTryAgain;
+
+  /// No description provided for @callCouldNotSecuredSoEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This call could not be secured, so it was ended.'**
+  String get callCouldNotSecuredSoEnded;
+
+  /// No description provided for @callDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'The call was disconnected.'**
+  String get callDisconnected;
+
+  /// No description provided for @travibeMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Travibe member'**
+  String get travibeMember;
+
+  /// No description provided for @audioCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio call'**
+  String get audioCall;
+
+  /// No description provided for @declinedAudioCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined audio call'**
+  String get declinedAudioCall;
+
+  /// No description provided for @cancelledAudioCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled audio call'**
+  String get cancelledAudioCall;
+
+  /// No description provided for @missedAudioCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed audio call'**
+  String get missedAudioCall;
+
+  /// No description provided for @callUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This call is unavailable.'**
+  String get callUnavailable;
+
+  /// No description provided for @unableReadCallTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the call. Please try again.'**
+  String get unableReadCallTryAgain;
+
+  /// No description provided for @minimizeCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize call'**
+  String get minimizeCall;
+
+  /// No description provided for @incomingVoiceCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming voice Call'**
+  String get incomingVoiceCall;
+
+  /// No description provided for @voiceCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Call'**
+  String get voiceCall;
+
+  /// No description provided for @reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting...'**
+  String get reconnecting;
+
+  /// No description provided for @isCallingYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Is calling you...'**
+  String get isCallingYou;
+
+  /// No description provided for @calling.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling...'**
+  String get calling;
+
+  /// No description provided for @connecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get connecting;
+
+  /// No description provided for @mute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get mute;
+
+  /// No description provided for @speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get speaker;
+
+  /// No description provided for @end.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get end;
+
+  /// No description provided for @callEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Call ended'**
+  String get callEnded;
+
+  /// No description provided for @callDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Call declined'**
+  String get callDeclined;
+
+  /// No description provided for @noAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get noAnswer;
+
+  /// No description provided for @missedCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed call'**
+  String get missedCall;
+
+  /// No description provided for @lineBusyTryAgainLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Line busy. Try again later.'**
+  String get lineBusyTryAgainLater;
+
+  /// No description provided for @answeredOnAnotherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered on another device'**
+  String get answeredOnAnotherDevice;
+
+  /// No description provided for @callFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Call failed'**
+  String get callFailed;
+
+  /// No description provided for @voiceCallToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice call · Today, {of}'**
+  String voiceCallToday(Object of);
+
+  /// No description provided for @tryAgainAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgainAction;
+
+  /// No description provided for @thanksFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for your feedback'**
+  String get thanksFeedback;
+
+  /// No description provided for @howCallQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'How was the call quality?'**
+  String get howCallQuality;
+
+  /// No description provided for @good.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get good;
+
+  /// No description provided for @bad.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad'**
+  String get bad;
+
+  /// No description provided for @ongoingCallTapReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing call · {elapsed} · Tap to return'**
+  String ongoingCallTapReturn(Object elapsed);
+
+  /// No description provided for @ongoingCallTapReturn2.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing call · Tap to return'**
+  String get ongoingCallTapReturn2;
+
+  /// No description provided for @tapReturnCallCalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to return to call - Calling you...'**
+  String get tapReturnCallCalling;
+
+  /// No description provided for @tapReturnCallConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to return to call - Connecting...'**
+  String get tapReturnCallConnecting;
+
+  /// No description provided for @tapReturnCallRinging.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to return to call - Ringing...'**
+  String get tapReturnCallRinging;
+
+  /// No description provided for @voiceCallTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice call'**
+  String get voiceCallTooltip;
+
+  /// No description provided for @callingYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling you'**
+  String get callingYou;
+
+  /// No description provided for @startedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Started at {time}'**
+  String startedAt(Object time);
+
+  /// No description provided for @at.
+  ///
+  /// In en, this message translates to:
+  /// **'at {ended}'**
+  String at(Object ended);
+
+  /// No description provided for @endedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended at {ended}'**
+  String endedAt(Object ended);
+
+  /// No description provided for @openAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openAction;
+
+  /// No description provided for @useMicrophoneCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your microphone for calls'**
+  String get useMicrophoneCalls;
+
+  /// No description provided for @travibeNeedsMicrophoneSoOtherPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Travibe needs your microphone so the other person can hear you. It is only on during a call.'**
+  String get travibeNeedsMicrophoneSoOtherPerson;
 }
 
 class _AppLocalizationsDelegate

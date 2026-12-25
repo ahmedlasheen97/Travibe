@@ -3276,4 +3276,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewOnWebsite => 'View on website';
+
+  @override
+  String get commonAccept => 'Accept';
+
+  @override
+  String get callNotificationIncoming => 'Incoming voice call';
+
+  @override
+  String get callChannelIncoming => 'Incoming calls';
+
+  @override
+  String get callChannelIncomingDescription => 'Rings when someone calls you.';
+
+  @override
+  String get callNotificationOngoing => 'Ongoing voice call';
+
+  @override
+  String get callChannelOngoing => 'Ongoing call';
+
+  @override
+  String get callChannelOngoingDescription => 'Shown while you are in a call.';
+
+  @override
+  String get cantCallPersonRightNow => 'You can’t call this person right now.';
+
+  @override
+  String tooManyCallsTryAgainIn(Object inSeconds) {
+    return 'Too many calls. Try again in $inSeconds seconds.';
+  }
+
+  @override
+  String get unableConnectCallTryAgain =>
+      'Unable to connect the call. Please try again.';
+
+  @override
+  String get callCouldNotSecuredSoEnded =>
+      'This call could not be secured, so it was ended.';
+
+  @override
+  String get callDisconnected => 'The call was disconnected.';
+
+  @override
+  String get travibeMember => 'Travibe member';
+
+  @override
+  String get audioCall => 'Audio call';
+
+  @override
+  String get declinedAudioCall => 'Declined audio call';
+
+  @override
+  String get cancelledAudioCall => 'Cancelled audio call';
+
+  @override
+  String get missedAudioCall => 'Missed audio call';
+
+  @override
+  String get callUnavailable => 'This call is unavailable.';
+
+  @override
+  String get unableReadCallTryAgain =>
+      'Unable to read the call. Please try again.';
+
+  @override
+  String get minimizeCall => 'Minimize call';
+
+  @override
+  String get incomingVoiceCall => 'Incoming voice Call';
+
+  @override
+  String get voiceCall => 'Voice Call';
+
+  @override
+  String get reconnecting => 'Reconnecting...';
+
+  @override
+  String get isCallingYou => 'Is calling you...';
+
+  @override
+  String get calling => 'Calling...';
+
+  @override
+  String get connecting => 'Connecting...';
+
+  @override
+  String get mute => 'Mute';
+
+  @override
+  String get speaker => 'Speaker';
+
+  @override
+  String get end => 'End';
+
+  @override
+  String get callEnded => 'Call ended';
+
+  @override
+  String get callDeclined => 'Call declined';
+
+  @override
+  String get noAnswer => 'No answer';
+
+  @override
+  String get missedCall => 'Missed call';
+
+  @override
+  String get lineBusyTryAgainLater => 'Line busy. Try again later.';
+
+  @override
+  String get answeredOnAnotherDevice => 'Answered on another device';
+
+  @override
+  String get callFailed => 'Call failed';
+
+  @override
+  String voiceCallToday(Object of) {
+    return 'Voice call · Today, $of';
+  }
+
+  @override
+  String get tryAgainAction => 'Try again';
+
+  @override
+  String get thanksFeedback => 'Thanks for your feedback';
+
+  @override
+  String get howCallQuality => 'How was the call quality?';
+
+  @override
+  String get good => 'Good';
+
+  @override
+  String get bad => 'Bad';
+
+  @override
+  String ongoingCallTapReturn(Object elapsed) {
+    return 'Ongoing call · $elapsed · Tap to return';
+  }
+
+  @override
+  String get ongoingCallTapReturn2 => 'Ongoing call · Tap to return';
+
+  @override
+  String get tapReturnCallCalling => 'Tap to return to call - Calling you...';
+
+  @override
+  String get tapReturnCallConnecting => 'Tap to return to call - Connecting...';
+
+  @override
+  String get tapReturnCallRinging => 'Tap to return to call - Ringing...';
+
+  @override
+  String get voiceCallTooltip => 'Voice call';
+
+  @override
+  String get callingYou => 'Calling you';
+
+  @override
+  String startedAt(Object time) {
+    return 'Started at $time';
+  }
+
+  @override
+  String at(Object ended) {
+    return 'at $ended';
+  }
+
+  @override
+  String endedAt(Object ended) {
+    return 'Ended at $ended';
+  }
+
+  @override
+  String get openAction => 'Open';
+
+  @override
+  String get useMicrophoneCalls => 'Use your microphone for calls';
+
+  @override
+  String get travibeNeedsMicrophoneSoOtherPerson =>
+      'Travibe needs your microphone so the other person can hear you. It is only on during a call.';
 }

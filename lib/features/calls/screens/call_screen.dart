@@ -13,6 +13,7 @@ import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import '../cubit/call_cubit.dart';
 import '../data/call_models.dart';
 import '../widgets/call_timer.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 const _icons = 'assets/images/icons';
 const _secondary = Color(0xFFBDBCBB);
@@ -167,30 +168,30 @@ class _CallScreenState extends State<CallScreen> {
     final incoming = state.phase == CallPhase.incoming;
     return _layout(
       leading: _GlassIconButton(
-        tooltip: 'Minimize call',
+        tooltip: context.l10n.minimizeCall,
         asset: '$_icons/call_arrow_down.svg',
         onTap: () => Navigator.of(context).maybePop(),
       ),
-      title: incoming ? 'Incoming voice Call' : 'Voice Call',
+      title: incoming ? context.l10n.incomingVoiceCall : context.l10n.voiceCall,
       peer: state.peer,
       status: switch (state) {
-        CallLive(reconnecting: true) => _text('Reconnecting...'),
+        CallLive(reconnecting: true) => _text(context.l10n.reconnecting),
         CallLive(phase: CallPhase.active, :final connectedAt?) => CallTimer(
           since: connectedAt,
           builder: (_, elapsed) => _text(elapsed, _brandText),
         ),
-        CallLive(phase: CallPhase.incoming) => _text('Is calling you...'),
+        CallLive(phase: CallPhase.incoming) => _text(context.l10n.isCallingYou),
         CallLive(phase: CallPhase.starting || CallPhase.outgoing) => _text(
-          'Calling...',
+          context.l10n.calling,
         ),
-        _ => _text('Connecting...'),
+        _ => _text(context.l10n.connecting),
       },
       bottom: incoming
           ? Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _RoundAction(
-                  label: 'Decline',
+                  label: context.l10n.commonDecline,
                   asset: '$_icons/call_slash.svg',
                   color: DarkColors.dangerColor,
                   large: true,
@@ -198,7 +199,7 @@ class _CallScreenState extends State<CallScreen> {
                 ),
                 SizedBox(width: AppSizes.adaptiveWidth(112)),
                 _RoundAction(
-                  label: 'Accept',
+                  label: context.l10n.commonAccept,
                   asset: '$_icons/call_outline.svg',
                   color: const Color(0xFF22C55E),
                   large: true,
@@ -212,21 +213,21 @@ class _CallScreenState extends State<CallScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _RoundAction(
-                    label: 'Mute',
+                    label: context.l10n.mute,
                     asset: '$_icons/call_mic_slash.svg',
                     selected: state.muted,
                     onTap: () => unawaited(cubit.toggleMute()),
                   ),
                   SizedBox(width: AppSizes.adaptiveWidth(48)),
                   _RoundAction(
-                    label: 'Speaker',
+                    label: context.l10n.speaker,
                     asset: '$_icons/call_volume_high.svg',
                     selected: state.speaker,
                     onTap: () => unawaited(cubit.toggleSpeaker()),
                   ),
                   SizedBox(width: AppSizes.adaptiveWidth(48)),
                   _RoundAction(
-                    label: 'End',
+                    label: context.l10n.end,
                     asset: '$_icons/call_slash.svg',
                     color: DarkColors.dangerColor,
                     onTap: () => unawaited(cubit.hangUp()),
@@ -243,17 +244,17 @@ class _CallScreenState extends State<CallScreen> {
     final id = state.callId;
     return _layout(
       leading: BackButtonWidget(onTap: cubit.dismiss),
-      title: 'Voice Call',
+      title: context.l10n.voiceCall,
       peer: state.peer,
       rings: !summary,
       status: _text(switch (state.outcome) {
-        CallOutcome.completed => 'Call ended',
-        CallOutcome.declined => 'Call declined',
-        CallOutcome.noAnswer => 'No answer',
-        CallOutcome.missed => 'Missed call',
-        CallOutcome.busy => 'Line busy. Try again later.',
-        CallOutcome.answeredElsewhere => 'Answered on another device',
-        CallOutcome.failed => state.message ?? 'Call failed',
+        CallOutcome.completed => context.l10n.callEnded,
+        CallOutcome.declined => context.l10n.callDeclined,
+        CallOutcome.noAnswer => context.l10n.noAnswer,
+        CallOutcome.missed => context.l10n.missedCall,
+        CallOutcome.busy => context.l10n.lineBusyTryAgainLater,
+        CallOutcome.answeredElsewhere => context.l10n.answeredOnAnotherDevice,
+        CallOutcome.failed => state.message ?? context.l10n.callFailed,
       }),
       below: [
         if (summary) ...[
@@ -264,7 +265,11 @@ class _CallScreenState extends State<CallScreen> {
           ),
           SizedBox(height: AppSizes.adaptiveHeight(8)),
           Text(
-            'Voice call · Today, ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(state.at.toLocal()))}',
+            context.l10n.voiceCallToday(
+              MaterialLocalizations.of(
+                context,
+              ).formatTimeOfDay(TimeOfDay.fromDateTime(state.at.toLocal())),
+            ),
             textAlign: TextAlign.center,
             style: _style(14, FontWeight.w500, _secondary),
           ),
@@ -284,7 +289,7 @@ class _CallScreenState extends State<CallScreen> {
       bottom: state.canRetry
           ? CustomButton(
               key: const ValueKey('call-retry'),
-              title: 'Try again',
+              title: context.l10n.tryAgainAction,
               onPressed: () => unawaited(cubit.retry()),
             )
           : null,
@@ -451,7 +456,7 @@ class _Rating extends StatelessWidget {
   Widget build(BuildContext context) => _Panel(
     child: done
         ? Text(
-            'Thanks for your feedback',
+            context.l10n.thanksFeedback,
             style: _style(16, FontWeight.w500, _secondary),
           )
         : Column(
@@ -459,7 +464,7 @@ class _Rating extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'How was the call quality?',
+                context.l10n.howCallQuality,
                 style: _style(16, FontWeight.w500, _secondary),
               ),
               SizedBox(height: AppSizes.adaptiveHeight(16)),
@@ -467,13 +472,13 @@ class _Rating extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _GlassIconButton(
-                    tooltip: 'Good',
+                    tooltip: context.l10n.good,
                     asset: '$_icons/call_like.svg',
                     onTap: () => onRated(true),
                   ),
                   SizedBox(width: AppSizes.adaptiveWidth(16)),
                   _GlassIconButton(
-                    tooltip: 'Bad',
+                    tooltip: context.l10n.bad,
                     asset: '$_icons/call_dislike.svg',
                     onTap: () => onRated(false),
                   ),

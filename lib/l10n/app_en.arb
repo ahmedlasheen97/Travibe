@@ -1291,5 +1291,90 @@
       "formatLegalDate": {}
     }
   },
-  "viewOnWebsite": "View on website"
+  "viewOnWebsite": "View on website",
+  "commonAccept": "Accept",
+  "callNotificationIncoming": "Incoming voice call",
+  "callChannelIncoming": "Incoming calls",
+  "callChannelIncomingDescription": "Rings when someone calls you.",
+  "callNotificationOngoing": "Ongoing voice call",
+  "callChannelOngoing": "Ongoing call",
+  "callChannelOngoingDescription": "Shown while you are in a call.",
+  "cantCallPersonRightNow": "You can’t call this person right now.",
+  "tooManyCallsTryAgainIn": "Too many calls. Try again in {inSeconds} seconds.",
+  "@tooManyCallsTryAgainIn": {
+    "placeholders": {
+      "inSeconds": {}
+    }
+  },
+  "unableConnectCallTryAgain": "Unable to connect the call. Please try again.",
+  "callCouldNotSecuredSoEnded": "This call could not be secured, so it was ended.",
+  "callDisconnected": "The call was disconnected.",
+  "travibeMember": "Travibe member",
+  "audioCall": "Audio call",
+  "declinedAudioCall": "Declined audio call",
+  "cancelledAudioCall": "Cancelled audio call",
+  "missedAudioCall": "Missed audio call",
+  "callUnavailable": "This call is unavailable.",
+  "unableReadCallTryAgain": "Unable to read the call. Please try again.",
+  "minimizeCall": "Minimize call",
+  "incomingVoiceCall": "Incoming voice Call",
+  "voiceCall": "Voice Call",
+  "reconnecting": "Reconnecting...",
+  "isCallingYou": "Is calling you...",
+  "calling": "Calling...",
+  "connecting": "Connecting...",
+  "mute": "Mute",
+  "speaker": "Speaker",
+  "end": "End",
+  "callEnded": "Call ended",
+  "callDeclined": "Call declined",
+  "noAnswer": "No answer",
+  "missedCall": "Missed call",
+  "lineBusyTryAgainLater": "Line busy. Try again later.",
+  "answeredOnAnotherDevice": "Answered on another device",
+  "callFailed": "Call failed",
+  "voiceCallToday": "Voice call · Today, {of}",
+  "@voiceCallToday": {
+    "placeholders": {
+      "of": {}
+    }
+  },
+  "tryAgainAction": "Try again",
+  "thanksFeedback": "Thanks for your feedback",
+  "howCallQuality": "How was the call quality?",
+  "good": "Good",
+  "bad": "Bad",
+  "ongoingCallTapReturn": "Ongoing call · {elapsed} · Tap to return",
+  "@ongoingCallTapReturn": {
+    "placeholders": {
+      "elapsed": {}
+    }
+  },
+  "ongoingCallTapReturn2": "Ongoing call · Tap to return",
+  "tapReturnCallCalling": "Tap to return to call - Calling you...",
+  "tapReturnCallConnecting": "Tap to return to call - Connecting...",
+  "tapReturnCallRinging": "Tap to return to call - Ringing...",
+  "voiceCallTooltip": "Voice call",
+  "callingYou": "Calling you",
+  "startedAt": "Started at {time}",
+  "@startedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "at": "at {ended}",
+  "@at": {
+    "placeholders": {
+      "ended": {}
+    }
+  },
+  "endedAt": "Ended at {ended}",
+  "@endedAt": {
+    "placeholders": {
+      "ended": {}
+    }
+  },
+  "openAction": "Open",
+  "useMicrophoneCalls": "Use your microphone for calls",
+  "travibeNeedsMicrophoneSoOtherPerson": "Travibe needs your microphone so the other person can hear you. It is only on during a call."
 }

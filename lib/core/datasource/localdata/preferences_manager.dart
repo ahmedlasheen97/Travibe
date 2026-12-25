@@ -54,6 +54,14 @@ class PreferencesManager extends ChangeNotifier {
   /// True once the user picked a language. Older versions saved 'en' without
   /// asking, so that value alone is not a choice.
   static const languageChosenKey = 'language_chosen';
+
+  /// The language in use, chosen or from the phone, for [activeLanguage].
+  static const activeLanguageKey = 'active_language';
+
+  /// The app language for background isolates, where this class is not set up.
+  static Future<String> activeLanguage() async => effectiveAppLanguage(
+    (await SharedPreferences.getInstance()).getString(activeLanguageKey),
+  );
   final String _currencyKey = 'selected_currency';
   static const onboardingCompletedKey = 'onboarding_completed';
   static const pushDeviceRecordsKey = 'push_device_records_v1';
@@ -87,6 +95,7 @@ class PreferencesManager extends ChangeNotifier {
     language.value = _languageChosen
         ? effectiveAppLanguage(_preferences.getString(_languageKey))
         : phoneAppLanguage();
+    await _saveActiveLanguage();
     currency.value = _preferences.getString(_currencyKey);
     storyStyle.value = StoryStyle.parse(_preferences.getString(storyStyleKey));
   }
@@ -137,13 +146,19 @@ class PreferencesManager extends ChangeNotifier {
     await Future.wait([
       _preferences.setString(_languageKey, code),
       _preferences.setBool(languageChosenKey, true),
+      _saveActiveLanguage(),
     ]);
   }
 
   /// The phone language changed while the app is running.
   void phoneLanguageChanged() {
-    if (!_languageChosen) language.value = phoneAppLanguage();
+    if (_languageChosen) return;
+    language.value = phoneAppLanguage();
+    unawaited(_saveActiveLanguage());
   }
+
+  Future<void> _saveActiveLanguage() =>
+      _preferences.setString(activeLanguageKey, language.value);
 
   String getLanguage() {
     return language.value;
