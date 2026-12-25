@@ -781,4 +781,37 @@ class AppLocalizationsAr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get unableVerifySessionCheckConnectionRetry =>
+      'تعذر التحقق من جلستك. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String unableLoadOnboardingData(Object path) {
+    return 'تعذر تحميل البيانات. حاول مرة أخرى.';
+  }
+
+  @override
+  String get unableSaveChoiceRetry => 'تعذر حفظ اختيارك. حاول مرة أخرى.';
+
+  @override
+  String get unableLoadOnboarding => 'تعذر تحميل المقدمة.';
+
+  @override
+  String get skip => 'تخطي';
+
+  @override
+  String get getStarted => 'ابدأ الآن';
+
+  @override
+  String get commonNext => 'التالي';
+
+  @override
+  String get unableLoadLanguages => 'تعذر تحميل اللغات.';
+
+  @override
+  String get unableSaveLanguageRetry => 'تعذر حفظ اللغة. حاول مرة أخرى.';
+
+  @override
+  String get language => 'اللغة';
 }

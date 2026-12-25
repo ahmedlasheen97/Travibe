@@ -12,6 +12,8 @@ import 'package:travibe/features/auth/screens/auth_navigation.dart';
 import 'package:travibe/features/onboarding/data/onboarding_repo.dart';
 import 'package:travibe/features/onboarding/data/models/onboarding_model.dart';
 import 'package:travibe/features/onboarding/widgets/language_button.dart';
+import 'package:travibe/core/widgets/mirror_in_rtl.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, this.repo});
@@ -27,8 +29,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final OnboardingRepo _repo = widget.repo ?? OnboardingRepo.shared;
   late Future<List<OnboardingModel>> _slides;
   bool _finishing = false;
-
-  bool get _arabic => PreferencesManager().getLanguage() == 'ar';
 
   @override
   void initState() {
@@ -58,11 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         setState(() => _finishing = false);
         TravibeToast.show(
           context,
-          TravibeToastData.error(
-            _arabic
-                ? 'تعذر حفظ اختيارك. حاول مرة أخرى.'
-                : 'Unable to save your choice. Please retry.',
-          ),
+          TravibeToastData.error(context.l10n.unableSaveChoiceRetry),
         );
       }
       return false;
@@ -123,15 +119,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   Expanded(
                     child: ErrorRetryView(
-                      message: _arabic
-                          ? 'تعذر تحميل المقدمة.'
-                          : 'Unable to load onboarding.',
+                      message: context.l10n.unableLoadOnboarding,
                       onRetry: _reload,
                     ),
                   ),
                   TextButton(
                     onPressed: _finishing ? null : _finish,
-                    child: Text(_arabic ? 'تخطي' : 'Skip'),
+                    child: Text(context.l10n.skip),
                   ),
                 ],
               );
@@ -192,52 +186,57 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ),
                             SizedBox(height: AppSizes.h52),
                             if (currentPage == slides.length - 1)
-                              Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  SliderButton(
-                                    width: double.infinity,
-                                    height: AppSizes.h62,
-                                    buttonSize: AppSizes.w54,
+                              MirrorInRtl(
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    SliderButton(
+                                      width: double.infinity,
+                                      height: AppSizes.h62,
+                                      buttonSize: AppSizes.w54,
 
-                                    backgroundColor: const Color(0xFF151515),
-                                    buttonColor: DarkColors.primaryColor,
+                                      backgroundColor: const Color(0xFF151515),
+                                      buttonColor: DarkColors.primaryColor,
 
-                                    shimmer: false,
+                                      shimmer: false,
 
-                                    alignLabel: Alignment.center,
+                                      alignLabel: Alignment.center,
 
-                                    label: Text(
-                                      _arabic ? 'ابدأ الآن' : 'Get Started',
-                                      style: TextStyle(
+                                      label: MirrorInRtl.back(
+                                        direction: Directionality.of(context),
+                                        child: Text(
+                                          context.l10n.getStarted,
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: AppSizes.sp20,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ),
+
+                                      // This is the draggable orange circle
+                                      icon: const Icon(
+                                        Icons.arrow_forward_ios,
                                         color: Colors.white,
-                                        fontSize: AppSizes.sp20,
-                                        fontWeight: FontWeight.w400,
+                                        size: 18,
+                                      ),
+
+                                      action: _finish,
+                                    ),
+
+                                    // Fixed arrows on the right
+                                    Positioned(
+                                      right: 18,
+                                      child: IgnorePointer(
+                                        child: Icon(
+                                          Icons.keyboard_double_arrow_right,
+                                          color: Colors.white,
+                                          size: AppSizes.sp16,
+                                        ),
                                       ),
                                     ),
-
-                                    // This is the draggable orange circle
-                                    icon: const Icon(
-                                      Icons.arrow_forward_ios,
-                                      color: Colors.white,
-                                      size: 18,
-                                    ),
-
-                                    action: _finish,
-                                  ),
-
-                                  // Fixed arrows on the right
-                                  Positioned(
-                                    right: 18,
-                                    child: IgnorePointer(
-                                      child: Icon(
-                                        Icons.keyboard_double_arrow_right,
-                                        color: Colors.white,
-                                        size: AppSizes.sp16,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               )
                             else
                               Row(
@@ -247,11 +246,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   TextButton(
                                     onPressed: _finishing ? null : _finish,
                                     child: Padding(
-                                      padding: EdgeInsets.only(
-                                        left: AppSizes.w32,
+                                      padding: EdgeInsetsDirectional.only(
+                                        start: AppSizes.w32,
                                       ),
                                       child: Text(
-                                        _arabic ? 'تخطي' : 'Skip',
+                                        context.l10n.skip,
                                         style: TextStyle(
                                           color: Color(0xFFD3D1CF),
                                           fontSize: AppSizes.sp16,
@@ -289,7 +288,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                             MainAxisAlignment.center,
                                         children: [
                                           Text(
-                                            _arabic ? 'التالي' : 'Next',
+                                            context.l10n.commonNext,
                                             style: TextStyle(
                                               fontSize:
                                                   ActionButtonStyle.fontSize,

@@ -8,6 +8,7 @@ import 'package:travibe/features/onboarding/cubit/startup_cubit.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/onboarding/data/onboarding_repo.dart';
 import 'package:travibe/features/onboarding/screens/splash_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Coordinates readiness around the unchanged finite splash animation.
 class StartupScreen extends StatefulWidget {
@@ -166,7 +167,7 @@ class _StartupErrorView extends StatelessWidget {
                           key: ValueKey('startup-retrying'),
                           color: DarkColors.whiteColor,
                         )
-                      : const Text('Retry', style: _startupText),
+                      : Text(context.l10n.commonRetry, style: _startupText),
                 ),
               ),
             ],

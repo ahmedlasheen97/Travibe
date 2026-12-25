@@ -263,5 +263,20 @@
         "type": "String"
       }
     }
-  }
+  },
+  "unableVerifySessionCheckConnectionRetry": "Unable to verify your session. Check your connection and retry.",
+  "unableLoadOnboardingData": "Unable to load {path}. Please try again.",
+  "@unableLoadOnboardingData": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "unableSaveChoiceRetry": "Unable to save your choice. Please retry.",
+  "unableLoadOnboarding": "Unable to load onboarding.",
+  "skip": "Skip",
+  "getStarted": "Get Started",
+  "commonNext": "Next",
+  "unableLoadLanguages": "Unable to load languages.",
+  "unableSaveLanguageRetry": "Unable to save language. Please retry.",
+  "language": "Language"
 }

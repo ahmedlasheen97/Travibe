@@ -769,4 +769,39 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get unableVerifySessionCheckConnectionRetry =>
+      'Unable to verify your session. Check your connection and retry.';
+
+  @override
+  String unableLoadOnboardingData(Object path) {
+    return 'Unable to load $path. Please try again.';
+  }
+
+  @override
+  String get unableSaveChoiceRetry =>
+      'Unable to save your choice. Please retry.';
+
+  @override
+  String get unableLoadOnboarding => 'Unable to load onboarding.';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get getStarted => 'Get Started';
+
+  @override
+  String get commonNext => 'Next';
+
+  @override
+  String get unableLoadLanguages => 'Unable to load languages.';
+
+  @override
+  String get unableSaveLanguageRetry =>
+      'Unable to save language. Please retry.';
+
+  @override
+  String get language => 'Language';
 }

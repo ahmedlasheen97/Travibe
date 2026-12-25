@@ -6,6 +6,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum StartupTarget { onboarding, home, login, verification, profileSetup }
 
@@ -55,8 +56,8 @@ class StartupCubit extends Cubit<StartupState> {
 
   /// Account-scoped: removed by `clearSession()` on logout/401.
   static const confirmedHomeKey = 'startup_confirmed_home';
-  static const errorMessage =
-      'Unable to verify your session. Check your connection and retry.';
+  static final errorMessage =
+      L10n.current.unableVerifySessionCheckConnectionRetry;
 
   /// Delays between attempts; `retryDelays.length + 1` attempts in total.
   final List<Duration> retryDelays;
@@ -151,7 +152,7 @@ class StartupCubit extends Cubit<StartupState> {
         // offline UI takes over and Root re-validates in the background.
         finish(StartupTarget.home, offline: true);
       } else {
-        emit(const StartupState(error: errorMessage));
+        emit(StartupState(error: errorMessage));
       }
     }
   }
