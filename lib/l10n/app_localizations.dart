@@ -2881,6 +2881,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load your saved posts.'**
   String get loadSavedPosts;
+
+  /// No description provided for @peopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people'**
+  String peopleCount(int count);
+
+  /// No description provided for @sentToPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {count} people'**
+  String sentToPeople(int count);
+
+  /// No description provided for @unableReadPeopleTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read people. Please try again.'**
+  String get unableReadPeopleTryAgain;
+
+  /// No description provided for @unableLoadPeopleTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load people. Please try again.'**
+  String get unableLoadPeopleTryAgain;
+
+  /// No description provided for @postCannotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'This post cannot be shared.'**
+  String get postCannotShared;
+
+  /// No description provided for @mayNotHaveBeenSent.
+  ///
+  /// In en, this message translates to:
+  /// **'May not have been sent to {name}.'**
+  String mayNotHaveBeenSent(Object name);
+
+  /// No description provided for @youCantMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t message {name}.'**
+  String youCantMessage(Object name);
+
+  /// No description provided for @cantSeePost.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can\'t see this post.'**
+  String cantSeePost(Object name);
+
+  /// No description provided for @unableSendTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to send. Please try again.'**
+  String get unableSendTryAgain;
+
+  /// No description provided for @postNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is no longer available.'**
+  String get postNoLongerAvailable;
+
+  /// No description provided for @postOnTravibe.
+  ///
+  /// In en, this message translates to:
+  /// **'A post on Travibe.'**
+  String get postOnTravibe;
+
+  /// No description provided for @onlyPublicPostsCanShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Only public posts can be shared.'**
+  String get onlyPublicPostsCanShared;
+
+  /// No description provided for @sentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {name}'**
+  String sentTo(Object name);
+
+  /// No description provided for @messageDidntSend.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}. Your message didn\'t send to {who}.'**
+  String messageDidntSend(Object label, Object who);
+
+  /// No description provided for @copyLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Link'**
+  String get copyLinkTitle;
+
+  /// No description provided for @moreOptions2.
+  ///
+  /// In en, this message translates to:
+  /// **'More Options'**
+  String get moreOptions2;
+
+  /// No description provided for @unableOpenSharingOptionsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open sharing options. Please try again.'**
+  String get unableOpenSharingOptionsTryAgain;
+
+  /// No description provided for @sendPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Post'**
+  String get sendPost;
+
+  /// No description provided for @searchMustContain3100Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Search must contain 3–100 characters.'**
+  String get searchMustContain3100Characters;
+
+  /// No description provided for @loadingPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading people'**
+  String get loadingPeople;
+
+  /// No description provided for @noSuggestedPeopleYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggested people yet.'**
+  String get noSuggestedPeopleYet;
+
+  /// No description provided for @noPeopleFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No people found.'**
+  String get noPeopleFound;
+
+  /// No description provided for @commonLoading2.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get commonLoading2;
+
+  /// No description provided for @retryPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry people'**
+  String get retryPeople;
+
+  /// No description provided for @writeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Write Message'**
+  String get writeMessage;
+
+  /// No description provided for @commonSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get commonSending;
+
+  /// No description provided for @openingShareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening share action'**
+  String get openingShareAction;
 }
 
 class _AppLocalizationsDelegate

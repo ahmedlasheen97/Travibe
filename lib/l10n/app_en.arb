@@ -734,5 +734,72 @@
   "noSavedItemsYet": "No saved items yet",
   "savePostsHotelsFindThemHere": "Save posts and hotels to find them here.",
   "savePostsFindThemHere": "Save posts to find them here.",
-  "loadSavedPosts": "Load your saved posts."
+  "loadSavedPosts": "Load your saved posts.",
+  "peopleCount": "{count} people",
+  "@peopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sentToPeople": "Sent to {count} people",
+  "@sentToPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unableReadPeopleTryAgain": "Unable to read people. Please try again.",
+  "unableLoadPeopleTryAgain": "Unable to load people. Please try again.",
+  "postCannotShared": "This post cannot be shared.",
+  "mayNotHaveBeenSent": "May not have been sent to {name}.",
+  "@mayNotHaveBeenSent": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "youCantMessage": "You can't message {name}.",
+  "@youCantMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "cantSeePost": "{name} can't see this post.",
+  "@cantSeePost": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "unableSendTryAgain": "Unable to send. Please try again.",
+  "postNoLongerAvailable": "This post is no longer available.",
+  "postOnTravibe": "A post on Travibe.",
+  "onlyPublicPostsCanShared": "Only public posts can be shared.",
+  "sentTo": "Sent to {name}",
+  "@sentTo": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "messageDidntSend": "{label}. Your message didn't send to {who}.",
+  "@messageDidntSend": {
+    "placeholders": {
+      "label": {},
+      "who": {}
+    }
+  },
+  "copyLinkTitle": "Copy Link",
+  "moreOptions2": "More Options",
+  "unableOpenSharingOptionsTryAgain": "Unable to open sharing options. Please try again.",
+  "sendPost": "Send Post",
+  "searchMustContain3100Characters": "Search must contain 3–100 characters.",
+  "loadingPeople": "Loading people",
+  "noSuggestedPeopleYet": "No suggested people yet.",
+  "noPeopleFound": "No people found.",
+  "commonLoading2": "Loading…",
+  "retryPeople": "Retry people",
+  "writeMessage": "Write Message",
+  "commonSending": "Sending…",
+  "openingShareAction": "Opening share action"
 }

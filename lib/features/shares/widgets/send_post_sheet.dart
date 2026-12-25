@@ -1,4 +1,5 @@
 import 'package:travibe/core/widgets/travibe_toast.dart';
+import 'package:travibe/l10n/l10n.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -42,7 +43,7 @@ class SendPostSheet extends StatefulWidget {
   static String fallbackText(PostModel post) =>
       post.content?.trim().isNotEmpty == true
       ? post.content!
-      : 'A post on Travibe.';
+      : L10n.current.postOnTravibe;
 
   /// Only public posts can be sent; others show a SnackBar instead.
   static Future<void> show(
@@ -56,7 +57,7 @@ class SendPostSheet extends StatefulWidget {
     if (id == null || id < 1 || post.visibility != 'public') {
       TravibeToast.show(
         context,
-        const TravibeToastData.info('Only public posts can be shared.'),
+        TravibeToastData.info(context.l10n.onlyPublicPostsCanShared),
       );
       return;
     }
@@ -130,13 +131,13 @@ class _SendPostSheetState extends State<SendPostSheet> {
     List<PublicUserModel> noteFailed,
   ) {
     final label = sent.length == 1
-        ? 'Sent to ${sent.single.name}'
-        : 'Sent to ${sent.length} people';
+        ? L10n.current.sentTo(sent.single.name)
+        : L10n.current.sentToPeople(sent.length);
     if (noteFailed.isEmpty) return label;
     final who = noteFailed.length == 1
         ? noteFailed.single.name
-        : '${noteFailed.length} people';
-    return "$label. Your message didn't send to $who.";
+        : L10n.current.peopleCount(noteFailed.length);
+    return L10n.current.messageDidntSend(label, who);
   }
 
   Future<void> _external({
@@ -157,11 +158,11 @@ class _SendPostSheetState extends State<SendPostSheet> {
         final origin = box.localToGlobal(Offset.zero) & box.size;
         await _actions.moreOptions(origin);
       }
-      if (mounted && copy) setState(() => _feedback = 'Link copied');
+      if (mounted && copy) setState(() => _feedback = context.l10n.linkCopied);
     } catch (error, stackTrace) {
       if (kDebugMode) {
         debugPrint(
-          'SendPostSheet ${copy ? 'Copy Link' : 'More Options'} failed '
+          'SendPostSheet ${copy ? L10n.current.copyLinkTitle : L10n.current.moreOptions2} failed '
           'on ${defaultTargetPlatform.name}; '
           'operation=${copy ? 'Clipboard.setData' : 'travibe/post_sharing.share'}: $error',
         );
@@ -170,8 +171,8 @@ class _SendPostSheetState extends State<SendPostSheet> {
       if (mounted) {
         setState(
           () => _feedback = copy
-              ? 'Unable to copy the link. Please try again.'
-              : 'Unable to open sharing options. Please try again.',
+              ? context.l10n.unableCopyLinkTryAgain
+              : context.l10n.unableOpenSharingOptionsTryAgain,
         );
       }
     } finally {
@@ -197,7 +198,7 @@ class _SendPostSheetState extends State<SendPostSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: _gutter),
                 child: Text(
-                  'Send Post',
+                  context.l10n.sendPost,
                   key: const ValueKey('send-post-title'),
                   style: _text.copyWith(
                     fontSize: 20,
@@ -235,7 +236,7 @@ class _SendPostSheetState extends State<SendPostSheet> {
     cursorColor: DarkColors.whiteColor,
     textInputAction: TextInputAction.search,
     decoration: InputDecoration(
-      hintText: 'Search',
+      hintText: context.l10n.commonSearch,
       hintStyle: _text.copyWith(color: DarkColors.greyColor),
       prefixIcon: Center(
         widthFactor: 1,
@@ -264,21 +265,21 @@ class _SendPostSheetState extends State<SendPostSheet> {
   Widget _peopleSection(SendPostState state) {
     final users = state.visibleUsers;
     final status = !state.validQuery
-        ? Text('Search must contain 3–100 characters.', style: _text)
+        ? Text(context.l10n.searchMustContain3100Characters, style: _text)
         : state.loading && users.isEmpty
-        ? const SizedBox(
+        ? SizedBox(
             height: 96,
             child: Center(
               child: CircularProgressIndicator(
-                semanticsLabel: 'Loading people',
+                semanticsLabel: context.l10n.loadingPeople,
               ),
             ),
           )
         : users.isEmpty && state.error == null
         ? Text(
             state.query.isEmpty
-                ? 'No suggested people yet.'
-                : 'No people found.',
+                ? context.l10n.noSuggestedPeopleYet
+                : context.l10n.noPeopleFound,
             style: _text,
           )
         : null;
@@ -306,7 +307,9 @@ class _SendPostSheetState extends State<SendPostSheet> {
                     child: TextButton(
                       onPressed: state.loadingMore ? null : _people.more,
                       child: Text(
-                        state.loadingMore ? 'Loading…' : 'More people',
+                        state.loadingMore
+                            ? context.l10n.commonLoading2
+                            : context.l10n.morePeople,
                         style: _text,
                       ),
                     ),
@@ -333,7 +336,7 @@ class _SendPostSheetState extends State<SendPostSheet> {
                       : state.hasMore
                       ? _people.more
                       : _people.load,
-                  child: Text('Retry people', style: _text),
+                  child: Text(context.l10n.retryPeople, style: _text),
                 ),
               ],
             ),
@@ -370,9 +373,9 @@ class _SendPostSheetState extends State<SendPostSheet> {
                   children: [
                     HomeUserAvatar(url: user.avatarUrl, size: 52),
                     if (selected)
-                      Positioned(
+                      PositionedDirectional(
                         key: ValueKey('send-post-selected-${user.id}'),
-                        right: -2,
+                        end: -2,
                         bottom: -2,
                         child: Container(
                           width: 20,
@@ -417,7 +420,7 @@ class _SendPostSheetState extends State<SendPostSheet> {
         children: [
           Builder(
             builder: (anchor) => _action(
-              'Copy Link',
+              context.l10n.copyLinkTitle,
               _busyCopy == true
                   ? _actionSpinner
                   : SvgPicture.asset(
@@ -430,7 +433,7 @@ class _SendPostSheetState extends State<SendPostSheet> {
           ),
           Builder(
             builder: (anchor) => _action(
-              'More Options',
+              context.l10n.moreOptions2,
               _busyCopy == false
                   ? _actionSpinner
                   : SvgPicture.asset(
@@ -472,7 +475,7 @@ class _SendPostSheetState extends State<SendPostSheet> {
         // The global InputDecorationTheme fills fields white with an outline;
         // every fill/border slot is overridden so the field is transparent.
         decoration: InputDecoration(
-          hintText: 'Write Message',
+          hintText: context.l10n.writeMessage,
           hintStyle: _text.copyWith(color: DarkColors.greyColor),
           filled: false,
           fillColor: Colors.transparent,
@@ -516,14 +519,16 @@ class _SendPostSheetState extends State<SendPostSheet> {
       padding: const EdgeInsets.symmetric(horizontal: _gutter),
       child: CustomButton(
         key: const ValueKey('send-post-send'),
-        title: state.sending ? 'Sending…' : 'Send',
+        title: state.sending
+            ? context.l10n.commonSending
+            : context.l10n.commonSend,
         onPressed: state.sending ? null : _send,
       ),
     ),
   ];
 
   static final _actionSpinner = Semantics(
-    label: 'Opening share action',
+    label: L10n.current.openingShareAction,
     child: const AppActivityIndicator(),
   );
 

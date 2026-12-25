@@ -5,6 +5,7 @@ import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/shares/data/send_post_repo.dart';
 import 'package:travibe/features/shares/data/share_post_messenger.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SendPostState {
   const SendPostState({
@@ -150,7 +151,7 @@ class SendPostCubit extends Cubit<SendPostState> {
       if (isClosed || generation != _generation) return;
       if (page.currentPage != (previous?.page ?? 0) + 1 ||
           page.lastPage < page.currentPage) {
-        throw ApiError(message: 'Unable to read people. Please try again.');
+        throw ApiError(message: L10n.current.unableReadPeopleTryAgain);
       }
       final users = {
         for (final user in [...?previous?.users, ...page.users])
@@ -174,7 +175,7 @@ class SendPostCubit extends Cubit<SendPostState> {
           lastPage: previous?.lastPage ?? 1,
           error: error is ApiError
               ? error.message
-              : 'Unable to load people. Please try again.',
+              : L10n.current.unableLoadPeopleTryAgain,
         ),
       );
     }

@@ -1904,4 +1904,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadSavedPosts => 'Load your saved posts.';
+
+  @override
+  String peopleCount(int count) {
+    return '$count people';
+  }
+
+  @override
+  String sentToPeople(int count) {
+    return 'Sent to $count people';
+  }
+
+  @override
+  String get unableReadPeopleTryAgain =>
+      'Unable to read people. Please try again.';
+
+  @override
+  String get unableLoadPeopleTryAgain =>
+      'Unable to load people. Please try again.';
+
+  @override
+  String get postCannotShared => 'This post cannot be shared.';
+
+  @override
+  String mayNotHaveBeenSent(Object name) {
+    return 'May not have been sent to $name.';
+  }
+
+  @override
+  String youCantMessage(Object name) {
+    return 'You can\'t message $name.';
+  }
+
+  @override
+  String cantSeePost(Object name) {
+    return '$name can\'t see this post.';
+  }
+
+  @override
+  String get unableSendTryAgain => 'Unable to send. Please try again.';
+
+  @override
+  String get postNoLongerAvailable => 'This post is no longer available.';
+
+  @override
+  String get postOnTravibe => 'A post on Travibe.';
+
+  @override
+  String get onlyPublicPostsCanShared => 'Only public posts can be shared.';
+
+  @override
+  String sentTo(Object name) {
+    return 'Sent to $name';
+  }
+
+  @override
+  String messageDidntSend(Object label, Object who) {
+    return '$label. Your message didn\'t send to $who.';
+  }
+
+  @override
+  String get copyLinkTitle => 'Copy Link';
+
+  @override
+  String get moreOptions2 => 'More Options';
+
+  @override
+  String get unableOpenSharingOptionsTryAgain =>
+      'Unable to open sharing options. Please try again.';
+
+  @override
+  String get sendPost => 'Send Post';
+
+  @override
+  String get searchMustContain3100Characters =>
+      'Search must contain 3–100 characters.';
+
+  @override
+  String get loadingPeople => 'Loading people';
+
+  @override
+  String get noSuggestedPeopleYet => 'No suggested people yet.';
+
+  @override
+  String get noPeopleFound => 'No people found.';
+
+  @override
+  String get commonLoading2 => 'Loading…';
+
+  @override
+  String get retryPeople => 'Retry people';
+
+  @override
+  String get writeMessage => 'Write Message';
+
+  @override
+  String get commonSending => 'Sending…';
+
+  @override
+  String get openingShareAction => 'Opening share action';
 }

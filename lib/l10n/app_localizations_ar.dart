@@ -1916,4 +1916,120 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loadSavedPosts => 'حمّل منشوراتك المحفوظة.';
+
+  @override
+  String peopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص',
+      many: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصين',
+      one: 'شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sentToPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم الإرسال إلى $count شخص',
+      many: 'تم الإرسال إلى $count شخصًا',
+      few: 'تم الإرسال إلى $count أشخاص',
+      two: 'تم الإرسال إلى شخصين',
+      one: 'تم الإرسال إلى شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unableReadPeopleTryAgain =>
+      'تعذرت قراءة قائمة الأشخاص. حاول مرة أخرى.';
+
+  @override
+  String get unableLoadPeopleTryAgain => 'تعذر تحميل الأشخاص. حاول مرة أخرى.';
+
+  @override
+  String get postCannotShared => 'لا يمكن مشاركة هذا المنشور.';
+
+  @override
+  String mayNotHaveBeenSent(Object name) {
+    return 'ربما لم يتم الإرسال إلى $name.';
+  }
+
+  @override
+  String youCantMessage(Object name) {
+    return 'لا يمكنك مراسلة $name.';
+  }
+
+  @override
+  String cantSeePost(Object name) {
+    return 'لا يستطيع $name رؤية هذا المنشور.';
+  }
+
+  @override
+  String get unableSendTryAgain => 'تعذر الإرسال. حاول مرة أخرى.';
+
+  @override
+  String get postNoLongerAvailable => 'هذا المنشور لم يعد متاحًا.';
+
+  @override
+  String get postOnTravibe => 'منشور على Travibe.';
+
+  @override
+  String get onlyPublicPostsCanShared => 'يمكن مشاركة المنشورات العامة فقط.';
+
+  @override
+  String sentTo(Object name) {
+    return 'تم الإرسال إلى $name';
+  }
+
+  @override
+  String messageDidntSend(Object label, Object who) {
+    return '$label. لم تصل رسالتك إلى $who.';
+  }
+
+  @override
+  String get copyLinkTitle => 'نسخ الرابط';
+
+  @override
+  String get moreOptions2 => 'خيارات إضافية';
+
+  @override
+  String get unableOpenSharingOptionsTryAgain =>
+      'تعذر فتح خيارات المشاركة. حاول مرة أخرى.';
+
+  @override
+  String get sendPost => 'إرسال المنشور';
+
+  @override
+  String get searchMustContain3100Characters =>
+      'يجب أن يكون البحث من 3 إلى 100 حرف.';
+
+  @override
+  String get loadingPeople => 'جارٍ تحميل الأشخاص';
+
+  @override
+  String get noSuggestedPeopleYet => 'لا يوجد أشخاص مقترحون بعد.';
+
+  @override
+  String get noPeopleFound => 'لم يتم العثور على أشخاص.';
+
+  @override
+  String get commonLoading2 => 'جارٍ التحميل…';
+
+  @override
+  String get retryPeople => 'إعادة تحميل الأشخاص';
+
+  @override
+  String get writeMessage => 'اكتب رسالة';
+
+  @override
+  String get commonSending => 'جارٍ الإرسال…';
+
+  @override
+  String get openingShareAction => 'جارٍ فتح المشاركة';
 }
