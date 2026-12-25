@@ -21,6 +21,7 @@ import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:travibe/features/profile/cubit/profile_cubit.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
 import 'package:travibe/features/shares/data/post_share_actions.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum ProfileOption { share, copyLink, removeFollower, report, block, unblock }
 
@@ -61,23 +62,37 @@ class ProfileOptionsSheet extends StatelessWidget {
     );
     return OptionsSheetBody(
       children: blocked
-          ? [row(ProfileOption.unblock, 'Unblock user', 'user-remove.svg')]
+          ? [
+              row(
+                ProfileOption.unblock,
+                context.l10n.unblockUser,
+                'user-remove.svg',
+              ),
+            ]
           : [
               if (canShare) ...[
-                row(ProfileOption.share, 'Share profile', 'send-2.svg'),
-                row(ProfileOption.copyLink, 'Copy profile link', 'link-2.svg'),
+                row(
+                  ProfileOption.share,
+                  context.l10n.shareProfile,
+                  'send-2.svg',
+                ),
+                row(
+                  ProfileOption.copyLink,
+                  context.l10n.copyProfileLink,
+                  'link-2.svg',
+                ),
               ],
               if (followsYou)
                 row(
                   ProfileOption.removeFollower,
-                  'Remove follower',
+                  context.l10n.removeFollower2,
                   'user-remove.svg',
                   tint: DarkColors.whiteColor,
                 ),
-              row(ProfileOption.report, 'Report user', 'flag.svg'),
+              row(ProfileOption.report, context.l10n.reportUser, 'flag.svg'),
               row(
                 ProfileOption.block,
-                'Block user',
+                context.l10n.blockUser,
                 'user-remove.svg',
                 danger: true,
               ),
@@ -96,7 +111,7 @@ class ProfileMoreButton extends StatelessWidget {
     padding: EdgeInsetsDirectional.only(end: AppSizes.adaptiveWidth(20)),
     child: Center(
       child: MoreOptionsButton(
-        tooltip: 'Profile options',
+        tooltip: context.l10n.profileOptions,
         onTap: onTap,
         size: AppSizes.adaptiveRadius(38),
         radius: AppSizes.adaptiveRadius(20),
@@ -173,7 +188,7 @@ class _OtherProfileActionsState extends State<OtherProfileActions> {
       TravibeToastData.error(
         error is ApiError
             ? error.message
-            : 'Unable to complete this action. Please retry.',
+            : context.l10n.unableCompleteActionRetry,
       ),
     );
   }
@@ -255,7 +270,7 @@ class _OtherProfileActionsState extends State<OtherProfileActions> {
           if (mounted && _valid) {
             TravibeToast.show(
               context,
-              const TravibeToastData.success('Link copied'),
+              TravibeToastData.success(context.l10n.linkCopied),
             );
           }
         case ProfileOption.removeFollower:
@@ -265,9 +280,11 @@ class _OtherProfileActionsState extends State<OtherProfileActions> {
           }
           final confirmed = await showGlassConfirmDialog(
             context,
-            title: 'Remove follower?',
-            message: '${widget.profile.displayName} will no longer follow you.',
-            confirmLabel: 'Remove',
+            title: context.l10n.removeFollower,
+            message: context.l10n.willNoLongerFollow(
+              widget.profile.displayName,
+            ),
+            confirmLabel: context.l10n.commonRemove,
           );
           if (!mounted || !_valid || !confirmed || _blocked) break;
           final error = await follow.removeFollower(widget.profile.id);
@@ -289,7 +306,7 @@ class _OtherProfileActionsState extends State<OtherProfileActions> {
           if (mounted && _valid) {
             TravibeToast.show(
               context,
-              const TravibeToastData.success('Report submitted.'),
+              TravibeToastData.success(context.l10n.reportSubmitted),
             );
           }
         case ProfileOption.block:
@@ -337,7 +354,9 @@ class _OtherProfileActionsState extends State<OtherProfileActions> {
                 onPressed: _valid && !_busy && !_blocked ? _message : null,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(_busy ? 'Opening…' : 'Message'),
+                  child: Text(
+                    _busy ? context.l10n.opening : context.l10n.messageAction,
+                  ),
                 ),
               ),
             ),
@@ -351,7 +370,9 @@ class _OtherProfileActionsState extends State<OtherProfileActions> {
                 onPressed: _valid && !_blocked ? onToggle : null,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(pending ? 'Updating…' : relation.label),
+                  child: Text(
+                    pending ? context.l10n.commonUpdating : relation.label,
+                  ),
                 ),
               ),
             ),

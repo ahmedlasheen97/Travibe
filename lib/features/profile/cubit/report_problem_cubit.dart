@@ -5,6 +5,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/device/device_report_info.dart';
 import 'package:travibe/features/create_post/data/post_image.dart';
 import 'package:travibe/features/profile/data/support_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ReportProblemState {
   const ReportProblemState({
@@ -79,7 +80,7 @@ class ReportProblemCubit extends Cubit<ReportProblemState> {
         ReportProblemState(
           error: error is ApiError
               ? error.message
-              : 'Unable to send your report. Please retry.',
+              : L10n.current.unableSendReportRetry,
         ),
       );
     }

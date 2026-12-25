@@ -35,6 +35,7 @@ import 'package:travibe/features/buddies/widgets/show_in_buddies_sheet.dart';
 import '../data/account_repo.dart';
 import '../data/settings_update.dart';
 import 'session_exit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -114,7 +115,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Padding(
                     padding: EdgeInsets.only(top: AppSizes.h8),
                     child: Semantics(
-                      label: 'Loading settings',
+                      label: context.l10n.loadingSettings,
                       child: AppActivityIndicator(
                         radius: AppSizes.adaptiveRadius(10),
                       ),
@@ -122,20 +123,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 if (state.error != null || !state.loading && !ready) ...[
                   Text(
-                    state.error?.message ?? 'Server settings are unavailable.',
+                    state.error?.message ??
+                        context.l10n.serverSettingsUnavailable,
                   ),
                   TextButton(
                     onPressed: _busy ? null : _user.load,
-                    child: const Text('Retry settings'),
+                    child: Text(context.l10n.retrySettings),
                   ),
                 ],
                 SizedBox(height: AppSizes.h24),
-                _sectionTitle('Account'),
+                _sectionTitle(context.l10n.account),
                 _card([
                   _settingsTile(
                     key: const ValueKey('settings-email'),
                     icon: _svgIcon('sms.svg'),
-                    title: 'Email',
+                    title: context.l10n.email,
                     detail: switch (profile?.email) {
                       final String email when email.isNotEmpty => maskEmail(
                         email,
@@ -155,7 +157,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _divider(),
                   _settingsTile(
                     icon: _svgIcon('lock.svg'),
-                    title: 'Change Password',
+                    title: context.l10n.changePassword,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -167,11 +169,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ]),
                 SizedBox(height: AppSizes.h24),
-                _sectionTitle('Privacy'),
+                _sectionTitle(context.l10n.privacy),
                 _card([
                   _settingsToggleTile(
                     icon: _materialIcon(Icons.person_outline_rounded),
-                    title: 'Active Status',
+                    title: context.l10n.activeStatus,
                     value: profile?.showActiveStatus,
                     saving: state.saving == 'show_active_status',
                     onChanged: !ready || _saving
@@ -183,8 +185,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _divider(),
                   _settingsToggleTile(
                     icon: _svgIcon('profile-2user.svg'),
-                    title: 'Show Me in Buddies',
-                    subtitle: 'Show your current city.',
+                    title: context.l10n.showMeInBuddiesSetting,
+                    subtitle: context.l10n.showCurrentCity,
                     value: profile?.showInTravelBuddy,
                     saving: state.saving == 'show_in_travel_buddy',
                     // Turning on goes through the Show me in Buddies sheet so a
@@ -205,7 +207,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _divider(),
                   _settingsToggleTile(
                     icon: _svgIcon('security-user.svg'),
-                    title: 'Private Account',
+                    title: context.l10n.privateAccount,
                     value: profile?.isPrivate,
                     saving: state.saving == 'is_private',
                     onChanged: !ready || _saving ? null : _setPrivate,
@@ -214,7 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _divider(),
                   _settingsTile(
                     icon: _svgIcon('user_remove_3.svg'),
-                    title: 'Blocked Accounts',
+                    title: context.l10n.blockedAccounts,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -229,18 +231,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ]),
                 SizedBox(height: AppSizes.h24),
-                _sectionTitle('App Preferences'),
+                _sectionTitle(context.l10n.appPreferences),
                 _card([
                   // Hidden while Arabic is off; the sheet and code stay.
                   if (kArabicEnabled) ...[
                     _settingsTile(
                       icon: _svgIcon('global.svg'),
-                      title: 'Language',
+                      title: context.l10n.language,
                       detail: state.saving == 'locale'
-                          ? 'Saving…'
-                          : profile?.locale == null
-                          ? null
-                          : effectiveAppLanguage(profile!.locale) == 'ar'
+                          ? context.l10n.commonSaving
+                          : PreferencesManager().getLanguage() == 'ar'
                           ? 'العربية'
                           : 'English',
                       onTap: !ready || _saving
@@ -250,7 +250,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   PreferencesManager().sessionRevision;
                               final result = await LanguageBottomSheet.show(
                                 context,
-                                profile!.locale!,
+                                PreferencesManager().getLanguage(),
                               );
                               if (mounted &&
                                   result != null &&
@@ -269,10 +269,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _divider(),
                     _settingsTile(
                       icon: _svgIcon('moneys.svg'),
-                      title: 'Currency',
+                      title: context.l10n.currency,
                       detail: state.saving == 'currency_code'
-                          ? 'Saving…'
-                          : profile?.currencyCode ?? (ready ? 'None' : null),
+                          ? context.l10n.commonSaving
+                          : profile?.currencyCode ??
+                                (ready ? context.l10n.currencyNone : null),
                       onTap: !ready || _saving
                           ? null
                           : () async {
@@ -304,12 +305,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ]),
                 SizedBox(height: AppSizes.h24),
-                _sectionTitle('Notifications'),
+                _sectionTitle(context.l10n.notifications),
                 _card([
                   _settingsToggleTile(
                     icon: _svgIcon('notification.svg'),
-                    title: 'Push Notifications',
-                    subtitle: 'Receive notifications on your phone',
+                    title: context.l10n.pushNotifications,
+                    subtitle: context.l10n.receiveNotificationsOnPhone,
                     value: profile?.pushNotificationsEnabled,
                     saving: state.saving == 'push_notifications_enabled',
                     hint: switch (widget.push ??
@@ -325,12 +326,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ]),
                 SizedBox(height: AppSizes.h24),
-                _sectionTitle('Help & Legal'),
+                _sectionTitle(context.l10n.helpLegal),
                 _card([
                   if (kShowReportProblem) ...[
                     _settingsTile(
                       icon: _svgIcon('flag.svg'),
-                      title: 'Report a Problem',
+                      title: context.l10n.reportAProblem,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -344,7 +345,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                   _settingsTile(
                     icon: _svgIcon('document-text.svg'),
-                    title: 'Terms of Service',
+                    title: context.l10n.termsOfService,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -358,7 +359,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _divider(),
                   _settingsTile(
                     icon: _svgIcon('lock-circle.svg'),
-                    title: 'Privacy Policy',
+                    title: context.l10n.privacyPolicy,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -374,7 +375,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _card([
                   _settingsTile(
                     icon: _svgIcon('logout.svg'),
-                    title: 'Log Out',
+                    title: context.l10n.logOutTitle,
                     onTap: _accountActionOpen
                         ? null
                         : () async {
@@ -425,9 +426,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!value) {
       final confirmed = await showGlassConfirmDialog(
         context,
-        title: 'Switch to public?',
-        message: 'All pending follow requests will be accepted.',
-        confirmLabel: 'Switch to public',
+        title: context.l10n.switchToPublic,
+        message: context.l10n.allPendingFollowRequestsWillAccepted,
+        confirmLabel: context.l10n.switchToPublic2,
         destructive: false,
       );
       if (!confirmed || !mounted) return;
@@ -448,7 +449,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _divider(),
       _settingsTile(
         icon: _svgIcon('people.svg'),
-        title: 'Follow Requests',
+        title: context.l10n.followRequests,
         detail: total > 0 ? '$total' : null,
         onTap: () => FollowRequestsScreen.open(context),
       ),
@@ -462,7 +463,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SizedBox(width: AppSizes.w16),
         Expanded(
           child: Text(
-            'Settings and Privacy',
+            context.l10n.settingsAndPrivacy,
             style: TextStyle(
               color: Colors.white,
               fontSize: AppSizes.sp17,
@@ -583,7 +584,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         height: AppSizes.h20,
         colorFilter: const ColorFilter.mode(_iconGrey, BlendMode.srcIn),
       ),
-      title: 'Story Style',
+      title: context.l10n.storyStyle,
       detail: style.label,
       onTap: () async {
         final result = await StoryStyleBottomSheet.show(context, style);
@@ -641,13 +642,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
               height: AppSizes.h24,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                semanticsLabel: 'Saving setting',
+                semanticsLabel: context.l10n.savingSetting,
               ),
             ),
           if (value == null)
             Flexible(
               child: Text(
-                'Unavailable',
+                context.l10n.commonUnavailable,
                 style: TextStyle(
                   color: Colors.white54,
                   fontSize: AppSizes.sp12,
@@ -691,7 +692,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SizedBox(width: AppSizes.w14),
             Expanded(
               child: Text(
-                'Delete Account',
+                context.l10n.deleteAccount,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: AppSizes.sp16,

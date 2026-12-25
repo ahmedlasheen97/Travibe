@@ -4,6 +4,7 @@ import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/follow_requests/cubit/incoming_requests_cubit.dart';
 import 'package:travibe/features/follow_requests/widgets/follow_request_actions.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// "Requested to follow you." with Accept / decline (Figma profile card).
 /// Renders nothing unless [userId] has a pending request to me.
@@ -42,7 +43,7 @@ class FollowRequestCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Requested to follow you.',
+                    context.l10n.requestedFollow,
                     style: TextStyle(
                       color: DarkColors.whiteColor,
                       fontSize: AppSizes.sp14,

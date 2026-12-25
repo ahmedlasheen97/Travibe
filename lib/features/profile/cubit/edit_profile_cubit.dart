@@ -10,6 +10,7 @@ import 'package:travibe/features/profile/cubit/profile_cubit.dart';
 import 'package:travibe/features/profile/cubit/profile_picture_upload_cubit.dart';
 import 'package:travibe/features/profile/data/profile_avatar_repo.dart';
 import 'package:travibe/features/profile/data/profile_update.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class EditProfileState {
   const EditProfileState({
@@ -103,10 +104,10 @@ class EditProfileCubit extends Cubit<EditProfileState> {
         return;
       }
       final message = switch (error) {
-        InvalidProfileAvatar() => 'Choose a valid image from your gallery.',
+        InvalidProfileAvatar() => L10n.current.chooseValidImageFromGallery,
         MissingPluginException() =>
-          'Photo selection is unavailable on this device.',
-        _ => 'Unable to select a photo. Please try again.',
+          L10n.current.photoSelectionUnavailableOnDevice,
+        _ => L10n.current.unableSelectPhotoTryAgain,
       };
       emit(EditProfileState(avatarError: message));
     }
@@ -143,7 +144,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
           owner.state is ProfileLoaded &&
           (owner.state as ProfileLoaded).profile.id == draft.profileId;
       if (!active) {
-        throw ApiError(message: 'Open your own profile before editing.');
+        throw ApiError(message: L10n.current.openOwnProfileBeforeEditing);
       }
       final update = ProfileUpdate(changes);
       if (!update.isEmpty) {
@@ -165,8 +166,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
         updatingLocation = true;
         if (owner.state is! ProfileLoaded) {
           throw ApiError(
-            message:
-                'Your profile changes were saved, but reloading failed. Retry to continue saving your current city.',
+            message: L10n.current.profileChangesWereSavedButReloading,
           );
         }
         final submitted = draft.currentLocation;
@@ -202,9 +202,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
                   )
                 : error is ApiError
                 ? error
-                : ApiError(
-                    message: 'Unable to save your profile. Please try again.',
-                  ),
+                : ApiError(message: L10n.current.unableSaveProfileTryAgain),
           ),
         );
       }

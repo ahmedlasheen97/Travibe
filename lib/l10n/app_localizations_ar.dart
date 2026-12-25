@@ -2496,4 +2496,589 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get wellShowCityNotExactLocation =>
       'سنعرض مدينتك، وليس موقعك بالتحديد.';
+
+  @override
+  String get statPost => 'منشور';
+
+  @override
+  String get statPosts => 'منشورات';
+
+  @override
+  String get statFollower => 'متابع';
+
+  @override
+  String get statFollowers => 'متابعون';
+
+  @override
+  String genderValue(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'male': 'ذكر',
+      'Male': 'ذكر',
+      'female': 'أنثى',
+      'Female': 'أنثى',
+      'other': 'آخر',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmPermanentAccountDeletionBeforeContinuing =>
+      'أكّد حذف الحساب نهائيًا قبل المتابعة.';
+
+  @override
+  String get signInBeforeDeletingAccount => 'سجّل الدخول قبل حذف حسابك.';
+
+  @override
+  String get unableUpdatePasswordRetry =>
+      'تعذر تحديث كلمة المرور. حاول مرة أخرى.';
+
+  @override
+  String get currencyHasNotBeenConfirmedAs => 'لم يتم تأكيد دعم هذه العملة.';
+
+  @override
+  String get serverReturnedDifferentAccountReopenSettings =>
+      'أرسل الخادم حسابًا مختلفًا. أعد فتح الإعدادات.';
+
+  @override
+  String get accountChangedReopenProfile => 'تغيّر حسابك. أعد فتح ملفك الشخصي.';
+
+  @override
+  String get unableUpdateSettingsTryAgain =>
+      'تعذر تحديث الإعدادات. حاول مرة أخرى.';
+
+  @override
+  String get chooseValidImageFromGallery => 'اختر صورة صالحة من المعرض.';
+
+  @override
+  String get openOwnProfileBeforeEditing => 'افتح ملفك الشخصي قبل التعديل.';
+
+  @override
+  String get profileChangesWereSavedButReloading =>
+      'تم حفظ تغييرات ملفك الشخصي، لكن تعذرت إعادة تحميله. أعد المحاولة لمتابعة حفظ مدينتك الحالية.';
+
+  @override
+  String get unableSaveProfileTryAgain =>
+      'تعذر حفظ ملفك الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get sessionChangedReopenSettingsContinue =>
+      'تغيّرت جلستك. أعد فتح الإعدادات للمتابعة.';
+
+  @override
+  String get unableSendCodeRetry => 'تعذر إرسال الرمز. حاول مرة أخرى.';
+
+  @override
+  String get reopenEmailAddressRequestNewCode =>
+      'أعد فتح صفحة البريد الإلكتروني لطلب رمز جديد.';
+
+  @override
+  String get reopenEmailAddressContinue =>
+      'أعد فتح صفحة البريد الإلكتروني للمتابعة.';
+
+  @override
+  String get sessionChangedReopenSettings => 'تغيّرت جلستك. أعد فتح الإعدادات.';
+
+  @override
+  String get unableLoadProfileTryAgain =>
+      'تعذر تحميل هذا الملف الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get sessionChangedReopenProfile =>
+      'تغيّرت جلستك. أعد فتح ملفك الشخصي.';
+
+  @override
+  String get reloadOwnProfileBeforeSavingIts =>
+      'أعد تحميل ملفك الشخصي قبل حفظ مدينته الحالية.';
+
+  @override
+  String get serverReturnedDifferentAccountReopenEdit =>
+      'أرسل الخادم حسابًا مختلفًا. أعد فتح تعديل الملف.';
+
+  @override
+  String get profileChangedReopenEditProfile =>
+      'تغيّر ملفك الشخصي. أعد فتح تعديل الملف.';
+
+  @override
+  String get profileUnavailable => 'هذا الملف الشخصي غير متاح.';
+
+  @override
+  String get sessionChangedReopenProfile2 =>
+      'تغيّرت جلستك. أعد فتح هذا الملف الشخصي.';
+
+  @override
+  String get unableSendReportRetry => 'تعذر إرسال بلاغك. حاول مرة أخرى.';
+
+  @override
+  String get unableReadProfileResponseTryAgain =>
+      'تعذرت قراءة رد الملف الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get unableReadSavedCurrentLocationReload =>
+      'تعذرت قراءة الموقع الحالي المحفوظ. أعد تحميل ملفك الشخصي.';
+
+  @override
+  String get chooseValidReportReason => 'اختر سببًا صالحًا للبلاغ.';
+
+  @override
+  String get serverReturnedDifferentProfileTryAgain =>
+      'أرسل الخادم ملفًا شخصيًا مختلفًا. حاول مرة أخرى.';
+
+  @override
+  String get enterFullName1255Characters =>
+      'أدخل اسمًا كاملًا من 1 إلى 255 حرفًا.';
+
+  @override
+  String get use330LettersNumbersUnderscores =>
+      'استخدم من 3 إلى 30 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية أو نقطة.';
+
+  @override
+  String get bioMustAtMost180Characters =>
+      'يجب ألا تزيد السيرة الذاتية عن 180 حرفًا.';
+
+  @override
+  String get selectValidTwoLetterCountryCode =>
+      'اختر رمز دولة صالحًا من حرفين.';
+
+  @override
+  String get invalidAvatarMediaId => 'معرّف صورة الملف الشخصي غير صالح.';
+
+  @override
+  String select1DistinctOptionsOrExplicitly(Object max) {
+    return 'اختر من 1 إلى $max خيارات مختلفة، أو امسح الاختيار.';
+  }
+
+  @override
+  String get unsupportedProfileField => 'حقل غير مدعوم في الملف الشخصي.';
+
+  @override
+  String get unableReadConfirmedSettingsRefreshTry =>
+      'تعذرت قراءة الإعدادات المؤكدة. حدّث الصفحة وحاول مرة أخرى.';
+
+  @override
+  String get chooseSettingUpdate => 'اختر إعدادًا لتحديثه.';
+
+  @override
+  String get invalidSettingsUpdate => 'تحديث الإعدادات غير صالح.';
+
+  @override
+  String get blockedAccounts => 'الحسابات المحظورة';
+
+  @override
+  String get noBlockedAccounts => 'لا توجد حسابات محظورة';
+
+  @override
+  String get passwordUpdated2 => 'تم تحديث كلمة المرور';
+
+  @override
+  String get currentPasswordFieldTitle => 'كلمة المرور الحالية';
+
+  @override
+  String get enterCurrentPassword2 => 'أدخل كلمة المرور الحالية';
+
+  @override
+  String get enterCurrentPassword3 => 'أدخل كلمة المرور الحالية';
+
+  @override
+  String get enterNewPassword2 => 'أدخل كلمة المرور الجديدة';
+
+  @override
+  String get confirmNewPassword => 'تأكيد كلمة المرور الجديدة';
+
+  @override
+  String get renterNewPassword => 'أعد إدخال كلمة المرور الجديدة';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get updatePassword => 'تحديث كلمة المرور';
+
+  @override
+  String get currency => 'العملة';
+
+  @override
+  String get searchForCurrency => 'ابحث عن عملة';
+
+  @override
+  String get currencyNone => 'بدون';
+
+  @override
+  String get deleteYourAccount => 'حذف حسابك؟';
+
+  @override
+  String get actionCannotUndoneTravibeAccountWill =>
+      'لا يمكن التراجع عن هذا الإجراء. سيتم حذف حسابك على Travibe نهائيًا.';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteMyAccount => 'حذف حسابي';
+
+  @override
+  String get deletingAccount => 'جارٍ حذف الحساب';
+
+  @override
+  String get accountProfilePostsMessagesRelatedData =>
+      'سيتم حذف حسابك وملفك الشخصي ومنشوراتك ورسائلك والبيانات المرتبطة بها بشكل دائم.';
+
+  @override
+  String get currentPasswordTitle => 'كلمة المرور الحالية';
+
+  @override
+  String get problem => 'المشكلة';
+
+  @override
+  String get whyWantDeleteAccount => 'لماذا تريد حذف هذا الحساب؟';
+
+  @override
+  String get sessionChangedReopenSettingsBeforeContinuing =>
+      'تغيّرت جلستك. أعد فتح الإعدادات قبل المتابعة.';
+
+  @override
+  String get unableLoadOptionsTapEditRetry =>
+      'تعذر تحميل الخيارات. اضغط على تعديل للمحاولة مرة أخرى.';
+
+  @override
+  String get clearProfileDetails => 'مسح بيانات الملف الشخصي؟';
+
+  @override
+  String get clearingUsernameOrRequiredSelectionsMay =>
+      'قد يؤدي مسح اسم المستخدم أو الاختيارات المطلوبة إلى جعل ملفك الشخصي غير مكتمل.';
+
+  @override
+  String get clearAndSave => 'مسح وحفظ';
+
+  @override
+  String get removeYourCity => 'إزالة مدينتك؟';
+
+  @override
+  String get youllHiddenFromBuddiesUntilAdd =>
+      'لن تظهر في رفقاء السفر حتى تضيف مدينة.';
+
+  @override
+  String get removeCity => 'إزالة المدينة';
+
+  @override
+  String get unableHideFromBuddiesTryAgain =>
+      'تعذر إخفاؤك من رفقاء السفر. حاول مرة أخرى.';
+
+  @override
+  String get editProfile => 'تعديل الملف';
+
+  @override
+  String get sessionChangedReopenEditProfile =>
+      'تغيّرت جلستك. أعد فتح تعديل الملف.';
+
+  @override
+  String get selectYourNationality => 'اختر جنسيتك';
+
+  @override
+  String get notSpecified => 'غير محدد';
+
+  @override
+  String get genderOther => 'آخر';
+
+  @override
+  String get changeProfilePhoto => 'تغيير صورة الملف الشخصي';
+
+  @override
+  String get enterYourFullNameHint => 'أدخل اسمك الكامل';
+
+  @override
+  String get enterYourUsernameHint => 'أدخل اسم المستخدم';
+
+  @override
+  String get commonClear => 'مسح';
+
+  @override
+  String get chooseCurrentCity => 'اختيار المدينة الحالية';
+
+  @override
+  String get bio => 'السيرة الذاتية';
+
+  @override
+  String get savingProfile => 'جارٍ حفظ الملف الشخصي';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get verifyNewEmail => 'تأكيد بريدك الإلكتروني الجديد';
+
+  @override
+  String get emailAddressUpdated => 'تم تحديث عنوان بريدك الإلكتروني';
+
+  @override
+  String get emailAddress => 'عنوان البريد الإلكتروني';
+
+  @override
+  String get verifyNewEmail2 => 'تأكيد البريد الجديد';
+
+  @override
+  String get currentEmailAddress => 'عنوان البريد الإلكتروني الحالي';
+
+  @override
+  String get changeEmailAddress => 'تغيير عنوان البريد الإلكتروني';
+
+  @override
+  String get newEmail => 'البريد الإلكتروني الجديد';
+
+  @override
+  String get enterNewEmail => 'أدخل بريدك الإلكتروني الجديد';
+
+  @override
+  String get alreadyEmailAddress => 'هذا هو عنوان بريدك الإلكتروني الحالي';
+
+  @override
+  String get wellSendOtpNewEmailAddress =>
+      'سنرسل رمز تحقق إلى بريدك الإلكتروني الجديد';
+
+  @override
+  String get verified => 'تم التحقق';
+
+  @override
+  String get notVerified => 'لم يتم التحقق';
+
+  @override
+  String get confirmYourPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String enterCurrentPasswordSendCode(Object email) {
+    return 'أدخل كلمة المرور الحالية لإرسال رمز إلى $email.';
+  }
+
+  @override
+  String get sendCodeAction => 'إرسال الرمز';
+
+  @override
+  String get sendingCode => 'جارٍ إرسال الرمز';
+
+  @override
+  String get viewMyStory => 'عرض قصتي';
+
+  @override
+  String get myProfilePicture => 'صورة ملفي الشخصي';
+
+  @override
+  String get unableShareProfileTryAgain =>
+      'تعذرت مشاركة ملفك الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get profileTitle => 'الملف الشخصي';
+
+  @override
+  String get refreshingProfile => 'جارٍ تحديث الملف الشخصي';
+
+  @override
+  String get savedHotelsNotLoadedYet => 'لم يتم تحميل الفنادق المحفوظة بعد.';
+
+  @override
+  String get location => 'الموقع';
+
+  @override
+  String get noProfileDetailsDisplay => 'لا توجد تفاصيل لعرضها في الملف الشخصي';
+
+  @override
+  String get somePhotosWereSkippedUseJpeg2 =>
+      'تم تخطي بعض الصور. استخدم JPEG أو PNG أو GIF أو WebP بحجم 20 ميجابايت كحد أقصى.';
+
+  @override
+  String canAddUpScreenshots(Object maxScreenshots) {
+    return 'يمكنك إضافة $maxScreenshots لقطات شاشة كحد أقصى.';
+  }
+
+  @override
+  String get thanksWeReceivedReport => 'شكرًا لك، تلقينا بلاغك';
+
+  @override
+  String get reportAProblem => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get sendingReport => 'جارٍ إرسال البلاغ';
+
+  @override
+  String get describeYourProblem => 'صف مشكلتك';
+
+  @override
+  String get addScreenshotLead => 'إضافة لقطة شاشة ';
+
+  @override
+  String get addScreenshot => 'إضافة لقطة شاشة';
+
+  @override
+  String get removeScreenshot => 'إزالة لقطة الشاشة';
+
+  @override
+  String get loadingSettings => 'جارٍ تحميل الإعدادات';
+
+  @override
+  String get serverSettingsUnavailable => 'الإعدادات غير متاحة من الخادم.';
+
+  @override
+  String get retrySettings => 'إعادة تحميل الإعدادات';
+
+  @override
+  String get account => 'الحساب';
+
+  @override
+  String get privacy => 'الخصوصية';
+
+  @override
+  String get activeStatus => 'حالة النشاط';
+
+  @override
+  String get showMeInBuddiesSetting => 'أظهرني في رفقاء السفر';
+
+  @override
+  String get showCurrentCity => 'عرض مدينتك الحالية.';
+
+  @override
+  String get privateAccount => 'حساب خاص';
+
+  @override
+  String get appPreferences => 'تفضيلات التطبيق';
+
+  @override
+  String get commonSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get pushNotifications => 'الإشعارات الفورية';
+
+  @override
+  String get receiveNotificationsOnPhone => 'استلم الإشعارات على هاتفك';
+
+  @override
+  String get helpLegal => 'المساعدة والقانونية';
+
+  @override
+  String get logOutTitle => 'تسجيل الخروج';
+
+  @override
+  String get switchToPublic => 'التحويل إلى حساب عام؟';
+
+  @override
+  String get allPendingFollowRequestsWillAccepted =>
+      'سيتم قبول كل طلبات المتابعة المعلقة.';
+
+  @override
+  String get switchToPublic2 => 'التحويل إلى عام';
+
+  @override
+  String get settingsAndPrivacy => 'الإعدادات والخصوصية';
+
+  @override
+  String get storyStyle => 'شكل القصة';
+
+  @override
+  String get savingSetting => 'جارٍ حفظ الإعداد';
+
+  @override
+  String get commonUnavailable => 'غير متاح';
+
+  @override
+  String get discardChanges => 'تجاهل التغييرات؟';
+
+  @override
+  String get haveUnsavedChangesSureWantLeave =>
+      'لديك تغييرات غير محفوظة. هل تريد المغادرة؟';
+
+  @override
+  String get requestedFollow => 'طلب متابعتك.';
+
+  @override
+  String get logOut => 'تسجيل الخروج؟';
+
+  @override
+  String get sureWantLogOutTravibe => 'هل تريد تسجيل الخروج من Travibe؟';
+
+  @override
+  String get loggingOut => 'جارٍ تسجيل الخروج';
+
+  @override
+  String get sessionChangedCloseDialogReopenSettings =>
+      'تغيّرت جلستك. أغلق هذه النافذة وأعد فتح الإعدادات.';
+
+  @override
+  String get unblockUser => 'إلغاء حظر المستخدم';
+
+  @override
+  String get shareProfile => 'مشاركة الملف الشخصي';
+
+  @override
+  String get copyProfileLink => 'نسخ رابط الملف الشخصي';
+
+  @override
+  String get reportUser => 'الإبلاغ عن المستخدم';
+
+  @override
+  String get profileOptions => 'خيارات الملف الشخصي';
+
+  @override
+  String get unableCompleteActionRetry =>
+      'تعذر إكمال هذا الإجراء. حاول مرة أخرى.';
+
+  @override
+  String willNoLongerFollow(Object displayName) {
+    return 'لن يتابعك $displayName بعد الآن.';
+  }
+
+  @override
+  String get reportSubmitted => 'تم إرسال البلاغ.';
+
+  @override
+  String get opening => 'جارٍ الفتح…';
+
+  @override
+  String get messageAction => 'مراسلة';
+
+  @override
+  String get accountPrivate => 'هذا الحساب خاص';
+
+  @override
+  String get followAccountSeeTheirPosts => 'تابع هذا الحساب لترى منشوراته';
+
+  @override
+  String get shareProfileButton => 'مشاركة الملف';
+
+  @override
+  String get profilePictureOptions => 'خيارات صورة الملف الشخصي';
+
+  @override
+  String get addStory => 'إضافة قصة';
+
+  @override
+  String get uploadingYourPicture => 'جارٍ رفع صورتك';
+
+  @override
+  String get couldntUploadPicture => 'تعذر رفع صورتك';
+
+  @override
+  String get pictureUpdatedSuccessfully => 'تم تحديث الصورة بنجاح';
+
+  @override
+  String get profileUpdated => 'تم تحديث الملف الشخصي';
+
+  @override
+  String get travelerHasntSharedAnyPostsYet =>
+      'لم يشارك هذا المسافر أي منشورات بعد.';
+
+  @override
+  String get postHiddenFromFeedsRemainsVisible =>
+      'تم إخفاء المنشور من صفحات المنشورات، وسيبقى ظاهرًا في هذا الملف الشخصي.';
+
+  @override
+  String get about => 'حول';
+
+  @override
+  String get savedTab => 'المحفوظات';
+
+  @override
+  String get myProfile => 'ملفي الشخصي';
+
+  @override
+  String get commonSettings => 'الإعدادات';
 }

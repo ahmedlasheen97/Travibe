@@ -3,6 +3,7 @@ import 'package:country_picker/country_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Presence is significant: absent keys preserve values; null clears them.
 class ProfileUpdate {
@@ -33,17 +34,17 @@ class ProfileUpdate {
           if (value is! String ||
               value.trim().isEmpty ||
               value.runes.length > 255) {
-            invalid(key, 'Enter a full name of 1–255 characters.');
+            invalid(key, L10n.current.enterFullName1255Characters);
           }
         case 'username':
           if (value != null &&
               (value is! String ||
                   !RegExp(r'^[a-zA-Z0-9_.]{3,30}$').hasMatch(value))) {
-            invalid(key, 'Use 3–30 letters, numbers, underscores or periods.');
+            invalid(key, L10n.current.use330LettersNumbersUnderscores);
           }
         case 'bio':
           if (value != null && (value is! String || value.runes.length > 180)) {
-            invalid(key, 'Bio must be at most 180 characters.');
+            invalid(key, L10n.current.bioMustAtMost180Characters);
           }
         case 'country_code':
         case 'nationality_code':
@@ -52,15 +53,15 @@ class ProfileUpdate {
                   !RegExp(r'^[A-Z]{2}$').hasMatch(value) ||
                   ['AC', 'XK'].contains(value) ||
                   Country.tryParse(value)?.countryCode != value)) {
-            invalid(key, 'Select a valid two-letter country code.');
+            invalid(key, L10n.current.selectValidTwoLetterCountryCode);
           }
         case 'gender':
           if (value != null && !['male', 'female', 'other'].contains(value)) {
-            invalid(key, 'Select male, female or other.');
+            invalid(key, L10n.current.selectMaleFemaleOrOther);
           }
         case 'avatar_media_id':
           if (value != null && (value is! int || value < 1)) {
-            invalid(key, 'Invalid avatar media ID.');
+            invalid(key, L10n.current.invalidAvatarMediaId);
           }
         case 'languages_spoken':
         case 'interests':
@@ -76,13 +77,10 @@ class ProfileUpdate {
                   value.length > max ||
                   value.any((e) => e is! String || e.trim().isEmpty) ||
                   value.toSet().length != value.length)) {
-            invalid(
-              key,
-              'Select 1–$max distinct options, or explicitly clear the selection.',
-            );
+            invalid(key, L10n.current.select1DistinctOptionsOrExplicitly(max));
           }
         default:
-          invalid(key, 'Unsupported profile field.');
+          invalid(key, L10n.current.unsupportedProfileField);
       }
     }
     return errors;

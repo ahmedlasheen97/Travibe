@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/l10n/l10n.dart';
 import 'package:travibe/core/theme/app_styles.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 
@@ -31,17 +32,22 @@ class ProfileStats extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _statItem(posts?.toString() ?? '—', posts == 1 ? 'Post' : 'Posts'),
+          _statItem(
+            posts?.toString() ?? '—',
+            posts == 1 ? context.l10n.statPost : context.l10n.statPosts,
+          ),
           _divider(),
           _statItem(
             followers?.toString() ?? '—',
-            followers == 1 ? 'Follower' : 'Followers',
+            followers == 1
+                ? context.l10n.statFollower
+                : context.l10n.statFollowers,
             onTap: onFollowersTap,
           ),
           _divider(),
           _statItem(
             following?.toString() ?? '—',
-            'Following',
+            context.l10n.followingTitle,
             onTap: onFollowingTap,
           ),
         ],

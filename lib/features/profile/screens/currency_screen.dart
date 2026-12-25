@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import '../data/settings_update.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class CurrencyScreen extends StatefulWidget {
   final String? selectedCurrencyCode;
@@ -107,7 +108,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
           alignment: Alignment.center,
           children: [
             Text(
-              'Currency',
+              context.l10n.currency,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: AppSizes.sp17,
@@ -135,7 +136,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
         cursorColor: DarkColors.whiteColor,
         style: TextStyle(color: Colors.white, fontSize: AppSizes.sp14),
         decoration: InputDecoration(
-          hintText: 'Search for currency',
+          hintText: context.l10n.searchForCurrency,
           hintStyle: TextStyle(
             color: Colors.white.withValues(alpha: 0.4),
             fontSize: AppSizes.sp14,
@@ -213,7 +214,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
   Widget _noneTile() => _row(
     key: const ValueKey('currency-none'),
     code: '—',
-    name: 'None',
+    name: context.l10n.currencyNone,
     selected: _selectedCode == null,
     onTap: () => Navigator.pop(context, const CurrencySelection(null)),
   );

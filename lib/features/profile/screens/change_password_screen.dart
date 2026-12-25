@@ -10,6 +10,7 @@ import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/profile/cubit/change_password_cubit.dart';
 import 'package:travibe/features/profile/widgets/discard_changes_dialog_widget.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key, this.repo});
@@ -81,7 +82,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     if (state.done) {
       final toast = TravibeToast.of(context);
       Navigator.of(context).pop();
-      toast.present(const TravibeToastData.success('Password updated'));
+      toast.present(TravibeToastData.success(context.l10n.passwordUpdated2));
     } else if (state.error case final message?) {
       TravibeToast.show(context, TravibeToastData.error(message));
     }
@@ -119,43 +120,43 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       _buildTopBar(),
                       SizedBox(height: AppSizes.h24),
                       _passwordField(
-                        title: 'Current password.',
+                        title: context.l10n.currentPasswordFieldTitle,
                         controller: _currentPasswordController,
-                        hint: 'enter your current password',
+                        hint: context.l10n.enterCurrentPassword2,
                         serverError: state.fieldErrors[PasswordField.current],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your current password';
+                            return context.l10n.enterCurrentPassword3;
                           }
                           return null;
                         },
                       ),
                       SizedBox(height: AppSizes.h24),
                       _passwordField(
-                        title: 'New Password',
+                        title: context.l10n.newPassword,
                         controller: _newPasswordController,
-                        hint: 'enter your new password',
+                        hint: context.l10n.enterNewPassword2,
                         serverError: state.fieldErrors[PasswordField.password],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter a new password';
+                            return context.l10n.enterNewPassword;
                           }
                           if (value.length < 8) {
-                            return 'Password must be at least 8 characters';
+                            return context.l10n.passwordMustAtLeast8Characters2;
                           }
                           return null;
                         },
                       ),
                       SizedBox(height: AppSizes.h24),
                       _passwordField(
-                        title: 'Confirm New Password',
+                        title: context.l10n.confirmNewPassword,
                         controller: _confirmPasswordController,
-                        hint: 'renter your new password',
+                        hint: context.l10n.renterNewPassword,
                         serverError:
                             state.fieldErrors[PasswordField.confirmation],
                         validator: (value) {
                           if (value != _newPasswordController.text) {
-                            return 'Passwords do not match';
+                            return context.l10n.passwordsDoNotMatch;
                           }
                           return null;
                         },
@@ -187,7 +188,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         alignment: Alignment.center,
         children: [
           Text(
-            'Change Password',
+            context.l10n.changePassword,
             style: TextStyle(
               color: Colors.white,
               fontSize: AppSizes.sp17,
@@ -248,7 +249,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   color: Colors.white,
                 ),
               )
-            : const Text('Update Password', style: ActionButtonStyle.label),
+            : Text(context.l10n.updatePassword, style: ActionButtonStyle.label),
       ),
     );
   }

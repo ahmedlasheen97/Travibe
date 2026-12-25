@@ -2,6 +2,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'profile_model.dart';
 import 'settings_update.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Currencies the backend accepts: the `currency_code` enum of
 /// `UpdateSettingsRequest` in docs/openapi.json. Keep in sync with it.
@@ -39,8 +40,7 @@ class SettingsRepo {
           'push_notifications_enabled',
         ].any((key) => data[key] is! bool)) {
       throw ApiError(
-        message:
-            'Unable to read the confirmed settings. Refresh and try again.',
+        message: L10n.current.unableReadConfirmedSettingsRefreshTry,
       );
     }
     return ProfileModel.fromJson(data);

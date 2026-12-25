@@ -2472,4 +2472,591 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wellShowCityNotExactLocation =>
       'We\'ll show your city, not your exact location.';
+
+  @override
+  String get statPost => 'Post';
+
+  @override
+  String get statPosts => 'Posts';
+
+  @override
+  String get statFollower => 'Follower';
+
+  @override
+  String get statFollowers => 'Followers';
+
+  @override
+  String genderValue(String gender) {
+    return '$gender';
+  }
+
+  @override
+  String get confirmPermanentAccountDeletionBeforeContinuing =>
+      'Confirm permanent account deletion before continuing.';
+
+  @override
+  String get signInBeforeDeletingAccount =>
+      'Sign in before deleting your account.';
+
+  @override
+  String get unableUpdatePasswordRetry =>
+      'Unable to update your password. Please retry.';
+
+  @override
+  String get currencyHasNotBeenConfirmedAs =>
+      'This currency has not been confirmed as supported.';
+
+  @override
+  String get serverReturnedDifferentAccountReopenSettings =>
+      'The server returned a different account. Reopen Settings.';
+
+  @override
+  String get accountChangedReopenProfile =>
+      'Your account changed. Reopen your profile.';
+
+  @override
+  String get unableUpdateSettingsTryAgain =>
+      'Unable to update settings. Please try again.';
+
+  @override
+  String get chooseValidImageFromGallery =>
+      'Choose a valid image from your gallery.';
+
+  @override
+  String get openOwnProfileBeforeEditing =>
+      'Open your own profile before editing.';
+
+  @override
+  String get profileChangesWereSavedButReloading =>
+      'Your profile changes were saved, but reloading failed. Retry to continue saving your current city.';
+
+  @override
+  String get unableSaveProfileTryAgain =>
+      'Unable to save your profile. Please try again.';
+
+  @override
+  String get sessionChangedReopenSettingsContinue =>
+      'Your session changed. Reopen Settings to continue.';
+
+  @override
+  String get unableSendCodeRetry => 'Unable to send the code. Please retry.';
+
+  @override
+  String get reopenEmailAddressRequestNewCode =>
+      'Reopen Email Address to request a new code.';
+
+  @override
+  String get reopenEmailAddressContinue => 'Reopen Email Address to continue.';
+
+  @override
+  String get sessionChangedReopenSettings =>
+      'Your session changed. Reopen Settings.';
+
+  @override
+  String get unableLoadProfileTryAgain =>
+      'Unable to load this profile. Please try again.';
+
+  @override
+  String get sessionChangedReopenProfile =>
+      'Your session changed. Reopen your profile.';
+
+  @override
+  String get reloadOwnProfileBeforeSavingIts =>
+      'Reload your own profile before saving its current city.';
+
+  @override
+  String get serverReturnedDifferentAccountReopenEdit =>
+      'The server returned a different account. Reopen Edit Profile.';
+
+  @override
+  String get profileChangedReopenEditProfile =>
+      'Your profile changed. Reopen Edit Profile.';
+
+  @override
+  String get profileUnavailable => 'This profile is unavailable.';
+
+  @override
+  String get sessionChangedReopenProfile2 =>
+      'Your session changed. Reopen this profile.';
+
+  @override
+  String get unableSendReportRetry =>
+      'Unable to send your report. Please retry.';
+
+  @override
+  String get unableReadProfileResponseTryAgain =>
+      'Unable to read the profile response. Please try again.';
+
+  @override
+  String get unableReadSavedCurrentLocationReload =>
+      'Unable to read the saved current location. Reload your profile.';
+
+  @override
+  String get chooseValidReportReason => 'Choose a valid report reason.';
+
+  @override
+  String get serverReturnedDifferentProfileTryAgain =>
+      'The server returned a different profile. Please try again.';
+
+  @override
+  String get enterFullName1255Characters =>
+      'Enter a full name of 1–255 characters.';
+
+  @override
+  String get use330LettersNumbersUnderscores =>
+      'Use 3–30 letters, numbers, underscores or periods.';
+
+  @override
+  String get bioMustAtMost180Characters =>
+      'Bio must be at most 180 characters.';
+
+  @override
+  String get selectValidTwoLetterCountryCode =>
+      'Select a valid two-letter country code.';
+
+  @override
+  String get invalidAvatarMediaId => 'Invalid avatar media ID.';
+
+  @override
+  String select1DistinctOptionsOrExplicitly(Object max) {
+    return 'Select 1–$max distinct options, or explicitly clear the selection.';
+  }
+
+  @override
+  String get unsupportedProfileField => 'Unsupported profile field.';
+
+  @override
+  String get unableReadConfirmedSettingsRefreshTry =>
+      'Unable to read the confirmed settings. Refresh and try again.';
+
+  @override
+  String get chooseSettingUpdate => 'Choose a setting to update.';
+
+  @override
+  String get invalidSettingsUpdate => 'Invalid settings update.';
+
+  @override
+  String get blockedAccounts => 'Blocked Accounts';
+
+  @override
+  String get noBlockedAccounts => 'No blocked accounts';
+
+  @override
+  String get passwordUpdated2 => 'Password updated';
+
+  @override
+  String get currentPasswordFieldTitle => 'Current password.';
+
+  @override
+  String get enterCurrentPassword2 => 'enter your current password';
+
+  @override
+  String get enterCurrentPassword3 => 'Please enter your current password';
+
+  @override
+  String get enterNewPassword2 => 'enter your new password';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get renterNewPassword => 'renter your new password';
+
+  @override
+  String get changePassword => 'Change Password';
+
+  @override
+  String get updatePassword => 'Update Password';
+
+  @override
+  String get currency => 'Currency';
+
+  @override
+  String get searchForCurrency => 'Search for currency';
+
+  @override
+  String get currencyNone => 'None';
+
+  @override
+  String get deleteYourAccount => 'Delete your account?';
+
+  @override
+  String get actionCannotUndoneTravibeAccountWill =>
+      'This action cannot be undone. Your Travibe account will be permanently deleted.';
+
+  @override
+  String get deleteAccount => 'Delete Account';
+
+  @override
+  String get deleteMyAccount => 'Delete my Account';
+
+  @override
+  String get deletingAccount => 'Deleting account';
+
+  @override
+  String get accountProfilePostsMessagesRelatedData =>
+      'Your account, profile, posts, messages, and related data will be permanently deleted.';
+
+  @override
+  String get currentPasswordTitle => 'Current password';
+
+  @override
+  String get problem => 'Problem';
+
+  @override
+  String get whyWantDeleteAccount => 'Why you want to delete this account?';
+
+  @override
+  String get sessionChangedReopenSettingsBeforeContinuing =>
+      'Your session changed. Reopen Settings before continuing.';
+
+  @override
+  String get unableLoadOptionsTapEditRetry =>
+      'Unable to load options. Tap Edit to retry.';
+
+  @override
+  String get clearProfileDetails => 'Clear profile details?';
+
+  @override
+  String get clearingUsernameOrRequiredSelectionsMay =>
+      'Clearing your username or required selections may make your profile incomplete.';
+
+  @override
+  String get clearAndSave => 'Clear and Save';
+
+  @override
+  String get removeYourCity => 'Remove your city?';
+
+  @override
+  String get youllHiddenFromBuddiesUntilAdd =>
+      'You\'ll be hidden from Buddies until you add a city.';
+
+  @override
+  String get removeCity => 'Remove City';
+
+  @override
+  String get unableHideFromBuddiesTryAgain =>
+      'Unable to hide you from Buddies. Try again.';
+
+  @override
+  String get editProfile => 'Edit Profile';
+
+  @override
+  String get sessionChangedReopenEditProfile =>
+      'Your session changed. Reopen Edit Profile.';
+
+  @override
+  String get selectYourNationality => 'Select your nationality';
+
+  @override
+  String get notSpecified => 'Not specified';
+
+  @override
+  String get genderOther => 'Other';
+
+  @override
+  String get changeProfilePhoto => 'Change profile photo';
+
+  @override
+  String get enterYourFullNameHint => 'Enter your full name';
+
+  @override
+  String get enterYourUsernameHint => 'Enter your username';
+
+  @override
+  String get commonClear => 'Clear';
+
+  @override
+  String get chooseCurrentCity => 'Choose current city';
+
+  @override
+  String get bio => 'Bio';
+
+  @override
+  String get savingProfile => 'Saving profile';
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get verifyNewEmail => 'Verify your new email';
+
+  @override
+  String get emailAddressUpdated => 'Your email address was updated';
+
+  @override
+  String get emailAddress => 'Email Address';
+
+  @override
+  String get verifyNewEmail2 => 'Verify New Email';
+
+  @override
+  String get currentEmailAddress => 'Current email address';
+
+  @override
+  String get changeEmailAddress => 'Change Email Address';
+
+  @override
+  String get newEmail => 'New email';
+
+  @override
+  String get enterNewEmail => 'enter your new email';
+
+  @override
+  String get alreadyEmailAddress => 'This is already your email address';
+
+  @override
+  String get wellSendOtpNewEmailAddress =>
+      'We\'ll send an OTP to your new email address';
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String get notVerified => 'Not verified';
+
+  @override
+  String get confirmYourPassword => 'Confirm your password';
+
+  @override
+  String enterCurrentPasswordSendCode(Object email) {
+    return 'Enter your current password to send a code to $email.';
+  }
+
+  @override
+  String get sendCodeAction => 'Send code';
+
+  @override
+  String get sendingCode => 'Sending code';
+
+  @override
+  String get viewMyStory => 'View my Story';
+
+  @override
+  String get myProfilePicture => 'My profile picture';
+
+  @override
+  String get unableShareProfileTryAgain =>
+      'Unable to share your profile. Please try again.';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get refreshingProfile => 'Refreshing profile';
+
+  @override
+  String get savedHotelsNotLoadedYet => 'Saved hotels are not loaded yet.';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get noProfileDetailsDisplay => 'No profile details to display';
+
+  @override
+  String get somePhotosWereSkippedUseJpeg2 =>
+      'Some photos were skipped. Use JPEG, PNG, GIF or WebP up to 20 MB.';
+
+  @override
+  String canAddUpScreenshots(Object maxScreenshots) {
+    return 'You can add up to $maxScreenshots screenshots.';
+  }
+
+  @override
+  String get thanksWeReceivedReport => 'Thanks, we received your report';
+
+  @override
+  String get reportAProblem => 'Report a Problem';
+
+  @override
+  String get sendingReport => 'Sending report';
+
+  @override
+  String get describeYourProblem => 'Describe your problem';
+
+  @override
+  String get addScreenshotLead => 'Add Screenshot ';
+
+  @override
+  String get addScreenshot => 'Add screenshot';
+
+  @override
+  String get removeScreenshot => 'Remove screenshot';
+
+  @override
+  String get loadingSettings => 'Loading settings';
+
+  @override
+  String get serverSettingsUnavailable => 'Server settings are unavailable.';
+
+  @override
+  String get retrySettings => 'Retry settings';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get activeStatus => 'Active Status';
+
+  @override
+  String get showMeInBuddiesSetting => 'Show Me in Buddies';
+
+  @override
+  String get showCurrentCity => 'Show your current city.';
+
+  @override
+  String get privateAccount => 'Private Account';
+
+  @override
+  String get appPreferences => 'App Preferences';
+
+  @override
+  String get commonSaving => 'Saving…';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get pushNotifications => 'Push Notifications';
+
+  @override
+  String get receiveNotificationsOnPhone =>
+      'Receive notifications on your phone';
+
+  @override
+  String get helpLegal => 'Help & Legal';
+
+  @override
+  String get logOutTitle => 'Log Out';
+
+  @override
+  String get switchToPublic => 'Switch to public?';
+
+  @override
+  String get allPendingFollowRequestsWillAccepted =>
+      'All pending follow requests will be accepted.';
+
+  @override
+  String get switchToPublic2 => 'Switch to public';
+
+  @override
+  String get settingsAndPrivacy => 'Settings and Privacy';
+
+  @override
+  String get storyStyle => 'Story Style';
+
+  @override
+  String get savingSetting => 'Saving setting';
+
+  @override
+  String get commonUnavailable => 'Unavailable';
+
+  @override
+  String get discardChanges => 'Discard Changes?';
+
+  @override
+  String get haveUnsavedChangesSureWantLeave =>
+      'You have unsaved changes. Are you sure you want to leave?';
+
+  @override
+  String get requestedFollow => 'Requested to follow you.';
+
+  @override
+  String get logOut => 'Log Out?';
+
+  @override
+  String get sureWantLogOutTravibe =>
+      'Are you sure you want to log out of Travibe?';
+
+  @override
+  String get loggingOut => 'Logging out';
+
+  @override
+  String get sessionChangedCloseDialogReopenSettings =>
+      'Your session changed. Close this dialog and reopen Settings.';
+
+  @override
+  String get unblockUser => 'Unblock user';
+
+  @override
+  String get shareProfile => 'Share profile';
+
+  @override
+  String get copyProfileLink => 'Copy profile link';
+
+  @override
+  String get reportUser => 'Report user';
+
+  @override
+  String get profileOptions => 'Profile options';
+
+  @override
+  String get unableCompleteActionRetry =>
+      'Unable to complete this action. Please retry.';
+
+  @override
+  String willNoLongerFollow(Object displayName) {
+    return '$displayName will no longer follow you.';
+  }
+
+  @override
+  String get reportSubmitted => 'Report submitted.';
+
+  @override
+  String get opening => 'Opening…';
+
+  @override
+  String get messageAction => 'Message';
+
+  @override
+  String get accountPrivate => 'This account is private';
+
+  @override
+  String get followAccountSeeTheirPosts =>
+      'Follow this account to see their posts';
+
+  @override
+  String get shareProfileButton => 'Share Profile';
+
+  @override
+  String get profilePictureOptions => 'Profile picture options';
+
+  @override
+  String get addStory => 'Add story';
+
+  @override
+  String get uploadingYourPicture => 'Uploading your picture';
+
+  @override
+  String get couldntUploadPicture => 'Couldn’t upload your picture';
+
+  @override
+  String get pictureUpdatedSuccessfully => 'Picture updated successfully';
+
+  @override
+  String get profileUpdated => 'Profile updated';
+
+  @override
+  String get travelerHasntSharedAnyPostsYet =>
+      'This traveler hasn’t shared any posts yet.';
+
+  @override
+  String get postHiddenFromFeedsRemainsVisible =>
+      'Post hidden from feeds. It remains visible on this profile.';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get savedTab => 'Saved';
+
+  @override
+  String get myProfile => 'My Profile';
+
+  @override
+  String get commonSettings => 'Settings';
 }

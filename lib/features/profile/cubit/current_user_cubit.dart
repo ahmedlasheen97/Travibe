@@ -9,6 +9,7 @@ import '../data/profile_model.dart';
 import '../data/profile_repo.dart';
 import '../data/settings_repo.dart';
 import '../data/settings_update.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class CurrentUserState {
   const CurrentUserState({
@@ -139,9 +140,7 @@ class CurrentUserCubit extends Cubit<CurrentUserState> {
         CurrentUserState(
           profile: state.profile,
           revision: state.revision,
-          error: ApiError(
-            message: 'This currency has not been confirmed as supported.',
-          ),
+          error: ApiError(message: L10n.current.currencyHasNotBeenConfirmedAs),
         ),
       );
       return;
@@ -166,7 +165,7 @@ class CurrentUserCubit extends Cubit<CurrentUserState> {
       if (!_current(generation, session)) return;
       if (profile.id != id) {
         throw ApiError(
-          message: 'The server returned a different account. Reopen Settings.',
+          message: L10n.current.serverReturnedDifferentAccountReopenSettings,
         );
       }
       profile = state.profile?.withSettings(profile) ?? profile;
@@ -262,7 +261,7 @@ class CurrentUserCubit extends Cubit<CurrentUserState> {
       }
       if (!_current(generation, session)) return false;
       if (previous != null && previous.id != profile.id) {
-        throw ApiError(message: 'Your account changed. Reopen your profile.');
+        throw ApiError(message: L10n.current.accountChangedReopenProfile);
       }
       // A location response may be sparse; merge its canonical value into the
       // authoritative resource rather than clearing unrelated settings.
@@ -301,7 +300,7 @@ class CurrentUserCubit extends Cubit<CurrentUserState> {
 
   ApiError _error(Object error) => error is ApiError
       ? error
-      : ApiError(message: 'Unable to update settings. Please try again.');
+      : ApiError(message: L10n.current.unableUpdateSettingsTryAgain);
   @override
   Future<void> close() {
     ++_generation;

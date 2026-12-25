@@ -3847,6 +3847,1062 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We\'ll show your city, not your exact location.'**
   String get wellShowCityNotExactLocation;
+
+  /// No description provided for @statPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get statPost;
+
+  /// No description provided for @statPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get statPosts;
+
+  /// No description provided for @statFollower.
+  ///
+  /// In en, this message translates to:
+  /// **'Follower'**
+  String get statFollower;
+
+  /// No description provided for @statFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get statFollowers;
+
+  /// No description provided for @genderValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{gender}'**
+  String genderValue(String gender);
+
+  /// No description provided for @confirmPermanentAccountDeletionBeforeContinuing.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm permanent account deletion before continuing.'**
+  String get confirmPermanentAccountDeletionBeforeContinuing;
+
+  /// No description provided for @signInBeforeDeletingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in before deleting your account.'**
+  String get signInBeforeDeletingAccount;
+
+  /// No description provided for @unableUpdatePasswordRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update your password. Please retry.'**
+  String get unableUpdatePasswordRetry;
+
+  /// No description provided for @currencyHasNotBeenConfirmedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'This currency has not been confirmed as supported.'**
+  String get currencyHasNotBeenConfirmedAs;
+
+  /// No description provided for @serverReturnedDifferentAccountReopenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned a different account. Reopen Settings.'**
+  String get serverReturnedDifferentAccountReopenSettings;
+
+  /// No description provided for @accountChangedReopenProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account changed. Reopen your profile.'**
+  String get accountChangedReopenProfile;
+
+  /// No description provided for @unableUpdateSettingsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update settings. Please try again.'**
+  String get unableUpdateSettingsTryAgain;
+
+  /// No description provided for @chooseValidImageFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid image from your gallery.'**
+  String get chooseValidImageFromGallery;
+
+  /// No description provided for @openOwnProfileBeforeEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your own profile before editing.'**
+  String get openOwnProfileBeforeEditing;
+
+  /// No description provided for @profileChangesWereSavedButReloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile changes were saved, but reloading failed. Retry to continue saving your current city.'**
+  String get profileChangesWereSavedButReloading;
+
+  /// No description provided for @unableSaveProfileTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save your profile. Please try again.'**
+  String get unableSaveProfileTryAgain;
+
+  /// No description provided for @sessionChangedReopenSettingsContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed. Reopen Settings to continue.'**
+  String get sessionChangedReopenSettingsContinue;
+
+  /// No description provided for @unableSendCodeRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to send the code. Please retry.'**
+  String get unableSendCodeRetry;
+
+  /// No description provided for @reopenEmailAddressRequestNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen Email Address to request a new code.'**
+  String get reopenEmailAddressRequestNewCode;
+
+  /// No description provided for @reopenEmailAddressContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen Email Address to continue.'**
+  String get reopenEmailAddressContinue;
+
+  /// No description provided for @sessionChangedReopenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed. Reopen Settings.'**
+  String get sessionChangedReopenSettings;
+
+  /// No description provided for @unableLoadProfileTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load this profile. Please try again.'**
+  String get unableLoadProfileTryAgain;
+
+  /// No description provided for @sessionChangedReopenProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed. Reopen your profile.'**
+  String get sessionChangedReopenProfile;
+
+  /// No description provided for @reloadOwnProfileBeforeSavingIts.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload your own profile before saving its current city.'**
+  String get reloadOwnProfileBeforeSavingIts;
+
+  /// No description provided for @serverReturnedDifferentAccountReopenEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned a different account. Reopen Edit Profile.'**
+  String get serverReturnedDifferentAccountReopenEdit;
+
+  /// No description provided for @profileChangedReopenEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile changed. Reopen Edit Profile.'**
+  String get profileChangedReopenEditProfile;
+
+  /// No description provided for @profileUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile is unavailable.'**
+  String get profileUnavailable;
+
+  /// No description provided for @sessionChangedReopenProfile2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed. Reopen this profile.'**
+  String get sessionChangedReopenProfile2;
+
+  /// No description provided for @unableSendReportRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to send your report. Please retry.'**
+  String get unableSendReportRetry;
+
+  /// No description provided for @unableReadProfileResponseTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the profile response. Please try again.'**
+  String get unableReadProfileResponseTryAgain;
+
+  /// No description provided for @unableReadSavedCurrentLocationReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the saved current location. Reload your profile.'**
+  String get unableReadSavedCurrentLocationReload;
+
+  /// No description provided for @chooseValidReportReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid report reason.'**
+  String get chooseValidReportReason;
+
+  /// No description provided for @serverReturnedDifferentProfileTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned a different profile. Please try again.'**
+  String get serverReturnedDifferentProfileTryAgain;
+
+  /// No description provided for @enterFullName1255Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full name of 1–255 characters.'**
+  String get enterFullName1255Characters;
+
+  /// No description provided for @use330LettersNumbersUnderscores.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3–30 letters, numbers, underscores or periods.'**
+  String get use330LettersNumbersUnderscores;
+
+  /// No description provided for @bioMustAtMost180Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio must be at most 180 characters.'**
+  String get bioMustAtMost180Characters;
+
+  /// No description provided for @selectValidTwoLetterCountryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a valid two-letter country code.'**
+  String get selectValidTwoLetterCountryCode;
+
+  /// No description provided for @invalidAvatarMediaId.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid avatar media ID.'**
+  String get invalidAvatarMediaId;
+
+  /// No description provided for @select1DistinctOptionsOrExplicitly.
+  ///
+  /// In en, this message translates to:
+  /// **'Select 1–{max} distinct options, or explicitly clear the selection.'**
+  String select1DistinctOptionsOrExplicitly(Object max);
+
+  /// No description provided for @unsupportedProfileField.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported profile field.'**
+  String get unsupportedProfileField;
+
+  /// No description provided for @unableReadConfirmedSettingsRefreshTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the confirmed settings. Refresh and try again.'**
+  String get unableReadConfirmedSettingsRefreshTry;
+
+  /// No description provided for @chooseSettingUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a setting to update.'**
+  String get chooseSettingUpdate;
+
+  /// No description provided for @invalidSettingsUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid settings update.'**
+  String get invalidSettingsUpdate;
+
+  /// No description provided for @blockedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked Accounts'**
+  String get blockedAccounts;
+
+  /// No description provided for @noBlockedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No blocked accounts'**
+  String get noBlockedAccounts;
+
+  /// No description provided for @passwordUpdated2.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated'**
+  String get passwordUpdated2;
+
+  /// No description provided for @currentPasswordFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password.'**
+  String get currentPasswordFieldTitle;
+
+  /// No description provided for @enterCurrentPassword2.
+  ///
+  /// In en, this message translates to:
+  /// **'enter your current password'**
+  String get enterCurrentPassword2;
+
+  /// No description provided for @enterCurrentPassword3.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your current password'**
+  String get enterCurrentPassword3;
+
+  /// No description provided for @enterNewPassword2.
+  ///
+  /// In en, this message translates to:
+  /// **'enter your new password'**
+  String get enterNewPassword2;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @renterNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'renter your new password'**
+  String get renterNewPassword;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePassword;
+
+  /// No description provided for @updatePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Password'**
+  String get updatePassword;
+
+  /// No description provided for @currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currency;
+
+  /// No description provided for @searchForCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for currency'**
+  String get searchForCurrency;
+
+  /// No description provided for @currencyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get currencyNone;
+
+  /// No description provided for @deleteYourAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteYourAccount;
+
+  /// No description provided for @actionCannotUndoneTravibeAccountWill.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone. Your Travibe account will be permanently deleted.'**
+  String get actionCannotUndoneTravibeAccountWill;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my Account'**
+  String get deleteMyAccount;
+
+  /// No description provided for @deletingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting account'**
+  String get deletingAccount;
+
+  /// No description provided for @accountProfilePostsMessagesRelatedData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account, profile, posts, messages, and related data will be permanently deleted.'**
+  String get accountProfilePostsMessagesRelatedData;
+
+  /// No description provided for @currentPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordTitle;
+
+  /// No description provided for @problem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get problem;
+
+  /// No description provided for @whyWantDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Why you want to delete this account?'**
+  String get whyWantDeleteAccount;
+
+  /// No description provided for @sessionChangedReopenSettingsBeforeContinuing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed. Reopen Settings before continuing.'**
+  String get sessionChangedReopenSettingsBeforeContinuing;
+
+  /// No description provided for @unableLoadOptionsTapEditRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load options. Tap Edit to retry.'**
+  String get unableLoadOptionsTapEditRetry;
+
+  /// No description provided for @clearProfileDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear profile details?'**
+  String get clearProfileDetails;
+
+  /// No description provided for @clearingUsernameOrRequiredSelectionsMay.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearing your username or required selections may make your profile incomplete.'**
+  String get clearingUsernameOrRequiredSelectionsMay;
+
+  /// No description provided for @clearAndSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear and Save'**
+  String get clearAndSave;
+
+  /// No description provided for @removeYourCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove your city?'**
+  String get removeYourCity;
+
+  /// No description provided for @youllHiddenFromBuddiesUntilAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be hidden from Buddies until you add a city.'**
+  String get youllHiddenFromBuddiesUntilAdd;
+
+  /// No description provided for @removeCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove City'**
+  String get removeCity;
+
+  /// No description provided for @unableHideFromBuddiesTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to hide you from Buddies. Try again.'**
+  String get unableHideFromBuddiesTryAgain;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get editProfile;
+
+  /// No description provided for @sessionChangedReopenEditProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed. Reopen Edit Profile.'**
+  String get sessionChangedReopenEditProfile;
+
+  /// No description provided for @selectYourNationality.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your nationality'**
+  String get selectYourNationality;
+
+  /// No description provided for @notSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not specified'**
+  String get notSpecified;
+
+  /// No description provided for @genderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get genderOther;
+
+  /// No description provided for @changeProfilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile photo'**
+  String get changeProfilePhoto;
+
+  /// No description provided for @enterYourFullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name'**
+  String get enterYourFullNameHint;
+
+  /// No description provided for @enterYourUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username'**
+  String get enterYourUsernameHint;
+
+  /// No description provided for @commonClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get commonClear;
+
+  /// No description provided for @chooseCurrentCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose current city'**
+  String get chooseCurrentCity;
+
+  /// No description provided for @bio.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get bio;
+
+  /// No description provided for @savingProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving profile'**
+  String get savingProfile;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChanges;
+
+  /// No description provided for @verifyNewEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your new email'**
+  String get verifyNewEmail;
+
+  /// No description provided for @emailAddressUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email address was updated'**
+  String get emailAddressUpdated;
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get emailAddress;
+
+  /// No description provided for @verifyNewEmail2.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify New Email'**
+  String get verifyNewEmail2;
+
+  /// No description provided for @currentEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Current email address'**
+  String get currentEmailAddress;
+
+  /// No description provided for @changeEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Email Address'**
+  String get changeEmailAddress;
+
+  /// No description provided for @newEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'New email'**
+  String get newEmail;
+
+  /// No description provided for @enterNewEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'enter your new email'**
+  String get enterNewEmail;
+
+  /// No description provided for @alreadyEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'This is already your email address'**
+  String get alreadyEmailAddress;
+
+  /// No description provided for @wellSendOtpNewEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send an OTP to your new email address'**
+  String get wellSendOtpNewEmailAddress;
+
+  /// No description provided for @verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get verified;
+
+  /// No description provided for @notVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get notVerified;
+
+  /// No description provided for @confirmYourPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your password'**
+  String get confirmYourPassword;
+
+  /// No description provided for @enterCurrentPasswordSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password to send a code to {email}.'**
+  String enterCurrentPasswordSendCode(Object email);
+
+  /// No description provided for @sendCodeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCodeAction;
+
+  /// No description provided for @sendingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending code'**
+  String get sendingCode;
+
+  /// No description provided for @viewMyStory.
+  ///
+  /// In en, this message translates to:
+  /// **'View my Story'**
+  String get viewMyStory;
+
+  /// No description provided for @myProfilePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile picture'**
+  String get myProfilePicture;
+
+  /// No description provided for @unableShareProfileTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to share your profile. Please try again.'**
+  String get unableShareProfileTryAgain;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @refreshingProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing profile'**
+  String get refreshingProfile;
+
+  /// No description provided for @savedHotelsNotLoadedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved hotels are not loaded yet.'**
+  String get savedHotelsNotLoadedYet;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @noProfileDetailsDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile details to display'**
+  String get noProfileDetailsDisplay;
+
+  /// No description provided for @somePhotosWereSkippedUseJpeg2.
+  ///
+  /// In en, this message translates to:
+  /// **'Some photos were skipped. Use JPEG, PNG, GIF or WebP up to 20 MB.'**
+  String get somePhotosWereSkippedUseJpeg2;
+
+  /// No description provided for @canAddUpScreenshots.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to {maxScreenshots} screenshots.'**
+  String canAddUpScreenshots(Object maxScreenshots);
+
+  /// No description provided for @thanksWeReceivedReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks, we received your report'**
+  String get thanksWeReceivedReport;
+
+  /// No description provided for @reportAProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a Problem'**
+  String get reportAProblem;
+
+  /// No description provided for @sendingReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending report'**
+  String get sendingReport;
+
+  /// No description provided for @describeYourProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe your problem'**
+  String get describeYourProblem;
+
+  /// No description provided for @addScreenshotLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Screenshot '**
+  String get addScreenshotLead;
+
+  /// No description provided for @addScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Add screenshot'**
+  String get addScreenshot;
+
+  /// No description provided for @removeScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove screenshot'**
+  String get removeScreenshot;
+
+  /// No description provided for @loadingSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading settings'**
+  String get loadingSettings;
+
+  /// No description provided for @serverSettingsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Server settings are unavailable.'**
+  String get serverSettingsUnavailable;
+
+  /// No description provided for @retrySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry settings'**
+  String get retrySettings;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// No description provided for @activeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Status'**
+  String get activeStatus;
+
+  /// No description provided for @showMeInBuddiesSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Me in Buddies'**
+  String get showMeInBuddiesSetting;
+
+  /// No description provided for @showCurrentCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your current city.'**
+  String get showCurrentCity;
+
+  /// No description provided for @privateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Private Account'**
+  String get privateAccount;
+
+  /// No description provided for @appPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'App Preferences'**
+  String get appPreferences;
+
+  /// No description provided for @commonSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get commonSaving;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @pushNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Push Notifications'**
+  String get pushNotifications;
+
+  /// No description provided for @receiveNotificationsOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive notifications on your phone'**
+  String get receiveNotificationsOnPhone;
+
+  /// No description provided for @helpLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Legal'**
+  String get helpLegal;
+
+  /// No description provided for @logOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out'**
+  String get logOutTitle;
+
+  /// No description provided for @switchToPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to public?'**
+  String get switchToPublic;
+
+  /// No description provided for @allPendingFollowRequestsWillAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'All pending follow requests will be accepted.'**
+  String get allPendingFollowRequestsWillAccepted;
+
+  /// No description provided for @switchToPublic2.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to public'**
+  String get switchToPublic2;
+
+  /// No description provided for @settingsAndPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings and Privacy'**
+  String get settingsAndPrivacy;
+
+  /// No description provided for @storyStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Story Style'**
+  String get storyStyle;
+
+  /// No description provided for @savingSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving setting'**
+  String get savingSetting;
+
+  /// No description provided for @commonUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get commonUnavailable;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard Changes?'**
+  String get discardChanges;
+
+  /// No description provided for @haveUnsavedChangesSureWantLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes. Are you sure you want to leave?'**
+  String get haveUnsavedChangesSureWantLeave;
+
+  /// No description provided for @requestedFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested to follow you.'**
+  String get requestedFollow;
+
+  /// No description provided for @logOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out?'**
+  String get logOut;
+
+  /// No description provided for @sureWantLogOutTravibe.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out of Travibe?'**
+  String get sureWantLogOutTravibe;
+
+  /// No description provided for @loggingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging out'**
+  String get loggingOut;
+
+  /// No description provided for @sessionChangedCloseDialogReopenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed. Close this dialog and reopen Settings.'**
+  String get sessionChangedCloseDialogReopenSettings;
+
+  /// No description provided for @unblockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock user'**
+  String get unblockUser;
+
+  /// No description provided for @shareProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share profile'**
+  String get shareProfile;
+
+  /// No description provided for @copyProfileLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy profile link'**
+  String get copyProfileLink;
+
+  /// No description provided for @reportUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Report user'**
+  String get reportUser;
+
+  /// No description provided for @profileOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile options'**
+  String get profileOptions;
+
+  /// No description provided for @unableCompleteActionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to complete this action. Please retry.'**
+  String get unableCompleteActionRetry;
+
+  /// No description provided for @willNoLongerFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'{displayName} will no longer follow you.'**
+  String willNoLongerFollow(Object displayName);
+
+  /// No description provided for @reportSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Report submitted.'**
+  String get reportSubmitted;
+
+  /// No description provided for @opening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening…'**
+  String get opening;
+
+  /// No description provided for @messageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get messageAction;
+
+  /// No description provided for @accountPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is private'**
+  String get accountPrivate;
+
+  /// No description provided for @followAccountSeeTheirPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow this account to see their posts'**
+  String get followAccountSeeTheirPosts;
+
+  /// No description provided for @shareProfileButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Profile'**
+  String get shareProfileButton;
+
+  /// No description provided for @profilePictureOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile picture options'**
+  String get profilePictureOptions;
+
+  /// No description provided for @addStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add story'**
+  String get addStory;
+
+  /// No description provided for @uploadingYourPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading your picture'**
+  String get uploadingYourPicture;
+
+  /// No description provided for @couldntUploadPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t upload your picture'**
+  String get couldntUploadPicture;
+
+  /// No description provided for @pictureUpdatedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture updated successfully'**
+  String get pictureUpdatedSuccessfully;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get profileUpdated;
+
+  /// No description provided for @travelerHasntSharedAnyPostsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This traveler hasn’t shared any posts yet.'**
+  String get travelerHasntSharedAnyPostsYet;
+
+  /// No description provided for @postHiddenFromFeedsRemainsVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Post hidden from feeds. It remains visible on this profile.'**
+  String get postHiddenFromFeedsRemainsVisible;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @savedTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedTab;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get myProfile;
+
+  /// No description provided for @commonSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get commonSettings;
 }
 
 class _AppLocalizationsDelegate

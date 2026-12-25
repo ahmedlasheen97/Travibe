@@ -8,3 +8,11 @@ String nationalityLabel(String code, {String? countryName}) {
   final label = L10n.current.nationalityName(code);
   return label.isEmpty ? countryName ?? code : label;
 }
+
+/// The nationality on a profile. The server's [label] is English, so other
+/// languages use the [code].
+String? profileNationality(String? label, String? code) {
+  if (code == null || code.isEmpty) return label;
+  if (L10n.current.localeName == 'en') return label ?? code;
+  return nationalityLabel(code, countryName: label);
+}

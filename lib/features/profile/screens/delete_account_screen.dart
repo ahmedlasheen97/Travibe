@@ -10,6 +10,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import '../cubit/account_deletion_cubit.dart';
 import '../data/account_repo.dart';
 import 'session_exit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key, this.repo});
@@ -50,10 +51,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     try {
       final confirmed = await showGlassConfirmDialog(
         context,
-        title: 'Delete your account?',
-        message:
-            'This action cannot be undone. Your Travibe account will be permanently deleted.',
-        confirmLabel: 'Delete',
+        title: context.l10n.deleteYourAccount,
+        message: context.l10n.actionCannotUndoneTravibeAccountWill,
+        confirmLabel: context.l10n.commonDelete,
       );
       if (!mounted || !confirmed) return;
       final request = _cubit.submit(
@@ -81,91 +81,90 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => BlocConsumer<AccountDeletionCubit, AccountDeletionState>(
-    bloc: _cubit,
-    listener: (context, state) {
-      if (state.sessionChanged) _password.clear();
-      if (state.deleted) {
-        _password.clear();
-        openSignedOutScreen(context);
-      }
-    },
-    builder: (context, state) {
-      final error = state.error;
-      final fieldError = error?.statusCode == 422 ? error!.message : null;
-      return SettingsFormScaffold(
-        title: 'Delete Account',
-        busy: state.loading,
-        // Only a form that can still be sent has changes worth guarding.
-        dirty:
-            !state.deleted &&
-            !state.sessionChanged &&
-            error?.outcomeUncertain != true &&
-            (_password.text.isNotEmpty || _reason.text.isNotEmpty),
-        button: SettingsActionButton(
-          key: const ValueKey('delete-account-submit'),
-          label: 'Delete my Account',
-          color: DarkColors.dangerColor,
-          loading: state.loading,
-          loadingLabel: 'Deleting account',
-          onPressed: _canSubmit(state) ? _submit : null,
-        ),
-        children: [
-          const SettingsNotice(
-            'Your account, profile, posts, messages, and related data will be permanently deleted.',
-            danger: true,
-          ),
-          SizedBox(height: AppSizes.h24),
-          CustomTextField(
-            key: const ValueKey('delete-account-password'),
-            title: 'Current password',
-            isRequired: true,
-            hintText: 'enter your current password',
-            controller: _password,
-            passwordVisibilityToggle: true,
-            enabled: !state.loading && !state.sessionChanged,
-            errorText: fieldError,
-            prefixIcon: SvgPicture.asset(
-              'assets/images/auth/lock.svg',
-              width: AppSizes.authIconSize,
-              height: AppSizes.authIconSize,
+  Widget build(BuildContext context) =>
+      BlocConsumer<AccountDeletionCubit, AccountDeletionState>(
+        bloc: _cubit,
+        listener: (context, state) {
+          if (state.sessionChanged) _password.clear();
+          if (state.deleted) {
+            _password.clear();
+            openSignedOutScreen(context);
+          }
+        },
+        builder: (context, state) {
+          final error = state.error;
+          final fieldError = error?.statusCode == 422 ? error!.message : null;
+          return SettingsFormScaffold(
+            title: context.l10n.deleteAccount,
+            busy: state.loading,
+            // Only a form that can still be sent has changes worth guarding.
+            dirty:
+                !state.deleted &&
+                !state.sessionChanged &&
+                error?.outcomeUncertain != true &&
+                (_password.text.isNotEmpty || _reason.text.isNotEmpty),
+            button: SettingsActionButton(
+              key: const ValueKey('delete-account-submit'),
+              label: context.l10n.deleteMyAccount,
+              color: DarkColors.dangerColor,
+              loading: state.loading,
+              loadingLabel: context.l10n.deletingAccount,
+              onPressed: _canSubmit(state) ? _submit : null,
             ),
-          ),
-          if (kShowDeleteAccountReason) ...[
-            SizedBox(height: AppSizes.h24),
-            CustomTextField(
-              fieldKey: const ValueKey('delete-account-reason'),
-              title: 'Problem',
-              controller: _reason,
-              hintText: 'Why you want to delete this account?',
-              maxLength: maxReason,
-              reservePrefixSpace: false,
-              minLines: AppSizes.fieldMultilineMinLines,
-              maxLines: AppSizes.fieldMultilineMaxLines,
-              textCapitalization: TextCapitalization.sentences,
-              enabled: !state.loading && !state.sessionChanged,
-            ),
-          ],
-          if (state.sessionChanged)
-            Padding(
-              padding: EdgeInsets.only(top: AppSizes.h12),
-              child: const Text(
-                'Your session changed. Reopen Settings before continuing.',
-                style: TextStyle(color: Colors.white70),
+            children: [
+              SettingsNotice(
+                context.l10n.accountProfilePostsMessagesRelatedData,
+                danger: true,
               ),
-            ),
-          if (error != null && fieldError == null)
-            Padding(
-              padding: EdgeInsets.only(top: AppSizes.h12),
-              child: Text(
-                error.message,
-                style: const TextStyle(color: DarkColors.dangerColor),
+              SizedBox(height: AppSizes.h24),
+              CustomTextField(
+                key: const ValueKey('delete-account-password'),
+                title: context.l10n.currentPasswordTitle,
+                isRequired: true,
+                hintText: context.l10n.enterCurrentPassword2,
+                controller: _password,
+                passwordVisibilityToggle: true,
+                enabled: !state.loading && !state.sessionChanged,
+                errorText: fieldError,
+                prefixIcon: SvgPicture.asset(
+                  'assets/images/auth/lock.svg',
+                  width: AppSizes.authIconSize,
+                  height: AppSizes.authIconSize,
+                ),
               ),
-            ),
-        ],
+              if (kShowDeleteAccountReason) ...[
+                SizedBox(height: AppSizes.h24),
+                CustomTextField(
+                  fieldKey: const ValueKey('delete-account-reason'),
+                  title: context.l10n.problem,
+                  controller: _reason,
+                  hintText: context.l10n.whyWantDeleteAccount,
+                  maxLength: maxReason,
+                  reservePrefixSpace: false,
+                  minLines: AppSizes.fieldMultilineMinLines,
+                  maxLines: AppSizes.fieldMultilineMaxLines,
+                  textCapitalization: TextCapitalization.sentences,
+                  enabled: !state.loading && !state.sessionChanged,
+                ),
+              ],
+              if (state.sessionChanged)
+                Padding(
+                  padding: EdgeInsets.only(top: AppSizes.h12),
+                  child: Text(
+                    context.l10n.sessionChangedReopenSettingsBeforeContinuing,
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ),
+              if (error != null && fieldError == null)
+                Padding(
+                  padding: EdgeInsets.only(top: AppSizes.h12),
+                  child: Text(
+                    error.message,
+                    style: const TextStyle(color: DarkColors.dangerColor),
+                  ),
+                ),
+            ],
+          );
+        },
       );
-    },
-  );
 }

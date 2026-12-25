@@ -7,6 +7,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/widgets/story_ring.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// The profile picture. Active [stories] draw Home's [StoryRing] (orange
 /// unseen, grey seen) at Home's proportions; [onTap] opens the stories or
@@ -73,7 +74,7 @@ class ProfileAvatar extends StatelessWidget {
     if (onTap case final open?) {
       avatar = Semantics(
         button: true,
-        label: 'Profile picture options',
+        label: context.l10n.profilePictureOptions,
         child: GestureDetector(
           key: const ValueKey('profile-open-stories'),
           behavior: HitTestBehavior.opaque,
@@ -90,12 +91,12 @@ class ProfileAvatar extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           avatar,
-          Positioned(
-            right: inset,
+          PositionedDirectional(
+            end: inset,
             bottom: inset,
             child: Semantics(
               button: true,
-              label: 'Add story',
+              label: context.l10n.addStory,
               child: GestureDetector(
                 key: const ValueKey('profile-add-story'),
                 behavior: HitTestBehavior.opaque,

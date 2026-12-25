@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum PasswordField { current, password, confirmation }
 
@@ -68,7 +69,7 @@ class ChangePasswordCubit extends Cubit<ChangePasswordState> {
         ChangePasswordState(
           fieldErrors: fields,
           error: fields.isEmpty
-              ? api?.message ?? 'Unable to update your password. Please retry.'
+              ? api?.message ?? L10n.current.unableUpdatePasswordRetry
               : null,
         ),
       );

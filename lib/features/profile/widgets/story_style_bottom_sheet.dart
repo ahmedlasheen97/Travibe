@@ -4,6 +4,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/features/stories/data/story_style.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Settings → Story Style picker; same layout as [LanguageBottomSheet].
 /// Pops with the chosen [StoryStyle].
@@ -36,7 +37,7 @@ class StoryStyleBottomSheet extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    'Story Style',
+                    context.l10n.storyStyle,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: AppSizes.sp17,

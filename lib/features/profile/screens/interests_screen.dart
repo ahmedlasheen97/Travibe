@@ -6,6 +6,7 @@ import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/widgets/featured_option_chips.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class InterestsScreen extends StatefulWidget {
   final List<String> initiallySelected;
@@ -35,7 +36,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
           TravibeToast.show(
             context,
             TravibeToastData.info(
-              'You can select up to $_maxSelection interests',
+              context.l10n.canSelectUpInterests(_maxSelection),
             ),
           );
           return;
@@ -59,8 +60,8 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
                   const SizedBox(height: 20),
-                  const Text(
-                    'Interests',
+                  Text(
+                    context.l10n.interests,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 17,
@@ -69,7 +70,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'What excites you most? ($_maxSelection max)',
+                    context.l10n.whatExcitesMostMax(_maxSelection),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.5),
                       fontSize: 13,
@@ -107,8 +108,8 @@ class _InterestsScreenState extends State<InterestsScreen> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            const Text(
-              'Interests',
+            Text(
+              context.l10n.interests,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 17,
@@ -139,7 +140,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
           elevation: 0,
           shape: ActionButtonStyle.shape,
         ),
-        child: const Text('Save', style: ActionButtonStyle.label),
+        child: Text(context.l10n.commonSave, style: ActionButtonStyle.label),
       ),
     );
   }

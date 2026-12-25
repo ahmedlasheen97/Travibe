@@ -40,6 +40,7 @@ import 'package:travibe/features/profile/screens/languages_screen.dart';
 import 'package:travibe/features/profile/screens/travel_style_screen.dart';
 import 'package:travibe/features/profile/widgets/discard_changes_dialog_widget.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({
@@ -353,9 +354,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } catch (_) {
       if (mounted) {
         TravibeToast.messenger(_messenger.currentState).present(
-          const TravibeToastData.error(
-            'Unable to load options. Tap Edit to retry.',
-          ),
+          TravibeToastData.error(context.l10n.unableLoadOptionsTapEditRetry),
         );
       }
     } finally {
@@ -385,10 +384,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _confirming = true;
       final confirmed = await showGlassConfirmDialog(
         context,
-        title: 'Clear profile details?',
-        message:
-            'Clearing your username or required selections may make your profile incomplete.',
-        confirmLabel: 'Clear and Save',
+        title: context.l10n.clearProfileDetails,
+        message: context.l10n.clearingUsernameOrRequiredSelectionsMay,
+        confirmLabel: context.l10n.clearAndSave,
       );
       if (!mounted) return;
       setState(() => _confirming = false);
@@ -407,15 +405,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       setState(() => _confirming = true);
       final confirmed = await showGlassConfirmDialog(
         context,
-        title: 'Remove your city?',
-        message: "You'll be hidden from Buddies until you add a city.",
-        confirmLabel: 'Remove City',
+        title: context.l10n.removeYourCity,
+        message: context.l10n.youllHiddenFromBuddiesUntilAdd,
+        confirmLabel: context.l10n.removeCity,
       );
       if (!mounted) return;
       if (!confirmed || _isSaving || user == null) {
         setState(() => _confirming = false);
         if (confirmed && user == null) {
-          _showError('Unable to hide you from Buddies. Try again.');
+          _showError(context.l10n.unableHideFromBuddiesTryAgain);
         }
         return;
       }
@@ -425,7 +423,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (user.state.profile?.showInTravelBuddy != false) {
         _showError(
           user.state.error?.message ??
-              'Unable to hide you from Buddies. Try again.',
+              context.l10n.unableHideFromBuddiesTryAgain,
         );
         return;
       }
@@ -466,10 +464,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               leading: Navigator.of(context).canPop()
                   ? const BackButtonWidget()
                   : null,
-              title: const Text('Edit Profile'),
+              title: Text(context.l10n.editProfile),
             ),
-            body: const Center(
-              child: Text('Your session changed. Reopen Edit Profile.'),
+            body: Center(
+              child: Text(context.l10n.sessionChangedReopenEditProfile),
             ),
           );
         }
@@ -570,7 +568,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         SizedBox(height: AppSizes.h20),
                         _buildUsernameField(),
                         SizedBox(height: AppSizes.h20),
-                        _buildLabel('Nationality'),
+                        _buildLabel(context.l10n.nationality),
                         SizedBox(height: AppSizes.h8),
                         _buildCountryField(
                           flagCode: _nationalityCode,
@@ -578,8 +576,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ? _nationalityLabel(_nationalityCountry!)
                               : _draft.changes.containsKey('nationality_code')
                               ? null
-                              : _initialProfile.nationality,
-                          hint: 'Select your nationality',
+                              : profileNationality(
+                                  _initialProfile.nationality,
+                                  _initialProfile.nationalityCode,
+                                ),
+                          hint: context.l10n.selectYourNationality,
                           onTap: _pickNationality,
                           field: 'nationality_code',
                           onClear: _nationalityCode == null
@@ -590,12 +591,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 },
                         ),
                         SizedBox(height: AppSizes.h20),
-                        _buildLabel('Current City'),
+                        _buildLabel(context.l10n.currentCity),
                         SizedBox(height: AppSizes.h8),
                         _buildCountryField(
                           flagCode: null,
                           displayLabel: _draft.currentLocation,
-                          hint: 'Select your current city',
+                          hint: context.l10n.selectCurrentCity,
                           onTap: _pickCurrentCity,
                           onClear: _draft.currentLocation == null
                               ? null
@@ -605,7 +606,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         SizedBox(height: AppSizes.h20),
                         _buildBioField(),
                         SizedBox(height: AppSizes.h20),
-                        _buildLabel('Gender'),
+                        _buildLabel(context.l10n.gender),
                         SizedBox(height: AppSizes.h8),
                         CompactSelectField<String>(
                           key: const ValueKey('edit-profile-gender'),
@@ -613,11 +614,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           errorText: _error('gender'),
                           enabled: !_isSaving,
                           // Labels are display-only; API values stay lowercase.
-                          options: const [
-                            SelectOption(null, 'Not specified'),
-                            SelectOption('male', 'Male'),
-                            SelectOption('female', 'Female'),
-                            SelectOption('other', 'Other'),
+                          options: [
+                            SelectOption(null, context.l10n.notSpecified),
+                            SelectOption('male', context.l10n.genderMale),
+                            SelectOption('female', context.l10n.genderFemale),
+                            SelectOption('other', context.l10n.genderOther),
                           ],
                           onChanged: (value) {
                             _gender = value;
@@ -626,7 +627,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                         SizedBox(height: AppSizes.h24),
                         _buildChipSection(
-                          'Languages',
+                          context.l10n.languages,
                           _languages,
                           _editLanguages,
                           'languages_spoken',
@@ -634,7 +635,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                         SizedBox(height: AppSizes.h20),
                         _buildChipSection(
-                          'Interests',
+                          context.l10n.interests,
                           _interests,
                           _editInterests,
                           'interests',
@@ -642,7 +643,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                         SizedBox(height: AppSizes.h20),
                         _buildChipSection(
-                          'Travel Style',
+                          context.l10n.travelStyle,
                           _travelStyles,
                           _editTravelStyle,
                           'travel_styles',
@@ -680,7 +681,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           alignment: Alignment.center,
           children: [
             Text(
-              'Edit Profile',
+              context.l10n.editProfile,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: AppSizes.sp17,
@@ -710,7 +711,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       onTap: _pickAvatar,
       avatarKey: const ValueKey('edit-profile-avatar'),
       badgeKey: const ValueKey('pick-profile-avatar'),
-      semanticsLabel: 'Change profile photo',
+      semanticsLabel: context.l10n.changeProfilePhoto,
     );
   }
 
@@ -719,9 +720,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildFullNameField() {
     return CustomTextField(
       fieldKey: const ValueKey('full_name'),
-      title: 'Full Name',
+      title: context.l10n.fullName,
       isRequired: true,
-      hintText: 'Enter your full name',
+      hintText: context.l10n.enterYourFullNameHint,
       controller: _fullNameController,
       readOnly: _isSaving,
       reservePrefixSpace: false,
@@ -733,8 +734,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildUsernameField() {
     return CustomTextField(
       fieldKey: const ValueKey('username'),
-      title: 'User Name',
-      hintText: 'Enter your username',
+      title: context.l10n.userName,
+      hintText: context.l10n.enterYourUsernameHint,
       controller: _usernameController,
       readOnly: _isSaving,
       prefixIcon: const Icon(
@@ -766,7 +767,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           borderRadius: BorderRadius.circular(AppSizes.r28),
           child: Container(
             padding: cityField
-                ? EdgeInsets.fromLTRB(
+                ? EdgeInsetsDirectional.fromSTEB(
                     AppSizes.pw20,
                     AppSizes.ph4,
                     AppSizes.pw8,
@@ -803,7 +804,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 // A selected city shows X (clear) in place of the arrow.
                 if (onClear != null)
                   IconButton(
-                    tooltip: cityField ? 'Clear current city' : 'Clear',
+                    tooltip: cityField
+                        ? context.l10n.clearCurrentCity
+                        : context.l10n.commonClear,
                     style: cityField
                         ? IconButton.styleFrom(
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -820,7 +823,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   )
                 else if (cityField)
                   IconButton(
-                    tooltip: 'Choose current city',
+                    tooltip: context.l10n.chooseCurrentCity,
                     style: IconButton.styleFrom(
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
@@ -852,7 +855,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildBioField() {
     return CustomTextField(
       fieldKey: const ValueKey('bio'),
-      title: 'Bio',
+      title: context.l10n.bio,
       controller: _bioController,
       readOnly: _isSaving,
       maxLength: _bioMaxLength,
@@ -889,7 +892,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             InkWell(
               onTap: onEdit,
               child: Text(
-                'Edit',
+                context.l10n.commonEdit,
                 style: TextStyle(
                   color: DarkColors.primaryColor,
                   fontSize: AppSizes.sp13,
@@ -980,10 +983,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
         child: _isSaving
             ? Semantics(
-                label: 'Saving profile',
+                label: context.l10n.savingProfile,
                 child: AppActivityIndicator(radius: AppSizes.r11),
               )
-            : const Text('Save Changes', style: ActionButtonStyle.label),
+            : Text(context.l10n.saveChanges, style: ActionButtonStyle.label),
       ),
     );
   }
