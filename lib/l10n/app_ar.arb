@@ -1209,5 +1209,6 @@
   "viewerUnavailable": "{viewStoryLabel}. العرض غير متاح.",
   "viewerUnavailable2": "العرض غير متاح",
   "viewProfilePicture": "عرض صورة الملف الشخصي",
-  "or": "{semanticsLabel}. {viewStoryLabel} أو {addStoryLabel}"
+  "or": "{semanticsLabel}. {viewStoryLabel} أو {addStoryLabel}",
+  "monthName": "{month, select, m1{يناير} m2{فبراير} m3{مارس} m4{أبريل} m5{مايو} m6{يونيو} m7{يوليو} m8{أغسطس} m9{سبتمبر} m10{أكتوبر} m11{نوفمبر} m12{ديسمبر} other{}}"
 }

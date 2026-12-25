@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -413,4 +412,4 @@ class _BlockTextState extends State<_BlockText> {
 
 /// "25 November 2026", matching the website.
 String formatLegalDate(DateTime date) =>
-    DateFormat('d MMMM y', L10n.current.localeName).format(date);
+    '${date.day} ${L10n.current.monthName('m${date.month}')} ${date.year}';

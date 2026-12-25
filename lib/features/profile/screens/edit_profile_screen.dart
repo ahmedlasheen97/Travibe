@@ -316,7 +316,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final options = <String, ProfileReference>{
         for (final item in current) item.slug: item,
         for (final item in catalog)
-          item.slug: ProfileReference(slug: item.slug, name: item.name),
+          item.slug: ProfileReference(
+            slug: item.slug,
+            name: item.label(L10n.current.localeName),
+          ),
       }.values.toList();
       final selected = current.map((e) => e.slug).toList();
       final Widget page = switch (kind) {

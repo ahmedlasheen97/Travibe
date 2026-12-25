@@ -195,13 +195,17 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
           runSpacing: 10,
           children: [
             for (final item in shown)
-              _chip(item.name, _selected[kind]!.contains(item.slug), () {
-                setState(() {
-                  if (!_selected[kind]!.add(item.slug)) {
-                    _selected[kind]!.remove(item.slug);
-                  }
-                });
-              }),
+              _chip(
+                item.label(context.l10n.localeName),
+                _selected[kind]!.contains(item.slug),
+                () {
+                  setState(() {
+                    if (!_selected[kind]!.add(item.slug)) {
+                      _selected[kind]!.remove(item.slug);
+                    }
+                  });
+                },
+              ),
           ],
         ),
         // Applied values remain explicit and removable when a catalog changes

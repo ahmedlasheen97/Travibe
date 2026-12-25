@@ -7357,6 +7357,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{semanticsLabel}. {viewStoryLabel} or {addStoryLabel}'**
   String or(Object semanticsLabel, Object viewStoryLabel, Object addStoryLabel);
+
+  /// No description provided for @monthName.
+  ///
+  /// In en, this message translates to:
+  /// **'{month, select, m1{January} m2{February} m3{March} m4{April} m5{May} m6{June} m7{July} m8{August} m9{September} m10{October} m11{November} m12{December} other{}}'**
+  String monthName(String month);
 }
 
 class _AppLocalizationsDelegate

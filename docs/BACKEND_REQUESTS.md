@@ -402,6 +402,11 @@ app now recognizes by their English text; otherwise these checks break:
 
 Until then the app does **not** send `Accept-Language: ar` on account calls.
 
+Please also return `name_ar` / `name_en` (or `name` in the account's `locale`)
+for the languages, interests and travel styles inside profiles and traveler
+cards. They only carry `slug` and `name` today, so the app shows whatever
+language the server picked for `name`.
+
 **2. `locale_chosen` (boolean) in the user settings.** The phone's language
 decides the app language until the user picks one in Settings, and after login
 the app updates the account's `locale` when it differs. The server can't tell
