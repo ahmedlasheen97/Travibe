@@ -1,6 +1,7 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/posts_page_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Validates the documented paginator before reusing the existing post model.
 PostsPageModel parseSavedPostsPage(
@@ -8,7 +9,7 @@ PostsPageModel parseSavedPostsPage(
   required int requestedPage,
 }) {
   Never invalid() =>
-      throw ApiError(message: 'Unable to read saved posts. Please try again.');
+      throw ApiError(message: L10n.current.unableReadSavedPostsTryAgain);
   if (response is! Map ||
       response['data'] is! List ||
       response['meta'] is! Map ||

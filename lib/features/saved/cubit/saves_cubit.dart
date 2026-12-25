@@ -3,6 +3,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SavesState {
   SavesState({
@@ -84,20 +85,15 @@ class SavesCubit extends Cubit<SavesState> {
   Future<ApiError?> toggle(PostModel post) async {
     if (isClosed || state.pending.contains(post.id)) return null;
     if (!authenticated) {
-      return ApiError(
-        message: 'Please sign in to save posts.',
-        statusCode: 401,
-      );
+      return ApiError(message: L10n.current.signInSavePosts, statusCode: 401);
     }
     final current =
         state.values[post.id] ?? (post.hasSaveState ? post.isSaved : null);
     if (current == null) {
-      return ApiError(
-        message: 'Bookmark status is unavailable. Please refresh.',
-      );
+      return ApiError(message: L10n.current.bookmarkStatusUnavailableRefresh);
     }
     if ((int.tryParse(post.id) ?? 0) < 1) {
-      return ApiError(message: 'This post is unavailable.', statusCode: 404);
+      return ApiError(message: L10n.current.postUnavailable, statusCode: 404);
     }
     final requestSession = session;
     emit(
@@ -112,7 +108,7 @@ class SavesCubit extends Cubit<SavesState> {
       final confirmed = await repo.setSaved(post.id, !current);
       if (isClosed || session != requestSession) return null;
       if (confirmed != !current) {
-        throw ApiError(message: 'The server did not confirm the bookmark.');
+        throw ApiError(message: L10n.current.serverDidNotConfirmBookmark);
       }
       final nextRevision = revision + 1;
       _versions[post.id] = nextRevision;
@@ -129,9 +125,7 @@ class SavesCubit extends Cubit<SavesState> {
       if (isClosed || session != requestSession) return null;
       return e is ApiError
           ? e
-          : ApiError(
-              message: 'Unable to update the bookmark. Please try again.',
-            );
+          : ApiError(message: L10n.current.unableUpdateBookmarkTryAgain);
     } finally {
       if (!isClosed && session == requestSession) {
         emit(

@@ -1886,4 +1886,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get userOptions => 'خيارات المستخدم';
+
+  @override
+  String get signInViewSavedPosts => 'سجّل الدخول لعرض المنشورات المحفوظة.';
+
+  @override
+  String get signInSavePosts => 'سجّل الدخول لحفظ المنشورات.';
+
+  @override
+  String get bookmarkStatusUnavailableRefresh =>
+      'حالة الحفظ غير متاحة. حدّث الصفحة.';
+
+  @override
+  String get serverDidNotConfirmBookmark => 'لم يؤكد الخادم حفظ المنشور.';
+
+  @override
+  String get unableReadSavedPostsTryAgain =>
+      'تعذرت قراءة المنشورات المحفوظة. حاول مرة أخرى.';
+
+  @override
+  String get noSavedItemsYet => 'لا توجد عناصر محفوظة بعد';
+
+  @override
+  String get savePostsHotelsFindThemHere =>
+      'احفظ المنشورات والفنادق لتجدها هنا.';
+
+  @override
+  String get savePostsFindThemHere => 'احفظ المنشورات لتجدها هنا.';
+
+  @override
+  String get loadSavedPosts => 'حمّل منشوراتك المحفوظة.';
 }

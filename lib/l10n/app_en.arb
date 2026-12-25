@@ -725,5 +725,14 @@
   "unableReadLikesTryAgain": "Unable to read likes. Please try again.",
   "likedBy": "Liked by",
   "noLikesYet": "No likes yet",
-  "userOptions": "User options"
+  "userOptions": "User options",
+  "signInViewSavedPosts": "Please sign in to view saved posts.",
+  "signInSavePosts": "Please sign in to save posts.",
+  "bookmarkStatusUnavailableRefresh": "Bookmark status is unavailable. Please refresh.",
+  "serverDidNotConfirmBookmark": "The server did not confirm the bookmark.",
+  "unableReadSavedPostsTryAgain": "Unable to read saved posts. Please try again.",
+  "noSavedItemsYet": "No saved items yet",
+  "savePostsHotelsFindThemHere": "Save posts and hotels to find them here.",
+  "savePostsFindThemHere": "Save posts to find them here.",
+  "loadSavedPosts": "Load your saved posts."
 }

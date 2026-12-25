@@ -1873,4 +1873,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userOptions => 'User options';
+
+  @override
+  String get signInViewSavedPosts => 'Please sign in to view saved posts.';
+
+  @override
+  String get signInSavePosts => 'Please sign in to save posts.';
+
+  @override
+  String get bookmarkStatusUnavailableRefresh =>
+      'Bookmark status is unavailable. Please refresh.';
+
+  @override
+  String get serverDidNotConfirmBookmark =>
+      'The server did not confirm the bookmark.';
+
+  @override
+  String get unableReadSavedPostsTryAgain =>
+      'Unable to read saved posts. Please try again.';
+
+  @override
+  String get noSavedItemsYet => 'No saved items yet';
+
+  @override
+  String get savePostsHotelsFindThemHere =>
+      'Save posts and hotels to find them here.';
+
+  @override
+  String get savePostsFindThemHere => 'Save posts to find them here.';
+
+  @override
+  String get loadSavedPosts => 'Load your saved posts.';
 }

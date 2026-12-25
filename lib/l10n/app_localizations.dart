@@ -2827,6 +2827,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'User options'**
   String get userOptions;
+
+  /// No description provided for @signInViewSavedPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to view saved posts.'**
+  String get signInViewSavedPosts;
+
+  /// No description provided for @signInSavePosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to save posts.'**
+  String get signInSavePosts;
+
+  /// No description provided for @bookmarkStatusUnavailableRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark status is unavailable. Please refresh.'**
+  String get bookmarkStatusUnavailableRefresh;
+
+  /// No description provided for @serverDidNotConfirmBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not confirm the bookmark.'**
+  String get serverDidNotConfirmBookmark;
+
+  /// No description provided for @unableReadSavedPostsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read saved posts. Please try again.'**
+  String get unableReadSavedPostsTryAgain;
+
+  /// No description provided for @noSavedItemsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved items yet'**
+  String get noSavedItemsYet;
+
+  /// No description provided for @savePostsHotelsFindThemHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Save posts and hotels to find them here.'**
+  String get savePostsHotelsFindThemHere;
+
+  /// No description provided for @savePostsFindThemHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Save posts to find them here.'**
+  String get savePostsFindThemHere;
+
+  /// No description provided for @loadSavedPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Load your saved posts.'**
+  String get loadSavedPosts;
 }
 
 class _AppLocalizationsDelegate

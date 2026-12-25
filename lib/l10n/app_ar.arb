@@ -454,5 +454,14 @@
   "unableReadLikesTryAgain": "تعذرت قراءة الإعجابات. حاول مرة أخرى.",
   "likedBy": "أعجب به",
   "noLikesYet": "لا توجد إعجابات بعد",
-  "userOptions": "خيارات المستخدم"
+  "userOptions": "خيارات المستخدم",
+  "signInViewSavedPosts": "سجّل الدخول لعرض المنشورات المحفوظة.",
+  "signInSavePosts": "سجّل الدخول لحفظ المنشورات.",
+  "bookmarkStatusUnavailableRefresh": "حالة الحفظ غير متاحة. حدّث الصفحة.",
+  "serverDidNotConfirmBookmark": "لم يؤكد الخادم حفظ المنشور.",
+  "unableReadSavedPostsTryAgain": "تعذرت قراءة المنشورات المحفوظة. حاول مرة أخرى.",
+  "noSavedItemsYet": "لا توجد عناصر محفوظة بعد",
+  "savePostsHotelsFindThemHere": "احفظ المنشورات والفنادق لتجدها هنا.",
+  "savePostsFindThemHere": "احفظ المنشورات لتجدها هنا.",
+  "loadSavedPosts": "حمّل منشوراتك المحفوظة."
 }
