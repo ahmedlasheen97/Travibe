@@ -117,10 +117,8 @@ class _BuddiesFiltersScreenState extends State<BuddiesFiltersScreen> {
         .where((country) => country.code == code)
         .map((country) => country.name)
         .firstOrNull;
-    // Figma shows demonyms (Egyptian, Italian); Arabic keeps localized names.
-    return _preferences.language.value == 'ar'
-        ? name ?? code
-        : nationalityLabel(code, countryName: name);
+    // Figma shows demonyms (Egyptian, Italian).
+    return nationalityLabel(code, countryName: name);
   }
 
   Future<void> _load(ReferenceKind kind) async {
