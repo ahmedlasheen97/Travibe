@@ -2180,4 +2180,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get followsYou => 'Follows you';
+
+  @override
+  String get invalidFollowRequestsResponse =>
+      'Invalid follow requests response';
+
+  @override
+  String get invalidFollowRequestResponse => 'Invalid follow request response';
+
+  @override
+  String get followRequests => 'Follow Requests';
+
+  @override
+  String get noFollowRequests => 'No follow requests';
+
+  @override
+  String get commonDecline => 'Decline';
 }

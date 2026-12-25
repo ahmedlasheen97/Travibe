@@ -2207,4 +2207,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get followsYou => 'يتابعك';
+
+  @override
+  String get invalidFollowRequestsResponse => 'رد طلبات المتابعة غير صالح';
+
+  @override
+  String get invalidFollowRequestResponse => 'رد طلب المتابعة غير صالح';
+
+  @override
+  String get followRequests => 'طلبات المتابعة';
+
+  @override
+  String get noFollowRequests => 'لا توجد طلبات متابعة';
+
+  @override
+  String get commonDecline => 'رفض';
 }

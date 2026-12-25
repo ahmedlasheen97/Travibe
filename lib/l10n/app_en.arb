@@ -872,5 +872,10 @@
   "commonUnblock": "Unblock",
   "commonBlock": "Block",
   "removeFollower2": "Remove follower",
-  "followsYou": "Follows you"
+  "followsYou": "Follows you",
+  "invalidFollowRequestsResponse": "Invalid follow requests response",
+  "invalidFollowRequestResponse": "Invalid follow request response",
+  "followRequests": "Follow Requests",
+  "noFollowRequests": "No follow requests",
+  "commonDecline": "Decline"
 }

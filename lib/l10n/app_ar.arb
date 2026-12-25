@@ -541,5 +541,10 @@
   "commonUnblock": "إلغاء الحظر",
   "commonBlock": "حظر",
   "removeFollower2": "إزالة المتابع",
-  "followsYou": "يتابعك"
+  "followsYou": "يتابعك",
+  "invalidFollowRequestsResponse": "رد طلبات المتابعة غير صالح",
+  "invalidFollowRequestResponse": "رد طلب المتابعة غير صالح",
+  "followRequests": "طلبات المتابعة",
+  "noFollowRequests": "لا توجد طلبات متابعة",
+  "commonDecline": "رفض"
 }

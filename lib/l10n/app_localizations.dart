@@ -3349,6 +3349,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Follows you'**
   String get followsYou;
+
+  /// No description provided for @invalidFollowRequestsResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid follow requests response'**
+  String get invalidFollowRequestsResponse;
+
+  /// No description provided for @invalidFollowRequestResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid follow request response'**
+  String get invalidFollowRequestResponse;
+
+  /// No description provided for @followRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow Requests'**
+  String get followRequests;
+
+  /// No description provided for @noFollowRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No follow requests'**
+  String get noFollowRequests;
+
+  /// No description provided for @commonDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get commonDecline;
 }
 
 class _AppLocalizationsDelegate
