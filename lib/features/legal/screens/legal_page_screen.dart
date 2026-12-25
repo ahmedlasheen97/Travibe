@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +12,7 @@ import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/legal/cubit/legal_page_cubit.dart';
 import 'package:travibe/features/legal/data/legal_page.dart';
 import 'package:travibe/features/legal/data/legal_pages_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Terms of Service / Privacy Policy, rendered natively from the website page
 /// that the admin panel edits. Reached from Settings → Help & Legal, the Sign
@@ -27,9 +29,10 @@ class LegalPageScreen extends StatelessWidget {
   final LegalPagesRepo? repo;
   final LinkOpener? linkOpener;
 
-  static const loadFailedMessage = "Couldn't load. Check your connection.";
-  static const openFailedMessage =
-      "Couldn't open the page. Check your connection.";
+  static String get loadFailedMessage =>
+      L10n.current.couldntLoadCheckConnection;
+  static String get openFailedMessage =>
+      L10n.current.couldntOpenPageCheckConnection;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -73,16 +76,14 @@ class _LegalPageView extends StatelessWidget {
   Future<void> _openInBrowser(BuildContext context, Uri uri) async {
     final toast = TravibeToast.of(context);
     if (!await linkOpener.openInApp(uri)) {
-      toast.present(
-        const TravibeToastData.error(LegalPageScreen.openFailedMessage),
-      );
+      toast.present(TravibeToastData.error(LegalPageScreen.openFailedMessage));
     }
   }
 
   Future<void> _copyEmail(BuildContext context, String email) async {
     final toast = TravibeToast.of(context);
     await Clipboard.setData(ClipboardData(text: email));
-    toast.present(const TravibeToastData.success('Copied'));
+    toast.present(TravibeToastData.success(L10n.current.copied));
   }
 
   @override
@@ -94,7 +95,7 @@ class _LegalPageView extends StatelessWidget {
         context,
         TravibeToastData.error(
           LegalPageScreen.loadFailedMessage,
-          actionLabel: 'Refresh',
+          actionLabel: context.l10n.commonRefresh,
           onAction: cubit.refresh,
         ),
       ),
@@ -223,7 +224,7 @@ class _Fallback extends StatelessWidget {
                   minimumSize: const Size(48, 48),
                   textStyle: body.copyWith(fontWeight: FontWeight.w600),
                 ),
-                child: const Text('Open in browser'),
+                child: Text(context.l10n.openInBrowser),
               ),
           ],
         ),
@@ -270,7 +271,7 @@ class _LegalContent extends StatelessWidget {
                 children: [
                   if (updated != null) ...[
                     Text(
-                      'Last updated: ${formatLegalDate(updated)}',
+                      context.l10n.lastUpdated(formatLegalDate(updated)),
                       key: const ValueKey('legal-last-updated'),
                       style: body.copyWith(fontSize: AppSizes.legalMetaFont),
                     ),
@@ -310,7 +311,7 @@ class _LegalContent extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         textStyle: body.copyWith(fontWeight: FontWeight.w600),
                       ),
-                      child: const Text('View on website'),
+                      child: Text(context.l10n.viewOnWebsite),
                     ),
                   ),
                 ],
@@ -410,11 +411,6 @@ class _BlockTextState extends State<_BlockText> {
   }
 }
 
-const _months = [
-  'January', 'February', 'March', 'April', 'May', 'June', 'July', //
-  'August', 'September', 'October', 'November', 'December',
-];
-
 /// "25 November 2026", matching the website.
 String formatLegalDate(DateTime date) =>
-    '${date.day} ${_months[date.month - 1]} ${date.year}';
+    DateFormat('d MMMM y', L10n.current.localeName).format(date);

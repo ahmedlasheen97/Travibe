@@ -840,5 +840,12 @@
   "waitingAppleNotificationRegistration": "في انتظار تسجيل إشعارات Apple.",
   "checking": "جارٍ التحقق…",
   "enable": "تفعيل",
-  "check": "تحقق"
+  "check": "تحقق",
+  "couldntReadPageTryAgain": "تعذرت قراءة هذه الصفحة. حاول مرة أخرى.",
+  "couldntLoadCheckConnection": "تعذر التحميل. تحقق من اتصالك.",
+  "couldntOpenPageCheckConnection": "تعذر فتح الصفحة. تحقق من اتصالك.",
+  "copied": "تم النسخ",
+  "openInBrowser": "فتح في المتصفح",
+  "lastUpdated": "آخر تحديث: {formatLegalDate}",
+  "viewOnWebsite": "عرض على الموقع"
 }

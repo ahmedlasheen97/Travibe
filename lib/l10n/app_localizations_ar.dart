@@ -3275,4 +3275,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get check => 'تحقق';
+
+  @override
+  String get couldntReadPageTryAgain =>
+      'تعذرت قراءة هذه الصفحة. حاول مرة أخرى.';
+
+  @override
+  String get couldntLoadCheckConnection => 'تعذر التحميل. تحقق من اتصالك.';
+
+  @override
+  String get couldntOpenPageCheckConnection =>
+      'تعذر فتح الصفحة. تحقق من اتصالك.';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String get openInBrowser => 'فتح في المتصفح';
+
+  @override
+  String lastUpdated(Object formatLegalDate) {
+    return 'آخر تحديث: $formatLegalDate';
+  }
+
+  @override
+  String get viewOnWebsite => 'عرض على الموقع';
 }

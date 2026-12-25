@@ -3250,4 +3250,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get check => 'Check';
+
+  @override
+  String get couldntReadPageTryAgain =>
+      'Couldn\'t read this page. Please try again.';
+
+  @override
+  String get couldntLoadCheckConnection =>
+      'Couldn\'t load. Check your connection.';
+
+  @override
+  String get couldntOpenPageCheckConnection =>
+      'Couldn\'t open the page. Check your connection.';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get openInBrowser => 'Open in browser';
+
+  @override
+  String lastUpdated(Object formatLegalDate) {
+    return 'Last updated: $formatLegalDate';
+  }
+
+  @override
+  String get viewOnWebsite => 'View on website';
 }

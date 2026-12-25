@@ -5143,6 +5143,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check'**
   String get check;
+
+  /// No description provided for @couldntReadPageTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this page. Please try again.'**
+  String get couldntReadPageTryAgain;
+
+  /// No description provided for @couldntLoadCheckConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load. Check your connection.'**
+  String get couldntLoadCheckConnection;
+
+  /// No description provided for @couldntOpenPageCheckConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the page. Check your connection.'**
+  String get couldntOpenPageCheckConnection;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @openInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get openInBrowser;
+
+  /// No description provided for @lastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: {formatLegalDate}'**
+  String lastUpdated(Object formatLegalDate);
+
+  /// No description provided for @viewOnWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'View on website'**
+  String get viewOnWebsite;
 }
 
 class _AppLocalizationsDelegate

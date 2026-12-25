@@ -1279,5 +1279,17 @@
   "waitingAppleNotificationRegistration": "Waiting for Apple notification registration.",
   "checking": "Checking…",
   "enable": "Enable",
-  "check": "Check"
+  "check": "Check",
+  "couldntReadPageTryAgain": "Couldn't read this page. Please try again.",
+  "couldntLoadCheckConnection": "Couldn't load. Check your connection.",
+  "couldntOpenPageCheckConnection": "Couldn't open the page. Check your connection.",
+  "copied": "Copied",
+  "openInBrowser": "Open in browser",
+  "lastUpdated": "Last updated: {formatLegalDate}",
+  "@lastUpdated": {
+    "placeholders": {
+      "formatLegalDate": {}
+    }
+  },
+  "viewOnWebsite": "View on website"
 }
