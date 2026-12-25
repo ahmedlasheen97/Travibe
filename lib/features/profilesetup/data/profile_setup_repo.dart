@@ -11,6 +11,7 @@ import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/data/profile_setup_result.dart';
 import 'package:travibe/features/profilesetup/data/profile_identity_validation.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ProfileSetupRepo {
   ProfileSetupRepo({
@@ -101,7 +102,7 @@ class ProfileSetupRepo {
     if (selected.length > kind.limit ||
         selected.toSet().length != selected.length) {
       throw ApiError(
-        message: 'Select up to ${kind.limit} distinct ${kind.path}.',
+        message: L10n.current.selectUpDistinct(kind.limit, kind.path),
       );
     }
     return !selected.every(_saved[kind]!.contains);
@@ -114,7 +115,7 @@ class ProfileSetupRepo {
     final items = await loadCatalog(kind);
     final allowed = {..._saved[kind]!, ...items.map((item) => item.slug)};
     if (selected.any((slug) => !allowed.contains(slug))) {
-      throw ApiError(message: 'Select ${kind.path} from the current catalog.');
+      throw ApiError(message: L10n.current.selectFromCurrentCatalog(kind.path));
     }
   }
 
@@ -130,16 +131,14 @@ class ProfileSetupRepo {
       if (response is Map<String, dynamic>) {
         return UsernameAvailabilityModel.fromJson(response);
       } else {
-        throw ApiError(message: 'Invalid response format');
+        throw ApiError(message: L10n.current.invalidResponseFormat);
       }
     } on ApiError {
       rethrow;
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } catch (e) {
-      throw ApiError(
-        message: 'Unable to update profile setup. Please try again.',
-      );
+      throw ApiError(message: L10n.current.unableUpdateProfileSetupTryAgain);
     }
   }
 
@@ -166,13 +165,13 @@ class ProfileSetupRepo {
         errors['username'] = [error];
       }
       if (avatarMediaId != null && avatarMediaId < 1) {
-        errors['avatar_media_id'] = ['Invalid photo.'];
+        errors['avatar_media_id'] = [L10n.current.invalidPhoto];
       }
       if (errors.isNotEmpty) {
         throw ApiError(message: errors.values.first.first, fieldErrors: errors);
       }
       if (gender != null && !{'male', 'female', 'other'}.contains(gender)) {
-        throw ApiError(message: 'Select male, female or other.');
+        throw ApiError(message: L10n.current.selectMaleFemaleOrOther);
       }
       for (final (kind, selected) in [
         (ReferenceKind.languages, languages),
@@ -217,9 +216,7 @@ class ProfileSetupRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } catch (e) {
-      throw ApiError(
-        message: 'Unable to update profile setup. Please try again.',
-      );
+      throw ApiError(message: L10n.current.unableUpdateProfileSetupTryAgain);
     }
   }
 
@@ -235,9 +232,7 @@ class ProfileSetupRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } catch (e) {
-      throw ApiError(
-        message: 'Unable to update profile setup. Please try again.',
-      );
+      throw ApiError(message: L10n.current.unableUpdateProfileSetupTryAgain);
     }
   }
 }

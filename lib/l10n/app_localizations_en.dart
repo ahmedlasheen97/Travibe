@@ -1041,4 +1041,217 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get unableRestoreSavedProfileDetailsRetry =>
+      'Unable to restore saved profile details. Retry, or keep editing your details.';
+
+  @override
+  String get unableClearCurrentCity => 'Unable to clear your current city.';
+
+  @override
+  String get unableSaveCurrentCity => 'Unable to save your current city.';
+
+  @override
+  String get yourSessionChanged => 'Your session changed.';
+
+  @override
+  String get chooseJpegPngGifOrWebp2 =>
+      'Choose a JPEG, PNG, GIF or WebP photo from your gallery.';
+
+  @override
+  String get photoSelectionUnavailableOnDevice =>
+      'Photo selection is unavailable on this device.';
+
+  @override
+  String get unableSelectPhotoTryAgain =>
+      'Unable to select a photo. Please try again.';
+
+  @override
+  String get chooseJpegPngGifOrWebp3 =>
+      'Choose a JPEG, PNG, GIF or WebP photo.';
+
+  @override
+  String get photoSavedButItsPreviewNot =>
+      'The photo was saved but its preview is not available yet. Retry to refresh it.';
+
+  @override
+  String get usernameIsRequired => 'Username is required.';
+
+  @override
+  String get checkYourUsername => 'Check your username.';
+
+  @override
+  String get usernameTakenSentence => 'Username is already taken.';
+
+  @override
+  String get accountChangedReopenProfileSetup =>
+      'Your account changed. Reopen profile setup.';
+
+  @override
+  String get serverHasNotConfirmedProfileCompletion =>
+      'The server has not confirmed profile completion. Please try again.';
+
+  @override
+  String get fullNameRequired => 'Full name is required.';
+
+  @override
+  String get useAtMost255Characters => 'Use at most 255 characters.';
+
+  @override
+  String get use330Characters => 'Use 3–30 characters.';
+
+  @override
+  String get useLettersNumbersUnderscoresOrDots =>
+      'Use letters, numbers, underscores or dots; do not start or end with a dot.';
+
+  @override
+  String selectUpDistinct(Object limit, Object path) {
+    return 'Select up to $limit distinct $path.';
+  }
+
+  @override
+  String selectFromCurrentCatalog(Object path) {
+    return 'Select $path from the current catalog.';
+  }
+
+  @override
+  String get unableUpdateProfileSetupTryAgain =>
+      'Unable to update profile setup. Please try again.';
+
+  @override
+  String get invalidPhoto => 'Invalid photo.';
+
+  @override
+  String get selectMaleFemaleOrOther => 'Select male, female or other.';
+
+  @override
+  String get unableReadProfileSetupResponseTry =>
+      'Unable to read the profile setup response. Please try again.';
+
+  @override
+  String get referenceOptionsTemporarilyUnavailableTryAgain =>
+      'Reference options are temporarily unavailable. Please try again later.';
+
+  @override
+  String get invalidReferenceCatalogResponse =>
+      'Invalid reference catalog response.';
+
+  @override
+  String get duplicateReferenceCatalogValue =>
+      'Duplicate reference catalog value.';
+
+  @override
+  String get commonRefresh => 'Refresh';
+
+  @override
+  String get profileSetup => 'Profile Setup';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get continueToHome => 'Continue to Home';
+
+  @override
+  String get noOptionsAvailableRightNow =>
+      'No options are available right now.';
+
+  @override
+  String get skipForNow => 'Skip For Now';
+
+  @override
+  String stepOf(Object current, Object count) {
+    return 'Step $current of $count';
+  }
+
+  @override
+  String get addProfilePhoto => 'Add a profile photo';
+
+  @override
+  String get helpOthersRecognize => 'Help others recognize you';
+
+  @override
+  String get retryPhoto => 'Retry photo';
+
+  @override
+  String get removeSelectedPhoto => 'Remove selected photo';
+
+  @override
+  String get fullName => 'Full Name';
+
+  @override
+  String get enterFullName => 'enter your full name';
+
+  @override
+  String get userName => 'User Name';
+
+  @override
+  String get enterYourUsername => 'enter your username';
+
+  @override
+  String get commonSavingDots => 'Saving...';
+
+  @override
+  String get checkingAvailability => 'Checking availability...';
+
+  @override
+  String get usernameIsAvailable => 'Username is available';
+
+  @override
+  String get usernameAlreadyTaken => 'Username is already taken';
+
+  @override
+  String get invalidUsername => 'Invalid username';
+
+  @override
+  String get retryUsernameCheck => 'Retry username check';
+
+  @override
+  String get selectCurrentCity => 'Select your current city';
+
+  @override
+  String get clearCurrentCity => 'Clear current city';
+
+  @override
+  String canSelectUpLanguages(Object maxLanguages) {
+    return 'You can select up to $maxLanguages languages';
+  }
+
+  @override
+  String canSelectUpInterests(Object maxInterests) {
+    return 'You can select up to $maxInterests interests';
+  }
+
+  @override
+  String get languagesSpoken => 'Languages Spoken';
+
+  @override
+  String selectLanguagesSpeakMax(Object maxLanguages) {
+    return 'Select languages you speak ($maxLanguages max)';
+  }
+
+  @override
+  String get interests => 'Interests';
+
+  @override
+  String whatExcitesMostMax(Object maxInterests) {
+    return 'What excites you most? ($maxInterests max)';
+  }
+
+  @override
+  String get addAnother => 'Add Another';
+
+  @override
+  String canSelectUpTravelStyles(Object maxSelection) {
+    return 'You can select up to $maxSelection travel styles';
+  }
+
+  @override
+  String get travelStyle => 'Travel Style';
+
+  @override
+  String howDoLoveTravelMax(Object maxSelection) {
+    return 'How do you love to travel? ($maxSelection max)';
+  }
 }

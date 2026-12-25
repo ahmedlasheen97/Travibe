@@ -1051,4 +1051,213 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get unableRestoreSavedProfileDetailsRetry =>
+      'تعذرت استعادة بيانات الملف الشخصي المحفوظة. حاول مرة أخرى أو تابع تعديل بياناتك.';
+
+  @override
+  String get unableClearCurrentCity => 'تعذر مسح مدينتك الحالية.';
+
+  @override
+  String get unableSaveCurrentCity => 'تعذر حفظ مدينتك الحالية.';
+
+  @override
+  String get yourSessionChanged => 'تغيّرت جلستك.';
+
+  @override
+  String get chooseJpegPngGifOrWebp2 =>
+      'اختر صورة JPEG أو PNG أو GIF أو WebP من المعرض.';
+
+  @override
+  String get photoSelectionUnavailableOnDevice =>
+      'اختيار الصور غير متاح على هذا الجهاز.';
+
+  @override
+  String get unableSelectPhotoTryAgain => 'تعذر اختيار صورة. حاول مرة أخرى.';
+
+  @override
+  String get chooseJpegPngGifOrWebp3 => 'اختر صورة JPEG أو PNG أو GIF أو WebP.';
+
+  @override
+  String get photoSavedButItsPreviewNot =>
+      'تم حفظ الصورة لكن معاينتها غير متاحة بعد. أعد المحاولة لتحديثها.';
+
+  @override
+  String get usernameIsRequired => 'اسم المستخدم مطلوب.';
+
+  @override
+  String get checkYourUsername => 'تحقق من اسم المستخدم.';
+
+  @override
+  String get usernameTakenSentence => 'اسم المستخدم محجوز بالفعل.';
+
+  @override
+  String get accountChangedReopenProfileSetup =>
+      'تغيّر حسابك. أعد فتح إعداد الملف الشخصي.';
+
+  @override
+  String get serverHasNotConfirmedProfileCompletion =>
+      'لم يؤكد الخادم اكتمال الملف الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get fullNameRequired => 'الاسم الكامل مطلوب.';
+
+  @override
+  String get useAtMost255Characters => 'استخدم 255 حرفًا كحد أقصى.';
+
+  @override
+  String get use330Characters => 'استخدم من 3 إلى 30 حرفًا.';
+
+  @override
+  String get useLettersNumbersUnderscoresOrDots =>
+      'استخدم حروفًا إنجليزية أو أرقامًا أو شرطات سفلية أو نقاطًا، ولا تبدأ أو تنتهِ بنقطة.';
+
+  @override
+  String selectUpDistinct(Object limit, Object path) {
+    return 'اختر $limit كحد أقصى دون تكرار.';
+  }
+
+  @override
+  String selectFromCurrentCatalog(Object path) {
+    return 'اختر من القائمة الحالية.';
+  }
+
+  @override
+  String get unableUpdateProfileSetupTryAgain =>
+      'تعذر تحديث إعداد الملف الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get invalidPhoto => 'الصورة غير صالحة.';
+
+  @override
+  String get selectMaleFemaleOrOther => 'اختر ذكر أو أنثى أو آخر.';
+
+  @override
+  String get unableReadProfileSetupResponseTry =>
+      'تعذرت قراءة رد إعداد الملف الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get referenceOptionsTemporarilyUnavailableTryAgain =>
+      'الخيارات غير متاحة مؤقتًا. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get invalidReferenceCatalogResponse => 'رد قائمة الخيارات غير صالح.';
+
+  @override
+  String get duplicateReferenceCatalogValue =>
+      'توجد قيمة مكررة في قائمة الخيارات.';
+
+  @override
+  String get commonRefresh => 'تحديث';
+
+  @override
+  String get profileSetup => 'إعداد الملف الشخصي';
+
+  @override
+  String get commonDone => 'تم';
+
+  @override
+  String get continueToHome => 'المتابعة إلى الرئيسية';
+
+  @override
+  String get noOptionsAvailableRightNow => 'لا توجد خيارات متاحة الآن.';
+
+  @override
+  String get skipForNow => 'تخطي الآن';
+
+  @override
+  String stepOf(Object current, Object count) {
+    return 'الخطوة $current من $count';
+  }
+
+  @override
+  String get addProfilePhoto => 'أضف صورة شخصية';
+
+  @override
+  String get helpOthersRecognize => 'ساعد الآخرين في التعرف عليك';
+
+  @override
+  String get retryPhoto => 'إعادة محاولة رفع الصورة';
+
+  @override
+  String get removeSelectedPhoto => 'إزالة الصورة المختارة';
+
+  @override
+  String get fullName => 'الاسم الكامل';
+
+  @override
+  String get enterFullName => 'أدخل اسمك الكامل';
+
+  @override
+  String get userName => 'اسم المستخدم';
+
+  @override
+  String get enterYourUsername => 'أدخل اسم المستخدم';
+
+  @override
+  String get commonSavingDots => 'جارٍ الحفظ...';
+
+  @override
+  String get checkingAvailability => 'جارٍ التحقق من التوفر...';
+
+  @override
+  String get usernameIsAvailable => 'اسم المستخدم متاح';
+
+  @override
+  String get usernameAlreadyTaken => 'اسم المستخدم محجوز بالفعل';
+
+  @override
+  String get invalidUsername => 'اسم المستخدم غير صالح';
+
+  @override
+  String get retryUsernameCheck => 'إعادة التحقق من اسم المستخدم';
+
+  @override
+  String get selectCurrentCity => 'اختر مدينتك الحالية';
+
+  @override
+  String get clearCurrentCity => 'مسح المدينة الحالية';
+
+  @override
+  String canSelectUpLanguages(Object maxLanguages) {
+    return 'يمكنك اختيار $maxLanguages لغات كحد أقصى';
+  }
+
+  @override
+  String canSelectUpInterests(Object maxInterests) {
+    return 'يمكنك اختيار $maxInterests اهتمامات كحد أقصى';
+  }
+
+  @override
+  String get languagesSpoken => 'اللغات المنطوقة';
+
+  @override
+  String selectLanguagesSpeakMax(Object maxLanguages) {
+    return 'اختر اللغات التي تتحدثها ($maxLanguages كحد أقصى)';
+  }
+
+  @override
+  String get interests => 'الاهتمامات';
+
+  @override
+  String whatExcitesMostMax(Object maxInterests) {
+    return 'ما الذي يثير حماسك أكثر؟ ($maxInterests كحد أقصى)';
+  }
+
+  @override
+  String get addAnother => 'إضافة أخرى';
+
+  @override
+  String canSelectUpTravelStyles(Object maxSelection) {
+    return 'يمكنك اختيار $maxSelection أساليب سفر كحد أقصى';
+  }
+
+  @override
+  String get travelStyle => 'أسلوب السفر';
+
+  @override
+  String howDoLoveTravelMax(Object maxSelection) {
+    return 'كيف تحب السفر؟ ($maxSelection كحد أقصى)';
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Loading spinner, or Retry when the server returned no options. A failed
 /// load shows nothing here: [ProfileSetupScreen] raises the shared error
@@ -22,7 +23,7 @@ class CatalogStatusView extends StatelessWidget {
     ),
     CatalogStatus.failure => const SizedBox.shrink(),
     CatalogStatus.loaded when catalog.items.isEmpty => ErrorRetryView(
-      message: 'No options are available right now.',
+      message: context.l10n.noOptionsAvailableRightNow,
       onRetry: onRetry,
     ),
     CatalogStatus.loaded => const SizedBox.shrink(),

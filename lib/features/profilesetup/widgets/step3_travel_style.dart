@@ -6,6 +6,7 @@ import 'package:travibe/features/profilesetup/widgets/setup_skip_button.dart';
 import 'package:travibe/features/profilesetup/data/featured_options.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/widgets/catalog_status_view.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class Step3TravelStyle extends StatefulWidget {
   final List<String> selectedTravelStyles;
@@ -17,7 +18,7 @@ class Step3TravelStyle extends StatefulWidget {
 
   /// Main button label: "Continue to Home" from signup, "Done" when setup
   /// was opened from Buddies and returns there.
-  final String finishLabel;
+  final String? finishLabel;
   final bool isSubmitting;
   final ReferenceCatalog catalog;
   final VoidCallback onRetry;
@@ -28,7 +29,7 @@ class Step3TravelStyle extends StatefulWidget {
     required this.onTravelStylesChanged,
     required this.onFinish,
     this.onSkip,
-    this.finishLabel = 'Continue to Home',
+    this.finishLabel,
     required this.isSubmitting,
     required this.catalog,
     required this.onRetry,
@@ -58,7 +59,7 @@ class _Step3TravelStyleState extends State<Step3TravelStyle> {
       TravibeToast.show(
         context,
         TravibeToastData.error(
-          'You can select up to $_maxSelection travel styles',
+          context.l10n.canSelectUpTravelStyles(_maxSelection),
         ),
       );
       return;
@@ -91,8 +92,8 @@ class _Step3TravelStyleState extends State<Step3TravelStyle> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: 24),
-                      const Text(
-                        'Travel Style',
+                      Text(
+                        context.l10n.travelStyle,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 17,
@@ -101,7 +102,7 @@ class _Step3TravelStyleState extends State<Step3TravelStyle> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'How do you love to travel? ($_maxSelection max)',
+                        context.l10n.howDoLoveTravelMax(_maxSelection),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.5),
                           fontSize: 13,
@@ -158,7 +159,9 @@ class _Step3TravelStyleState extends State<Step3TravelStyle> {
             mainAxisSize: MainAxisSize.min,
             children: [
               CustomButton(
-                title: widget.isSubmitting ? 'Saving...' : widget.finishLabel,
+                title: widget.isSubmitting
+                    ? context.l10n.commonSavingDots
+                    : widget.finishLabel ?? context.l10n.continueToHome,
                 onPressed: widget.onFinish,
               ),
               if (widget.onSkip != null) ...[

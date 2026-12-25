@@ -1,5 +1,6 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum ProfileSetupStep {
   identity('identity', 0),
@@ -56,7 +57,6 @@ class ProfileSetupResult {
     );
   }
 
-  static ApiError _invalid() => ApiError(
-    message: 'Unable to read the profile setup response. Please try again.',
-  );
+  static ApiError _invalid() =>
+      ApiError(message: L10n.current.unableReadProfileSetupResponseTry);
 }

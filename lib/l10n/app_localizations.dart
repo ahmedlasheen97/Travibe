@@ -1369,6 +1369,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy Policy'**
   String get privacyPolicy;
+
+  /// No description provided for @unableRestoreSavedProfileDetailsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to restore saved profile details. Retry, or keep editing your details.'**
+  String get unableRestoreSavedProfileDetailsRetry;
+
+  /// No description provided for @unableClearCurrentCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to clear your current city.'**
+  String get unableClearCurrentCity;
+
+  /// No description provided for @unableSaveCurrentCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save your current city.'**
+  String get unableSaveCurrentCity;
+
+  /// No description provided for @yourSessionChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session changed.'**
+  String get yourSessionChanged;
+
+  /// No description provided for @chooseJpegPngGifOrWebp2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPEG, PNG, GIF or WebP photo from your gallery.'**
+  String get chooseJpegPngGifOrWebp2;
+
+  /// No description provided for @photoSelectionUnavailableOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo selection is unavailable on this device.'**
+  String get photoSelectionUnavailableOnDevice;
+
+  /// No description provided for @unableSelectPhotoTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to select a photo. Please try again.'**
+  String get unableSelectPhotoTryAgain;
+
+  /// No description provided for @chooseJpegPngGifOrWebp3.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPEG, PNG, GIF or WebP photo.'**
+  String get chooseJpegPngGifOrWebp3;
+
+  /// No description provided for @photoSavedButItsPreviewNot.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo was saved but its preview is not available yet. Retry to refresh it.'**
+  String get photoSavedButItsPreviewNot;
+
+  /// No description provided for @usernameIsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Username is required.'**
+  String get usernameIsRequired;
+
+  /// No description provided for @checkYourUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your username.'**
+  String get checkYourUsername;
+
+  /// No description provided for @usernameTakenSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Username is already taken.'**
+  String get usernameTakenSentence;
+
+  /// No description provided for @accountChangedReopenProfileSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account changed. Reopen profile setup.'**
+  String get accountChangedReopenProfileSetup;
+
+  /// No description provided for @serverHasNotConfirmedProfileCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has not confirmed profile completion. Please try again.'**
+  String get serverHasNotConfirmedProfileCompletion;
+
+  /// No description provided for @fullNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name is required.'**
+  String get fullNameRequired;
+
+  /// No description provided for @useAtMost255Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 255 characters.'**
+  String get useAtMost255Characters;
+
+  /// No description provided for @use330Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3–30 characters.'**
+  String get use330Characters;
+
+  /// No description provided for @useLettersNumbersUnderscoresOrDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Use letters, numbers, underscores or dots; do not start or end with a dot.'**
+  String get useLettersNumbersUnderscoresOrDots;
+
+  /// No description provided for @selectUpDistinct.
+  ///
+  /// In en, this message translates to:
+  /// **'Select up to {limit} distinct {path}.'**
+  String selectUpDistinct(Object limit, Object path);
+
+  /// No description provided for @selectFromCurrentCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {path} from the current catalog.'**
+  String selectFromCurrentCatalog(Object path);
+
+  /// No description provided for @unableUpdateProfileSetupTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update profile setup. Please try again.'**
+  String get unableUpdateProfileSetupTryAgain;
+
+  /// No description provided for @invalidPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid photo.'**
+  String get invalidPhoto;
+
+  /// No description provided for @selectMaleFemaleOrOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Select male, female or other.'**
+  String get selectMaleFemaleOrOther;
+
+  /// No description provided for @unableReadProfileSetupResponseTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the profile setup response. Please try again.'**
+  String get unableReadProfileSetupResponseTry;
+
+  /// No description provided for @referenceOptionsTemporarilyUnavailableTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference options are temporarily unavailable. Please try again later.'**
+  String get referenceOptionsTemporarilyUnavailableTryAgain;
+
+  /// No description provided for @invalidReferenceCatalogResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid reference catalog response.'**
+  String get invalidReferenceCatalogResponse;
+
+  /// No description provided for @duplicateReferenceCatalogValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate reference catalog value.'**
+  String get duplicateReferenceCatalogValue;
+
+  /// No description provided for @commonRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get commonRefresh;
+
+  /// No description provided for @profileSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Setup'**
+  String get profileSetup;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get commonDone;
+
+  /// No description provided for @continueToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Home'**
+  String get continueToHome;
+
+  /// No description provided for @noOptionsAvailableRightNow.
+  ///
+  /// In en, this message translates to:
+  /// **'No options are available right now.'**
+  String get noOptionsAvailableRightNow;
+
+  /// No description provided for @skipForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip For Now'**
+  String get skipForNow;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {count}'**
+  String stepOf(Object current, Object count);
+
+  /// No description provided for @addProfilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a profile photo'**
+  String get addProfilePhoto;
+
+  /// No description provided for @helpOthersRecognize.
+  ///
+  /// In en, this message translates to:
+  /// **'Help others recognize you'**
+  String get helpOthersRecognize;
+
+  /// No description provided for @retryPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry photo'**
+  String get retryPhoto;
+
+  /// No description provided for @removeSelectedPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove selected photo'**
+  String get removeSelectedPhoto;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullName;
+
+  /// No description provided for @enterFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'enter your full name'**
+  String get enterFullName;
+
+  /// No description provided for @userName.
+  ///
+  /// In en, this message translates to:
+  /// **'User Name'**
+  String get userName;
+
+  /// No description provided for @enterYourUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'enter your username'**
+  String get enterYourUsername;
+
+  /// No description provided for @commonSavingDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get commonSavingDots;
+
+  /// No description provided for @checkingAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking availability...'**
+  String get checkingAvailability;
+
+  /// No description provided for @usernameIsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Username is available'**
+  String get usernameIsAvailable;
+
+  /// No description provided for @usernameAlreadyTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Username is already taken'**
+  String get usernameAlreadyTaken;
+
+  /// No description provided for @invalidUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid username'**
+  String get invalidUsername;
+
+  /// No description provided for @retryUsernameCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry username check'**
+  String get retryUsernameCheck;
+
+  /// No description provided for @selectCurrentCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your current city'**
+  String get selectCurrentCity;
+
+  /// No description provided for @clearCurrentCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear current city'**
+  String get clearCurrentCity;
+
+  /// No description provided for @canSelectUpLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'You can select up to {maxLanguages} languages'**
+  String canSelectUpLanguages(Object maxLanguages);
+
+  /// No description provided for @canSelectUpInterests.
+  ///
+  /// In en, this message translates to:
+  /// **'You can select up to {maxInterests} interests'**
+  String canSelectUpInterests(Object maxInterests);
+
+  /// No description provided for @languagesSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages Spoken'**
+  String get languagesSpoken;
+
+  /// No description provided for @selectLanguagesSpeakMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Select languages you speak ({maxLanguages} max)'**
+  String selectLanguagesSpeakMax(Object maxLanguages);
+
+  /// No description provided for @interests.
+  ///
+  /// In en, this message translates to:
+  /// **'Interests'**
+  String get interests;
+
+  /// No description provided for @whatExcitesMostMax.
+  ///
+  /// In en, this message translates to:
+  /// **'What excites you most? ({maxInterests} max)'**
+  String whatExcitesMostMax(Object maxInterests);
+
+  /// No description provided for @addAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Another'**
+  String get addAnother;
+
+  /// No description provided for @canSelectUpTravelStyles.
+  ///
+  /// In en, this message translates to:
+  /// **'You can select up to {maxSelection} travel styles'**
+  String canSelectUpTravelStyles(Object maxSelection);
+
+  /// No description provided for @travelStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel Style'**
+  String get travelStyle;
+
+  /// No description provided for @howDoLoveTravelMax.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you love to travel? ({maxSelection} max)'**
+  String howDoLoveTravelMax(Object maxSelection);
 }
 
 class _AppLocalizationsDelegate

@@ -351,5 +351,112 @@
   "termsAgreementLead": "I'm 13 or older and agree to the ",
   "termsOfService": "Terms of Service",
   "termsAgreementAnd": " and ",
-  "privacyPolicy": "Privacy Policy"
+  "privacyPolicy": "Privacy Policy",
+  "unableRestoreSavedProfileDetailsRetry": "Unable to restore saved profile details. Retry, or keep editing your details.",
+  "unableClearCurrentCity": "Unable to clear your current city.",
+  "unableSaveCurrentCity": "Unable to save your current city.",
+  "yourSessionChanged": "Your session changed.",
+  "chooseJpegPngGifOrWebp2": "Choose a JPEG, PNG, GIF or WebP photo from your gallery.",
+  "photoSelectionUnavailableOnDevice": "Photo selection is unavailable on this device.",
+  "unableSelectPhotoTryAgain": "Unable to select a photo. Please try again.",
+  "chooseJpegPngGifOrWebp3": "Choose a JPEG, PNG, GIF or WebP photo.",
+  "photoSavedButItsPreviewNot": "The photo was saved but its preview is not available yet. Retry to refresh it.",
+  "usernameIsRequired": "Username is required.",
+  "checkYourUsername": "Check your username.",
+  "usernameTakenSentence": "Username is already taken.",
+  "accountChangedReopenProfileSetup": "Your account changed. Reopen profile setup.",
+  "serverHasNotConfirmedProfileCompletion": "The server has not confirmed profile completion. Please try again.",
+  "fullNameRequired": "Full name is required.",
+  "useAtMost255Characters": "Use at most 255 characters.",
+  "use330Characters": "Use 3–30 characters.",
+  "useLettersNumbersUnderscoresOrDots": "Use letters, numbers, underscores or dots; do not start or end with a dot.",
+  "selectUpDistinct": "Select up to {limit} distinct {path}.",
+  "@selectUpDistinct": {
+    "placeholders": {
+      "limit": {},
+      "path": {}
+    }
+  },
+  "selectFromCurrentCatalog": "Select {path} from the current catalog.",
+  "@selectFromCurrentCatalog": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "unableUpdateProfileSetupTryAgain": "Unable to update profile setup. Please try again.",
+  "invalidPhoto": "Invalid photo.",
+  "selectMaleFemaleOrOther": "Select male, female or other.",
+  "unableReadProfileSetupResponseTry": "Unable to read the profile setup response. Please try again.",
+  "referenceOptionsTemporarilyUnavailableTryAgain": "Reference options are temporarily unavailable. Please try again later.",
+  "invalidReferenceCatalogResponse": "Invalid reference catalog response.",
+  "duplicateReferenceCatalogValue": "Duplicate reference catalog value.",
+  "commonRefresh": "Refresh",
+  "profileSetup": "Profile Setup",
+  "commonDone": "Done",
+  "continueToHome": "Continue to Home",
+  "noOptionsAvailableRightNow": "No options are available right now.",
+  "skipForNow": "Skip For Now",
+  "stepOf": "Step {current} of {count}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {},
+      "count": {}
+    }
+  },
+  "addProfilePhoto": "Add a profile photo",
+  "helpOthersRecognize": "Help others recognize you",
+  "retryPhoto": "Retry photo",
+  "removeSelectedPhoto": "Remove selected photo",
+  "fullName": "Full Name",
+  "enterFullName": "enter your full name",
+  "userName": "User Name",
+  "enterYourUsername": "enter your username",
+  "commonSavingDots": "Saving...",
+  "checkingAvailability": "Checking availability...",
+  "usernameIsAvailable": "Username is available",
+  "usernameAlreadyTaken": "Username is already taken",
+  "invalidUsername": "Invalid username",
+  "retryUsernameCheck": "Retry username check",
+  "selectCurrentCity": "Select your current city",
+  "clearCurrentCity": "Clear current city",
+  "canSelectUpLanguages": "You can select up to {maxLanguages} languages",
+  "@canSelectUpLanguages": {
+    "placeholders": {
+      "maxLanguages": {}
+    }
+  },
+  "canSelectUpInterests": "You can select up to {maxInterests} interests",
+  "@canSelectUpInterests": {
+    "placeholders": {
+      "maxInterests": {}
+    }
+  },
+  "languagesSpoken": "Languages Spoken",
+  "selectLanguagesSpeakMax": "Select languages you speak ({maxLanguages} max)",
+  "@selectLanguagesSpeakMax": {
+    "placeholders": {
+      "maxLanguages": {}
+    }
+  },
+  "interests": "Interests",
+  "whatExcitesMostMax": "What excites you most? ({maxInterests} max)",
+  "@whatExcitesMostMax": {
+    "placeholders": {
+      "maxInterests": {}
+    }
+  },
+  "addAnother": "Add Another",
+  "canSelectUpTravelStyles": "You can select up to {maxSelection} travel styles",
+  "@canSelectUpTravelStyles": {
+    "placeholders": {
+      "maxSelection": {}
+    }
+  },
+  "travelStyle": "Travel Style",
+  "howDoLoveTravelMax": "How do you love to travel? ({maxSelection} max)",
+  "@howDoLoveTravelMax": {
+    "placeholders": {
+      "maxSelection": {}
+    }
+  }
 }

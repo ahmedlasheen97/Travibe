@@ -6,6 +6,7 @@ import 'package:travibe/features/profilesetup/widgets/setup_skip_button.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/widgets/catalog_status_view.dart';
 import 'package:travibe/features/profilesetup/widgets/featured_option_chips.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// "Add Another" language chip; hidden until custom languages are supported.
 const showAddAnotherLanguage = false;
@@ -58,7 +59,9 @@ class _Step2LanguagesInterestsState extends State<Step2LanguagesInterests> {
     } else {
       TravibeToast.show(
         context,
-        TravibeToastData.error('You can select up to $_maxLanguages languages'),
+        TravibeToastData.error(
+          context.l10n.canSelectUpLanguages(_maxLanguages),
+        ),
       );
       return;
     }
@@ -75,7 +78,9 @@ class _Step2LanguagesInterestsState extends State<Step2LanguagesInterests> {
     } else {
       TravibeToast.show(
         context,
-        TravibeToastData.error('You can select up to $_maxInterests interests'),
+        TravibeToastData.error(
+          context.l10n.canSelectUpInterests(_maxInterests),
+        ),
       );
       return;
     }
@@ -123,9 +128,9 @@ class _Step2LanguagesInterestsState extends State<Step2LanguagesInterests> {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       children: [
         const SizedBox(height: 30),
-        const _SectionTitle('Languages Spoken'),
+        _SectionTitle(context.l10n.languagesSpoken),
         const SizedBox(height: 6),
-        _SectionSubtitle('Select languages you speak ($_maxLanguages max)'),
+        _SectionSubtitle(context.l10n.selectLanguagesSpeakMax(_maxLanguages)),
         const SizedBox(height: 16),
         _options(
           ReferenceKind.languages,
@@ -135,9 +140,9 @@ class _Step2LanguagesInterestsState extends State<Step2LanguagesInterests> {
           trailing: showAddAnotherLanguage ? _addAnotherChip() : null,
         ),
         const SizedBox(height: 32),
-        const _SectionTitle('Interests'),
+        _SectionTitle(context.l10n.interests),
         const SizedBox(height: 6),
-        _SectionSubtitle('What excites you most? ($_maxInterests max)'),
+        _SectionSubtitle(context.l10n.whatExcitesMostMax(_maxInterests)),
         const SizedBox(height: 16),
         _options(
           ReferenceKind.interests,
@@ -147,7 +152,9 @@ class _Step2LanguagesInterestsState extends State<Step2LanguagesInterests> {
         ),
         const SizedBox(height: 40),
         CustomButton(
-          title: widget.isSaving ? 'Saving...' : 'Next',
+          title: widget.isSaving
+              ? context.l10n.commonSavingDots
+              : context.l10n.commonNext,
           onPressed: widget.isSaving ? null : widget.onNext,
         ),
         if (widget.onSkip != null) ...[
@@ -166,13 +173,13 @@ class _Step2LanguagesInterestsState extends State<Step2LanguagesInterests> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFF3B3B3B)),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.add_rounded, color: Colors.white70, size: 16),
           SizedBox(width: 4),
           Text(
-            'Add Another',
+            context.l10n.addAnother,
             style: TextStyle(color: Colors.white70, fontSize: 13),
           ),
         ],

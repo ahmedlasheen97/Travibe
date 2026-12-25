@@ -32,6 +32,7 @@ import '../../core/media/media_upload_test.dart' show MediaApi, StorageAdapter;
 import '../../core/places/fake_city_places.dart' show testCity;
 import 'package:travibe/core/theme/app_styles.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SetupApi extends MediaApi {
   final profile = <String, dynamic>{
@@ -1065,7 +1066,10 @@ void main() {
             scrollable: find.byType(Scrollable).first,
           );
           await tester.pumpAndSettle();
-          expect(find.text('Next').hitTestable(), findsOneWidget);
+          expect(
+            find.text(L10n.of(language).commonNext).hitTestable(),
+            findsOneWidget,
+          );
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox());
         },

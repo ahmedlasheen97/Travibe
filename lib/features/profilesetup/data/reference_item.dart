@@ -1,4 +1,5 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum ReferenceKind {
   languages('languages', 4),
@@ -11,8 +12,8 @@ enum ReferenceKind {
 }
 
 class ReferenceItem {
-  static const unavailableMessage =
-      'Reference options are temporarily unavailable. Please try again later.';
+  static final unavailableMessage =
+      L10n.current.referenceOptionsTemporarilyUnavailableTryAgain;
   const ReferenceItem({
     required this.slug,
     required this.name,
@@ -46,11 +47,11 @@ class ReferenceItem {
   factory ReferenceItem.fromJson(Map<String, dynamic> json) {
     for (final field in ['slug', 'name', 'name_en', 'name_ar']) {
       if (json[field] is! String || (json[field] as String).trim().isEmpty) {
-        throw ApiError(message: 'Invalid reference catalog response.');
+        throw ApiError(message: L10n.current.invalidReferenceCatalogResponse);
       }
     }
     if (json['status'] != null && json['status'] is! String) {
-      throw ApiError(message: 'Invalid reference catalog response.');
+      throw ApiError(message: L10n.current.invalidReferenceCatalogResponse);
     }
     return ReferenceItem(
       slug: json['slug'] as String,
@@ -70,17 +71,17 @@ class ReferenceItem {
       throw ApiError(message: unavailableMessage);
     }
     if (response is! Map || response['data'] is! List) {
-      throw ApiError(message: 'Invalid reference catalog response.');
+      throw ApiError(message: L10n.current.invalidReferenceCatalogResponse);
     }
     final items = <ReferenceItem>[];
     final slugs = <String>{};
     for (final raw in response['data'] as List) {
       if (raw is! Map) {
-        throw ApiError(message: 'Invalid reference catalog response.');
+        throw ApiError(message: L10n.current.invalidReferenceCatalogResponse);
       }
       final item = ReferenceItem.fromJson(Map<String, dynamic>.from(raw));
       if (!slugs.add(item.slug)) {
-        throw ApiError(message: 'Duplicate reference catalog value.');
+        throw ApiError(message: L10n.current.duplicateReferenceCatalogValue);
       }
       items.add(item);
     }

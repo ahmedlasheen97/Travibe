@@ -12,6 +12,7 @@ import 'package:travibe/core/widgets/dashed_avatar_picker.dart';
 import 'package:travibe/core/widgets/custom_text_field.dart';
 import 'package:travibe/features/profilesetup/cubit/profile_setup_cubit.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class Step1BasicInfo extends StatefulWidget {
   const Step1BasicInfo({super.key, required this.cubit});
@@ -87,9 +88,9 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
         SizedBox(height: AppSizes.h16 * gap),
         Center(child: _buildAvatarPicker(gap)),
         SizedBox(height: 16 * gap),
-        const Center(
+        Center(
           child: Text(
-            'Add a profile photo',
+            context.l10n.addProfilePhoto,
             style: TextStyle(
               color: Colors.white,
               fontSize: 16,
@@ -100,7 +101,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
         SizedBox(height: 4 * gap),
         Center(
           child: Text(
-            'Help others recognize you',
+            context.l10n.helpOthersRecognize,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.5),
               fontSize: 13,
@@ -126,19 +127,19 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
                 onPressed: state.avatar != null
                     ? cubit.uploadAvatar
                     : cubit.pickAvatar,
-                child: const Text('Retry photo'),
+                child: Text(context.l10n.retryPhoto),
               ),
               if (state.avatar != null)
                 TextButton(
                   onPressed: cubit.discardAvatar,
-                  child: const Text('Remove selected photo'),
+                  child: Text(context.l10n.removeSelectedPhoto),
                 ),
             ],
           ),
         ],
         SizedBox(height: AppSizes.adaptiveHeight(24) * gap),
         CustomTextField(
-          title: 'Full Name',
+          title: context.l10n.fullName,
           isRequired: true,
           reservePrefixSpace: false,
           enabled: !state.isSaving,
@@ -151,11 +152,11 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
                   : null),
           onChanged: (_) => setState(() => _nameTouched = true),
           controller: cubit.fullNameController,
-          hintText: 'enter your full name',
+          hintText: context.l10n.enterFullName,
         ),
         SizedBox(height: 16 * gap),
         CustomTextField(
-          title: 'User Name',
+          title: context.l10n.userName,
           isRequired: true,
           enabled: !state.isSaving,
           errorText:
@@ -166,7 +167,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
                     )
                   : null),
           controller: cubit.usernameController,
-          hintText: 'enter your username',
+          hintText: context.l10n.enterYourUsername,
           prefixIcon: const Icon(
             Icons.alternate_email_rounded,
             color: Colors.white54,
@@ -179,12 +180,14 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
         ),
         _buildUsernameStatus(),
         SizedBox(height: 16 * gap),
-        const FieldLabel('Current City'),
+        FieldLabel(context.l10n.currentCity),
         const SizedBox(height: AppSizes.fieldLabelGap),
         _buildCityField(),
         SizedBox(height: AppSizes.authActionGap * gap),
         CustomButton(
-          title: state.isSaving ? 'Saving...' : 'Next',
+          title: state.isSaving
+              ? context.l10n.commonSavingDots
+              : context.l10n.commonNext,
           onPressed: _canProceed ? cubit.saveBasicInfo : null,
         ),
         SizedBox(height: 24 * gap),
@@ -227,16 +230,22 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
     }
 
     final (String text, Color color) = switch (state.usernameStatus) {
-      UsernameStatus.checking => ('Checking availability...', Colors.white54),
-      UsernameStatus.available => ('Username is available', Colors.greenAccent),
+      UsernameStatus.checking => (
+        context.l10n.checkingAvailability,
+        Colors.white54,
+      ),
+      UsernameStatus.available => (
+        context.l10n.usernameIsAvailable,
+        Colors.greenAccent,
+      ),
       UsernameStatus.taken => (
-        'Username is already taken',
+        context.l10n.usernameAlreadyTaken,
         const Color(0xFFDB4A3D),
       ),
       UsernameStatus.invalid => (
         state.usernameMessage.isNotEmpty
             ? state.usernameMessage
-            : 'Invalid username',
+            : context.l10n.invalidUsername,
         const Color(0xFFDB4A3D),
       ),
       UsernameStatus.idle => ('', Colors.transparent),
@@ -258,7 +267,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
             onPressed: state.isSaving
                 ? null
                 : () => cubit.onUsernameChanged(cubit.usernameController.text),
-            child: const Text('Retry username check'),
+            child: Text(context.l10n.retryUsernameCheck),
           ),
       ],
     );
@@ -310,7 +319,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
           children: [
             Expanded(
               child: Text(
-                location ?? 'Select your current city',
+                location ?? context.l10n.selectCurrentCity,
                 style: TextStyle(
                   color: location != null
                       ? Colors.white
@@ -322,7 +331,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
             // A selected city shows X (clear) in place of the arrow.
             if (location != null)
               IconButton(
-                tooltip: 'Clear current city',
+                tooltip: context.l10n.clearCurrentCity,
                 style: IconButton.styleFrom(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
