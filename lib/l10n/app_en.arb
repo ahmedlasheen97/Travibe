@@ -597,5 +597,49 @@
   "morePeople": "More people",
   "uploadingYourPost": "Uploading your post",
   "couldntPublishPost": "Couldn’t publish your post",
-  "postPublishedSuccessfully": "Post published successfully"
+  "postPublishedSuccessfully": "Post published successfully",
+  "photosLimitSentence": "You can add up to {maxImages} photos.",
+  "@photosLimitSentence": {
+    "placeholders": {
+      "maxImages": {}
+    }
+  },
+  "somePhotosWereSkippedUseJpeg": "Some photos were skipped. Use JPEG, PNG, GIF or WebP under 20 MB.",
+  "unableLoadProfile": "Unable to load your profile.",
+  "couldntUploadPost": "Couldn’t upload your post.",
+  "photosLimit": "You can add up to {maxImages} photos",
+  "@photosLimit": {
+    "placeholders": {
+      "maxImages": {}
+    }
+  },
+  "unableReadPublishedPostRefreshFeed": "Unable to read the published post. Please refresh your feed.",
+  "unablePublishPostTryAgain": "Unable to publish your post. Please try again.",
+  "visibilityPublic": "Public",
+  "visibilityFollowers": "Followers",
+  "visibilityPrivate": "Private",
+  "writeSomethingOrAddPhotoBefore": "Write something or add a photo before publishing.",
+  "postsMustCharactersOrFewer": "Posts must be {maxContentLength} characters or fewer.",
+  "@postsMustCharactersOrFewer": {
+    "placeholders": {
+      "maxContentLength": {}
+    }
+  },
+  "photosHaveNotFinishedUploading": "Your photos have not finished uploading.",
+  "unableOpenCamera": "Unable to open the camera.",
+  "unableOpenPhotos": "Unable to open your photos.",
+  "createPost": "Create Post",
+  "closeComposer": "Close composer",
+  "publishPost": "Post",
+  "retryProfile": "Retry profile",
+  "whatsOnMind": "What’s on your mind?",
+  "addPost": "Add to your post",
+  "addPhotos": "Add photos",
+  "takeAPhoto": "Take a photo",
+  "showKeyboard": "Show keyboard",
+  "addEmoji": "Add emoji",
+  "removePhoto": "Remove photo",
+  "discardPost": "Discard Post?",
+  "postWontSaved": "Your post won’t be saved.",
+  "commonDiscard": "Discard"
 }

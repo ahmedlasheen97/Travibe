@@ -17,6 +17,7 @@ import 'package:travibe/features/create_post/widgets/create_post_styles.dart';
 import 'package:travibe/features/create_post/widgets/discard_post_dialog.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Composes a post and returns it as a draft; `PostUploadCubit` publishes it
 /// in the background after this screen has closed.
@@ -129,7 +130,9 @@ class _ComposerState extends State<_Composer> {
     } catch (_) {
       if (mounted) {
         _snack(
-          camera ? 'Unable to open the camera.' : 'Unable to open your photos.',
+          camera
+              ? context.l10n.unableOpenCamera
+              : context.l10n.unableOpenPhotos,
         );
       }
     } finally {
@@ -186,7 +189,7 @@ class _ComposerState extends State<_Composer> {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                'Create Post',
+                context.l10n.createPost,
                 style: createPostTextStyle.copyWith(
                   fontSize: 18,
                   height: 24 / 18,
@@ -200,7 +203,7 @@ class _ComposerState extends State<_Composer> {
             children: [
               IconButton(
                 onPressed: _close,
-                tooltip: 'Close composer',
+                tooltip: context.l10n.closeComposer,
                 style: IconButton.styleFrom(
                   backgroundColor: const Color(0x801F1F1F),
                   side: const BorderSide(color: Color(0x66595959)),
@@ -226,7 +229,7 @@ class _ComposerState extends State<_Composer> {
                     shape: const StadiumBorder(),
                   ),
                   child: Text(
-                    'Post',
+                    context.l10n.publishPost,
                     style: createPostTextStyle.copyWith(
                       fontSize: 18,
                       height: 24 / 18,
@@ -296,7 +299,8 @@ class _ComposerState extends State<_Composer> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      state.author?.name ?? 'You',
+                                      state.author?.name ??
+                                          context.l10n.commonYou,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: createPostTextStyle.copyWith(
@@ -395,7 +399,7 @@ class _ComposerState extends State<_Composer> {
                               TextButton(
                                 onPressed: cubit.loadAuthor,
                                 child: Text(
-                                  'Retry profile',
+                                  context.l10n.retryProfile,
                                   style: createPostTextStyle.copyWith(
                                     fontSize: 12,
                                   ),
@@ -421,7 +425,7 @@ class _ComposerState extends State<_Composer> {
                           style: createPostTextStyle,
                           cursorColor: DarkColors.primaryColor,
                           decoration: InputDecoration(
-                            hintText: 'What’s on your mind?',
+                            hintText: context.l10n.whatsOnMind,
                             hintStyle: createPostTextStyle.copyWith(
                               color: DarkColors.greyColor,
                             ),
@@ -436,7 +440,7 @@ class _ComposerState extends State<_Composer> {
                         ),
                         const SizedBox(height: 10),
                         Align(
-                          alignment: Alignment.centerRight,
+                          alignment: AlignmentDirectional.centerEnd,
                           child: Text(
                             '$count/${CreatePostRequest.maxContentLength}',
                             key: const ValueKey('post-character-count'),
@@ -451,7 +455,9 @@ class _ComposerState extends State<_Composer> {
                         ),
                         if (tooLong)
                           Text(
-                            'Posts must be ${CreatePostRequest.maxContentLength} characters or fewer.',
+                            context.l10n.postsMustCharactersOrFewer(
+                              CreatePostRequest.maxContentLength,
+                            ),
                             style: createPostTextStyle.copyWith(
                               fontSize: 14,
                               color: Colors.redAccent,
@@ -557,7 +563,7 @@ class _AddToPost extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'Add to your post',
+        context.l10n.addPost,
         style: createPostTextStyle.copyWith(
           fontSize: 14,
           height: 20 / 14,
@@ -570,19 +576,21 @@ class _AddToPost extends StatelessWidget {
         children: [
           _action(
             key: 'add-gallery',
-            tooltip: 'Add photos',
+            tooltip: context.l10n.addPhotos,
             onPressed: onGallery,
             icon: _svg('assets/images/icons/gallery-add.svg'),
           ),
           _action(
             key: 'add-camera',
-            tooltip: 'Take a photo',
+            tooltip: context.l10n.takeAPhoto,
             onPressed: onCamera,
             icon: _svg('assets/images/icons/camera.svg'),
           ),
           _action(
             key: 'add-emoji',
-            tooltip: emojiOpen ? 'Show keyboard' : 'Add emoji',
+            tooltip: emojiOpen
+                ? context.l10n.showKeyboard
+                : context.l10n.addEmoji,
             onPressed: onEmoji,
             icon: _svg(
               'assets/images/interactions/happyemoji.svg',
@@ -627,9 +635,9 @@ class _ImageGrid extends StatelessWidget {
             errorBuilder: (_, _, _) =>
                 const ColoredBox(color: DarkColors.darkgreyColor),
           ),
-          Positioned(
+          PositionedDirectional(
             top: 8,
-            right: 8,
+            end: 8,
             child: Material(
               color: createPostChip,
               shape: const CircleBorder(),
@@ -637,13 +645,13 @@ class _ImageGrid extends StatelessWidget {
                 key: ValueKey('remove-image-${image.localId}'),
                 customBorder: const CircleBorder(),
                 onTap: () => onRemove(image.localId),
-                child: const SizedBox.square(
+                child: SizedBox.square(
                   dimension: 32,
                   child: Icon(
                     Icons.close,
                     size: 24,
                     color: Colors.white,
-                    semanticLabel: 'Remove photo',
+                    semanticLabel: context.l10n.removePhoto,
                   ),
                 ),
               ),

@@ -9,6 +9,7 @@ import 'package:travibe/core/media/media_upload_service.dart';
 import 'package:travibe/features/create_post/data/create_post_repo.dart';
 import 'package:travibe/features/create_post/data/create_post_request.dart';
 import 'package:travibe/features/home/data/post_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 part 'post_upload_state.dart';
 
@@ -43,7 +44,7 @@ class PostUploadCubit extends Cubit<PostUploadState> {
   CancelToken? _cancel;
   CreatePostRequest? _current;
 
-  static const _failureMessage = 'Couldn’t upload your post.';
+  static String get _failureMessage => L10n.current.couldntUploadPost;
 
   int get pending => _queue.length + (_current == null ? 0 : 1);
 
@@ -144,8 +145,8 @@ class PostUploadCubit extends Cubit<PostUploadState> {
     if (_queue.isNotEmpty) await _next();
   }
 
-  static const imageLimitMessage =
-      'You can add up to ${CreatePostRequest.maxImages} photos';
+  static String get imageLimitMessage =>
+      L10n.current.photosLimit(CreatePostRequest.maxImages);
 
   static bool _isImageLimitError(Object error) =>
       error is ApiError &&

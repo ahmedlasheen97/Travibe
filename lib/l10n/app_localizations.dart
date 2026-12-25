@@ -2335,6 +2335,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Post published successfully'**
   String get postPublishedSuccessfully;
+
+  /// No description provided for @photosLimitSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to {maxImages} photos.'**
+  String photosLimitSentence(Object maxImages);
+
+  /// No description provided for @somePhotosWereSkippedUseJpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'Some photos were skipped. Use JPEG, PNG, GIF or WebP under 20 MB.'**
+  String get somePhotosWereSkippedUseJpeg;
+
+  /// No description provided for @unableLoadProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your profile.'**
+  String get unableLoadProfile;
+
+  /// No description provided for @couldntUploadPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t upload your post.'**
+  String get couldntUploadPost;
+
+  /// No description provided for @photosLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to {maxImages} photos'**
+  String photosLimit(Object maxImages);
+
+  /// No description provided for @unableReadPublishedPostRefreshFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the published post. Please refresh your feed.'**
+  String get unableReadPublishedPostRefreshFeed;
+
+  /// No description provided for @unablePublishPostTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to publish your post. Please try again.'**
+  String get unablePublishPostTryAgain;
+
+  /// No description provided for @visibilityPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get visibilityPublic;
+
+  /// No description provided for @visibilityFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get visibilityFollowers;
+
+  /// No description provided for @visibilityPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get visibilityPrivate;
+
+  /// No description provided for @writeSomethingOrAddPhotoBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something or add a photo before publishing.'**
+  String get writeSomethingOrAddPhotoBefore;
+
+  /// No description provided for @postsMustCharactersOrFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts must be {maxContentLength} characters or fewer.'**
+  String postsMustCharactersOrFewer(Object maxContentLength);
+
+  /// No description provided for @photosHaveNotFinishedUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photos have not finished uploading.'**
+  String get photosHaveNotFinishedUploading;
+
+  /// No description provided for @unableOpenCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the camera.'**
+  String get unableOpenCamera;
+
+  /// No description provided for @unableOpenPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open your photos.'**
+  String get unableOpenPhotos;
+
+  /// No description provided for @createPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Post'**
+  String get createPost;
+
+  /// No description provided for @closeComposer.
+  ///
+  /// In en, this message translates to:
+  /// **'Close composer'**
+  String get closeComposer;
+
+  /// No description provided for @publishPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get publishPost;
+
+  /// No description provided for @retryProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry profile'**
+  String get retryProfile;
+
+  /// No description provided for @whatsOnMind.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s on your mind?'**
+  String get whatsOnMind;
+
+  /// No description provided for @addPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to your post'**
+  String get addPost;
+
+  /// No description provided for @addPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get addPhotos;
+
+  /// No description provided for @takeAPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takeAPhoto;
+
+  /// No description provided for @showKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Show keyboard'**
+  String get showKeyboard;
+
+  /// No description provided for @addEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Add emoji'**
+  String get addEmoji;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @discardPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard Post?'**
+  String get discardPost;
+
+  /// No description provided for @postWontSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your post won’t be saved.'**
+  String get postWontSaved;
+
+  /// No description provided for @commonDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get commonDiscard;
 }
 
 class _AppLocalizationsDelegate

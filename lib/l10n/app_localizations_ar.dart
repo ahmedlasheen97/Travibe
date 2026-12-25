@@ -1611,4 +1611,100 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get postPublishedSuccessfully => 'تم نشر المنشور بنجاح';
+
+  @override
+  String photosLimitSentence(Object maxImages) {
+    return 'يمكنك إضافة $maxImages صور كحد أقصى.';
+  }
+
+  @override
+  String get somePhotosWereSkippedUseJpeg =>
+      'تم تخطي بعض الصور. استخدم JPEG أو PNG أو GIF أو WebP بحجم أقل من 20 ميجابايت.';
+
+  @override
+  String get unableLoadProfile => 'تعذر تحميل ملفك الشخصي.';
+
+  @override
+  String get couldntUploadPost => 'تعذر رفع منشورك.';
+
+  @override
+  String photosLimit(Object maxImages) {
+    return 'يمكنك إضافة $maxImages صور كحد أقصى';
+  }
+
+  @override
+  String get unableReadPublishedPostRefreshFeed =>
+      'تعذرت قراءة المنشور بعد نشره. حدّث صفحة المنشورات.';
+
+  @override
+  String get unablePublishPostTryAgain => 'تعذر نشر منشورك. حاول مرة أخرى.';
+
+  @override
+  String get visibilityPublic => 'عام';
+
+  @override
+  String get visibilityFollowers => 'المتابعون';
+
+  @override
+  String get visibilityPrivate => 'خاص';
+
+  @override
+  String get writeSomethingOrAddPhotoBefore =>
+      'اكتب شيئًا أو أضف صورة قبل النشر.';
+
+  @override
+  String postsMustCharactersOrFewer(Object maxContentLength) {
+    return 'يجب ألا يزيد المنشور عن $maxContentLength حرف.';
+  }
+
+  @override
+  String get photosHaveNotFinishedUploading => 'لم يكتمل رفع صورك بعد.';
+
+  @override
+  String get unableOpenCamera => 'تعذر فتح الكاميرا.';
+
+  @override
+  String get unableOpenPhotos => 'تعذر فتح صورك.';
+
+  @override
+  String get createPost => 'إنشاء منشور';
+
+  @override
+  String get closeComposer => 'إغلاق شاشة الإنشاء';
+
+  @override
+  String get publishPost => 'نشر';
+
+  @override
+  String get retryProfile => 'إعادة تحميل الملف الشخصي';
+
+  @override
+  String get whatsOnMind => 'بماذا تفكر؟';
+
+  @override
+  String get addPost => 'أضف إلى منشورك';
+
+  @override
+  String get addPhotos => 'إضافة صور';
+
+  @override
+  String get takeAPhoto => 'التقاط صورة';
+
+  @override
+  String get showKeyboard => 'إظهار لوحة المفاتيح';
+
+  @override
+  String get addEmoji => 'إضافة رمز تعبيري';
+
+  @override
+  String get removePhoto => 'إزالة الصورة';
+
+  @override
+  String get discardPost => 'تجاهل المنشور؟';
+
+  @override
+  String get postWontSaved => 'لن يتم حفظ منشورك.';
+
+  @override
+  String get commonDiscard => 'تجاهل';
 }

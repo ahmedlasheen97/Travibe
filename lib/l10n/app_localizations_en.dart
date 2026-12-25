@@ -1592,4 +1592,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postPublishedSuccessfully => 'Post published successfully';
+
+  @override
+  String photosLimitSentence(Object maxImages) {
+    return 'You can add up to $maxImages photos.';
+  }
+
+  @override
+  String get somePhotosWereSkippedUseJpeg =>
+      'Some photos were skipped. Use JPEG, PNG, GIF or WebP under 20 MB.';
+
+  @override
+  String get unableLoadProfile => 'Unable to load your profile.';
+
+  @override
+  String get couldntUploadPost => 'Couldn’t upload your post.';
+
+  @override
+  String photosLimit(Object maxImages) {
+    return 'You can add up to $maxImages photos';
+  }
+
+  @override
+  String get unableReadPublishedPostRefreshFeed =>
+      'Unable to read the published post. Please refresh your feed.';
+
+  @override
+  String get unablePublishPostTryAgain =>
+      'Unable to publish your post. Please try again.';
+
+  @override
+  String get visibilityPublic => 'Public';
+
+  @override
+  String get visibilityFollowers => 'Followers';
+
+  @override
+  String get visibilityPrivate => 'Private';
+
+  @override
+  String get writeSomethingOrAddPhotoBefore =>
+      'Write something or add a photo before publishing.';
+
+  @override
+  String postsMustCharactersOrFewer(Object maxContentLength) {
+    return 'Posts must be $maxContentLength characters or fewer.';
+  }
+
+  @override
+  String get photosHaveNotFinishedUploading =>
+      'Your photos have not finished uploading.';
+
+  @override
+  String get unableOpenCamera => 'Unable to open the camera.';
+
+  @override
+  String get unableOpenPhotos => 'Unable to open your photos.';
+
+  @override
+  String get createPost => 'Create Post';
+
+  @override
+  String get closeComposer => 'Close composer';
+
+  @override
+  String get publishPost => 'Post';
+
+  @override
+  String get retryProfile => 'Retry profile';
+
+  @override
+  String get whatsOnMind => 'What’s on your mind?';
+
+  @override
+  String get addPost => 'Add to your post';
+
+  @override
+  String get addPhotos => 'Add photos';
+
+  @override
+  String get takeAPhoto => 'Take a photo';
+
+  @override
+  String get showKeyboard => 'Show keyboard';
+
+  @override
+  String get addEmoji => 'Add emoji';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get discardPost => 'Discard Post?';
+
+  @override
+  String get postWontSaved => 'Your post won’t be saved.';
+
+  @override
+  String get commonDiscard => 'Discard';
 }

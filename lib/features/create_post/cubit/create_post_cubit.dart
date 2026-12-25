@@ -3,6 +3,7 @@ import 'package:travibe/features/create_post/data/create_post_repo.dart';
 import 'package:travibe/features/create_post/data/create_post_request.dart';
 import 'package:travibe/features/create_post/data/post_image.dart';
 import 'package:travibe/features/home/data/post_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 part 'create_post_state.dart';
 
@@ -16,10 +17,9 @@ class CreatePostCubit extends Cubit<CreatePostState> {
       super(CreatePostState(author: initialAuthor));
   final CreatePostRepo _repo;
 
-  static const limitNotice =
-      'You can add up to ${CreatePostRequest.maxImages} photos.';
-  static const rejectedNotice =
-      'Some photos were skipped. Use JPEG, PNG, GIF or WebP under 20 MB.';
+  static String get limitNotice =>
+      L10n.current.photosLimitSentence(CreatePostRequest.maxImages);
+  static String get rejectedNotice => L10n.current.somePhotosWereSkippedUseJpeg;
 
   void setContent(String content) {
     if (!isClosed) emit(state.copyWith(content: content));
@@ -73,7 +73,7 @@ class CreatePostCubit extends Cubit<CreatePostState> {
         emit(
           state.copyWith(
             loadingAuthor: false,
-            authorError: 'Unable to load your profile.',
+            authorError: L10n.current.unableLoadProfile,
           ),
         );
       }
