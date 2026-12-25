@@ -23,6 +23,7 @@ import 'package:travibe/features/home/widgets/post_options_sheet.dart';
 import 'package:travibe/features/likes/cubit/likes_users_cubit.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
 import 'package:travibe/features/likes/data/likes_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Figma "Liked by": users who liked a post (`GET posts/{post}/likes`).
 class LikedBySheet extends StatefulWidget {
@@ -86,7 +87,7 @@ class _LikedBySheetState extends State<LikedBySheet> {
               child: Row(
                 children: [
                   Text(
-                    'Liked by',
+                    context.l10n.likedBy,
                     style: TextStyle(
                       color: DarkColors.whiteColor,
                       fontSize: AppSizes.adaptiveFont(18),
@@ -150,11 +151,11 @@ class _LikedBySheetState extends State<LikedBySheet> {
           itemBuilder: (context, index) {
             if (index < users.length) return _LikerRow(user: users[index]);
             if (users.isEmpty) {
-              return const Padding(
+              return Padding(
                 padding: EdgeInsets.all(24),
                 child: Center(
                   child: Text(
-                    'No likes yet',
+                    context.l10n.noLikesYet,
                     style: TextStyle(color: DarkColors.greyColor),
                   ),
                 ),
@@ -242,7 +243,7 @@ class _LikerRow extends StatelessWidget {
           ],
           if (!mine && blocks != null)
             IconButton(
-              tooltip: 'User options',
+              tooltip: context.l10n.userOptions,
               icon: const Icon(Icons.more_vert, color: DarkColors.greyColor),
               onPressed: () => _options(context),
             ),

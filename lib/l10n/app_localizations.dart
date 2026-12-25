@@ -2773,6 +2773,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get commonEdit;
+
+  /// No description provided for @likeStatusUnavailableRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Like status is unavailable. Please refresh.'**
+  String get likeStatusUnavailableRefresh;
+
+  /// No description provided for @unableUpdateLikeTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update like. Please try again.'**
+  String get unableUpdateLikeTryAgain;
+
+  /// No description provided for @likeUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Like updated. {message}'**
+  String likeUpdated(Object message);
+
+  /// No description provided for @unableReadLikeResponseTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the like response. Please try again.'**
+  String get unableReadLikeResponseTryAgain;
+
+  /// No description provided for @contentUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This content is unavailable.'**
+  String get contentUnavailable;
+
+  /// No description provided for @unableReadLikesTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read likes. Please try again.'**
+  String get unableReadLikesTryAgain;
+
+  /// No description provided for @likedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked by'**
+  String get likedBy;
+
+  /// No description provided for @noLikesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No likes yet'**
+  String get noLikesYet;
+
+  /// No description provided for @userOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'User options'**
+  String get userOptions;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
 import 'package:travibe/features/likes/data/likes_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class LikesState {
   LikesState(Map<LikeTarget, LikeValue> values)
@@ -61,7 +62,7 @@ class LikesCubit extends Cubit<LikesState> {
     if (isClosed || value(target)?.pending == true) return null;
     final previous = value(target) ?? initial;
     if (previous == null || previous.count < 0) {
-      return ApiError(message: 'Like status is unavailable. Please refresh.');
+      return ApiError(message: L10n.current.likeStatusUnavailableRefresh);
     }
     final liked = !previous.isLiked;
     final count = math.max(0, previous.count + (liked ? 1 : -1));
@@ -97,10 +98,10 @@ class LikesCubit extends Cubit<LikesState> {
       }
       final failure = error is ApiError
           ? error
-          : ApiError(message: 'Unable to update like. Please try again.');
+          : ApiError(message: L10n.current.unableUpdateLikeTryAgain);
       return confirmed
           ? ApiError(
-              message: 'Like updated. ${failure.message}',
+              message: L10n.current.likeUpdated(failure.message),
               statusCode: failure.statusCode,
             )
           : failure;

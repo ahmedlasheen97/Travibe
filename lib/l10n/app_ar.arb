@@ -445,5 +445,14 @@
   "comment": "{value} بالتعليق، {countLabel}",
   "unlike": "إلغاء الإعجاب",
   "commentOptions": "خيارات التعليق",
-  "commonEdit": "تعديل"
+  "commonEdit": "تعديل",
+  "likeStatusUnavailableRefresh": "حالة الإعجاب غير متاحة. حدّث الصفحة.",
+  "unableUpdateLikeTryAgain": "تعذر تحديث الإعجاب. حاول مرة أخرى.",
+  "likeUpdated": "تم تحديث الإعجاب. {message}",
+  "unableReadLikeResponseTryAgain": "تعذرت قراءة رد الإعجاب. حاول مرة أخرى.",
+  "contentUnavailable": "هذا المحتوى غير متاح.",
+  "unableReadLikesTryAgain": "تعذرت قراءة الإعجابات. حاول مرة أخرى.",
+  "likedBy": "أعجب به",
+  "noLikesYet": "لا توجد إعجابات بعد",
+  "userOptions": "خيارات المستخدم"
 }

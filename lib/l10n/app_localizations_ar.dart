@@ -1855,4 +1855,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonEdit => 'تعديل';
+
+  @override
+  String get likeStatusUnavailableRefresh =>
+      'حالة الإعجاب غير متاحة. حدّث الصفحة.';
+
+  @override
+  String get unableUpdateLikeTryAgain => 'تعذر تحديث الإعجاب. حاول مرة أخرى.';
+
+  @override
+  String likeUpdated(Object message) {
+    return 'تم تحديث الإعجاب. $message';
+  }
+
+  @override
+  String get unableReadLikeResponseTryAgain =>
+      'تعذرت قراءة رد الإعجاب. حاول مرة أخرى.';
+
+  @override
+  String get contentUnavailable => 'هذا المحتوى غير متاح.';
+
+  @override
+  String get unableReadLikesTryAgain => 'تعذرت قراءة الإعجابات. حاول مرة أخرى.';
+
+  @override
+  String get likedBy => 'أعجب به';
+
+  @override
+  String get noLikesYet => 'لا توجد إعجابات بعد';
+
+  @override
+  String get userOptions => 'خيارات المستخدم';
 }

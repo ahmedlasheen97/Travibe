@@ -711,5 +711,19 @@
   },
   "unlike": "Unlike",
   "commentOptions": "Comment options",
-  "commonEdit": "Edit"
+  "commonEdit": "Edit",
+  "likeStatusUnavailableRefresh": "Like status is unavailable. Please refresh.",
+  "unableUpdateLikeTryAgain": "Unable to update like. Please try again.",
+  "likeUpdated": "Like updated. {message}",
+  "@likeUpdated": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "unableReadLikeResponseTryAgain": "Unable to read the like response. Please try again.",
+  "contentUnavailable": "This content is unavailable.",
+  "unableReadLikesTryAgain": "Unable to read likes. Please try again.",
+  "likedBy": "Liked by",
+  "noLikesYet": "No likes yet",
+  "userOptions": "User options"
 }

@@ -1840,4 +1840,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonEdit => 'Edit';
+
+  @override
+  String get likeStatusUnavailableRefresh =>
+      'Like status is unavailable. Please refresh.';
+
+  @override
+  String get unableUpdateLikeTryAgain =>
+      'Unable to update like. Please try again.';
+
+  @override
+  String likeUpdated(Object message) {
+    return 'Like updated. $message';
+  }
+
+  @override
+  String get unableReadLikeResponseTryAgain =>
+      'Unable to read the like response. Please try again.';
+
+  @override
+  String get contentUnavailable => 'This content is unavailable.';
+
+  @override
+  String get unableReadLikesTryAgain =>
+      'Unable to read likes. Please try again.';
+
+  @override
+  String get likedBy => 'Liked by';
+
+  @override
+  String get noLikesYet => 'No likes yet';
+
+  @override
+  String get userOptions => 'User options';
 }
