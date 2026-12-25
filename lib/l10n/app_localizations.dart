@@ -3379,6 +3379,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Decline'**
   String get commonDecline;
+
+  /// No description provided for @blockUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block user?'**
+  String get blockUserTitle;
+
+  /// No description provided for @unblockUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock user?'**
+  String get unblockUserTitle;
+
+  /// No description provided for @thisUser.
+  ///
+  /// In en, this message translates to:
+  /// **'this user'**
+  String get thisUser;
+
+  /// No description provided for @waitUsersFollowRequestFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for this user’s follow request to finish.'**
+  String get waitUsersFollowRequestFinish;
+
+  /// No description provided for @serverDidNotConfirmRequestedBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not confirm the requested block state'**
+  String get serverDidNotConfirmRequestedBlock;
+
+  /// No description provided for @unableUpdateBlockStatusTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update block status. Please try again.'**
+  String get unableUpdateBlockStatusTryAgain;
+
+  /// No description provided for @invalidBlockResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid block response'**
+  String get invalidBlockResponse;
+
+  /// No description provided for @invalidBlockStatusResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid block status response'**
+  String get invalidBlockStatusResponse;
+
+  /// No description provided for @invalidBlockedUserList.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid blocked-user list'**
+  String get invalidBlockedUserList;
+
+  /// No description provided for @blockExistingFollowsWillRemain.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {thisUser}? Existing follows will remain.'**
+  String blockExistingFollowsWillRemain(Object thisUser);
+
+  /// No description provided for @unblockExistingFollowRelationshipsWillRemain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock {thisUser}? Existing follow relationships will remain.'**
+  String unblockExistingFollowRelationshipsWillRemain(Object thisUser);
 }
 
 class _AppLocalizationsDelegate

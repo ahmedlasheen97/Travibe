@@ -2222,4 +2222,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonDecline => 'رفض';
+
+  @override
+  String get blockUserTitle => 'حظر المستخدم؟';
+
+  @override
+  String get unblockUserTitle => 'إلغاء حظر المستخدم؟';
+
+  @override
+  String get thisUser => 'هذا المستخدم';
+
+  @override
+  String get waitUsersFollowRequestFinish =>
+      'انتظر حتى يكتمل طلب متابعة هذا المستخدم.';
+
+  @override
+  String get serverDidNotConfirmRequestedBlock =>
+      'لم يؤكد الخادم حالة الحظر المطلوبة';
+
+  @override
+  String get unableUpdateBlockStatusTryAgain =>
+      'تعذر تحديث حالة الحظر. حاول مرة أخرى.';
+
+  @override
+  String get invalidBlockResponse => 'رد الحظر غير صالح';
+
+  @override
+  String get invalidBlockStatusResponse => 'رد حالة الحظر غير صالح';
+
+  @override
+  String get invalidBlockedUserList => 'قائمة المستخدمين المحظورين غير صالحة';
+
+  @override
+  String blockExistingFollowsWillRemain(Object thisUser) {
+    return 'حظر $thisUser؟ ستبقى المتابعات الحالية كما هي.';
+  }
+
+  @override
+  String unblockExistingFollowRelationshipsWillRemain(Object thisUser) {
+    return 'إلغاء حظر $thisUser؟ ستبقى المتابعات الحالية كما هي.';
+  }
 }

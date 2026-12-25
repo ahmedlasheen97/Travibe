@@ -546,5 +546,16 @@
   "invalidFollowRequestResponse": "رد طلب المتابعة غير صالح",
   "followRequests": "طلبات المتابعة",
   "noFollowRequests": "لا توجد طلبات متابعة",
-  "commonDecline": "رفض"
+  "commonDecline": "رفض",
+  "blockUserTitle": "حظر المستخدم؟",
+  "unblockUserTitle": "إلغاء حظر المستخدم؟",
+  "thisUser": "هذا المستخدم",
+  "waitUsersFollowRequestFinish": "انتظر حتى يكتمل طلب متابعة هذا المستخدم.",
+  "serverDidNotConfirmRequestedBlock": "لم يؤكد الخادم حالة الحظر المطلوبة",
+  "unableUpdateBlockStatusTryAgain": "تعذر تحديث حالة الحظر. حاول مرة أخرى.",
+  "invalidBlockResponse": "رد الحظر غير صالح",
+  "invalidBlockStatusResponse": "رد حالة الحظر غير صالح",
+  "invalidBlockedUserList": "قائمة المستخدمين المحظورين غير صالحة",
+  "blockExistingFollowsWillRemain": "حظر {thisUser}؟ ستبقى المتابعات الحالية كما هي.",
+  "unblockExistingFollowRelationshipsWillRemain": "إلغاء حظر {thisUser}؟ ستبقى المتابعات الحالية كما هي."
 }

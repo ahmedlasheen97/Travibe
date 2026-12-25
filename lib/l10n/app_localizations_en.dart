@@ -2196,4 +2196,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonDecline => 'Decline';
+
+  @override
+  String get blockUserTitle => 'Block user?';
+
+  @override
+  String get unblockUserTitle => 'Unblock user?';
+
+  @override
+  String get thisUser => 'this user';
+
+  @override
+  String get waitUsersFollowRequestFinish =>
+      'Wait for this user’s follow request to finish.';
+
+  @override
+  String get serverDidNotConfirmRequestedBlock =>
+      'The server did not confirm the requested block state';
+
+  @override
+  String get unableUpdateBlockStatusTryAgain =>
+      'Unable to update block status. Please try again.';
+
+  @override
+  String get invalidBlockResponse => 'Invalid block response';
+
+  @override
+  String get invalidBlockStatusResponse => 'Invalid block status response';
+
+  @override
+  String get invalidBlockedUserList => 'Invalid blocked-user list';
+
+  @override
+  String blockExistingFollowsWillRemain(Object thisUser) {
+    return 'Block $thisUser? Existing follows will remain.';
+  }
+
+  @override
+  String unblockExistingFollowRelationshipsWillRemain(Object thisUser) {
+    return 'Unblock $thisUser? Existing follow relationships will remain.';
+  }
 }

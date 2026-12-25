@@ -877,5 +877,26 @@
   "invalidFollowRequestResponse": "Invalid follow request response",
   "followRequests": "Follow Requests",
   "noFollowRequests": "No follow requests",
-  "commonDecline": "Decline"
+  "commonDecline": "Decline",
+  "blockUserTitle": "Block user?",
+  "unblockUserTitle": "Unblock user?",
+  "thisUser": "this user",
+  "waitUsersFollowRequestFinish": "Wait for this user’s follow request to finish.",
+  "serverDidNotConfirmRequestedBlock": "The server did not confirm the requested block state",
+  "unableUpdateBlockStatusTryAgain": "Unable to update block status. Please try again.",
+  "invalidBlockResponse": "Invalid block response",
+  "invalidBlockStatusResponse": "Invalid block status response",
+  "invalidBlockedUserList": "Invalid blocked-user list",
+  "blockExistingFollowsWillRemain": "Block {thisUser}? Existing follows will remain.",
+  "@blockExistingFollowsWillRemain": {
+    "placeholders": {
+      "thisUser": {}
+    }
+  },
+  "unblockExistingFollowRelationshipsWillRemain": "Unblock {thisUser}? Existing follow relationships will remain.",
+  "@unblockExistingFollowRelationshipsWillRemain": {
+    "placeholders": {
+      "thisUser": {}
+    }
+  }
 }
