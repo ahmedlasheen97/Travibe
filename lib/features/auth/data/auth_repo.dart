@@ -8,6 +8,7 @@ import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/features/auth/data/auth_response_model.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class AuthRepo {
   AuthRepo({ApiService? apiService}) : _apiService = apiService ?? ApiService();
@@ -27,7 +28,7 @@ class AuthRepo {
         data['profile_completed'] is! bool ||
         data['email'] is! String ||
         (data['email'] as String).isEmpty) {
-      throw ApiError(message: 'Unable to verify your account. Please retry.');
+      throw ApiError(message: L10n.current.unableVerifyAccountRetry);
     }
     return ProfileModel.fromJson(data);
   }
@@ -37,9 +38,7 @@ class AuthRepo {
     required bool Function() canCommit,
   }) async {
     if (idToken.trim().isEmpty) {
-      throw ApiError(
-        message: 'Google did not return an ID token. Please retry.',
-      );
+      throw ApiError(message: L10n.current.googleDidNotReturnIdToken);
     }
     final response = await _apiService.post('auth/google/token', {
       'device_name': 'iPhone',
@@ -71,11 +70,11 @@ class AuthRepo {
       if (result.emailVerificationRequired && result.user.email.isEmpty) {
         throw const FormatException();
       }
-      if (!canCommit()) throw ApiError(message: 'Sign-in was interrupted.');
+      if (!canCommit()) throw ApiError(message: L10n.current.signInInterrupted);
       await PreferencesManager().saveToken(result.token);
       return result;
     } on FormatException {
-      throw ApiError(message: 'Unable to read the Google sign-in response.');
+      throw ApiError(message: L10n.current.unableReadGoogleSignInResponse);
     }
   }
 
@@ -97,7 +96,7 @@ class AuthRepo {
 
         return authResponse;
       } else {
-        throw ApiError(message: 'Invalid response format');
+        throw ApiError(message: L10n.current.invalidResponseFormat);
       }
     } on ApiError {
       rethrow;
@@ -132,7 +131,7 @@ class AuthRepo {
         await PreferencesManager().saveToken(authResponse.token);
         return authResponse;
       } else {
-        throw ApiError(message: 'Invalid response format');
+        throw ApiError(message: L10n.current.invalidResponseFormat);
       }
     } on ApiError {
       rethrow;
@@ -237,9 +236,7 @@ class AuthRepo {
     }
     final data = response is Map ? response['data'] : null;
     if (data is! Map<String, dynamic>) {
-      throw ApiError(
-        message: 'Unable to confirm your new email. Please retry.',
-      );
+      throw ApiError(message: L10n.current.unableConfirmNewEmailRetry);
     }
     return ProfileModel.fromJson(data);
   }
@@ -279,7 +276,7 @@ class AuthRepo {
         }
       }
 
-      throw ApiError(message: 'No reset token returned by the server');
+      throw ApiError(message: L10n.current.noResetTokenReturnedByServer);
     } on ApiError {
       rethrow;
     } on DioException catch (e) {

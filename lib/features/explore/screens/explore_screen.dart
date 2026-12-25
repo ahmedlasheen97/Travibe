@@ -13,13 +13,12 @@ class ExploreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
     final navInset = BottomNavScope.bottomInsetOf(context);
     final previews = [
-      (Icons.place_outlined, ar ? 'الوجهات' : 'Destinations'),
-      (Icons.hotel_outlined, ar ? 'الفنادق' : 'Hotels'),
-      (Icons.flight_takeoff_rounded, ar ? 'الرحلات' : 'Trips'),
-      (Icons.tour_outlined, ar ? 'مرشدون محليون' : 'Local guides'),
+      (Icons.place_outlined, 'Destinations'),
+      (Icons.hotel_outlined, 'Hotels'),
+      (Icons.flight_takeoff_rounded, 'Trips'),
+      (Icons.tour_outlined, 'Local guides'),
     ];
     return TopGlowBackground(
       color: DarkColors.backgroundColor,
@@ -36,7 +35,7 @@ class ExploreScreen extends StatelessWidget {
                 height: AppSizes.adaptiveHeight(56),
                 child: Center(
                   child: Text(
-                    ar ? 'استكشف' : 'Explore',
+                    'Explore',
                     key: const ValueKey('explore-title'),
                     style: TextStyle(
                       color: Colors.white,
@@ -65,7 +64,7 @@ class ExploreScreen extends StatelessWidget {
                             const _FloatingIllustration(),
                             SizedBox(height: AppSizes.adaptiveHeight(32)),
                             Text(
-                              ar ? 'قريبًا' : 'Coming soon',
+                              'Coming soon',
                               key: const ValueKey('explore-coming-soon'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
@@ -77,9 +76,7 @@ class ExploreScreen extends StatelessWidget {
                             ),
                             SizedBox(height: AppSizes.adaptiveHeight(10)),
                             Text(
-                              ar
-                                  ? 'اكتشف الوجهات والفنادق والأماكن المخفية. نحن نبني شيئًا مميزًا من أجلك.'
-                                  : "Discover destinations, hotels and hidden gems. We're building something special for you.",
+                              "Discover destinations, hotels and hidden gems. We're building something special for you.",
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: DarkColors.greyColor,

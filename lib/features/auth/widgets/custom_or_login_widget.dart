@@ -1,6 +1,7 @@
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class CustomOrLoginWidget extends StatelessWidget {
   const CustomOrLoginWidget({super.key});
@@ -15,7 +16,7 @@ class CustomOrLoginWidget extends StatelessWidget {
         Flexible(
           flex: 3,
           child: Text(
-            "Or Login With",
+            context.l10n.orLoginWith,
             style: TextStyle(
               fontSize: AppSizes.authBodyFont,
               fontWeight: FontWeight.w400,

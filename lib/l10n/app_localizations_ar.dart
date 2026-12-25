@@ -814,4 +814,241 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get language => 'اللغة';
+
+  @override
+  String get unableSignInWithGoogleRetry =>
+      'تعذر تسجيل الدخول باستخدام Google. حاول مرة أخرى.';
+
+  @override
+  String get enterEmail => 'أدخل بريدك الإلكتروني';
+
+  @override
+  String get enterValidEmailAddress => 'أدخل بريدًا إلكترونيًا صالحًا';
+
+  @override
+  String get enterPassword => 'أدخل كلمة المرور';
+
+  @override
+  String get passwordMustAtLeast8Characters =>
+      'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وأن تحتوي على حرف ورقم';
+
+  @override
+  String get logOutCouldNotConfirmedStill =>
+      'تعذر تأكيد تسجيل الخروج. ما زلت مسجّل الدخول على هذا الجهاز. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get unableVerifyAccountRetry => 'تعذر التحقق من حسابك. حاول مرة أخرى.';
+
+  @override
+  String get googleDidNotReturnIdToken =>
+      'لم يُرسل Google رمز الهوية. حاول مرة أخرى.';
+
+  @override
+  String get signInInterrupted => 'انقطعت عملية تسجيل الدخول.';
+
+  @override
+  String get unableReadGoogleSignInResponse =>
+      'تعذرت قراءة رد تسجيل الدخول من Google.';
+
+  @override
+  String get invalidResponseFormat => 'تنسيق الرد غير صالح';
+
+  @override
+  String get unableConfirmNewEmailRetry =>
+      'تعذر تأكيد بريدك الإلكتروني الجديد. حاول مرة أخرى.';
+
+  @override
+  String get noResetTokenReturnedByServer =>
+      'لم يُرسل الخادم رمز إعادة التعيين';
+
+  @override
+  String get googleSignInCurrentlyAvailableOn =>
+      'تسجيل الدخول باستخدام Google متاح حاليًا على iOS.';
+
+  @override
+  String get cancelPasswordReset => 'إلغاء إعادة تعيين كلمة المرور؟';
+
+  @override
+  String get newPasswordWontSavedYoullReturn =>
+      'لن يتم حفظ كلمة المرور الجديدة، وستعود إلى تسجيل الدخول.';
+
+  @override
+  String get cancelReset => 'إلغاء إعادة التعيين';
+
+  @override
+  String get commonContinue => 'متابعة';
+
+  @override
+  String get createNewPassword => 'إنشاء كلمة مرور جديدة';
+
+  @override
+  String get newPasswordMustDifferentFromPrevious =>
+      'يجب أن تكون كلمة المرور الجديدة مختلفة عن السابقة.';
+
+  @override
+  String get newPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get enterYourPasswordHint => 'أدخل كلمة المرور';
+
+  @override
+  String get enterNewPassword => 'أدخل كلمة مرور جديدة';
+
+  @override
+  String get passwordMustAtLeast8Characters2 =>
+      'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل';
+
+  @override
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get reEnterPassword => 'أعد إدخال كلمة المرور';
+
+  @override
+  String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get resetting => 'جارٍ إعادة التعيين...';
+
+  @override
+  String get resetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get atLeast8Characters => '8 أحرف على الأقل';
+
+  @override
+  String get passwordUpdated => 'تم تحديث كلمة المرور!';
+
+  @override
+  String get passwordHasBeenChangedSuccessfullyCan =>
+      'تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.';
+
+  @override
+  String get logInNow => 'سجّل الدخول الآن';
+
+  @override
+  String get forgotYourPassword => 'هل نسيت كلمة المرور؟';
+
+  @override
+  String get noWorriesEnterEmailAddressWell =>
+      'لا تقلق! أدخل بريدك الإلكتروني وسنرسل إليك رمز تحقق لإعادة تعيين كلمة المرور.';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get enterYourEmailHint => 'أدخل بريدك الإلكتروني';
+
+  @override
+  String get commonSendingDots => 'جارٍ الإرسال...';
+
+  @override
+  String get sendCode => 'إرسال الرمز';
+
+  @override
+  String get rememberYourPassword => 'هل تتذكر كلمة المرور؟';
+
+  @override
+  String get logInAction => 'تسجيل الدخول';
+
+  @override
+  String get newCodeHasBeenSentEmail =>
+      'تم إرسال رمز جديد إلى بريدك الإلكتروني';
+
+  @override
+  String get verifyYourEmail => 'تأكيد البريد الإلكتروني';
+
+  @override
+  String get enter4DigitCodeWeSent =>
+      'أدخل الرمز المكوّن من 4 أرقام الذي أرسلناه إلى بريدك الإلكتروني';
+
+  @override
+  String get verifying => 'جارٍ التحقق...';
+
+  @override
+  String get verify => 'تحقق';
+
+  @override
+  String get didntGetOtp => 'لم يصلك الرمز؟ ';
+
+  @override
+  String get resendOtp => 'إعادة إرسال الرمز';
+
+  @override
+  String get loginTitle => 'تسجيل الدخول';
+
+  @override
+  String get heyWelcomeBack => 'أهلًا،\nمرحبًا بعودتك!';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get loggingIn => 'جارٍ تسجيل الدخول...';
+
+  @override
+  String get google => 'Google';
+
+  @override
+  String get apple => 'Apple';
+
+  @override
+  String get dontHaveAccount => 'ليس لديك حساب؟';
+
+  @override
+  String get signUp => 'إنشاء حساب';
+
+  @override
+  String get wrongOtpTryAgain => 'الرمز غير صحيح، حاول مرة أخرى';
+
+  @override
+  String get tooManyAttemptsTapResendOtp =>
+      'محاولات كثيرة جدًا. اضغط على إعادة إرسال الرمز';
+
+  @override
+  String get createYourAccount => 'أنشئ\nحسابك';
+
+  @override
+  String get enterPassword2 => 'أدخل كلمة مرور';
+
+  @override
+  String get confirmPassword2 => 'أكّد كلمة المرور';
+
+  @override
+  String get alreadyHaveAccount => 'هل لديك حساب بالفعل؟';
+
+  @override
+  String get orLoginWith => 'أو تسجيل الدخول باستخدام';
+
+  @override
+  String get emailAlreadyExists => 'البريد الإلكتروني مستخدم بالفعل';
+
+  @override
+  String get accountWithEmailExistsLogIn =>
+      'يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول أو استخدم بريدًا آخر.';
+
+  @override
+  String get logInInstead => 'تسجيل الدخول بدلًا من ذلك';
+
+  @override
+  String get tryAnotherEmail => 'جرّب بريدًا آخر';
+
+  @override
+  String get termsAgreement =>
+      'عمري 13 عامًا أو أكثر وأوافق على شروط الخدمة وسياسة الخصوصية';
+
+  @override
+  String get termsAgreementLead => 'عمري 13 عامًا أو أكثر وأوافق على ';
+
+  @override
+  String get termsOfService => 'شروط الخدمة';
+
+  @override
+  String get termsAgreementAnd => ' و';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
 }

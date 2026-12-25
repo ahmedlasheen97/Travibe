@@ -13,6 +13,8 @@ import 'package:travibe/features/auth/screens/forgetpass/forget_password_screen.
 import 'package:travibe/features/auth/screens/forgetpass/reset_new_password_screen.dart';
 import 'package:travibe/features/auth/screens/forgetpass/create_new_password_screen.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/l10n/app_localizations.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 void main() {
   setUpAll(() async {
@@ -40,13 +42,13 @@ void main() {
     'Verification': () =>
         const OtpVerificationScreen(email: 'test@example.invalid'),
   };
-  const headings = {
-    'Login': 'Hey,\nWelcome Back!',
-    'Signup': 'Create\nyour account',
-    'Forgot password': 'Forgot your password?',
-    'Reset OTP': 'Verify your email',
-    'New password': 'Create new password',
-    'Verification': 'Verify your email',
+  final headings = <String, String Function(AppLocalizations)>{
+    'Login': (l) => l.heyWelcomeBack,
+    'Signup': (l) => l.createYourAccount,
+    'Forgot password': (l) => l.forgotYourPassword,
+    'Reset OTP': (l) => l.verifyYourEmail,
+    'New password': (l) => l.createNewPassword,
+    'Verification': (l) => l.verifyYourEmail,
   };
   for (final size in const [
     Size(320, 568),
@@ -98,7 +100,7 @@ void main() {
               Directionality.of(tester.element(scroll)),
               language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
             );
-            final headingText = headings[screen.key];
+            final headingText = headings[screen.key]?.call(L10n.of(language));
             if (headingText != null) {
               final heading = find.text(headingText);
               final gap =

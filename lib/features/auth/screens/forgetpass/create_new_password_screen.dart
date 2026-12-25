@@ -10,6 +10,7 @@ import 'package:travibe/core/widgets/custom_button.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:travibe/features/auth/screens/auth_navigation.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class CreateNewPasswordScreen extends StatefulWidget {
   final String email;
@@ -77,10 +78,10 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
     _confirmOpen = true;
     final cancel = await showGlassConfirmDialog(
       context,
-      title: 'Cancel password reset?',
-      message: "Your new password won't be saved. You'll return to Login.",
-      confirmLabel: 'Cancel reset',
-      cancelLabel: 'Continue',
+      title: context.l10n.cancelPasswordReset,
+      message: context.l10n.newPasswordWontSavedYoullReturn,
+      confirmLabel: context.l10n.cancelReset,
+      cancelLabel: context.l10n.commonContinue,
     );
     _confirmOpen = false;
     if (cancel && mounted) _toLogin();
@@ -111,26 +112,25 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AuthHeading.small(
-              'Create new password',
-              subtitle:
-                  'Your new password must be different from your previous password.',
+            AuthHeading.small(
+              context.l10n.createNewPassword,
+              subtitle: context.l10n.newPasswordMustDifferentFromPrevious,
             ),
             SizedBox(height: AppSizes.authTitleGap),
             CustomTextField(
               controller: _passwordController,
-              title: 'New Password',
-              hintText: 'Enter your password',
+              title: context.l10n.newPassword,
+              hintText: context.l10n.enterYourPasswordHint,
               prefixIcon: _lockIcon(),
               obscureText: true,
               passwordVisibilityToggle: true,
               onChanged: (_) => setState(() {}),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter a new password';
+                  return context.l10n.enterNewPassword;
                 }
                 if (value.length < 8) {
-                  return 'Password must be at least 8 characters';
+                  return context.l10n.passwordMustAtLeast8Characters2;
                 }
                 return null;
               },
@@ -138,15 +138,15 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
             SizedBox(height: AppSizes.authFieldGap),
             CustomTextField(
               controller: _confirmPasswordController,
-              title: 'Confirm Password',
-              hintText: 'Re-enter your password',
+              title: context.l10n.confirmPassword,
+              hintText: context.l10n.reEnterPassword,
               prefixIcon: _lockIcon(),
               obscureText: true,
               passwordVisibilityToggle: true,
               onChanged: (_) => setState(() {}),
               validator: (value) {
                 if (value != _passwordController.text) {
-                  return 'Passwords do not match';
+                  return context.l10n.passwordsDoNotMatch;
                 }
                 return null;
               },
@@ -155,7 +155,9 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
             _buildPasswordHint(),
             SizedBox(height: AppSizes.authActionGap),
             CustomButton(
-              title: _isSubmitting ? 'Resetting...' : 'Reset Password',
+              title: _isSubmitting
+                  ? context.l10n.resetting
+                  : context.l10n.resetPassword,
               onPressed: _isSubmitting ? null : _resetPassword,
             ),
           ],
@@ -176,7 +178,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
         SizedBox(width: AppSizes.authHintIconGap),
         Expanded(
           child: Text(
-            'At least 8 characters',
+            context.l10n.atLeast8Characters,
             style: TextStyle(
               color: meetsLength ? Colors.greenAccent : Colors.white54,
               fontSize: AppSizes.authHintFont,
@@ -220,13 +222,12 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
             ),
           ),
           SizedBox(height: AppSizes.authTitleGap),
-          const AuthHeading.small(
-            'Password updated!',
-            subtitle:
-                'Your password has been changed successfully. You can now log in with your new password.',
+          AuthHeading.small(
+            context.l10n.passwordUpdated,
+            subtitle: context.l10n.passwordHasBeenChangedSuccessfullyCan,
           ),
           SizedBox(height: AppSizes.authActionGap),
-          CustomButton(title: 'Log In Now', onPressed: _toLogin),
+          CustomButton(title: context.l10n.logInNow, onPressed: _toLogin),
         ],
       ),
     );

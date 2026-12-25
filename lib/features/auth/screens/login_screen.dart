@@ -20,6 +20,7 @@ import 'package:travibe/features/auth/widgets/custom_or_login_widget.dart';
 import 'package:travibe/features/auth/widgets/social_login_button.dart';
 import 'package:travibe/root.dart';
 import 'package:travibe/features/auth/screens/otp_verification_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key, this.initialEmail = '', this.authRepo});
@@ -65,37 +66,37 @@ class LoginScreen extends StatelessWidget {
               }
             },
             child: AuthPage(
-              barTitle: 'Login',
+              barTitle: context.l10n.loginTitle,
               showBack: false,
               child: Form(
                 key: cubit.formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const AuthHeading('Hey,\nWelcome Back!'),
+                    AuthHeading(context.l10n.heyWelcomeBack),
                     SizedBox(height: AppSizes.authTitleGap),
                     CustomTextField(
                       controller: cubit.emailController,
                       validator: cubit.validateEmail,
-                      title: 'Email',
+                      title: context.l10n.email,
                       prefixIcon: SvgPicture.asset(
                         'assets/images/auth/sms.svg',
                         width: AppSizes.authIconSize,
                         height: AppSizes.authIconSize,
                       ),
-                      hintText: 'Enter your email',
+                      hintText: context.l10n.enterYourEmailHint,
                     ),
                     SizedBox(height: AppSizes.authFieldGap),
                     CustomTextField(
                       controller: cubit.passwordController,
                       validator: cubit.validatePassword,
-                      title: 'Password',
+                      title: context.l10n.password,
                       prefixIcon: SvgPicture.asset(
                         'assets/images/auth/lock.svg',
                         width: AppSizes.authIconSize,
                         height: AppSizes.authIconSize,
                       ),
-                      hintText: 'Enter your password',
+                      hintText: context.l10n.enterYourPasswordHint,
                       obscureText: true,
                       passwordVisibilityToggle: true,
                     ),
@@ -110,9 +111,9 @@ class LoginScreen extends StatelessWidget {
                         );
                       },
                       child: Align(
-                        alignment: Alignment.centerRight,
+                        alignment: AlignmentDirectional.centerEnd,
                         child: Text(
-                          'Forgot Password?',
+                          context.l10n.forgotPassword,
                           style: TextStyle(
                             color: DarkColors.primaryColor,
                             fontSize: AppSizes.authBodyFont,
@@ -126,7 +127,9 @@ class LoginScreen extends StatelessWidget {
                         final isLoading = state is AuthLoading;
 
                         return CustomButton(
-                          title: isLoading ? 'Logging in...' : 'Login',
+                          title: isLoading
+                              ? context.l10n.loggingIn
+                              : context.l10n.loginTitle,
                           onPressed: isLoading
                               ? null
                               : () {
@@ -148,7 +151,7 @@ class LoginScreen extends StatelessWidget {
                         children: [
                           BlocBuilder<AuthCubit, AuthState>(
                             builder: (context, state) => SocialLoginButton(
-                              title: 'Google',
+                              title: context.l10n.google,
                               iconPath: 'assets/images/auth/google.svg',
                               onPressed: state is AuthLoading
                                   ? null
@@ -157,7 +160,7 @@ class LoginScreen extends StatelessWidget {
                           ),
                           SizedBox(width: AppSizes.authSocialButtonGap),
                           SocialLoginButton(
-                            title: 'Apple',
+                            title: context.l10n.apple,
                             iconPath: 'assets/images/auth/apple.svg',
                             onPressed: () {},
                           ),
@@ -171,7 +174,7 @@ class LoginScreen extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            "Don't have an account?",
+                            context.l10n.dontHaveAccount,
                             style: AppStyles.grey16MediumStyle.copyWith(
                               fontSize: AppSizes.authBodyFont,
                             ),
@@ -184,7 +187,7 @@ class LoginScreen extends StatelessWidget {
                               ),
                             ),
                             child: Text(
-                              'Sign Up',
+                              context.l10n.signUp,
                               style: AppStyles.orange16MediumStyle.copyWith(
                                 fontSize: AppSizes.authBodyFont,
                               ),

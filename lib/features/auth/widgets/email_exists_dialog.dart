@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/glass_surface.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum EmailExistsAction { login, anotherEmail }
 
@@ -45,7 +46,7 @@ class EmailExistsDialog extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    'Email already exists',
+                    context.l10n.emailAlreadyExists,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white,
@@ -56,7 +57,7 @@ class EmailExistsDialog extends StatelessWidget {
                 ),
                 SizedBox(height: AppSizes.authDialogTitleGap),
                 Text(
-                  'An account with this email exists. Please log in or use another email.',
+                  context.l10n.accountWithEmailExistsLogIn,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: DarkColors.greyColor,
@@ -78,7 +79,10 @@ class EmailExistsDialog extends StatelessWidget {
                       minimumSize: Size(0, AppSizes.buttonHeight),
                       padding: AppSizes.authDialogButtonPadding,
                     ),
-                    child: Text('Log In Instead', textAlign: TextAlign.center),
+                    child: Text(
+                      context.l10n.logInInstead,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
                 SizedBox(height: AppSizes.authDialogButtonGap),
@@ -94,7 +98,7 @@ class EmailExistsDialog extends StatelessWidget {
                       minimumSize: Size(0, AppSizes.buttonHeight),
                     ),
                     child: Text(
-                      'Try Another Email',
+                      context.l10n.tryAnotherEmail,
                       textAlign: TextAlign.center,
                     ),
                   ),

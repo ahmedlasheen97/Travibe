@@ -804,4 +804,241 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
+
+  @override
+  String get unableSignInWithGoogleRetry =>
+      'Unable to sign in with Google. Please retry.';
+
+  @override
+  String get enterEmail => 'Please enter your email';
+
+  @override
+  String get enterValidEmailAddress => 'Please enter a valid email address';
+
+  @override
+  String get enterPassword => 'Please enter your password';
+
+  @override
+  String get passwordMustAtLeast8Characters =>
+      'Password must be at least 8 characters and contain a letter and a number';
+
+  @override
+  String get logOutCouldNotConfirmedStill =>
+      'Log out could not be confirmed. You are still signed in on this device. Check your connection and try again.';
+
+  @override
+  String get unableVerifyAccountRetry =>
+      'Unable to verify your account. Please retry.';
+
+  @override
+  String get googleDidNotReturnIdToken =>
+      'Google did not return an ID token. Please retry.';
+
+  @override
+  String get signInInterrupted => 'Sign-in was interrupted.';
+
+  @override
+  String get unableReadGoogleSignInResponse =>
+      'Unable to read the Google sign-in response.';
+
+  @override
+  String get invalidResponseFormat => 'Invalid response format';
+
+  @override
+  String get unableConfirmNewEmailRetry =>
+      'Unable to confirm your new email. Please retry.';
+
+  @override
+  String get noResetTokenReturnedByServer =>
+      'No reset token returned by the server';
+
+  @override
+  String get googleSignInCurrentlyAvailableOn =>
+      'Google sign-in is currently available on iOS.';
+
+  @override
+  String get cancelPasswordReset => 'Cancel password reset?';
+
+  @override
+  String get newPasswordWontSavedYoullReturn =>
+      'Your new password won\'t be saved. You\'ll return to Login.';
+
+  @override
+  String get cancelReset => 'Cancel reset';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get createNewPassword => 'Create new password';
+
+  @override
+  String get newPasswordMustDifferentFromPrevious =>
+      'Your new password must be different from your previous password.';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get enterYourPasswordHint => 'Enter your password';
+
+  @override
+  String get enterNewPassword => 'Please enter a new password';
+
+  @override
+  String get passwordMustAtLeast8Characters2 =>
+      'Password must be at least 8 characters';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get reEnterPassword => 'Re-enter your password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get resetting => 'Resetting...';
+
+  @override
+  String get resetPassword => 'Reset Password';
+
+  @override
+  String get atLeast8Characters => 'At least 8 characters';
+
+  @override
+  String get passwordUpdated => 'Password updated!';
+
+  @override
+  String get passwordHasBeenChangedSuccessfullyCan =>
+      'Your password has been changed successfully. You can now log in with your new password.';
+
+  @override
+  String get logInNow => 'Log In Now';
+
+  @override
+  String get forgotYourPassword => 'Forgot your password?';
+
+  @override
+  String get noWorriesEnterEmailAddressWell =>
+      'No worries! Enter your email address and we\'ll send you a verification code to reset your password.';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get enterYourEmailHint => 'Enter your email';
+
+  @override
+  String get commonSendingDots => 'Sending...';
+
+  @override
+  String get sendCode => 'Send Code';
+
+  @override
+  String get rememberYourPassword => 'Remember your password?';
+
+  @override
+  String get logInAction => 'Log In';
+
+  @override
+  String get newCodeHasBeenSentEmail =>
+      'A new code has been sent to your email';
+
+  @override
+  String get verifyYourEmail => 'Verify your email';
+
+  @override
+  String get enter4DigitCodeWeSent =>
+      'Please enter the 4-digit code we sent to your email';
+
+  @override
+  String get verifying => 'Verifying...';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get didntGetOtp => 'Didn\'t get OTP? ';
+
+  @override
+  String get resendOtp => 'Resend OTP';
+
+  @override
+  String get loginTitle => 'Login';
+
+  @override
+  String get heyWelcomeBack => 'Hey,\nWelcome Back!';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get forgotPassword => 'Forgot Password?';
+
+  @override
+  String get loggingIn => 'Logging in...';
+
+  @override
+  String get google => 'Google';
+
+  @override
+  String get apple => 'Apple';
+
+  @override
+  String get dontHaveAccount => 'Don\'t have an account?';
+
+  @override
+  String get signUp => 'Sign Up';
+
+  @override
+  String get wrongOtpTryAgain => 'Wrong OTP Try Again';
+
+  @override
+  String get tooManyAttemptsTapResendOtp => 'Too many attempts. Tap Resend OTP';
+
+  @override
+  String get createYourAccount => 'Create\nyour account';
+
+  @override
+  String get enterPassword2 => 'Please enter a password';
+
+  @override
+  String get confirmPassword2 => 'Please confirm your password';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get orLoginWith => 'Or Login With';
+
+  @override
+  String get emailAlreadyExists => 'Email already exists';
+
+  @override
+  String get accountWithEmailExistsLogIn =>
+      'An account with this email exists. Please log in or use another email.';
+
+  @override
+  String get logInInstead => 'Log In Instead';
+
+  @override
+  String get tryAnotherEmail => 'Try Another Email';
+
+  @override
+  String get termsAgreement =>
+      'I\'m 13 or older and agree to the Terms of Service and Privacy Policy';
+
+  @override
+  String get termsAgreementLead => 'I\'m 13 or older and agree to the ';
+
+  @override
+  String get termsOfService => 'Terms of Service';
+
+  @override
+  String get termsAgreementAnd => ' and ';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
 }

@@ -6,6 +6,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/legal/data/legal_pages_repo.dart';
 import 'package:travibe/features/profile/screens/privacy_policy_screen.dart';
 import 'package:travibe/features/profile/screens/terms_of_service_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class TermsAndPrivacyCheckbox extends StatefulWidget {
   const TermsAndPrivacyCheckbox({
@@ -71,7 +72,6 @@ class _TermsAndPrivacyCheckboxState extends State<TermsAndPrivacyCheckbox> {
 
   @override
   Widget build(BuildContext context) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
     final style = TextStyle(
       fontFamily: 'Plus Jakarta Sans',
       color: Colors.white,
@@ -88,9 +88,7 @@ class _TermsAndPrivacyCheckboxState extends State<TermsAndPrivacyCheckbox> {
           width: kMinInteractiveDimension,
           height: kMinInteractiveDimension,
           child: Semantics(
-            label: ar
-                ? 'عمري 13 عامًا أو أكثر وأوافق على شروط الخدمة وسياسة الخصوصية'
-                : "I'm 13 or older and agree to the Terms of Service and Privacy Policy",
+            label: context.l10n.termsAgreement,
             child: Checkbox(
               value: isChecked,
               onChanged: (value) {
@@ -125,20 +123,16 @@ class _TermsAndPrivacyCheckboxState extends State<TermsAndPrivacyCheckbox> {
               key: const ValueKey('signup-legal-sentence'),
               TextSpan(
                 children: [
+                  TextSpan(text: context.l10n.termsAgreementLead),
                   TextSpan(
-                    text: ar
-                        ? 'عمري 13 عامًا أو أكثر وأوافق على '
-                        : "I'm 13 or older and agree to the ",
-                  ),
-                  TextSpan(
-                    text: ar ? 'شروط الخدمة' : 'Terms of Service',
+                    text: context.l10n.termsOfService,
                     semanticsIdentifier: 'signup-terms-link',
                     recognizer: _termsTap,
                     style: const TextStyle(color: DarkColors.primaryColor),
                   ),
-                  TextSpan(text: ar ? ' و' : ' and '),
+                  TextSpan(text: context.l10n.termsAgreementAnd),
                   TextSpan(
-                    text: ar ? 'سياسة الخصوصية' : 'Privacy Policy',
+                    text: context.l10n.privacyPolicy,
                     semanticsIdentifier: 'signup-privacy-link',
                     recognizer: _privacyTap,
                     style: const TextStyle(color: DarkColors.primaryColor),

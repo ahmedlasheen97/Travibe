@@ -931,6 +931,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get language;
+
+  /// No description provided for @unableSignInWithGoogleRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to sign in with Google. Please retry.'**
+  String get unableSignInWithGoogleRetry;
+
+  /// No description provided for @enterEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email'**
+  String get enterEmail;
+
+  /// No description provided for @enterValidEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address'**
+  String get enterValidEmailAddress;
+
+  /// No description provided for @enterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password'**
+  String get enterPassword;
+
+  /// No description provided for @passwordMustAtLeast8Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters and contain a letter and a number'**
+  String get passwordMustAtLeast8Characters;
+
+  /// No description provided for @logOutCouldNotConfirmedStill.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out could not be confirmed. You are still signed in on this device. Check your connection and try again.'**
+  String get logOutCouldNotConfirmedStill;
+
+  /// No description provided for @unableVerifyAccountRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to verify your account. Please retry.'**
+  String get unableVerifyAccountRetry;
+
+  /// No description provided for @googleDidNotReturnIdToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Google did not return an ID token. Please retry.'**
+  String get googleDidNotReturnIdToken;
+
+  /// No description provided for @signInInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was interrupted.'**
+  String get signInInterrupted;
+
+  /// No description provided for @unableReadGoogleSignInResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read the Google sign-in response.'**
+  String get unableReadGoogleSignInResponse;
+
+  /// No description provided for @invalidResponseFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid response format'**
+  String get invalidResponseFormat;
+
+  /// No description provided for @unableConfirmNewEmailRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to confirm your new email. Please retry.'**
+  String get unableConfirmNewEmailRetry;
+
+  /// No description provided for @noResetTokenReturnedByServer.
+  ///
+  /// In en, this message translates to:
+  /// **'No reset token returned by the server'**
+  String get noResetTokenReturnedByServer;
+
+  /// No description provided for @googleSignInCurrentlyAvailableOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in is currently available on iOS.'**
+  String get googleSignInCurrentlyAvailableOn;
+
+  /// No description provided for @cancelPasswordReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel password reset?'**
+  String get cancelPasswordReset;
+
+  /// No description provided for @newPasswordWontSavedYoullReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new password won\'t be saved. You\'ll return to Login.'**
+  String get newPasswordWontSavedYoullReturn;
+
+  /// No description provided for @cancelReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reset'**
+  String get cancelReset;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get commonContinue;
+
+  /// No description provided for @createNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new password'**
+  String get createNewPassword;
+
+  /// No description provided for @newPasswordMustDifferentFromPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new password must be different from your previous password.'**
+  String get newPasswordMustDifferentFromPrevious;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPassword;
+
+  /// No description provided for @enterYourPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get enterYourPasswordHint;
+
+  /// No description provided for @enterNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a new password'**
+  String get enterNewPassword;
+
+  /// No description provided for @passwordMustAtLeast8Characters2.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get passwordMustAtLeast8Characters2;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Password'**
+  String get confirmPassword;
+
+  /// No description provided for @reEnterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter your password'**
+  String get reEnterPassword;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @resetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting...'**
+  String get resetting;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPassword;
+
+  /// No description provided for @atLeast8Characters.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get atLeast8Characters;
+
+  /// No description provided for @passwordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated!'**
+  String get passwordUpdated;
+
+  /// No description provided for @passwordHasBeenChangedSuccessfullyCan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been changed successfully. You can now log in with your new password.'**
+  String get passwordHasBeenChangedSuccessfullyCan;
+
+  /// No description provided for @logInNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Log In Now'**
+  String get logInNow;
+
+  /// No description provided for @forgotYourPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get forgotYourPassword;
+
+  /// No description provided for @noWorriesEnterEmailAddressWell.
+  ///
+  /// In en, this message translates to:
+  /// **'No worries! Enter your email address and we\'ll send you a verification code to reset your password.'**
+  String get noWorriesEnterEmailAddressWell;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @enterYourEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get enterYourEmailHint;
+
+  /// No description provided for @commonSendingDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending...'**
+  String get commonSendingDots;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Code'**
+  String get sendCode;
+
+  /// No description provided for @rememberYourPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember your password?'**
+  String get rememberYourPassword;
+
+  /// No description provided for @logInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Log In'**
+  String get logInAction;
+
+  /// No description provided for @newCodeHasBeenSentEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code has been sent to your email'**
+  String get newCodeHasBeenSentEmail;
+
+  /// No description provided for @verifyYourEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email'**
+  String get verifyYourEmail;
+
+  /// No description provided for @enter4DigitCodeWeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the 4-digit code we sent to your email'**
+  String get enter4DigitCodeWeSent;
+
+  /// No description provided for @verifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying...'**
+  String get verifying;
+
+  /// No description provided for @verify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verify;
+
+  /// No description provided for @didntGetOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t get OTP? '**
+  String get didntGetOtp;
+
+  /// No description provided for @resendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend OTP'**
+  String get resendOtp;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get loginTitle;
+
+  /// No description provided for @heyWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Hey,\nWelcome Back!'**
+  String get heyWelcomeBack;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password?'**
+  String get forgotPassword;
+
+  /// No description provided for @loggingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Logging in...'**
+  String get loggingIn;
+
+  /// No description provided for @google.
+  ///
+  /// In en, this message translates to:
+  /// **'Google'**
+  String get google;
+
+  /// No description provided for @apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple'**
+  String get apple;
+
+  /// No description provided for @dontHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get dontHaveAccount;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get signUp;
+
+  /// No description provided for @wrongOtpTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong OTP Try Again'**
+  String get wrongOtpTryAgain;
+
+  /// No description provided for @tooManyAttemptsTapResendOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Tap Resend OTP'**
+  String get tooManyAttemptsTapResendOtp;
+
+  /// No description provided for @createYourAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create\nyour account'**
+  String get createYourAccount;
+
+  /// No description provided for @enterPassword2.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a password'**
+  String get enterPassword2;
+
+  /// No description provided for @confirmPassword2.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your password'**
+  String get confirmPassword2;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @orLoginWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Or Login With'**
+  String get orLoginWith;
+
+  /// No description provided for @emailAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Email already exists'**
+  String get emailAlreadyExists;
+
+  /// No description provided for @accountWithEmailExistsLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email exists. Please log in or use another email.'**
+  String get accountWithEmailExistsLogIn;
+
+  /// No description provided for @logInInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Log In Instead'**
+  String get logInInstead;
+
+  /// No description provided for @tryAnotherEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Another Email'**
+  String get tryAnotherEmail;
+
+  /// No description provided for @termsAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m 13 or older and agree to the Terms of Service and Privacy Policy'**
+  String get termsAgreement;
+
+  /// No description provided for @termsAgreementLead.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m 13 or older and agree to the '**
+  String get termsAgreementLead;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsOfService;
+
+  /// No description provided for @termsAgreementAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get termsAgreementAnd;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
 }
 
 class _AppLocalizationsDelegate
