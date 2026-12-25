@@ -492,7 +492,7 @@ void main() {
       await settle(tester);
       final done = cubit.state as StoryUploadDone;
       expect(done.mentionsDropped, isFalse);
-      expect(storyDoneToast(done), same(storyPublishedToast));
+      expect(storyDoneToast(done).message, storyPublishedToast.message);
       expect(repo.requests.single, isNot(contains('mention_user_ids')));
     });
 

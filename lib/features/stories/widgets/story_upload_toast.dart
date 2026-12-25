@@ -41,12 +41,10 @@ TravibeToastData? storyUploadToast(
 TravibeToastData storyDoneToast(StoryUploadDone state) =>
     state.mentionsDropped ? storyMentionsDroppedToast : storyPublishedToast;
 
-final storyPublishedToast = TravibeToastData.success(
-  L10n.current.storyPublishedSuccessfully,
-);
+TravibeToastData get storyPublishedToast =>
+    TravibeToastData.success(L10n.current.storyPublishedSuccessfully);
 
 /// Shown instead of [storyPublishedToast] when the server dropped some
 /// hidden mentions (e.g. private accounts the author doesn't follow).
-final storyMentionsDroppedToast = TravibeToastData.info(
-  L10n.current.somePeopleCouldntMentioned,
-);
+TravibeToastData get storyMentionsDroppedToast =>
+    TravibeToastData.info(L10n.current.somePeopleCouldntMentioned);
