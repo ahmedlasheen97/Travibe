@@ -1198,5 +1198,86 @@
   "about": "About",
   "savedTab": "Saved",
   "myProfile": "My Profile",
-  "commonSettings": "Settings"
+  "commonSettings": "Settings",
+  "notificationText": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}",
+  "@notificationText": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationTextOthers": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}",
+  "@notificationTextOthers": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationWithOthers": "{count, plural, =1{and 1 other {text}} other{and {count} others {text}}}",
+  "@notificationWithOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationExcerpt": "{type, select, post_commented{commented} comment_replied{replied to your comment} other{mentioned you}}: {excerpt}",
+  "@notificationExcerpt": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "excerpt": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationStoryMention": "mentioned you in a story.",
+  "notificationStoryReply": "replied to your story",
+  "notificationMessageRequest": "sent you a message request",
+  "mutualFollowers": "{count, plural, =1{1 mutual follower} other{{count} mutual followers}}",
+  "@mutualFollowers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unableLoadNotificationCount": "Unable to load notification count.",
+  "unableMarkNotificationsAsReadRetry": "Unable to mark notifications as read. Please retry.",
+  "unsupportedNotificationDevice": "Unsupported notification device.",
+  "unableConfirmDeviceRegistrationRetry": "Unable to confirm device registration. Please retry.",
+  "invalidDeviceRecord": "Invalid device record.",
+  "unableConfirmDeviceRemovalRetry": "Unable to confirm device removal. Please retry.",
+  "signInAgainSynchronizeNotifications": "Sign in again to synchronize notifications.",
+  "verifyEmailAccountAccessEnableNotifications": "Verify your email and account access to enable notifications.",
+  "unableReadNotificationCountRetry": "Unable to read notification count. Please retry.",
+  "notification": "Notification",
+  "accountSessionChanged2": "Account session changed.",
+  "storyHasExpired": "This Story has expired.",
+  "commentUnavailable": "This comment is unavailable.",
+  "conversationDetailsUnavailable": "Conversation details are unavailable.",
+  "conversationUnavailable": "This conversation is unavailable.",
+  "serverDidNotConfirmNotificationRead": "The server did not confirm notification read state. Please retry.",
+  "unableReadNotificationsRetry": "Unable to read notifications. Please retry.",
+  "signInAgainViewContent": "Sign in again to view this content.",
+  "signInViewNotifications": "Sign in to view your notifications.",
+  "noNotificationsYet": "No notifications yet.",
+  "notificationHasNoAvailableDestination": "This notification has no available destination.",
+  "storyNoLongerAvailable": "This story is no longer available.",
+  "contentUnavailableExpiredOrCannotAccessed": "This content is unavailable, expired, or cannot be accessed.",
+  "unreadNotification": "Unread notification",
+  "readNotification": "Read notification",
+  "openProfile": "Open profile",
+  "notificationsArentAllowedOnDeviceYet": "Notifications aren’t allowed on this device yet.",
+  "notificationsBlockedOnDeviceAllowThem": "Notifications are blocked on this device. Allow them in device Settings.",
+  "waitingAppleNotificationRegistration": "Waiting for Apple notification registration.",
+  "checking": "Checking…",
+  "enable": "Enable",
+  "check": "Check"
 }

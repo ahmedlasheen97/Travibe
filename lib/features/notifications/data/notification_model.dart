@@ -1,4 +1,5 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class NotificationUnreadCount {
   const NotificationUnreadCount(this.value);
@@ -8,9 +9,7 @@ class NotificationUnreadCount {
         ? json['data']['unread_count']
         : null;
     if (value is! int || value < 0) {
-      throw ApiError(
-        message: 'Unable to read notification count. Please retry.',
-      );
+      throw ApiError(message: L10n.current.unableReadNotificationCountRetry);
     }
     return NotificationUnreadCount(value);
   }
@@ -61,7 +60,7 @@ class NotificationPreviewData {
 class InboxNotification {
   InboxNotification.fromJson(Map<String, dynamic> json)
     : id = json['id'].toString(),
-      type = _text(json['type']) ?? 'Notification',
+      type = _text(json['type']) ?? L10n.current.notification,
       targetType = _text(json['target_type']),
       targetId = json['target_id'] is int
           ? json['target_id'].toString()
@@ -89,7 +88,10 @@ class InboxNotification {
   int get mutualFollowers => _count(data['mutual_followers_count']);
   bool get isRequest => data['is_request'] == true;
   String get title =>
-      _text(data['title']) ?? actor?.name ?? actor?.username ?? 'Notification';
+      _text(data['title']) ??
+      actor?.name ??
+      actor?.username ??
+      L10n.current.notification;
   String? get description => _text(data['body']) ?? _text(data['message']);
   String get typeLabel => type.split(r'\').last.replaceAll('_', ' ');
 }

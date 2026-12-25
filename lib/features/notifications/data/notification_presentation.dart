@@ -1,5 +1,6 @@
 import 'notification_model.dart';
 import 'notification_targets.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum NotificationKind {
   comment,
@@ -43,50 +44,45 @@ class NotificationPresentationResolver {
     'user_mentioned': NotificationKind.mention,
     'story_reshared': NotificationKind.reshare,
   };
-  static const _descriptions = <String, String>{
-    'post_liked': 'liked your post',
-    'story_liked': 'liked your story',
-    'comment_liked': 'liked your comment',
-    'post_commented': 'commented on your post',
-    'comment_replied': 'replied to your comment',
-    'user_followed': 'followed you',
-    'follow_requested': 'requested to follow you',
-    'follow_request_accepted': 'accepted your follow request',
-    'message_received': 'sent you a message',
-    'user_mentioned': 'mentioned you',
-    'story_reshared': 'reshared your story',
-  };
+
+  /// Types whose sentence can end with the comment text.
   static const _excerptTypes = {
-    'post_commented': 'commented',
-    'comment_replied': 'replied to your comment',
-    'user_mentioned': 'mentioned you',
+    'post_commented',
+    'comment_replied',
+    'user_mentioned',
   };
 
   /// Text after the bold actor name; includes the comment excerpt when known.
   String description(InboxNotification item) {
+    final l10n = L10n.current;
     // Figma: "X mentioned you in a story." (no excerpt for stories).
     if (item.type == 'user_mentioned' &&
         normalizedTargetKind(item.targetType) == NotificationTargetKind.story) {
-      return 'mentioned you in a story.';
+      return l10n.notificationStoryMention;
     }
     final excerpt = item.preview?.excerpt?.trim();
-    final lead = _excerptTypes[item.type];
-    if (lead != null && excerpt != null && excerpt.isNotEmpty) {
-      return '$lead: $excerpt';
+    if (_excerptTypes.contains(item.type) &&
+        excerpt != null &&
+        excerpt.isNotEmpty) {
+      return l10n.notificationExcerpt(item.type, excerpt);
     }
     if (item.type == 'message_received' &&
         item.data['is_story_reply'] == true) {
-      return 'replied to your story';
+      return l10n.notificationStoryReply;
     }
     if (item.type == 'message_received' && item.isRequest) {
-      return 'sent you a message request';
+      return l10n.notificationMessageRequest;
     }
-    final text = _descriptions[item.type] ?? 'New notification';
     final others = item.othersCount;
-    if (others > 0 && item.actor != null && _descriptions[item.type] != null) {
-      return 'and $others ${others == 1 ? 'other' : 'others'} $text';
+    if (others > 0 &&
+        item.actor != null &&
+        laravelTypes.containsKey(item.type)) {
+      return l10n.notificationWithOthers(
+        others,
+        l10n.notificationTextOthers(item.type),
+      );
     }
-    return text;
+    return l10n.notificationText(item.type);
   }
 
   final Map<String, NotificationKind> verifiedTypes;
@@ -110,7 +106,7 @@ class NotificationPresentationResolver {
   String? secondary(InboxNotification item) {
     if (item.type == 'user_followed' && item.mutualFollowers > 0) {
       final n = item.mutualFollowers;
-      return '$n mutual ${n == 1 ? 'follower' : 'followers'}';
+      return L10n.current.mutualFollowers(n);
     }
     // Text-only liked post: show its excerpt under the summary (Figma).
     if (kind(item) == NotificationKind.like && thumbnail(item) == null) {

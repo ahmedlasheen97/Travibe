@@ -4903,6 +4903,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get commonSettings;
+
+  /// No description provided for @notificationText.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}'**
+  String notificationText(String type);
+
+  /// No description provided for @notificationTextOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}'**
+  String notificationTextOthers(String type);
+
+  /// No description provided for @notificationWithOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 other {text}} other{and {count} others {text}}}'**
+  String notificationWithOthers(int count, String text);
+
+  /// No description provided for @notificationExcerpt.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, post_commented{commented} comment_replied{replied to your comment} other{mentioned you}}: {excerpt}'**
+  String notificationExcerpt(String type, String excerpt);
+
+  /// No description provided for @notificationStoryMention.
+  ///
+  /// In en, this message translates to:
+  /// **'mentioned you in a story.'**
+  String get notificationStoryMention;
+
+  /// No description provided for @notificationStoryReply.
+  ///
+  /// In en, this message translates to:
+  /// **'replied to your story'**
+  String get notificationStoryReply;
+
+  /// No description provided for @notificationMessageRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'sent you a message request'**
+  String get notificationMessageRequest;
+
+  /// No description provided for @mutualFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mutual follower} other{{count} mutual followers}}'**
+  String mutualFollowers(int count);
+
+  /// No description provided for @unableLoadNotificationCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load notification count.'**
+  String get unableLoadNotificationCount;
+
+  /// No description provided for @unableMarkNotificationsAsReadRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to mark notifications as read. Please retry.'**
+  String get unableMarkNotificationsAsReadRetry;
+
+  /// No description provided for @unsupportedNotificationDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported notification device.'**
+  String get unsupportedNotificationDevice;
+
+  /// No description provided for @unableConfirmDeviceRegistrationRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to confirm device registration. Please retry.'**
+  String get unableConfirmDeviceRegistrationRetry;
+
+  /// No description provided for @invalidDeviceRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid device record.'**
+  String get invalidDeviceRecord;
+
+  /// No description provided for @unableConfirmDeviceRemovalRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to confirm device removal. Please retry.'**
+  String get unableConfirmDeviceRemovalRetry;
+
+  /// No description provided for @signInAgainSynchronizeNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to synchronize notifications.'**
+  String get signInAgainSynchronizeNotifications;
+
+  /// No description provided for @verifyEmailAccountAccessEnableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your email and account access to enable notifications.'**
+  String get verifyEmailAccountAccessEnableNotifications;
+
+  /// No description provided for @unableReadNotificationCountRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read notification count. Please retry.'**
+  String get unableReadNotificationCountRetry;
+
+  /// No description provided for @notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get notification;
+
+  /// No description provided for @accountSessionChanged2.
+  ///
+  /// In en, this message translates to:
+  /// **'Account session changed.'**
+  String get accountSessionChanged2;
+
+  /// No description provided for @storyHasExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This Story has expired.'**
+  String get storyHasExpired;
+
+  /// No description provided for @commentUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This comment is unavailable.'**
+  String get commentUnavailable;
+
+  /// No description provided for @conversationDetailsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation details are unavailable.'**
+  String get conversationDetailsUnavailable;
+
+  /// No description provided for @conversationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is unavailable.'**
+  String get conversationUnavailable;
+
+  /// No description provided for @serverDidNotConfirmNotificationRead.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not confirm notification read state. Please retry.'**
+  String get serverDidNotConfirmNotificationRead;
+
+  /// No description provided for @unableReadNotificationsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to read notifications. Please retry.'**
+  String get unableReadNotificationsRetry;
+
+  /// No description provided for @signInAgainViewContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to view this content.'**
+  String get signInAgainViewContent;
+
+  /// No description provided for @signInViewNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view your notifications.'**
+  String get signInViewNotifications;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get noNotificationsYet;
+
+  /// No description provided for @notificationHasNoAvailableDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'This notification has no available destination.'**
+  String get notificationHasNoAvailableDestination;
+
+  /// No description provided for @storyNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This story is no longer available.'**
+  String get storyNoLongerAvailable;
+
+  /// No description provided for @contentUnavailableExpiredOrCannotAccessed.
+  ///
+  /// In en, this message translates to:
+  /// **'This content is unavailable, expired, or cannot be accessed.'**
+  String get contentUnavailableExpiredOrCannotAccessed;
+
+  /// No description provided for @unreadNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread notification'**
+  String get unreadNotification;
+
+  /// No description provided for @readNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Read notification'**
+  String get readNotification;
+
+  /// No description provided for @openProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open profile'**
+  String get openProfile;
+
+  /// No description provided for @notificationsArentAllowedOnDeviceYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications aren’t allowed on this device yet.'**
+  String get notificationsArentAllowedOnDeviceYet;
+
+  /// No description provided for @notificationsBlockedOnDeviceAllowThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked on this device. Allow them in device Settings.'**
+  String get notificationsBlockedOnDeviceAllowThem;
+
+  /// No description provided for @waitingAppleNotificationRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Apple notification registration.'**
+  String get waitingAppleNotificationRegistration;
+
+  /// No description provided for @checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get checking;
+
+  /// No description provided for @enable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get enable;
+
+  /// No description provided for @check.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get check;
 }
 
 class _AppLocalizationsDelegate

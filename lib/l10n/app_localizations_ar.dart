@@ -3081,4 +3081,198 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonSettings => 'الإعدادات';
+
+  @override
+  String notificationText(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'post_liked': 'أعجب بمنشورك',
+      'story_liked': 'أعجب بقصتك',
+      'comment_liked': 'أعجب بتعليقك',
+      'post_commented': 'علّق على منشورك',
+      'comment_replied': 'رد على تعليقك',
+      'user_followed': 'تابعك',
+      'follow_requested': 'طلب متابعتك',
+      'follow_request_accepted': 'قبل طلب متابعتك',
+      'message_received': 'أرسل إليك رسالة',
+      'user_mentioned': 'أشار إليك',
+      'story_reshared': 'أعاد نشر قصتك',
+      'other': 'إشعار جديد',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String notificationTextOthers(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'post_liked': 'أعجبوا بمنشورك',
+      'story_liked': 'أعجبوا بقصتك',
+      'comment_liked': 'أعجبوا بتعليقك',
+      'post_commented': 'علّقوا على منشورك',
+      'comment_replied': 'ردوا على تعليقك',
+      'user_followed': 'تابعوك',
+      'follow_requested': 'طلبوا متابعتك',
+      'follow_request_accepted': 'قبلوا طلب متابعتك',
+      'message_received': 'أرسلوا إليك رسائل',
+      'user_mentioned': 'أشاروا إليك',
+      'story_reshared': 'أعادوا نشر قصتك',
+      'other': 'إشعار جديد',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String notificationWithOthers(int count, String text) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'و$count آخرون $text',
+      many: 'و$count آخرون $text',
+      few: 'و$count آخرون $text',
+      two: 'وشخصان آخران $text',
+      one: 'وشخص آخر $text',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationExcerpt(String type, String excerpt) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'post_commented': 'علّق',
+      'comment_replied': 'رد على تعليقك',
+      'other': 'أشار إليك',
+    });
+    return '$_temp0: $excerpt';
+  }
+
+  @override
+  String get notificationStoryMention => 'أشار إليك في قصة.';
+
+  @override
+  String get notificationStoryReply => 'رد على قصتك';
+
+  @override
+  String get notificationMessageRequest => 'أرسل إليك طلب مراسلة';
+
+  @override
+  String mutualFollowers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count متابع مشترك',
+      many: '$count متابعًا مشتركًا',
+      few: '$count متابعين مشتركين',
+      two: 'متابعان مشتركان',
+      one: 'متابع مشترك واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unableLoadNotificationCount => 'تعذر تحميل عدد الإشعارات.';
+
+  @override
+  String get unableMarkNotificationsAsReadRetry =>
+      'تعذر تعليم الإشعارات كمقروءة. حاول مرة أخرى.';
+
+  @override
+  String get unsupportedNotificationDevice => 'جهاز الإشعارات غير مدعوم.';
+
+  @override
+  String get unableConfirmDeviceRegistrationRetry =>
+      'تعذر تأكيد تسجيل الجهاز. حاول مرة أخرى.';
+
+  @override
+  String get invalidDeviceRecord => 'بيانات الجهاز غير صالحة.';
+
+  @override
+  String get unableConfirmDeviceRemovalRetry =>
+      'تعذر تأكيد إزالة الجهاز. حاول مرة أخرى.';
+
+  @override
+  String get signInAgainSynchronizeNotifications =>
+      'سجّل الدخول مرة أخرى لمزامنة الإشعارات.';
+
+  @override
+  String get verifyEmailAccountAccessEnableNotifications =>
+      'أكّد بريدك الإلكتروني وصلاحية حسابك لتفعيل الإشعارات.';
+
+  @override
+  String get unableReadNotificationCountRetry =>
+      'تعذرت قراءة عدد الإشعارات. حاول مرة أخرى.';
+
+  @override
+  String get notification => 'إشعار';
+
+  @override
+  String get accountSessionChanged2 => 'تغيّرت جلسة الحساب.';
+
+  @override
+  String get storyHasExpired => 'انتهت صلاحية هذه القصة.';
+
+  @override
+  String get commentUnavailable => 'هذا التعليق غير متاح.';
+
+  @override
+  String get conversationDetailsUnavailable => 'تفاصيل المحادثة غير متاحة.';
+
+  @override
+  String get conversationUnavailable => 'هذه المحادثة غير متاحة.';
+
+  @override
+  String get serverDidNotConfirmNotificationRead =>
+      'لم يؤكد الخادم حالة قراءة الإشعارات. حاول مرة أخرى.';
+
+  @override
+  String get unableReadNotificationsRetry =>
+      'تعذرت قراءة الإشعارات. حاول مرة أخرى.';
+
+  @override
+  String get signInAgainViewContent => 'سجّل الدخول مرة أخرى لعرض هذا المحتوى.';
+
+  @override
+  String get signInViewNotifications => 'سجّل الدخول لعرض إشعاراتك.';
+
+  @override
+  String get noNotificationsYet => 'لا توجد إشعارات بعد.';
+
+  @override
+  String get notificationHasNoAvailableDestination =>
+      'لا توجد وجهة متاحة لهذا الإشعار.';
+
+  @override
+  String get storyNoLongerAvailable => 'هذه القصة لم تعد متاحة.';
+
+  @override
+  String get contentUnavailableExpiredOrCannotAccessed =>
+      'هذا المحتوى غير متاح أو انتهت صلاحيته أو لا يمكن الوصول إليه.';
+
+  @override
+  String get unreadNotification => 'إشعار غير مقروء';
+
+  @override
+  String get readNotification => 'إشعار مقروء';
+
+  @override
+  String get openProfile => 'فتح الملف الشخصي';
+
+  @override
+  String get notificationsArentAllowedOnDeviceYet =>
+      'الإشعارات غير مسموح بها على هذا الجهاز بعد.';
+
+  @override
+  String get notificationsBlockedOnDeviceAllowThem =>
+      'الإشعارات محظورة على هذا الجهاز. اسمح بها من إعدادات الجهاز.';
+
+  @override
+  String get waitingAppleNotificationRegistration =>
+      'في انتظار تسجيل إشعارات Apple.';
+
+  @override
+  String get checking => 'جارٍ التحقق…';
+
+  @override
+  String get enable => 'تفعيل';
+
+  @override
+  String get check => 'تحقق';
 }

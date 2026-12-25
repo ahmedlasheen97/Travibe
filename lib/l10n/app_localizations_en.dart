@@ -3059,4 +3059,195 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonSettings => 'Settings';
+
+  @override
+  String notificationText(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'post_liked': 'liked your post',
+      'story_liked': 'liked your story',
+      'comment_liked': 'liked your comment',
+      'post_commented': 'commented on your post',
+      'comment_replied': 'replied to your comment',
+      'user_followed': 'followed you',
+      'follow_requested': 'requested to follow you',
+      'follow_request_accepted': 'accepted your follow request',
+      'message_received': 'sent you a message',
+      'user_mentioned': 'mentioned you',
+      'story_reshared': 'reshared your story',
+      'other': 'New notification',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String notificationTextOthers(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'post_liked': 'liked your post',
+      'story_liked': 'liked your story',
+      'comment_liked': 'liked your comment',
+      'post_commented': 'commented on your post',
+      'comment_replied': 'replied to your comment',
+      'user_followed': 'followed you',
+      'follow_requested': 'requested to follow you',
+      'follow_request_accepted': 'accepted your follow request',
+      'message_received': 'sent you a message',
+      'user_mentioned': 'mentioned you',
+      'story_reshared': 'reshared your story',
+      'other': 'New notification',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String notificationWithOthers(int count, String text) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count others $text',
+      one: 'and 1 other $text',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationExcerpt(String type, String excerpt) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'post_commented': 'commented',
+      'comment_replied': 'replied to your comment',
+      'other': 'mentioned you',
+    });
+    return '$_temp0: $excerpt';
+  }
+
+  @override
+  String get notificationStoryMention => 'mentioned you in a story.';
+
+  @override
+  String get notificationStoryReply => 'replied to your story';
+
+  @override
+  String get notificationMessageRequest => 'sent you a message request';
+
+  @override
+  String mutualFollowers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mutual followers',
+      one: '1 mutual follower',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unableLoadNotificationCount =>
+      'Unable to load notification count.';
+
+  @override
+  String get unableMarkNotificationsAsReadRetry =>
+      'Unable to mark notifications as read. Please retry.';
+
+  @override
+  String get unsupportedNotificationDevice =>
+      'Unsupported notification device.';
+
+  @override
+  String get unableConfirmDeviceRegistrationRetry =>
+      'Unable to confirm device registration. Please retry.';
+
+  @override
+  String get invalidDeviceRecord => 'Invalid device record.';
+
+  @override
+  String get unableConfirmDeviceRemovalRetry =>
+      'Unable to confirm device removal. Please retry.';
+
+  @override
+  String get signInAgainSynchronizeNotifications =>
+      'Sign in again to synchronize notifications.';
+
+  @override
+  String get verifyEmailAccountAccessEnableNotifications =>
+      'Verify your email and account access to enable notifications.';
+
+  @override
+  String get unableReadNotificationCountRetry =>
+      'Unable to read notification count. Please retry.';
+
+  @override
+  String get notification => 'Notification';
+
+  @override
+  String get accountSessionChanged2 => 'Account session changed.';
+
+  @override
+  String get storyHasExpired => 'This Story has expired.';
+
+  @override
+  String get commentUnavailable => 'This comment is unavailable.';
+
+  @override
+  String get conversationDetailsUnavailable =>
+      'Conversation details are unavailable.';
+
+  @override
+  String get conversationUnavailable => 'This conversation is unavailable.';
+
+  @override
+  String get serverDidNotConfirmNotificationRead =>
+      'The server did not confirm notification read state. Please retry.';
+
+  @override
+  String get unableReadNotificationsRetry =>
+      'Unable to read notifications. Please retry.';
+
+  @override
+  String get signInAgainViewContent => 'Sign in again to view this content.';
+
+  @override
+  String get signInViewNotifications => 'Sign in to view your notifications.';
+
+  @override
+  String get noNotificationsYet => 'No notifications yet.';
+
+  @override
+  String get notificationHasNoAvailableDestination =>
+      'This notification has no available destination.';
+
+  @override
+  String get storyNoLongerAvailable => 'This story is no longer available.';
+
+  @override
+  String get contentUnavailableExpiredOrCannotAccessed =>
+      'This content is unavailable, expired, or cannot be accessed.';
+
+  @override
+  String get unreadNotification => 'Unread notification';
+
+  @override
+  String get readNotification => 'Read notification';
+
+  @override
+  String get openProfile => 'Open profile';
+
+  @override
+  String get notificationsArentAllowedOnDeviceYet =>
+      'Notifications aren’t allowed on this device yet.';
+
+  @override
+  String get notificationsBlockedOnDeviceAllowThem =>
+      'Notifications are blocked on this device. Allow them in device Settings.';
+
+  @override
+  String get waitingAppleNotificationRegistration =>
+      'Waiting for Apple notification registration.';
+
+  @override
+  String get checking => 'Checking…';
+
+  @override
+  String get enable => 'Enable';
+
+  @override
+  String get check => 'Check';
 }

@@ -25,6 +25,7 @@ import '../data/notification_targets.dart';
 import 'package:travibe/features/home/cubit/hidden_posts_cubit.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Borrow existing Root state across Navigator routes; never dispose its owners.
 Widget notificationRouteScope(BuildContext context, Widget child) {
@@ -69,19 +70,19 @@ Future<void> openNotificationDestination(
       content.sessionRevision ?? PreferencesManager().sessionRevision;
   if (!PreferencesManager().hasSession ||
       session != PreferencesManager().sessionRevision) {
-    throw ApiError(message: 'Account session changed.');
+    throw ApiError(message: context.l10n.accountSessionChanged2);
   }
   final target = content.target;
   final blocks = context.read<BlockCubit?>();
   final author = content.post?.user.id ?? content.story?.userId.toString();
   if (author != null && blocks?.state.isBlocked(author) == true) {
-    throw ApiError(message: 'This content is unavailable.');
+    throw ApiError(message: context.l10n.contentUnavailable);
   }
   Widget screen;
   switch (target.kind) {
     case NotificationTargetKind.profile:
       if (blocks?.state.isBlocked('${target.id}') == true) {
-        throw ApiError(message: 'This profile is unavailable.');
+        throw ApiError(message: context.l10n.profileUnavailable);
       }
       await openUserProfile(
         context,
@@ -187,9 +188,7 @@ class _NotificationDestinationGuard extends StatelessWidget {
         ? child
         : Scaffold(
             appBar: AppBar(leading: const BackButtonWidget()),
-            body: const Center(
-              child: Text('Sign in again to view this content.'),
-            ),
+            body: Center(child: Text(context.l10n.signInAgainViewContent)),
           ),
   );
 }

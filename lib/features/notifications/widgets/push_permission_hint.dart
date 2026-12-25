@@ -5,6 +5,7 @@ import 'package:travibe/core/notifications/firebase_messaging_client.dart';
 import 'package:travibe/core/notifications/push_notification_service.dart';
 import 'package:travibe/core/permissions/device_settings.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Subtle device-permission line under Settings → Push Notifications.
 /// Shows nothing while the device can receive pushes (or push is
@@ -25,14 +26,13 @@ class PushPermissionHint extends StatelessWidget {
     if (!push.supported) return null;
     return switch (push.permission) {
       PushPermission.notDetermined =>
-        'Notifications aren’t allowed on this device yet.',
+        L10n.current.notificationsArentAllowedOnDeviceYet,
       PushPermission.denied =>
-        'Notifications are blocked on this device. Allow them in device '
-            'Settings.',
+        L10n.current.notificationsBlockedOnDeviceAllowThem,
       PushPermission.unknown => null,
       PushPermission.authorized || PushPermission.provisional =>
         push.tokenStatus == PushTokenStatus.waitingForApns
-            ? 'Waiting for Apple notification registration.'
+            ? L10n.current.waitingAppleNotificationRegistration
             : push.error,
     };
   }
@@ -75,12 +75,12 @@ class PushPermissionHint extends StatelessWidget {
               ),
               child: Text(
                 push.requestingPermission
-                    ? 'Checking…'
+                    ? context.l10n.checking
                     : enable
-                    ? 'Enable'
+                    ? context.l10n.enable
                     : blocked
-                    ? 'Open Settings'
-                    : 'Check',
+                    ? context.l10n.commonOpenSettings
+                    : context.l10n.check,
               ),
             ),
           ],

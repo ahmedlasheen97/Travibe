@@ -25,6 +25,7 @@ import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
 import 'package:travibe/features/follow/widgets/follow_pill.dart';
 import 'package:travibe/features/notifications/data/notifications_repo.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Laravel inbox. Read actions never navigate to unverified payload destinations.
 class NotificationsScreen extends StatefulWidget {
@@ -258,8 +259,8 @@ class _NotificationsScreenState extends State<NotificationsScreen>
             padding: EdgeInsetsDirectional.only(start: 20, end: 16),
             child: BackButtonWidget(),
           ),
-          title: const Text(
-            'Notifications',
+          title: Text(
+            context.l10n.notifications,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -300,11 +301,11 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
                         if (!_session.hasSession)
-                          const SliverToBoxAdapter(
+                          SliverToBoxAdapter(
                             child: Padding(
                               padding: EdgeInsets.all(24),
                               child: Text(
-                                'Sign in to view your notifications.',
+                                context.l10n.signInViewNotifications,
                                 style: TextStyle(color: Colors.white70),
                               ),
                             ),
@@ -329,11 +330,11 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                             ),
                           if (state.status == CursorListStatus.loaded &&
                               state.items.isEmpty)
-                            const SliverToBoxAdapter(
+                            SliverToBoxAdapter(
                               child: Padding(
                                 padding: EdgeInsets.all(24),
                                 child: Text(
-                                  'No notifications yet.',
+                                  context.l10n.noNotificationsYet,
                                   style: TextStyle(color: Colors.white70),
                                 ),
                               ),
@@ -475,8 +476,8 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         if (mounted && current()) {
           TravibeToast.show(
             context,
-            const TravibeToastData.info(
-              'This notification has no available destination.',
+            TravibeToastData.info(
+              context.l10n.notificationHasNoAvailableDestination,
             ),
           );
         }
@@ -507,13 +508,13 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         // Expired, deleted or hidden story (e.g. a removed reshare).
         TravibeToast.show(
           context,
-          const TravibeToastData.info('This story is no longer available.'),
+          TravibeToastData.info(context.l10n.storyNoLongerAvailable),
         );
       } else if (mounted && current()) {
         TravibeToast.show(
           context,
-          const TravibeToastData.info(
-            'This content is unavailable, expired, or cannot be accessed.',
+          TravibeToastData.info(
+            context.l10n.contentUnavailableExpiredOrCannotAccessed,
           ),
         );
       }
@@ -548,8 +549,8 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     context,
     TravibeToastData.error(
       _notifications.error?.message ??
-          'Unable to mark notifications as read. Please retry.',
-      actionLabel: 'Retry',
+          context.l10n.unableMarkNotificationsAsReadRetry,
+      actionLabel: context.l10n.commonRetry,
       onAction: () => unawaited(_markAll()),
     ),
   );
