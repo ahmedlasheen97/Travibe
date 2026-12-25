@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/constants/app_languages.dart';
 import 'package:travibe/core/datasource/localdata/secure_storage_manager.dart';
@@ -25,6 +25,8 @@ class PreferencesManager extends ChangeNotifier {
 
   /// Current token; identifies the account owning per-session caches.
   String? get sessionToken => _secure.accessToken;
+
+  /// App language: the one the user picked, otherwise the phone's.
   final ValueNotifier<String> language = ValueNotifier('en');
   final ValueNotifier<String?> currency = ValueNotifier(null);
 
@@ -48,6 +50,10 @@ class PreferencesManager extends ChangeNotifier {
   /// survives, so a missing flag means "fresh install": wipe old secrets.
   static const firstRunKey = 'first_run_completed';
   final String _languageKey = 'selected_language';
+
+  /// True once the user picked a language. Older versions saved 'en' without
+  /// asking, so that value alone is not a choice.
+  static const languageChosenKey = 'language_chosen';
   final String _currencyKey = 'selected_currency';
   static const onboardingCompletedKey = 'onboarding_completed';
   static const pushDeviceRecordsKey = 'push_device_records_v1';
@@ -78,8 +84,9 @@ class PreferencesManager extends ChangeNotifier {
     await _secure.init();
     await _migrateLegacyToken();
     _setSession(_secure.accessToken);
-    // A saved language the app can't run in (Arabic during the MVP) is English.
-    language.value = effectiveAppLanguage(_preferences.getString(_languageKey));
+    language.value = _languageChosen
+        ? effectiveAppLanguage(_preferences.getString(_languageKey))
+        : phoneAppLanguage();
     currency.value = _preferences.getString(_currencyKey);
     storyStyle.value = StoryStyle.parse(_preferences.getString(storyStyleKey));
   }
@@ -105,8 +112,7 @@ class PreferencesManager extends ChangeNotifier {
   }
 
   Future<bool> _saveToken(String token) async {
-    // Account currency must not follow a replacement token. App language is
-    // retained until the new account confirms its locale via saveUserPresentation.
+    // Account currency must not follow a replacement token.
     final currencyReset = _sessionToken != token
         ? _preferences.remove(_currencyKey)
         : Future.value(true);
@@ -120,10 +126,23 @@ class PreferencesManager extends ChangeNotifier {
     return _secure.accessToken;
   }
 
+  bool get _languageChosen =>
+      _preferences.getBool(languageChosenKey) == true ||
+      _preferences.getString(_languageKey) == 'ar';
+
+  /// Saves the user's own choice; the phone language no longer applies.
   Future<void> saveLanguage(String code) async {
     code = effectiveAppLanguage(code);
     language.value = code;
-    await _preferences.setString(_languageKey, code);
+    await Future.wait([
+      _preferences.setString(_languageKey, code),
+      _preferences.setBool(languageChosenKey, true),
+    ]);
+  }
+
+  /// The phone language changed while the app is running.
+  void phoneLanguageChanged() {
+    if (!_languageChosen) language.value = phoneAppLanguage();
   }
 
   String getLanguage() {
@@ -143,26 +162,18 @@ class PreferencesManager extends ChangeNotifier {
     return currency.value ?? 'EGP';
   }
 
-  /// Apply only a confirmed current account's presentation preferences. Writes
-  /// start together before yielding; a later clear/session switch resets them.
+  /// Apply only a confirmed current account's currency. The app language is
+  /// never taken from the account: this phone decides it.
   Future<void> saveUserPresentation({
-    required String locale,
     required String? currency,
     required int expectedSession,
   }) async {
     if (expectedSession != sessionRevision || !hasSession) return;
-    locale = effectiveAppLanguage(locale);
-    final writes = [
-      _preferences.setString(_languageKey, locale),
-      currency == null
-          ? _preferences.remove(_currencyKey)
-          : _preferences.setString(_currencyKey, currency),
-    ];
-    language.value = locale;
-    if (expectedSession == sessionRevision && hasSession) {
-      this.currency.value = currency;
-    }
-    await Future.wait(writes);
+    final write = currency == null
+        ? _preferences.remove(_currencyKey)
+        : _preferences.setString(_currencyKey, currency);
+    this.currency.value = currency;
+    await write;
   }
 
   Future<bool> setString(String key, String value) async {
@@ -213,6 +224,7 @@ class PreferencesManager extends ChangeNotifier {
     final removals = [
       for (final key in _preferences.getKeys())
         if (key != _languageKey &&
+            key != languageChosenKey &&
             key != onboardingCompletedKey &&
             key != firstRunKey &&
             key != pushDeviceRecordsKey &&
@@ -230,7 +242,7 @@ class PreferencesManager extends ChangeNotifier {
 
   Future<void> clear() async {
     final clearing = _preferences.clear();
-    language.value = 'en';
+    language.value = phoneAppLanguage();
     currency.value = null;
     storyStyle.value = StoryStyle.fallback;
     _endSession();

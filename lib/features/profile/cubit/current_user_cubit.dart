@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/places/city_places_provider.dart';
+import 'package:travibe/core/constants/app_languages.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import '../data/profile_model.dart';
@@ -75,6 +78,7 @@ class CurrentUserCubit extends Cubit<CurrentUserState> {
       await _presentation(profile, session);
       if (!_current(generation, session)) return;
       emit(CurrentUserState(profile: profile, revision: state.revision + 1));
+      unawaited(_syncLocale(profile, generation, session));
     } catch (error) {
       if (!_current(generation, session)) return;
       emit(
@@ -85,6 +89,37 @@ class CurrentUserCubit extends Cubit<CurrentUserState> {
         ),
       );
     }
+  }
+
+  /// This phone decides the language; tell the account when it differs. Silent:
+  /// a failure is retried by the next profile load.
+  Future<void> _syncLocale(
+    ProfileModel profile,
+    int generation,
+    int session,
+  ) async {
+    final language = _preferences.getLanguage();
+    if (!kArabicEnabled || !profile.hasSettings || profile.locale == language) {
+      return;
+    }
+    try {
+      final saved = await _settings.update(
+        SettingsUpdate({'locale': language}),
+      );
+      final current = state.profile;
+      if (!_current(generation, session) ||
+          state.saving != null ||
+          current == null ||
+          saved.id != current.id) {
+        return;
+      }
+      emit(
+        CurrentUserState(
+          profile: current.withSettings(saved),
+          revision: state.revision + 1,
+        ),
+      );
+    } catch (_) {}
   }
 
   Future<void> update(SettingsUpdate update) async {
@@ -137,6 +172,10 @@ class CurrentUserCubit extends Cubit<CurrentUserState> {
       profile = state.profile?.withSettings(profile) ?? profile;
       await _presentation(profile, session);
       if (!_current(generation, session)) return;
+      if (values.containsKey('locale')) {
+        await _preferences.saveLanguage(profile.locale!);
+        if (!_current(generation, session)) return;
+      }
       emit(CurrentUserState(profile: profile, revision: state.revision + 1));
     } catch (error) {
       if (!_current(generation, session)) return;
@@ -255,7 +294,6 @@ class CurrentUserCubit extends Cubit<CurrentUserState> {
   Future<void> _presentation(ProfileModel profile, int session) async {
     if (!profile.hasSettings) return;
     await _preferences.saveUserPresentation(
-      locale: profile.locale!,
       currency: profile.currencyCode,
       expectedSession: session,
     );

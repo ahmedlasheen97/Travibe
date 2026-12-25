@@ -9,7 +9,8 @@ import 'package:travibe/core/media/app_image_cache.dart';
 import 'package:travibe/core/routing/router_generator.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:travibe/l10n/app_localizations.dart';
+import 'package:travibe/l10n/l10n.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:travibe/core/notifications/push_notification_service.dart';
@@ -64,14 +65,14 @@ class MyApp extends StatelessWidget {
             CallBannerFrame(child: child ?? const SizedBox.shrink()),
           ),
           routerConfig: router,
-          // The app language is always explicit, never the phone's locale.
+          // PreferencesManager picks it: the user's choice, else the phone's.
           locale: Locale(effectiveAppLanguage(language)),
           supportedLocales: [
             for (final code in kAppLanguageCodes) Locale(code),
           ],
           localeResolutionCallback: (_, _) =>
               Locale(effectiveAppLanguage(language)),
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
         ),
       ),
     );
@@ -80,7 +81,10 @@ class MyApp extends StatelessWidget {
       child: ChatReverbHost(
         child: CallHost(
           navigatorKey: router.routerDelegate.navigatorKey,
-          child: DeepLinksHost(coordinator: deepLinks, child: app),
+          child: DeepLinksHost(
+            coordinator: deepLinks,
+            child: PhoneLanguageListener(child: app),
+          ),
         ),
       ),
     );

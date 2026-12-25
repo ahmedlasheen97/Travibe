@@ -114,11 +114,9 @@ class StartupCubit extends Cubit<StartupState> {
         }
         return;
       }
-      // A backend-confirmed account locale may replace the app language. This
-      // method checks sessionRevision again before beginning synchronous writes.
+      // Checks sessionRevision again before beginning synchronous writes.
       if (const {'en', 'ar'}.contains(user.locale)) {
         await _preferences.saveUserPresentation(
-          locale: user.locale!,
           currency: user.currencyCode,
           expectedSession: session,
         );

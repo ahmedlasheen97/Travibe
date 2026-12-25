@@ -79,25 +79,23 @@ void main() {
     skip: kArabicEnabled ? false : 'Arabic is out of the MVP',
   );
   test(
-    'only current account can apply confirmed locale and currency',
+    'only current account can apply currency; the language never follows it',
     () async {
       await preferences.saveLanguage('ar');
       await preferences.saveToken('first');
       final first = preferences.sessionRevision;
       await preferences.saveToken('second');
       await preferences.saveUserPresentation(
-        locale: 'en',
         currency: 'USD',
         expectedSession: first,
       );
       expect(preferences.language.value, 'ar');
       expect(preferences.currency.value, isNull);
       await preferences.saveUserPresentation(
-        locale: 'en',
         currency: 'EUR',
         expectedSession: preferences.sessionRevision,
       );
-      expect(preferences.language.value, 'en');
+      expect(preferences.language.value, 'ar');
       expect(preferences.currency.value, 'EUR');
     },
     skip: kArabicEnabled ? false : 'Arabic is out of the MVP',

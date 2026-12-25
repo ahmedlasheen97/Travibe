@@ -11,6 +11,8 @@ ThemeData darkTheme = ThemeData(
   useMaterial3: true,
   brightness: Brightness.dark,
   fontFamily: 'Plus Jakarta Sans',
+  // Plus Jakarta Sans has no Arabic letters.
+  fontFamilyFallback: const ['Cairo'],
   colorScheme: ColorScheme.dark(
     primaryContainer: Color(0xFF0A0A0A),
     secondary: Color(0XFFC6C6C6),
