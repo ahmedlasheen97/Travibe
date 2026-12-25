@@ -21,6 +21,7 @@
     <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove"/>
     <!-- No Auto Backup / device transfer: a reinstall must start clean. -->
     <application
+        android:supportsRtl="true"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
