@@ -1260,4 +1260,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String howDoLoveTravelMax(Object maxSelection) {
     return 'كيف تحب السفر؟ ($maxSelection كحد أقصى)';
   }
+
+  @override
+  String get destinations => 'الوجهات';
+
+  @override
+  String get hotels => 'الفنادق';
+
+  @override
+  String get trips => 'الرحلات';
+
+  @override
+  String get localGuides => 'مرشدون محليون';
+
+  @override
+  String get explore => 'استكشاف';
+
+  @override
+  String get comingSoon => 'قريبًا';
+
+  @override
+  String get discoverDestinationsHotelsHiddenGemsWere =>
+      'اكتشف الوجهات والفنادق والأماكن المخفية. نحن نبني شيئًا مميزًا من أجلك.';
 }

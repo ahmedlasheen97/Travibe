@@ -56,7 +56,7 @@ class StartupCubit extends Cubit<StartupState> {
 
   /// Account-scoped: removed by `clearSession()` on logout/401.
   static const confirmedHomeKey = 'startup_confirmed_home';
-  static final errorMessage =
+  static String get errorMessage =>
       L10n.current.unableVerifySessionCheckConnectionRetry;
 
   /// Delays between attempts; `retryDelays.length + 1` attempts in total.

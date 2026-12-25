@@ -12,7 +12,7 @@ enum ReferenceKind {
 }
 
 class ReferenceItem {
-  static final unavailableMessage =
+  static String get unavailableMessage =>
       L10n.current.referenceOptionsTemporarilyUnavailableTryAgain;
   const ReferenceItem({
     required this.slug,

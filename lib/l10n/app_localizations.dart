@@ -1729,6 +1729,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How do you love to travel? ({maxSelection} max)'**
   String howDoLoveTravelMax(Object maxSelection);
+
+  /// No description provided for @destinations.
+  ///
+  /// In en, this message translates to:
+  /// **'Destinations'**
+  String get destinations;
+
+  /// No description provided for @hotels.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotels'**
+  String get hotels;
+
+  /// No description provided for @trips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get trips;
+
+  /// No description provided for @localGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'Local guides'**
+  String get localGuides;
+
+  /// No description provided for @explore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get explore;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @discoverDestinationsHotelsHiddenGemsWere.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover destinations, hotels and hidden gems. We\'re building something special for you.'**
+  String get discoverDestinationsHotelsHiddenGemsWere;
 }
 
 class _AppLocalizationsDelegate

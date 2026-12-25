@@ -458,5 +458,12 @@
     "placeholders": {
       "maxSelection": {}
     }
-  }
+  },
+  "destinations": "Destinations",
+  "hotels": "Hotels",
+  "trips": "Trips",
+  "localGuides": "Local guides",
+  "explore": "Explore",
+  "comingSoon": "Coming soon",
+  "discoverDestinationsHotelsHiddenGemsWere": "Discover destinations, hotels and hidden gems. We're building something special for you."
 }

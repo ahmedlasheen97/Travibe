@@ -3,6 +3,7 @@ import 'package:travibe/core/widgets/top_glow_background.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/navigation/bottom_nav_visibility.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Explore tab placeholder until destinations/hotels ship. Fits one 390×844
 /// screen without scrolling (scales down on shorter ones) and mirrors in RTL.
@@ -15,10 +16,10 @@ class ExploreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final navInset = BottomNavScope.bottomInsetOf(context);
     final previews = [
-      (Icons.place_outlined, 'Destinations'),
-      (Icons.hotel_outlined, 'Hotels'),
-      (Icons.flight_takeoff_rounded, 'Trips'),
-      (Icons.tour_outlined, 'Local guides'),
+      (Icons.place_outlined, context.l10n.destinations),
+      (Icons.hotel_outlined, context.l10n.hotels),
+      (Icons.flight_takeoff_rounded, context.l10n.trips),
+      (Icons.tour_outlined, context.l10n.localGuides),
     ];
     return TopGlowBackground(
       color: DarkColors.backgroundColor,
@@ -35,7 +36,7 @@ class ExploreScreen extends StatelessWidget {
                 height: AppSizes.adaptiveHeight(56),
                 child: Center(
                   child: Text(
-                    'Explore',
+                    context.l10n.explore,
                     key: const ValueKey('explore-title'),
                     style: TextStyle(
                       color: Colors.white,
@@ -64,7 +65,7 @@ class ExploreScreen extends StatelessWidget {
                             const _FloatingIllustration(),
                             SizedBox(height: AppSizes.adaptiveHeight(32)),
                             Text(
-                              'Coming soon',
+                              context.l10n.comingSoon,
                               key: const ValueKey('explore-coming-soon'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
@@ -76,7 +77,9 @@ class ExploreScreen extends StatelessWidget {
                             ),
                             SizedBox(height: AppSizes.adaptiveHeight(10)),
                             Text(
-                              "Discover destinations, hotels and hidden gems. We're building something special for you.",
+                              context
+                                  .l10n
+                                  .discoverDestinationsHotelsHiddenGemsWere,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: DarkColors.greyColor,

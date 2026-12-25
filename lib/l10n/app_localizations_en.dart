@@ -1254,4 +1254,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String howDoLoveTravelMax(Object maxSelection) {
     return 'How do you love to travel? ($maxSelection max)';
   }
+
+  @override
+  String get destinations => 'Destinations';
+
+  @override
+  String get hotels => 'Hotels';
+
+  @override
+  String get trips => 'Trips';
+
+  @override
+  String get localGuides => 'Local guides';
+
+  @override
+  String get explore => 'Explore';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get discoverDestinationsHotelsHiddenGemsWere =>
+      'Discover destinations, hotels and hidden gems. We\'re building something special for you.';
 }

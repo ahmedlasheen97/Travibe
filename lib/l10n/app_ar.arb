@@ -271,5 +271,12 @@
   "addAnother": "إضافة أخرى",
   "canSelectUpTravelStyles": "يمكنك اختيار {maxSelection} أساليب سفر كحد أقصى",
   "travelStyle": "أسلوب السفر",
-  "howDoLoveTravelMax": "كيف تحب السفر؟ ({maxSelection} كحد أقصى)"
+  "howDoLoveTravelMax": "كيف تحب السفر؟ ({maxSelection} كحد أقصى)",
+  "destinations": "الوجهات",
+  "hotels": "الفنادق",
+  "trips": "الرحلات",
+  "localGuides": "مرشدون محليون",
+  "explore": "استكشاف",
+  "comingSoon": "قريبًا",
+  "discoverDestinationsHotelsHiddenGemsWere": "اكتشف الوجهات والفنادق والأماكن المخفية. نحن نبني شيئًا مميزًا من أجلك."
 }
