@@ -1,4 +1,3 @@
-import 'package:travibe/core/constants/app_languages.dart';
 import 'package:travibe/core/permissions/device_settings.dart';
 import 'package:travibe/core/notifications/firebase_messaging_client.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -263,7 +262,6 @@ void main() {
       expect(api.patches.length, count);
       expect(user.state.error, isNotNull);
     },
-    skip: kArabicEnabled ? false : 'Arabic is out of the MVP',
   );
 
   test(
@@ -696,7 +694,6 @@ void main() {
       expect(find.text('Terms of Service'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
-    skip: !kArabicEnabled, // Arabic is out of the MVP
   );
 
   testWidgets(
@@ -765,7 +762,6 @@ void main() {
       router.dispose();
       await user.close();
     },
-    skip: !kArabicEnabled, // Arabic is out of the MVP
   );
 
   testWidgets('Settings controls fit a narrow viewport with enlarged text', (
@@ -919,7 +915,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('Language row is hidden while Arabic is off', (tester) async {
+    testWidgets('Language row is shown', (tester) async {
       final api = SettingsApi();
       final user = settingsCubit(api);
       addTearDown(user.close);
@@ -931,12 +927,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Story Style'), findsOneWidget);
-      expect(
-        find.text('Language'),
-        kArabicEnabled ? findsOneWidget : findsNothing,
-      );
+      expect(find.text('Language'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
-    }, skip: kArabicEnabled);
+    });
 
     testWidgets('Settings back button is 44x44', (tester) async {
       final api = SettingsApi();

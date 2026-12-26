@@ -2,9 +2,9 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/widgets.dart';
 
-/// Arabic is out of the MVP. Flip to `true` to bring back the Arabic option,
-/// Arabic/RTL app locale and Arabic legal texts; all that code stays in place.
-const bool kArabicEnabled = false;
+/// Switches Arabic on everywhere: the phone language, the Language setting,
+/// the RTL layout and the Arabic legal texts.
+const bool kArabicEnabled = true;
 
 /// Language codes the app can currently run in.
 const Set<String> kAppLanguageCodes = kArabicEnabled ? {'en', 'ar'} : {'en'};
