@@ -100,6 +100,8 @@ API reference: docs/openapi.json (refresh with curl -u $TRAVIBE_DOCS_AUTH https:
 - UI work: consult the Figma file per `AGENTS.md` / `docs/FIGMA_REFERENCE.md` (access
   was previously blocked — report it rather than inventing designs). Keep API,
   repository and Cubit logic unchanged during visual-only work.
+- `background_downloader` (reel uploads) is pinned to exactly 9.5.9: 9.6.0 and later
+  need Flutter 3.47+ / Dart 3.13+. Revisit the pin when upgrading Flutter to 3.47+.
 - Google sign-in is not active (`GoogleAuthService` init is commented out in `main.dart`).
 - Don't explore `build/` or `.dart_tool/`; `build/*/SourcePackages` contains
   third-party Firebase examples that are not project tests.
