@@ -98,6 +98,16 @@ void main() {
   late FakeApi api;
   late ProfileSetupRepo repo;
   setUp(() {
+    // The repo stores each catalog here. Without the fake, a widget test waits
+    // for the platform forever; each test starts with an empty store.
+    SharedPreferences.setMockInitialValues({});
+    // CustomButton's height scales with the screen width.
+    ScreenUtil.configure(
+      data: const MediaQueryData(size: Size(390, 844)),
+      designSize: const Size(390, 844),
+      minTextAdapt: false,
+      splitScreenMode: false,
+    );
     api = FakeApi();
     repo = ProfileSetupRepo(apiService: api);
   });
@@ -271,8 +281,6 @@ void main() {
   });
 
   group('device catalog cache', () {
-    setUp(() => SharedPreferences.setMockInitialValues({}));
-
     test(
       'a failed request falls back to the last catalog that loaded',
       () async {
@@ -443,13 +451,6 @@ void main() {
     (tester) async {
       final values = await repo.loadCatalog(ReferenceKind.travelStyles);
       var selected = <String>[];
-      // CustomButton's height scales with the screen width.
-      ScreenUtil.configure(
-        data: const MediaQueryData(size: Size(390, 844)),
-        designSize: const Size(390, 844),
-        minTextAdapt: false,
-        splitScreenMode: false,
-      );
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -542,12 +543,6 @@ void main() {
     var selectedLanguages = <String>[];
     var selectedInterests = <String>[];
     final retried = <ReferenceKind>[];
-    ScreenUtil.configure(
-      data: const MediaQueryData(size: Size(390, 844)),
-      designSize: const Size(390, 844),
-      minTextAdapt: false,
-      splitScreenMode: false,
-    );
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
