@@ -440,7 +440,7 @@ and emails or pushes could prefer a real choice.
 **Client today.** The choice is remembered on the phone only. The app does not
 send `locale_chosen`, because the API does not document it.
 
-## Comments: let the post owner delete any comment on their post
+## Comments: let the post owner delete any comment on their post: done (2026-12-26)
 
 Today `DELETE /posts/{post}/comments/{comment}` is for the comment's author
 only: "anyone else gets a `403`". People expect to moderate their own posts.
