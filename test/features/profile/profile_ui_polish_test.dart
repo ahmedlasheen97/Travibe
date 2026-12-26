@@ -420,8 +420,8 @@ void main() {
     profiles.hold = true;
     await startRefresh(tester);
     expect(
-      tester.widget<ProfileTabs>(find.byType(ProfileTabs)).selectedIndex,
-      1,
+      tester.widget<ProfileTabs>(find.byType(ProfileTabs)).selected,
+      ProfileTab.about,
     );
     expect(scroll.pixels, 90);
     expect(posts.authorReads, hasLength(1));
@@ -429,8 +429,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(scroll.pixels, 90);
     expect(
-      tester.widget<ProfileTabs>(find.byType(ProfileTabs)).selectedIndex,
-      1,
+      tester.widget<ProfileTabs>(find.byType(ProfileTabs)).selected,
+      ProfileTab.about,
     );
   });
 
@@ -453,8 +453,8 @@ void main() {
       expect(posts.authorReads, hasLength(1));
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expect(
-        tester.widget<ProfileTabs>(find.byType(ProfileTabs)).selectedIndex,
-        2,
+        tester.widget<ProfileTabs>(find.byType(ProfileTabs)).selected,
+        ProfileTab.saved,
       );
       expect(tester.element(find.byType(PostCard).first), same(card));
       profiles.reads.last.result.complete(profile());

@@ -2,41 +2,48 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/l10n/l10n.dart';
 
+/// Figma order. Saved is on my own profile only.
+enum ProfileTab { posts, reels, about, saved }
+
 class ProfileTabs extends StatelessWidget {
-  final int selectedIndex;
-  final ValueChanged<int> onTabSelected;
+  final ProfileTab selected;
+  final ValueChanged<ProfileTab> onTabSelected;
   final bool showSaved;
 
   const ProfileTabs({
     super.key,
-    required this.selectedIndex,
+    required this.selected,
     required this.onTabSelected,
     this.showSaved = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final labels = [
-      context.l10n.postsTab,
-      context.l10n.about,
-      context.l10n.savedTab,
-    ];
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (int i = 0; i < (showSaved ? labels.length : 2); i++) ...[
-          _tabItem(labels[i], i),
-          if (i != (showSaved ? labels.length : 2) - 1)
-            SizedBox(width: AppSizes.w24),
+    final l10n = context.l10n;
+    final labels = {
+      ProfileTab.posts: l10n.postsTab,
+      ProfileTab.reels: l10n.tabReels,
+      ProfileTab.about: l10n.about,
+      if (showSaved) ProfileTab.saved: l10n.savedTab,
+    };
+    // Four tabs do not fit narrow screens with enlarged text.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        children: [
+          for (final MapEntry(key: tab, value: label) in labels.entries) ...[
+            if (tab != ProfileTab.posts) SizedBox(width: AppSizes.w24),
+            _tabItem(label, tab),
+          ],
         ],
-      ],
+      ),
     );
   }
 
-  Widget _tabItem(String title, int index) {
-    final isSelected = selectedIndex == index;
+  Widget _tabItem(String title, ProfileTab tab) {
+    final isSelected = selected == tab;
     return InkWell(
-      onTap: () => onTabSelected(index),
+      onTap: () => onTabSelected(tab),
       child: Column(
         children: [
           Text(

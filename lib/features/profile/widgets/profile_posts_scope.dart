@@ -8,18 +8,23 @@ import 'package:travibe/features/home/cubit/posts_cubit.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/profile/cubit/profile_cubit.dart';
+import 'package:travibe/core/cubit/cursor_list_cubit.dart';
+import 'package:travibe/features/reels/cubit/reels_list_cubit.dart';
+import 'package:travibe/features/reels/data/reels_repo.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 
-/// Keeps the author cache alive across Profile's tab switches, never unavailable profiles.
+/// Keeps the author's posts and reels alive across Profile's tab switches, never unavailable profiles.
 class ProfilePostsScope extends StatefulWidget {
   const ProfilePostsScope({
     super.key,
     required this.userId,
     this.repo,
+    this.reelsRepo,
     required this.builder,
   });
   final int userId;
   final PostsRepo? repo;
+  final ReelsRepo? reelsRepo;
   final WidgetBuilder builder;
   @override
   State<ProfilePostsScope> createState() => _ProfilePostsScopeState();
@@ -27,6 +32,12 @@ class ProfilePostsScope extends StatefulWidget {
 
 class _ProfilePostsScopeState extends State<ProfilePostsScope> {
   late final PostsCubit _posts;
+
+  /// Loads when the Reels tab first opens.
+  late final _reels = ReelsListCubit.ofUser(
+    widget.userId,
+    repo: widget.reelsRepo,
+  );
   StreamSubscription<BlockState>? _blocks;
   StreamSubscription<FollowState>? _follows;
   StreamSubscription<PostActivityState>? _activity;
@@ -67,6 +78,7 @@ class _ProfilePostsScopeState extends State<ProfilePostsScope> {
       if (_posts.state is! PostsInitial) {
         unawaited(_posts.refreshAfterPublication());
       }
+      _refreshReels();
     });
     final profile = context.read<ProfileCubit>();
     final activity = context.read<PostActivityCubit>();
@@ -76,8 +88,15 @@ class _ProfilePostsScopeState extends State<ProfilePostsScope> {
       publication = state.publicationRevision;
       if (state.authorId != widget.userId.toString()) return;
       unawaited(_posts.refreshAfterPublication());
+      _refreshReels();
       profile.refresh();
     });
+  }
+
+  void _refreshReels() {
+    if (_reels.state.status != CursorListStatus.initial) {
+      unawaited(_reels.refresh());
+    }
   }
 
   @override
@@ -86,12 +105,16 @@ class _ProfilePostsScopeState extends State<ProfilePostsScope> {
     _follows?.cancel();
     _activity?.cancel();
     _posts.close();
+    _reels.close();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => BlocProvider.value(
-    value: _posts,
+  Widget build(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider.value(value: _posts),
+      BlocProvider.value(value: _reels),
+    ],
     child: Builder(builder: widget.builder),
   );
 }
