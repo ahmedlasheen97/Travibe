@@ -131,3 +131,37 @@ sections sit below it. Screenshots are in `docs/figma/arabic/` (390 px wide).
   components; the Home cards are the reference.
 - There is no Arabic design for Chat, Calls, Buddies, Notifications or the story
   viewer. Those screens mirror their English layout.
+
+## Reels - 2026-12-26
+
+File key: `SI9VCqSKenZVSy5mFZQ8eH`, page `3289:41429` "2nd version", section
+`3304:42497` "Reels Flow". Screenshots are in `docs/figma/reels/`.
+
+| Screen | Node ID | Screenshot |
+| --- | --- | --- |
+| Whole section | `3304:42497` | `section_overview.png` |
+| Add reel (preview and editor tools) | `3416:5229` | `add_reel.png` |
+| New Reel form | `3416:5377` | `new_reel.png` |
+| Edit Cover | `3416:46429` | overview only |
+| My Reel | `3416:46514` | overview only |
+| My reel menu | `3417:46990` | `my_reel_menu.png` |
+| Others Reels (feed) | `3348:45369` | `others_reels.png` |
+| Others reels menu | `3417:47029` | overview only |
+| My Profile - Reels | `3416:46716` | `my_profile_reels.png` |
+| My Profile - Saved - Reels | `3421:45901` | overview only |
+| Home with a Reels strip | `3424:46436` | overview only |
+
+Other groups: add sound (`3308:45254`, `3308:45556`, `3309:46272`, `3308:46041`,
+`3315:48016`, `3315:47461`, `3315:47651`, `3315:47796`), Audio (`3333:44241`,
+`3333:44093`, `3333:44698`, `3333:45485`, `3333:45753`), Edit (`3394:47998`,
+`3399:49833`, `3399:49985`, `3399:50209`, `3394:48597`, `3398:49071`,
+`3398:49540`, `3399:50652`), Filters (`3416:5092`).
+
+- The copy file `XyA2KBbpginuYcYfawkQBZ` holds an older "1st version".
+- No frame shows how a user starts a reel. The app uses a Post / Reel sheet on +
+  and a camera icon on the Reels tab.
+- Not checked, because the MCP tool-call limit was reached: page `0:1`, page
+  `197:12914` "Assets" (component variants), prototype links, design context.
+- Not exported for the same reason: the Reels tab icon (outline and filled) and
+  the Speed icon. The app uses stand-ins until they are exported.
+- There is no Arabic design for Reels; it mirrors the English layout.

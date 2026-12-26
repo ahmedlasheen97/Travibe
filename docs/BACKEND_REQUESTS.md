@@ -421,3 +421,90 @@ and emails or pushes could prefer a real choice.
 
 **Client today.** The choice is remembered on the phone only. The app does not
 send `locale_chosen`, because the API does not document it.
+
+## Reels
+
+The app uses `POST /reels/uploads`, `POST /media/{media}/finalize`,
+`GET /media/{media}`, `POST /reels`, `GET /feed/reels` and
+`GET /posts?user_id=&type=reel`. Everything below is missing today and its UI
+is hidden in the app. Listed by priority.
+
+### 1. Upload limits: send them, and raise the size limit
+
+The limits are 100 MB and 90 seconds. Phone cameras pass 100 MB well before 90
+seconds (4K especially). Uploads are already resumable (signed parts) and Bunny
+transcodes every video, so only the 90-second limit really matters.
+
+**Ask.**
+
+- Raise the reel size limit, for example to 1 GB.
+- Send the limits in `meta` of `GET /feed/reels`, which the app loads before
+  any upload starts:
+
+```json
+"meta": { "limits": { "max_bytes": 1073741824, "max_duration_seconds": 90 } }
+```
+
+**Client today.** Checks 100 MB and 90 s before uploading. It already reads
+`meta.limits`, so no app update is needed when the limit changes.
+
+### 2. Publish a reel when its video becomes ready
+
+`POST /reels` gives a `422` until the video is `ready`, which takes minutes and
+sometimes hours, and an unpublished video is deleted after 24 hours. A user who
+does not open the app again in time loses the reel.
+
+**Ask.** Accept `POST /reels` once the media is `processing`, keep the caption
+and visibility, and publish on the server when the video is ready.
+
+**Client today.** Keeps the caption on the phone, polls while the app is open
+and publishes when the video is ready.
+
+### 3. Tell the app when a video is ready or failed
+
+**Ask.** A realtime event on `private-users.{id}` and a push, with `media_id`,
+`status`, `error` and, with request 2, `post_id`.
+
+**Client today.** Polls `GET /media/{media}` in the foreground only.
+
+### 4. Sounds
+
+**Ask.**
+
+- Extract the original sound of every reel on the server.
+- Return `sound` on a reel: `id`, `title`, `is_original`, `user`, `audio_url`,
+  `duration_seconds`, `reels_count`.
+- `GET /sounds/{sound}` and `GET /sounds/{sound}/reels` (cursor).
+- Search, "For you" and saved lists of sounds (Figma: Sounds screen).
+- `sound_id` on `POST /reels` ("use this sound"), and who mixes the audio.
+
+### 5. Reels from people I follow
+
+Figma has "For You" and "Following". **Ask.** `GET /feed/reels?scope=following`
+or `GET /feed/following-reels`, same shape as `GET /feed/reels`.
+
+### 6. Views
+
+Figma shows a view count on each profile tile. **Ask.** `views_count` on a reel
+and `POST /reels/{post}/view`, with the rule for what counts as one view.
+
+### 7. Cover
+
+Figma has "Edit Cover". **Ask.** `cover_media_id` or `cover_time_ms` on
+`POST /reels` and `PUT /posts/{post}`.
+
+### 8. Downloads
+
+Figma has "Allow Downloads" and "Download". **Ask.** `allow_downloads` on
+create, update and `PostResource`, and a signed MP4 link: an HLS playlist
+cannot be saved to the gallery.
+
+### 9. Saved reels
+
+Figma splits Saved into Posts and Reels. **Ask.** `type=post|reel` on
+`GET /users/me/saved`.
+
+### 10. Follow state of the author
+
+Same request as "Posts: always return the viewer's follow state for the post
+author" above; the Follow button on a reel needs it too.
