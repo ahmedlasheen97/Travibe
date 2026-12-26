@@ -4644,6 +4644,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mobileData => 'Mobile data';
+
+  @override
+  String reelUseMobileData(String size) {
+    return 'This video is $size MB. Upload using mobile data?';
+  }
+
+  @override
+  String get uploadAction => 'Upload';
+
+  @override
+  String get waitForWifi => 'Wait for Wi-Fi';
+
+  @override
+  String get reelWaitingForWifi => 'Waiting for Wi-Fi';
+
+  @override
   String get couldntDeleteReel => 'Couldn\'t delete the reel. Try again.';
 
   @override

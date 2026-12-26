@@ -333,6 +333,29 @@ void main() {
     },
   );
 
+  test('Wait for Wi-Fi is kept, until another answer on Try again', () async {
+    transport.auto = (_, _) => .failed;
+    final uploads = cubit()..enqueue(draft.copyWith(wifiOnly: true));
+    await idle();
+    expect(transport.wifiOnly, isTrue);
+    expect(only(uploads).size, 10);
+    uploads.retry(only(uploads).id);
+    await idle();
+    expect(transport.wifiOnly, isTrue, reason: 'nothing was asked');
+    transport.auto = null;
+    uploads.retry(only(uploads).id, wifiOnly: false);
+    await idle();
+    expect(transport.wifiOnly, isFalse);
+  });
+
+  test('waiting for Wi-Fi ends with the first byte', () async {
+    final uploads = cubit()..enqueue(draft.copyWith(wifiOnly: true));
+    await idle();
+    expect(only(uploads).waitingForWifi, isTrue);
+    transport.progress(91, 0, .5);
+    expect(only(uploads).waitingForWifi, isFalse);
+  });
+
   test('a video that is gone cannot be retried', () async {
     video.deleteSync();
     final uploads = cubit()..enqueue(draft);

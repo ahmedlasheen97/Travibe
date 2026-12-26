@@ -3,13 +3,16 @@
 /// sends it (docs/BACKEND_REQUESTS.md, "Reels").
 class ReelLimits {
   const ReelLimits({
-    this.maxBytes = 100 * 1024 * 1024,
+    this.maxBytes = 1024 * 1024 * 1024,
     this.maxDuration = const Duration(seconds: 90),
   });
   final int maxBytes;
   final Duration maxDuration;
 
   static const maxCaption = 2000;
+
+  /// Larger videos ask before they use mobile data.
+  static const mobileDataBytes = 100 * 1024 * 1024;
 
   /// Missing or invalid values keep the ones of [fallback].
   factory ReelLimits.fromMeta(

@@ -4651,6 +4651,23 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get mobileData => 'بيانات الهاتف';
+
+  @override
+  String reelUseMobileData(String size) {
+    return 'حجم هذا الفيديو $size ميجابايت. هل تريد الرفع باستخدام بيانات الهاتف؟';
+  }
+
+  @override
+  String get uploadAction => 'رفع';
+
+  @override
+  String get waitForWifi => 'انتظار Wi-Fi';
+
+  @override
+  String get reelWaitingForWifi => 'في انتظار Wi-Fi';
+
+  @override
   String get couldntDeleteReel => 'تعذر حذف الريل. حاول مرة أخرى.';
 
   @override

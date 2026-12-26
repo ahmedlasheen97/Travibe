@@ -14,6 +14,7 @@ import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
 import 'package:travibe/features/reels/data/reels_repo.dart';
 import 'package:travibe/features/reels/widgets/reel_file_video.dart';
+import 'package:travibe/features/reels/widgets/reel_upload_toast.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 /// The author's own reel before it is published: the video on this phone, its
@@ -119,7 +120,8 @@ class _ReelPendingScreenState extends State<ReelPendingScreen> {
         : widget.reel?.status == PostStatus.failed;
     final caption = (job?.caption ?? widget.reel?.content ?? '').trim();
     final status = switch (job?.phase) {
-      ReelJobPhase.uploading => l10n.uploadingYourReel,
+      ReelJobPhase.uploading =>
+        job!.waitingForWifi ? l10n.reelWaitingForWifi : l10n.uploadingYourReel,
       _ when !failed => l10n.reelProcessing,
       _ =>
         job == null || job.message.isEmpty
@@ -200,7 +202,9 @@ class _ReelPendingScreenState extends State<ReelPendingScreen> {
                     const SizedBox(height: 16),
                     FilledButton(
                       key: const ValueKey('reel-try-again'),
-                      onPressed: _busy ? null : () => _uploads!.retry(job!.id),
+                      onPressed: _busy
+                          ? null
+                          : () => retryReel(context, _uploads!, job!),
                       style: FilledButton.styleFrom(
                         backgroundColor: DarkColors.primaryColor,
                         foregroundColor: DarkColors.whiteColor,

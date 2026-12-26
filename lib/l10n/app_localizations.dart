@@ -7550,6 +7550,36 @@ abstract class AppLocalizations {
   /// **'Not enough space on your phone. Free up {size} and try again.'**
   String reelNotEnoughSpace(String size);
 
+  /// No description provided for @mobileData.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile data'**
+  String get mobileData;
+
+  /// No description provided for @reelUseMobileData.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is {size} MB. Upload using mobile data?'**
+  String reelUseMobileData(String size);
+
+  /// No description provided for @uploadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get uploadAction;
+
+  /// No description provided for @waitForWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for Wi-Fi'**
+  String get waitForWifi;
+
+  /// No description provided for @reelWaitingForWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Wi-Fi'**
+  String get reelWaitingForWifi;
+
   /// No description provided for @couldntDeleteReel.
   ///
   /// In en, this message translates to:

@@ -89,6 +89,9 @@ class FakeTransport implements ReelTransport {
   /// Queued parts: (media, part).
   final queue = <(int, int)>{};
   final sent = <(int, int)>[];
+
+  /// Of the last queued parts.
+  bool? wifiOnly;
   int starts = 0;
   bool accepts = true, stoppedAll = false;
 
@@ -125,6 +128,7 @@ class FakeTransport implements ReelTransport {
   @override
   Future<bool> send(ReelUploadJob job, File video, Iterable<int> parts) async {
     if (!accepts) return false;
+    wifiOnly = job.draft.wifiOnly;
     final mediaId = job.session!.mediaId;
     for (final part in parts) {
       sent.add((mediaId, part));

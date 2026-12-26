@@ -271,6 +271,7 @@ class _JobTile extends StatelessWidget {
     key: ValueKey('reel-job-${job.id}'),
     failed: job.phase == ReelJobPhase.failed,
     uploading: job.phase == ReelJobPhase.uploading ? job.progress : null,
+    waitingForWifi: job.waitingForWifi,
     videoPath: job.videoPath,
     onTap: () => ReelPendingScreen.open(context, jobId: job.id),
   );
@@ -281,6 +282,7 @@ class _PendingTile extends StatelessWidget {
     super.key,
     required this.failed,
     this.uploading,
+    this.waitingForWifi = false,
     this.videoPath,
     required this.onTap,
   });
@@ -288,6 +290,7 @@ class _PendingTile extends StatelessWidget {
 
   /// 0..1, null once everything is sent.
   final double? uploading;
+  final bool waitingForWifi;
   final String? videoPath;
   final VoidCallback onTap;
 
@@ -320,6 +323,8 @@ class _PendingTile extends StatelessWidget {
                   Text(
                     failed
                         ? context.l10n.reelFailedShort
+                        : waitingForWifi
+                        ? context.l10n.reelWaitingForWifi
                         : uploading != null
                         ? context.l10n.uploadingYourReel
                         : context.l10n.reelProcessingShort,

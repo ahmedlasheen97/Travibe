@@ -115,10 +115,9 @@ class BackgroundReelTransport implements ReelTransport {
   Future<bool> send(ReelUploadJob job, File video, Iterable<int> parts) async {
     final session = job.session!;
     final (base, directory, filename) = await Task.split(file: video);
-    var queued = true;
-    for (final part in parts) {
+    UploadTask task(int part) {
       final start = part * session.partSize;
-      final task = UploadTask(
+      return UploadTask(
         taskId: _taskId(session.mediaId, part),
         url: session.partUrls[part],
         baseDirectory: base,
@@ -135,11 +134,17 @@ class BackgroundReelTransport implements ReelTransport {
           'Content-Disposition': '',
         },
         updates: Updates.statusAndProgress,
+        requiresWiFi: job.draft.wifiOnly,
         retries: 3,
       );
-      if (!await FileDownloader().enqueue(task)) queued = false;
     }
-    return queued;
+
+    // Together: a large video has hundreds of parts, and the app may be
+    // suspended at any moment.
+    final queued = await FileDownloader().enqueueAll([
+      for (final part in parts) task(part),
+    ]);
+    return !queued.contains(false);
   }
 
   @override

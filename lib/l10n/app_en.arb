@@ -1847,6 +1847,18 @@
       }
     }
   },
+  "mobileData": "Mobile data",
+  "reelUseMobileData": "This video is {size} MB. Upload using mobile data?",
+  "@reelUseMobileData": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadAction": "Upload",
+  "waitForWifi": "Wait for Wi-Fi",
+  "reelWaitingForWifi": "Waiting for Wi-Fi",
   "couldntDeleteReel": "Couldn't delete the reel. Try again.",
   "reelProcessingFailed": "The video couldn't be processed. Try another one.",
   "discardReel": "Discard reel?",

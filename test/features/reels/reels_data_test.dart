@@ -119,23 +119,23 @@ void main() {
 
     test('limits: documented ones, until the server sends others', () async {
       api.response = cursorEnvelope(data: []);
-      expect((await repo.limits()).maxBytes, 100 * 1024 * 1024);
+      expect((await repo.limits()).maxBytes, 1024 * 1024 * 1024);
       expect((await repo.limits()).maxDuration.inSeconds, 90);
       final envelope = cursorEnvelope(data: []);
       (envelope['meta'] as Map)['limits'] = {
-        'max_bytes': 1024 * 1024 * 1024,
+        'max_bytes': 2 * 1024 * 1024 * 1024,
         'max_duration_seconds': 120,
       };
       api.response = envelope;
       await repo.feed();
       final limits = await repo.limits();
-      expect(limits.sizeLabel, '1 GB');
+      expect(limits.sizeLabel, '2 GB');
       expect(limits.maxDuration.inSeconds, 120);
     });
 
     test('limits stay usable offline', () async {
       api.response = ApiError(message: 'offline', isConnectionError: true);
-      expect((await repo.limits()).sizeLabel, '100 MB');
+      expect((await repo.limits()).sizeLabel, '1 GB');
     });
   });
 
@@ -172,6 +172,7 @@ void main() {
                 contentType: 'video/mp4',
                 size: 6,
                 caption: 'Hi',
+                wifiOnly: true,
               ),
             )
             .started(

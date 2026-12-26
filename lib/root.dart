@@ -685,7 +685,7 @@ class _RootState extends State<Root> {
         key,
         reelUploadToast(
           job,
-          onRetry: () => _reelUploads.retry(job.id),
+          onRetry: () => retryReel(this.context, _reelUploads, job),
           onDiscard: () => _discardReel(job.id),
         ),
       );
@@ -723,7 +723,11 @@ class _RootState extends State<Root> {
               repo: widget.reelsRepo,
               canRecord: _calls?.bannerVisible.value != true,
             );
-      if (mounted && draft != null) _reelUploads.enqueue(draft);
+      if (!mounted || draft == null) return;
+      final wait = await askToWaitForWifi(context, draft.size);
+      if (mounted) {
+        _reelUploads.enqueue(draft.copyWith(wifiOnly: wait ?? false));
+      }
     } finally {
       _openingComposer = false;
     }

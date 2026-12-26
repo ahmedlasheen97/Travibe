@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/media/media_upload_model.dart';
+import 'package:travibe/core/navigation/app_cubits.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/features/create_post/screens/create_post_screen.dart';
 import 'package:travibe/features/profile/screens/profile_screen.dart';
@@ -12,6 +14,7 @@ import 'package:travibe/features/reels/data/reel_upload_job.dart';
 import 'package:travibe/features/reels/screens/reel_pending_screen.dart';
 import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
 import 'package:travibe/features/reels/screens/reels_screen.dart';
+import 'package:travibe/features/reels/widgets/reel_upload_toast.dart';
 import 'package:travibe/l10n/app_localizations.dart';
 import 'package:travibe/root.dart';
 import '../create_post/create_post_screen_test.dart' show Feeds;
@@ -25,7 +28,7 @@ class FixedUploads extends ReelUploadCubit {
   void show(List<ReelJobStatus> jobs) => emit(ReelUploadState(jobs: jobs));
   final retried = <String>[];
   @override
-  void retry(String id) => retried.add(id);
+  void retry(String id, {bool? wifiOnly}) => retried.add(id);
 }
 
 void main() {
@@ -109,6 +112,7 @@ void main() {
       addTearDown(uploads.close);
       uploads.show(const [
         ReelJobStatus(id: 'a', phase: ReelJobPhase.processing, reelId: '31'),
+        ReelJobStatus(id: 'c', phase: ReelJobPhase.uploading, wifiOnly: true),
         ReelJobStatus(
           id: 'b',
           phase: ReelJobPhase.failed,
@@ -130,6 +134,7 @@ void main() {
       expect(find.byKey(const ValueKey('profile-reel-32')), findsOneWidget);
       expect(find.text('Processing'), findsNWidgets(2));
       expect(find.text('Failed'), findsOneWidget);
+      expect(find.text('Waiting for Wi-Fi'), findsOneWidget);
 
       final failed = find.byKey(const ValueKey('reel-job-b'));
       await tester.ensureVisible(failed);
@@ -207,7 +212,7 @@ void main() {
   });
 
   group('Root', () {
-    Future<void> root(WidgetTester tester) {
+    Future<void> root(WidgetTester tester, {int size = 10}) {
       final account = home.AccountRepo();
 
       return show(
@@ -221,7 +226,7 @@ void main() {
             path: '/nowhere/reel.mp4',
             filename: 'reel.mp4',
             contentType: 'video/mp4',
-            size: 10,
+            size: size,
           ),
         ),
       );
@@ -298,6 +303,95 @@ void main() {
       await settle(tester);
       expect(find.textContaining('no longer on this phone'), findsNothing);
       await close(tester);
+    });
+
+    group('mobile data', () {
+      const channel = MethodChannel('travibe/chat_media');
+      const mb = 1024 * 1024;
+      const question = 'This video is 340 MB. Upload using mobile data?';
+
+      Future<void> post(
+        WidgetTester tester, {
+        required int size,
+        bool mobile = true,
+      }) async {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          (call) async => call.method == 'isMobileData' ? mobile : null,
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            channel,
+            null,
+          ),
+        );
+        await root(tester, size: size);
+        await plus(tester);
+        await tester.tap(find.byKey(const ValueKey('create-reel')));
+        await settle(tester);
+      }
+
+      // The file does not exist, so the job ends at once; only the choice
+      // matters here.
+      ReelJobStatus job() => AppCubits.current!.reelUploads.state.jobs.single;
+
+      testWidgets('over 100 MB: Upload uses it', (tester) async {
+        await post(tester, size: 340 * mb);
+        expect(find.text(question), findsOneWidget);
+        expect(AppCubits.current!.reelUploads.state.jobs, isEmpty);
+        await tester.tap(find.text('Upload'));
+        await settle(tester);
+        expect(job().wifiOnly, isFalse);
+        await close(tester);
+      });
+
+      testWidgets('over 100 MB: Wait for Wi-Fi holds it', (tester) async {
+        await post(tester, size: 340 * mb);
+        await tester.tap(find.text('Wait for Wi-Fi'));
+        await settle(tester);
+        expect(job().wifiOnly, isTrue);
+        await close(tester);
+      });
+
+      testWidgets('100 MB or Wi-Fi: no question', (tester) async {
+        await post(tester, size: 100 * mb);
+        expect(find.textContaining('Upload using'), findsNothing);
+        expect(job().wifiOnly, isFalse);
+        await close(tester);
+        await post(tester, size: 340 * mb, mobile: false);
+        expect(find.textContaining('Upload using'), findsNothing);
+        await close(tester);
+      });
+
+      testWidgets('the Arabic question fits a narrow phone', (tester) async {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          (call) async => true,
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            channel,
+            null,
+          ),
+        );
+        await show(
+          tester,
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => askToWaitForWifi(context, 1024 * mb),
+              child: const Text('go'),
+            ),
+          ),
+          locale: const Locale('ar'),
+          size: const Size(320, 640),
+        );
+        await tester.tap(find.text('go'));
+        await settle(tester);
+        expect(find.textContaining('1024'), findsOneWidget);
+        expect(find.text('انتظار Wi-Fi'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await close(tester);
+      });
     });
 
     testWidgets('the camera icon on the tab starts a reel', (tester) async {

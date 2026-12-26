@@ -166,6 +166,14 @@ private enum TravibeChatMedia {
   static func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "networkStatus": result(currentNetworkStatus())
+    case "isMobileData":
+      // The first path arrives shortly after the monitor starts.
+      let wait = currentNetworkStatus() == nil ? 0.5 : 0
+      DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+        let path = pathMonitor.currentPath
+        result(path.usesInterfaceType(.cellular) && !path.usesInterfaceType(.wifi)
+          && !path.usesInterfaceType(.wiredEthernet))
+      }
     // Free bytes for reel uploads; their folder stays out of iCloud backups.
     case "prepareReelStorage":
       guard let args = call.arguments as? [String: Any], let path = args["path"] as? String else {

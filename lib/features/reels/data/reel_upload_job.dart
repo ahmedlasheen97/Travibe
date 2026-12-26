@@ -11,21 +11,30 @@ class ReelDraft {
     required this.size,
     this.caption = '',
     this.visibility = 'public',
+    this.wifiOnly = false,
   });
   final String path, filename, contentType, caption, visibility;
   final int size;
 
+  /// The user chose "Wait for Wi-Fi".
+  final bool wifiOnly;
+
   ReelDraft withCaption(String caption) => copyWith(caption: caption);
 
-  ReelDraft copyWith({String? path, String? caption, String? visibility}) =>
-      ReelDraft(
-        path: path ?? this.path,
-        filename: filename,
-        contentType: contentType,
-        size: size,
-        caption: caption ?? this.caption,
-        visibility: visibility ?? this.visibility,
-      );
+  ReelDraft copyWith({
+    String? path,
+    String? caption,
+    String? visibility,
+    bool? wifiOnly,
+  }) => ReelDraft(
+    path: path ?? this.path,
+    filename: filename,
+    contentType: contentType,
+    size: size,
+    caption: caption ?? this.caption,
+    visibility: visibility ?? this.visibility,
+    wifiOnly: wifiOnly ?? this.wifiOnly,
+  );
 }
 
 /// One reel until it is published. Saved after every step, so it continues
@@ -109,6 +118,7 @@ class ReelUploadJob {
     'size': draft.size,
     'caption': draft.caption,
     'visibility': draft.visibility,
+    'wifi_only': draft.wifiOnly,
     'kept': kept,
     'session': session?.toJson(),
     'reel_id': reelId,
@@ -134,6 +144,7 @@ class ReelUploadJob {
           size: size,
           caption: map['caption'] as String,
           visibility: map['visibility'] as String,
+          wifiOnly: map['wifi_only'] == true,
         ),
         kept: map['kept'] as bool,
         session: map['session'] == null

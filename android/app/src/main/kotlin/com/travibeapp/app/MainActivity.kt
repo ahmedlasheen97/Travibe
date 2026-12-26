@@ -36,6 +36,15 @@ class MainActivity : FlutterActivity() {
                         val capabilities = network?.let { connectivity.getNetworkCapabilities(it) }
                         result.success(if (network == null) false else capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
                     }
+                    "isMobileData" -> {
+                        val connectivity = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+                        val network = connectivity.activeNetwork?.let { connectivity.getNetworkCapabilities(it) }
+                        result.success(
+                            network != null && network.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
+                                !network.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+                                !network.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+                        )
+                    }
                     "prepareReelStorage" -> result.success(
                         try { call.argument<String>("path")?.let { android.os.StatFs(it).availableBytes } }
                         catch (_: IllegalArgumentException) { null }

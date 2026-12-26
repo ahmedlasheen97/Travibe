@@ -128,8 +128,13 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
   }
 
   /// "Try again". A reel the server refused starts over as a new one.
-  void retry(String id) {
+  /// [wifiOnly] applies to the parts that are not queued yet.
+  void retry(String id, {bool? wifiOnly}) {
     if (_status[id]?.canRetry != true) return;
+    if (wifiOnly != null) {
+      final job = _jobs[id]!;
+      _update(job.copyWith(draft: job.draft.copyWith(wifiOnly: wifiOnly)));
+    }
     _renewals.remove(id);
     if (_rejected.remove(id)) _update(_jobs[id]!.restarted());
     unawaited(_run(id));
@@ -572,6 +577,8 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
       reelId: job.reelId,
       videoPath: _videoPaths[id],
       caption: job.draft.caption,
+      size: job.draft.size,
+      wifiOnly: job.draft.wifiOnly,
     );
     _publishState();
   }
