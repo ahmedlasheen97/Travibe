@@ -5,15 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
+import 'package:travibe/features/chats/widgets/chat_send_button.dart';
+import 'package:travibe/features/comments/screens/comments_screen.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/cubit/hidden_posts_cubit.dart';
 import 'package:travibe/features/home/cubit/post_activity_cubit.dart';
 import 'package:travibe/features/home/data/hidden_post_response.dart';
+import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/home/data/report_reason.dart';
+import 'package:travibe/features/home/screens/post_screen.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
+import 'package:travibe/features/notifications/data/notification_model.dart';
 import 'package:travibe/features/notifications/data/notification_targets.dart';
+import 'package:travibe/features/notifications/screens/notification_navigation.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
 import 'package:travibe/features/reels/playback/reel_playback.dart';
@@ -21,7 +27,9 @@ import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
 import 'package:travibe/features/reels/screens/reels_screen.dart';
 import 'package:travibe/features/shares/screens/open_shared_post.dart';
 import 'package:travibe/l10n/app_localizations.dart';
+import '../comments/fixtures.dart' show comment, MemoryCommentsRepo;
 import '../home/home_experience_fixtures.dart' as home;
+import '../notifications/notification_targets_flow_test.dart' show notice;
 import 'fixtures.dart';
 
 class Viewer extends CurrentUserCubit {
@@ -348,6 +356,87 @@ void main() {
     expect(find.byType(ReelViewerScreen), findsNothing);
     expect(platform.alive, isEmpty);
     await close(tester);
+  });
+
+  group('a reel opened from', () {
+    NotificationContent content(NotificationTarget target) =>
+        NotificationContent(
+          target,
+          post: PostModel.fromJson({
+            ...reelJson(1),
+            'user': {
+              'id': 7,
+              'name': 'Ahmed Adel',
+              'follow_status': 'following',
+              'is_following': true,
+            },
+          }),
+          comment: target.kind == NotificationTargetKind.comment
+              ? comment(1, content: 'Bali is magic')
+              : null,
+          postReadAt: DateTime.now(),
+        );
+    const post = NotificationTarget(NotificationTargetKind.post, 1);
+    const reply = NotificationTarget(
+      NotificationTargetKind.comment,
+      1,
+      postId: 1,
+    );
+    Future<void> notified(BuildContext context, NotificationTarget target) =>
+        openNotificationDestination(
+          context,
+          InboxNotification.fromJson(notice('post_liked')),
+          content(target),
+          comments: MemoryCommentsRepo()
+            ..items[1] = comment(1, content: 'Bali is magic'),
+        );
+    final entries = <String, Future<void> Function(BuildContext)>{
+      'a notification': (context) => notified(context, post),
+      'a comment notification': (context) => notified(context, reply),
+      'a shared link': (context) =>
+          openSharedPost(context, 1, load: (_) async => content(post)),
+    };
+    for (final MapEntry(key: name, value: open) in entries.entries) {
+      testWidgets('$name plays in the reel viewer and updates the shared '
+          'follow state', (tester) async {
+        late FollowCubit follow;
+        await show(
+          tester,
+          Builder(
+            builder: (context) {
+              follow = context.read<FollowCubit>();
+              return TextButton(
+                onPressed: () => open(context),
+                child: const Text('Open'),
+              );
+            },
+          ),
+        );
+        // What the app still remembers from before they accepted.
+        follow.acceptReads({
+          '7': (following: false, requested: true),
+        }, follow.startRead());
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 2)),
+        );
+        await tester.tap(find.text('Open'));
+        await settle(tester);
+        expect(find.byType(ReelViewerScreen), findsOneWidget);
+        expect(find.byType(PostScreen), findsNothing);
+        expect(follow.state.relationOf('7'), FollowRelation.following);
+        expect(find.byKey(const ValueKey('reel-follow')), findsNothing);
+        // The comments of a reel are written with the chat's send button.
+        final comments = name == 'a comment notification';
+        expect(
+          find.descendant(
+            of: find.byType(CommentsScreen),
+            matching: find.byType(ChatSendButton),
+          ),
+          comments ? findsOneWidget : findsNothing,
+        );
+        await close(tester);
+      });
+    }
   });
 
   testWidgets('Arabic mirrors the rail and the author', (tester) async {

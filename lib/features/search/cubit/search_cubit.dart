@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
+import 'package:travibe/features/follow/cubit/follow_cubit.dart';
+import 'package:travibe/features/home/data/post_follow_reads.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/search/data/recent_search.dart';
 import 'package:travibe/features/search/data/search_repo.dart';
@@ -13,13 +15,33 @@ import 'package:travibe/l10n/l10n.dart';
 part 'search_state.dart';
 
 class SearchCubit extends Cubit<SearchState> {
-  SearchCubit({SearchRepo? repo})
+  SearchCubit({SearchRepo? repo, this.follows})
     : _repo = repo ?? SearchRepo(),
       super(const SearchState()) {
     _preferences.addListener(_sessionChanged);
   }
 
   final SearchRepo _repo;
+
+  /// Shared follow state, seeded from both tabs' results as Home's feeds do.
+  final FollowCubit? follows;
+
+  void _acceptPeople(List<PublicUserModel> people, FollowRead? read) {
+    if (read == null) return;
+    follows?.acceptReads({
+      for (final user in people)
+        if (user.id.isNotEmpty && user.followKnown)
+          user.id: (
+            following: user.isFollowing,
+            requested: user.followRequested,
+          ),
+    }, read);
+  }
+
+  void _acceptAuthors(List<PostModel> posts, FollowRead? read) {
+    if (read != null) follows?.acceptReads(followReadsOf(posts), read);
+  }
+
   final _preferences = PreferencesManager();
   final searchController = TextEditingController();
 
@@ -159,8 +181,10 @@ class SearchCubit extends Cubit<SearchState> {
     );
 
     try {
+      final read = follows?.startRead();
       final page = await _repo.searchUsers(term, page: 1);
       if (requestId != _peopleRequest || isClosed) return;
+      _acceptPeople(page.users, read);
 
       _peoplePage = page.currentPage;
       emit(
@@ -199,11 +223,13 @@ class SearchCubit extends Cubit<SearchState> {
     emit(state.copyWith(isLoadingMore: true, paginationError: ''));
 
     try {
+      final read = follows?.startRead();
       final page = await _repo.searchUsers(
         state.searchTerm,
         page: _peoplePage + 1,
       );
       if (requestId != _peopleRequest || isClosed) return;
+      _acceptPeople(page.users, read);
 
       _peoplePage = page.currentPage;
       final people = {for (final user in state.people) user.id: user};
@@ -252,8 +278,10 @@ class SearchCubit extends Cubit<SearchState> {
     );
 
     try {
+      final read = follows?.startRead();
       final page = await _repo.searchPosts(term);
       if (requestId != _postsRequest || isClosed) return;
+      _acceptAuthors(page.posts, read);
 
       _postsPage = page.currentPage;
       emit(
@@ -289,11 +317,13 @@ class SearchCubit extends Cubit<SearchState> {
     emit(state.copyWith(isLoadingMorePosts: true, postsPaginationError: ''));
 
     try {
+      final read = follows?.startRead();
       final page = await _repo.searchPosts(
         state.searchTerm,
         page: _postsPage + 1,
       );
       if (requestId != _postsRequest || isClosed) return;
+      _acceptAuthors(page.posts, read);
 
       _postsPage = page.currentPage;
       final posts = {for (final post in state.posts) post.id: post};

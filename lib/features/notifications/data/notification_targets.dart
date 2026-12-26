@@ -119,6 +119,7 @@ class NotificationContent {
     this.comment,
     this.conversation,
     this.sessionRevision,
+    this.postReadAt,
   });
   final NotificationTarget target;
   final PostModel? post;
@@ -126,6 +127,9 @@ class NotificationContent {
   final CommentModel? comment;
   final ChatConversation? conversation;
   final int? sessionRevision;
+
+  /// When [post] was requested: anything I did later is newer than it.
+  final DateTime? postReadAt;
   NotificationContent inSession(int revision) => NotificationContent(
     target,
     post: post,
@@ -133,6 +137,7 @@ class NotificationContent {
     comment: comment,
     conversation: conversation,
     sessionRevision: revision,
+    postReadAt: postReadAt,
   );
   NotificationThumbnail? get thumbnail {
     if (story case final story?) {
@@ -297,12 +302,13 @@ class NotificationTargetsRepository {
   Future<NotificationContent> _resolve(NotificationTarget target) async {
     switch (target.kind) {
       case NotificationTargetKind.post:
+        final readAt = DateTime.now();
         final json = _resource(await _get('posts/${target.id}'), target.id);
         final post = PostModel.fromJson(json);
         if (post.user.isBlocked || json['deleted_at'] != null) {
           throw ApiError(message: L10n.current.postUnavailable);
         }
-        return NotificationContent(target, post: post);
+        return NotificationContent(target, post: post, postReadAt: readAt);
       case NotificationTargetKind.story:
         final story = StoryDetail.fromJson(
           _resource(await _get('stories/${target.id}'), target.id),
@@ -325,7 +331,12 @@ class NotificationTargetsRepository {
         final post = await resolve(
           NotificationTarget(NotificationTargetKind.post, target.postId!),
         );
-        return NotificationContent(target, comment: comment, post: post.post);
+        return NotificationContent(
+          target,
+          comment: comment,
+          post: post.post,
+          postReadAt: post.postReadAt,
+        );
       case NotificationTargetKind.conversation:
         final repository = _chats;
         if (repository is! ConversationDetailsRepository) {

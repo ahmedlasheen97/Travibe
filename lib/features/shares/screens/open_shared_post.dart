@@ -57,6 +57,7 @@ Future<void> openSharedPost(
     unavailable();
     return;
   }
+  acceptPostFollow(context, content);
   if (post.isReel) return ReelViewerScreen.open(context, reel: post);
   await Navigator.of(context).push<void>(
     MaterialPageRoute(

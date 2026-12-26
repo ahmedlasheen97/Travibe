@@ -13,6 +13,9 @@ class PublicUserModel {
 
   /// The viewer has a pending follow request to this user.
   final bool followRequested;
+
+  /// The server sent this viewer's follow flags.
+  final bool followKnown;
   final int followersCount;
   final int followingCount;
 
@@ -27,6 +30,7 @@ class PublicUserModel {
     required this.isBlocked,
     this.isPrivate = false,
     this.followRequested = false,
+    this.followKnown = false,
     required this.followersCount,
     required this.followingCount,
   });
@@ -47,6 +51,7 @@ class PublicUserModel {
       isBlocked: parseBool(json['is_blocked']),
       isPrivate: parseBool(json['is_private']),
       followRequested: parseBool(json['follow_requested']),
+      followKnown: json['is_following'] != null,
       followersCount: parseInt(json['followers_count']),
       followingCount: parseInt(json['following_count']),
     );
@@ -70,6 +75,7 @@ class PublicUserModel {
       isBlocked: isBlocked ?? this.isBlocked,
       isPrivate: isPrivate,
       followRequested: followRequested ?? this.followRequested,
+      followKnown: followKnown,
       followersCount: followersCount ?? this.followersCount,
       followingCount: followingCount,
     );

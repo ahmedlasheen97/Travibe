@@ -166,6 +166,7 @@ class ProfileScreen extends StatelessWidget {
                 blocks: context.read<BlockCubit?>(),
                 activity: context.read<PostActivityCubit>(),
                 likes: context.read<LikesCubit>(),
+                follows: context.read<FollowCubit?>(),
               ),
               child: profile,
             );
