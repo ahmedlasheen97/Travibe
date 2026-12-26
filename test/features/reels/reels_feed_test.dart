@@ -269,6 +269,29 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('an old "Requested" goes when the tab loads or refreshes', (
+    tester,
+  ) async {
+    PostModel from(String status) => PostModel.fromJson({
+      ...reelJson(1),
+      'user': {'id': 7, 'name': 'Ahmed Adel', 'follow_status': status},
+    });
+    repo.pages[null] = [from('requested')];
+    final refresh = ValueNotifier(0);
+    addTearDown(refresh.dispose);
+    await show(tester, ReelsScreen(repo: repo, refreshSignal: refresh));
+    final follow = tester.element(find.byType(ReelsScreen)).read<FollowCubit>();
+    expect(follow.state.relationOf('7'), FollowRelation.requested);
+    expect(find.text('Requested'), findsOneWidget);
+    // They accepted meanwhile.
+    repo.pages[null] = [from('following')];
+    refresh.value++;
+    await settle(tester);
+    expect(follow.state.relationOf('7'), FollowRelation.following);
+    expect(find.byKey(const ValueKey('reel-follow')), findsNothing);
+    await close(tester);
+  });
+
   testWidgets('likes are shared with the rest of the app', (tester) async {
     await show(tester, ReelsScreen(repo: repo));
     final likes = tester.element(find.byType(ReelsScreen)).read<LikesCubit>();

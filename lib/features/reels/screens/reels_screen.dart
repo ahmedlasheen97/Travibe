@@ -8,6 +8,7 @@ import 'package:travibe/core/navigation/bottom_nav_visibility.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
+import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/reels/cubit/reels_list_cubit.dart';
 import 'package:travibe/features/reels/data/reels_repo.dart';
@@ -30,7 +31,10 @@ class ReelsScreen extends StatefulWidget {
 }
 
 class _ReelsScreenState extends State<ReelsScreen> {
-  late final _reels = ReelsListCubit.feed(repo: widget.repo);
+  late final _reels = ReelsListCubit.feed(
+    repo: widget.repo,
+    follows: context.read<FollowCubit?>(),
+  );
 
   @override
   void initState() {

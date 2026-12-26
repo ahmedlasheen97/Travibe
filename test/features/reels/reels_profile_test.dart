@@ -10,6 +10,8 @@ import 'package:travibe/core/navigation/app_cubits.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/create_post/screens/create_post_screen.dart';
+import 'package:travibe/features/follow/cubit/follow_cubit.dart';
+import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/profile/screens/profile_screen.dart';
 import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
 import 'package:travibe/features/reels/data/reel_job_store.dart';
@@ -106,6 +108,27 @@ void main() {
     expect(platform.playing, isNull);
     // Back on the grid, without a second request.
     expect(tile, findsOneWidget);
+    expect(repo.userReads, hasLength(1));
+    await close(tester);
+  });
+
+  testWidgets('the grid updates the shared follow state', (tester) async {
+    final follow = FollowCubit();
+    addTearDown(follow.close);
+    follow.acceptReads({
+      '9': (following: false, requested: true),
+    }, follow.startRead());
+    repo.mine = [
+      PostModel.fromJson({
+        ...reelJson(21, author: 9),
+        'user': {'id': 9, 'name': 'Lina', 'follow_status': 'following'},
+      }),
+    ];
+    await show(tester, BlocProvider.value(value: follow, child: myProfile()));
+    expect(follow.state.relationOf('9'), FollowRelation.requested);
+    await tester.tap(find.text('Reels'));
+    await settle(tester);
+    expect(follow.state.relationOf('9'), FollowRelation.following);
     expect(repo.userReads, hasLength(1));
     await close(tester);
   });

@@ -37,6 +37,7 @@ class _ProfilePostsScopeState extends State<ProfilePostsScope> {
   late final _reels = ReelsListCubit.ofUser(
     widget.userId,
     repo: widget.reelsRepo,
+    follows: context.read<FollowCubit?>(),
   );
   StreamSubscription<BlockState>? _blocks;
   StreamSubscription<FollowState>? _follows;
