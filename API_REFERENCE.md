@@ -125,9 +125,11 @@ Description/security conflicts are recorded under specification caveats.
   Images and audio: at most 20 MB.
 - Reels (2026-12-26): a reel is a post with `type: reel` and one HLS video.
   POST `/reels/uploads` (`filename`, `content_type`, `size`; 100 MB, 90 s) returns
-  `media`, `part_size`, `part_urls`, `expires_at` (six hours). PUT each part's raw
-  bytes to its link without the bearer token, POST `/media/{media}/finalize`, poll
-  GET `/media/{media}` until `ready`, then POST `/reels` within 24 hours. It is not TUS.
+  `media`, `part_size`, `part_urls`, `expires_at` (six hours). POST `/reels` right
+  away (repeating it returns the same reel, `status: processing`), PUT each part's
+  raw bytes to its link without the bearer token, then POST `/media/{media}/finalize`.
+  The server publishes it; no polling. The author gets `reel_published` or
+  `reel_failed` (`data.error`). It is not TUS.
   Lists: GET `/feed/reels` and GET `/posts?user_id=&type=reel`. Playback links
   expire after 2-3 hours: refetch GET `/posts/{post}` on a 403, never store them.
 - Most resources use `data`; message-only successes and empty 204s are exceptions.

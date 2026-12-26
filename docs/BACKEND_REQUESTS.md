@@ -424,10 +424,10 @@ send `locale_chosen`, because the API does not document it.
 
 ## Reels
 
-The app uses `POST /reels/uploads`, `POST /media/{media}/finalize`,
-`GET /media/{media}`, `POST /reels`, `GET /feed/reels` and
-`GET /posts?user_id=&type=reel`. Everything below is missing today and its UI
-is hidden in the app. Listed by priority.
+The app uses `POST /reels/uploads`, `POST /reels`, `POST /media/{media}/finalize`,
+`GET /media/{media}`, `GET /feed/reels` and `GET /posts?user_id=&type=reel`.
+Requests 2, 3 and 10 are done; the others are missing today and their UI is
+hidden in the app. Listed by priority.
 
 ### 1. Upload limits: send them, and raise the size limit
 
@@ -448,24 +448,36 @@ transcodes every video, so only the 90-second limit really matters.
 **Client today.** Checks 100 MB and 90 s before uploading. It already reads
 `meta.limits`, so no app update is needed when the limit changes.
 
-### 2. Publish a reel when its video becomes ready
+### 2. Publish a reel when its video becomes ready: done (2026-12-26)
 
-`POST /reels` gives a `422` until the video is `ready`, which takes minutes and
-sometimes hours, and an unpublished video is deleted after 24 hours. A user who
-does not open the app again in time loses the reel.
+`POST /reels` is accepted before the parts are sent, and the server publishes
+the reel (`status`: `processing`, `published`, `failed`). The app no longer
+polls, and no longer has to be opened again within 24 hours.
 
-**Ask.** Accept `POST /reels` once the media is `processing`, keep the caption
-and visibility, and publish on the server when the video is ready.
+### 3. Tell the app when a reel is published or failed: done (2026-12-26)
 
-**Client today.** Keeps the caption on the phone, polls while the app is open
-and publishes when the video is ready.
+Shipped as the `reel_published` and `reel_failed` notifications.
 
-### 3. Tell the app when a video is ready or failed
+### 3a. Finalize as soon as the last part arrives
 
-**Ask.** A realtime event on `private-users.{id}` and a push, with `media_id`,
-`status`, `error` and, with request 2, `post_id`.
+The phone calls finalize after the last part. If the app was closed meanwhile,
+the parts still arrive, but nothing can call finalize: background uploads run
+without the app, and we do not store the bearer token outside secure storage.
+The server then finalizes by itself only when the links expire, up to 6 hours
+later, so the reel stays "Processing" for hours.
 
-**Client today.** Polls `GET /media/{media}` in the foreground only.
+**Ask.** Check a `processing` reel's upload every minute or two (or use the
+storage's upload events) and finalize it once every part is there.
+
+**Client today.** Finalizes at once while the app runs, else on the next open.
+
+### 3b. Send the reason on a failed reel
+
+**Ask.** `error` on `PostResource` for the author's own `failed` reel, and a
+stable `error_code` so the app can translate it: `data.error` is English only.
+
+**Client today.** Reads `GET /media/{media}` for its own uploads. A reel that
+failed on another phone shows a general message.
 
 ### 4. Sounds
 
@@ -504,12 +516,11 @@ cannot be saved to the gallery.
 Figma splits Saved into Posts and Reels. **Ask.** `type=post|reel` on
 `GET /users/me/saved`.
 
-### 10. Follow state of the author
+### 10. Follow state of the author: done (2026-12-26)
 
-Same request as "Posts: always return the viewer's follow state for the post
-author" above; the Follow button on a reel needs it too.
+`follow_status` is always sent on a reel's author.
 
-## Comments: let the post owner delete any comment on their post
+## Comments: let the post owner delete any comment on their post: done (2026-12-26)
 
 Today `DELETE /posts/{post}/comments/{comment}` is for the comment's author
 only: "anyone else gets a `403`". People expect to moderate their own posts.
