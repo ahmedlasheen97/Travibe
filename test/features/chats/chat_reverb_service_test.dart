@@ -261,6 +261,37 @@ void main() {
       ['one', 'two', 'mine'],
     );
   });
+  test('conversation.updated: only on my own channel', () async {
+    service.attach('root');
+    service.conversation('screen', thread);
+    final s = sockets.last;
+    s.ack('private-users.5');
+    s.ack('presence-conversations.42');
+    void send(String channel, String body, {int inner = 42}) => s.input.add(
+      ChatSocketFrame('conversation.updated', channel, {
+        'conversation_id': 42,
+        'last_message': {
+          ...messageEvent(),
+          'sender_id': 7,
+          'conversation_id': inner,
+          'body': body,
+        },
+      }),
+    );
+    send('private-users.5', 'one');
+    send('private-users.5', 'two');
+    send('presence-conversations.42', 'x');
+    send('private-users.999', 'x');
+    send('private-users.5', 'x', inner: 43);
+    await settle();
+    expect(
+      signals
+          .map((e) => e.event)
+          .whereType<ChatConversationUpdated>()
+          .map((e) => e.lastMessage.body),
+      ['one', 'two'],
+    );
+  });
   test(
     'all notification events invalidate REST; never use payload routes',
     () async {

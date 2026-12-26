@@ -11,6 +11,7 @@ sealed class ChatBroadcastEvent {
     if (!{
       'message.sent',
       'message.updated',
+      'conversation.updated',
       'typing.updated',
       'messages.read',
     }.contains(name)) {
@@ -29,6 +30,13 @@ sealed class ChatBroadcastEvent {
     return switch (name) {
       'message.sent' => ChatMessageSent(ChatMessage.fromJson(json)),
       'message.updated' => ChatMessageUpdated(ChatMessage.fromJson(json)),
+      'conversation.updated' => ChatConversationUpdated(
+        chatId(json['conversation_id']),
+        ChatLastMessage.fromJson(
+          chatObject(json['last_message']) ??
+              (throw const FormatException('Invalid conversation event.')),
+        ),
+      ),
       'typing.updated' => ChatTypingUpdated(
         chatId(json['conversation_id']),
         chatId(json['user_id']),
@@ -63,6 +71,16 @@ class ChatMessageUpdated extends ChatBroadcastEvent {
   const ChatMessageUpdated(this.message);
   final ChatMessage message;
   // Applying it twice is harmless, and two edits can share a timestamp.
+  @override
+  String? get key => null;
+}
+
+/// The other person edited the latest message of a conversation.
+class ChatConversationUpdated extends ChatBroadcastEvent {
+  const ChatConversationUpdated(this.conversationId, this.lastMessage);
+  final String conversationId;
+  final ChatLastMessage lastMessage;
+  // Like [ChatMessageUpdated]: every edit counts.
   @override
   String? get key => null;
 }

@@ -73,6 +73,9 @@ class CallCubit extends Cubit<CallState> {
   final _finished = <String>{};
   final _unavailable = <String>{};
 
+  /// Calls this account rated, or is rating now.
+  final _rated = <String>{};
+
   /// Conversations the server refused to start a call in (403/404).
   bool isUnavailable(String conversationId) =>
       _unavailable.contains(conversationId);
@@ -109,6 +112,7 @@ class CallCubit extends Cubit<CallState> {
     _pendingHint = null;
     _finished.clear();
     _unavailable.clear();
+    _rated.clear();
     _startBlockedUntil = null;
   }
 
@@ -124,6 +128,20 @@ class CallCubit extends Cubit<CallState> {
   void blockedUsers(Set<String> ids) {
     final live = _live;
     if (live != null && ids.contains(live.peer.id)) unawaited(hangUp());
+  }
+
+  /// Sends the call quality once per call. False when it was not saved and
+  /// may be tried again; a 409 (already rated) can't be.
+  Future<bool> rate(String callId, {required bool good}) async {
+    if (!_rated.add(callId)) return true;
+    try {
+      await _repo.rate(callId, good: good).timeout(requestTimeout);
+      return true;
+    } catch (error) {
+      if (error is ApiError && error.statusCode == 409) return true;
+      _rated.remove(callId);
+      return false;
+    }
   }
 
   // Outgoing ---------------------------------------------------------------

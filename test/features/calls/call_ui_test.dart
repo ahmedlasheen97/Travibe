@@ -128,6 +128,7 @@ void main() {
     late _StateCubit cubit;
     late int accepts;
     final ratings = <bool>[];
+    late bool ratingSaved;
 
     Future<void> show(
       WidgetTester tester,
@@ -138,6 +139,7 @@ void main() {
       phone(tester, size);
       accepts = 0;
       ratings.clear();
+      ratingSaved = true;
       cubit = _StateCubit()..show(state);
       addTearDown(cubit.close);
       await tester.pumpWidget(
@@ -147,7 +149,10 @@ void main() {
             child: CallScreen(
               onAccept: () => accepts++,
               showRating: rating,
-              onRated: (_, {required good}) => ratings.add(good),
+              onRated: (_, {required good}) async {
+                ratings.add(good);
+                return ratingSaved;
+              },
             ),
           ),
         ),
@@ -251,6 +256,34 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text('Thanks for your feedback'), findsNothing);
+      await clear(tester);
+    });
+
+    testWidgets('a rating that was not saved can be tried again', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        endedState(CallOutcome.completed, duration: const Duration(minutes: 1)),
+        rating: true,
+      );
+      ratingSaved = false;
+      await tester.tap(find.byTooltip('Bad'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const ValueKey('call-rating')), findsOneWidget);
+      ratingSaved = true;
+      await tester.tap(find.byTooltip('Bad'));
+      await tester.pump();
+      await tester.pump();
+      expect(ratings, [false, false]);
+      expect(find.text('Thanks for your feedback'), findsOneWidget);
+      await clear(tester);
+    });
+
+    testWidgets('no rating for a call nobody answered', (tester) async {
+      await show(tester, endedState(CallOutcome.noAnswer), rating: true);
+      expect(find.byKey(const ValueKey('call-rating')), findsNothing);
       await clear(tester);
     });
 
@@ -425,6 +458,36 @@ void main() {
       expect(cubit.state, isA<CallIdle>());
       expect(banner, findsNothing);
       expect(find.byType(CallScreen), findsNothing);
+    });
+
+    /// Leaves a finished, answered call on screen.
+    Future<void> completeCall(WidgetTester tester) async {
+      await pumpHost(tester);
+      unawaited(host.currentState!.start(sara, '42'));
+      await settle(tester);
+      cubit.onServerCall(call(status: 'active'));
+      await settle(tester);
+      cubit.onServerCall(
+        call(status: 'ended', endReason: 'completed', duration: 60),
+      );
+      await settle(tester);
+      expect(find.text('How was the call quality?'), findsOneWidget);
+    }
+
+    hostTest('a finished call can be rated', (tester) async {
+      await completeCall(tester);
+      await tester.tap(find.byTooltip('Good'));
+      await settle(tester);
+      expect(repo.log.last, 'rate:$callId:good');
+      expect(find.text('Thanks for your feedback'), findsOneWidget);
+    });
+
+    hostTest('leaving without rating sends nothing', (tester) async {
+      await completeCall(tester);
+      await tester.tap(find.byTooltip('Back'));
+      await settle(tester);
+      expect(find.byType(CallScreen), findsNothing);
+      expect(repo.count('rate'), 0);
     });
 
     hostTest('no microphone: no call, and incoming keeps ringing', (

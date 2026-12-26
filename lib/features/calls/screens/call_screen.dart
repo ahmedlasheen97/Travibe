@@ -46,7 +46,9 @@ class CallScreen extends StatefulWidget {
 
   /// "How was the call quality?" after a completed call.
   final bool showRating;
-  final void Function(String callId, {required bool good})? onRated;
+
+  /// Completes with false when the answer was not saved: the question returns.
+  final Future<bool> Function(String callId, {required bool good})? onRated;
 
   /// Results without anything to do close by themselves.
   final Duration closeAfter;
@@ -57,7 +59,9 @@ class CallScreen extends StatefulWidget {
 
 class _CallScreenState extends State<CallScreen> {
   Timer? _close;
-  bool _rated = false;
+
+  /// The call whose question was answered.
+  String? _rated;
 
   @override
   void initState() {
@@ -71,6 +75,13 @@ class _CallScreenState extends State<CallScreen> {
     if (state is! CallEnded || state.canRetry || _isSummary(state)) return;
     final cubit = context.read<CallCubit>();
     _close = Timer(widget.closeAfter, cubit.dismiss);
+  }
+
+  Future<void> _rate(String callId, bool good) async {
+    if (_rated == callId) return;
+    setState(() => _rated = callId);
+    final saved = await widget.onRated?.call(callId, good: good) ?? true;
+    if (!saved && mounted && _rated == callId) setState(() => _rated = null);
   }
 
   static bool _isSummary(CallEnded state) =>
@@ -278,12 +289,8 @@ class _CallScreenState extends State<CallScreen> {
           if (widget.showRating && id != null) ...[
             SizedBox(height: AppSizes.adaptiveHeight(32)),
             _Rating(
-              done: _rated,
-              onRated: (good) {
-                if (_rated) return;
-                setState(() => _rated = true);
-                widget.onRated?.call(id, good: good);
-              },
+              done: _rated == id,
+              onRated: (good) => unawaited(_rate(id, good)),
             ),
           ],
         ],

@@ -320,16 +320,19 @@ class _HomeViewState extends State<_HomeView> {
     }
   }
 
-  /// "Requested" is temporary and For You may not send the follow flag, so
-  /// on refresh/resume ask for the real status of the shown authors I'm
-  /// still waiting on (accepted → following, declined → Follow).
+  /// Fallback for posts without a follow flag: on refresh/resume, ask for the
+  /// real status of those authors I'm still waiting on (accepted → following,
+  /// declined → Follow). With `follow_status` the feed itself says it.
   void _recheckRequested() {
     if (!mounted) return;
     final feed = _activeFeed.state;
     if (feed is! PostsLoaded) return;
     unawaited(
       context.read<FollowCubit?>()?.recheckRequested(
-            among: [for (final post in feed.posts) post.user.id],
+            among: [
+              for (final post in feed.posts)
+                if (!post.user.followKnown) post.user.id,
+            ],
           ) ??
           Future.value(),
     );

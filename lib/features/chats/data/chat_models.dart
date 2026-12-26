@@ -123,6 +123,51 @@ class ChatConversation {
     canCall: canCall,
   );
 
+  /// The same thread and place in the list, showing [last] (an edit of the
+  /// latest message).
+  ChatConversation withLastMessage(ChatLastMessage last) => ChatConversation(
+    id: id,
+    participant: participant,
+    preview: _previewOf(last, participant),
+    updatedAt: updatedAt,
+    unread: unread,
+    hasUnreadCount: hasUnreadCount,
+    canSend: canSend,
+    lastMessage: last,
+    lastMessageAt: lastMessageAt,
+    isMuted: isMuted,
+    isBlocked: isBlocked,
+    acceptedAt: acceptedAt,
+    isAccepted: isAccepted,
+    lastReadMessageId: lastReadMessageId,
+    createdAt: createdAt,
+    canCall: canCall,
+  );
+
+  static String _previewOf(
+    ChatLastMessage? last,
+    ChatParticipant participant,
+  ) => last?.isDeleted == true
+      ? ''
+      : last?.storyExpiresAt != null
+      ? storyReplyLabel(
+          incoming:
+              participant.id.isNotEmpty && last!.senderId == participant.id,
+          available: true,
+        )
+      : last?.type == 'post'
+      ? L10n.current.sharedAPost
+      : last?.type == 'call'
+      ? last!.call?.title(outgoing: last.senderId != participant.id) ??
+            L10n.current.audioCall
+      : last?.body ??
+            switch (last?.type) {
+              'image' => L10n.current.photoLabel,
+              'voice' => L10n.current.voiceMessage,
+              'video' => L10n.current.videoLabel,
+              _ => '',
+            };
+
   factory ChatConversation.fromJson(Map<String, dynamic> json) {
     final other = chatObject(json['other_user']);
     final snapshot = chatObject(json['last_message']);
@@ -134,26 +179,7 @@ class ChatConversation {
       id: chatId(json['id']),
       participant: participant,
       lastMessage: last,
-      preview: last?.isDeleted == true
-          ? ''
-          : last?.storyExpiresAt != null
-          ? storyReplyLabel(
-              incoming:
-                  participant.id.isNotEmpty && last!.senderId == participant.id,
-              available: true,
-            )
-          : last?.type == 'post'
-          ? L10n.current.sharedAPost
-          : last?.type == 'call'
-          ? last!.call?.title(outgoing: last.senderId != participant.id) ??
-                L10n.current.audioCall
-          : last?.body ??
-                switch (last?.type) {
-                  'image' => L10n.current.photoLabel,
-                  'voice' => L10n.current.voiceMessage,
-                  'video' => L10n.current.videoLabel,
-                  _ => '',
-                },
+      preview: _previewOf(last, participant),
       unread: chatCount(json['unread_count']) ?? 0,
       hasUnreadCount:
           json['unread_count'] is int && (json['unread_count'] as int) >= 0,

@@ -1,4 +1,5 @@
 import 'package:travibe/core/widgets/app_loaders.dart';
+import '../data/chat_broadcast_event.dart';
 import '../data/chat_history_cache.dart';
 import '../widgets/chat_reverb_host.dart';
 import '../widgets/chat_network_banner.dart';
@@ -166,6 +167,10 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _realtime ??= ChatReverbScope.maybeOf(context)?.signals.listen((event) {
+      if (event.event case final ChatConversationUpdated edit) {
+        if (mounted && _valid && event.session == _session) _applyEdit(edit);
+        return;
+      }
       if (mounted &&
           _valid &&
           event.session == _session &&
@@ -186,6 +191,24 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
             unawaited(_refresh());
           }
         });
+  }
+
+  /// Shows the edited text at once; unread count and order stay. Ignored when
+  /// another message is the latest one here.
+  void _applyEdit(ChatConversationUpdated edit) {
+    // A page already on its way may still carry the old text, or a newer
+    // message: read once more after it.
+    if (_refreshing) _refreshAgain = true;
+    for (final item in _list.state.items) {
+      if (item.id != edit.conversationId) continue;
+      if (item.lastMessage?.id == edit.lastMessage.id) {
+        _list.appendConfirmed(
+          item.withLastMessage(edit.lastMessage),
+          session: _session,
+        );
+      }
+      return;
+    }
   }
 
   @override

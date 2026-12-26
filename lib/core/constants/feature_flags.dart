@@ -29,6 +29,6 @@ const bool kShowSavedHotels = false;
 /// viewer takes an `enableReshare` parameter defaulting to this.
 const bool kEnableStoryReshare = true;
 
-/// Voice calls → "How was the call quality?" on the ended screen. Off until
-/// the backend has an endpoint for the answer (docs/VOICE_CALLS.md).
-const bool kEnableCallRating = false;
+/// Voice calls → "How was the call quality?" on the ended screen,
+/// optional and once per call (`POST /calls/{call}/rating`).
+const bool kEnableCallRating = true;
