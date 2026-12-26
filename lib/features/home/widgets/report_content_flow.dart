@@ -4,9 +4,9 @@ import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/home/widgets/report_reason_sheet.dart';
 import 'package:travibe/l10n/l10n.dart';
 
-/// Report for a story or comment: pick a reason in the shared sheet, send it
+/// Report for a story, comment or reel: pick a reason in the shared sheet, send it
 /// with [send] (`POST /reports`), then confirm with the same toasts as posts
-/// and messages. [noun] ("story" or "comment") selects the toast texts. Returns true when the report was accepted.
+/// and messages. [noun] ("story", "comment" or "reel") selects the toast texts. Returns true when the report was accepted.
 Future<bool> reportContentFlow(
   BuildContext context, {
   required String noun,

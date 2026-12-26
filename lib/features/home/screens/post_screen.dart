@@ -27,6 +27,7 @@ import 'package:travibe/features/likes/data/like_model.dart';
 import 'package:travibe/features/likes/data/likes_repo.dart';
 import 'package:travibe/features/likes/widgets/liked_by_sheet.dart';
 import 'package:travibe/features/notifications/screens/notification_navigation.dart';
+import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/shares/widgets/send_post_sheet.dart';
 import 'package:travibe/l10n/l10n.dart';
@@ -52,13 +53,17 @@ class PostScreen extends StatefulWidget {
   final CommentsRepo? comments;
   final LikesRepo? likers;
 
-  /// Pushes the screen with the app-wide interaction cubits of [context].
+  /// Pushes the screen with the app-wide interaction cubits of [context]. A
+  /// reel opens in the reel viewer instead.
   static Future<void> open(
     BuildContext context, {
     required PostModel post,
     CommentsRepo? comments,
   }) {
     if (int.tryParse(post.id) == null) return Future.value();
+    if (post.isReel) {
+      return ReelViewerScreen.open(context, reel: post, comments: comments);
+    }
     return Navigator.of(context).push<void>(
       MaterialPageRoute(
         settings: RouteSettings(name: 'post/${post.id}'),
