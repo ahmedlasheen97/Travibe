@@ -334,6 +334,13 @@ fallback don't change.
 > posts already on screen can't change by themselves. The original request
 > follows.
 
+**Open (docs only, low priority): mark the author as required on a post.**
+`follow_status` is required on `PublicUserResource`, but `PostResource.required`
+does not list `user`, so the contract allows a post without its author, and so
+without `follow_status`. If every response with posts always includes `user`,
+**ask:** add `user` to `PostResource.required`. If some response leaves it out,
+tell us which one.
+
 Post cards hide **Follow** when you already follow the author and offer
 **Unfollow** in the ⋮ menu instead. For that, the client has to know
 the relation for every post author.
