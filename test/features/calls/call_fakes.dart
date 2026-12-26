@@ -113,6 +113,14 @@ class FakeCallsRepo implements CallsRepo {
     return call(status: 'ended');
   }
 
+  /// Null saves the rating.
+  Object? rateError;
+  @override
+  Future<void> rate(String id, {required bool good}) async {
+    log.add('rate:$id:${good ? 'good' : 'bad'}');
+    if (rateError != null) throw rateError!;
+  }
+
   int count(String action) => log.where((e) => e.startsWith(action)).length;
 }
 

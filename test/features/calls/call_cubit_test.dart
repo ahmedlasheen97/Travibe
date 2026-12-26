@@ -72,6 +72,30 @@ void main() {
     await tester.pump();
   }
 
+  group('rating', () {
+    run('is sent once per call', (tester) async {
+      expect(await cubit.rate(callId, good: true), isTrue);
+      expect(await cubit.rate(callId, good: false), isTrue);
+      expect(await cubit.rate(otherCallId, good: false), isTrue);
+      expect(repo.log.where((e) => e.startsWith('rate')), [
+        'rate:$callId:good',
+        'rate:$otherCallId:bad',
+      ]);
+    });
+
+    run('409 is final; another failure can be tried again', (tester) async {
+      repo.rateError = ApiError(message: 'Already rated', statusCode: 409);
+      expect(await cubit.rate(callId, good: true), isTrue);
+      expect(await cubit.rate(callId, good: true), isTrue);
+      expect(repo.count('rate'), 1);
+      repo.rateError = ApiError(message: 'Down', statusCode: 503);
+      expect(await cubit.rate(otherCallId, good: true), isFalse);
+      repo.rateError = null;
+      expect(await cubit.rate(otherCallId, good: true), isTrue);
+      expect(repo.count('rate:$otherCallId'), 2);
+    });
+  });
+
   group('outgoing', () {
     run('rings, connects when answered, and times the talk', (tester) async {
       unawaited(cubit.start(sara, '42'));
