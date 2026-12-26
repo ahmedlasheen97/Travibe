@@ -233,6 +233,12 @@ and then the local store is cleared.
 
 ## Chat: send the other user an inbox event when a message is edited
 
+> **Done (2026-12-26).** The backend sends `conversation.updated`
+> (`conversation_id` and the full `last_message`) on the other user's
+> `private-users.{id}` channel. The app replaces the preview in place when the
+> message id is the same, without a request; unread count and order stay. The
+> original request follows.
+
 `PATCH /messages/{message}` broadcasts `message.updated` on the conversation's
 presence channel and on the **sender's** private channel only. When the
 recipient is looking at their inbox, with the chat closed, nothing tells them
@@ -319,6 +325,15 @@ fallback don't change.
 
 ## Posts: always return the viewer's follow state for the post author
 
+> **Done (2026-12-26).** `follow_status`, `is_following`, `follow_requested`
+> and `follows_you` are required on `PublicUserResource`. Checked on the live
+> `GET /posts` as a guest; the signed-in `GET /feed/explore` still needs a look
+> on a device. The app reads `follow_status` first and the `[post-author]`
+> debug log is gone. Home checks "Requested" authors one by one only when the
+> flag is missing; a push or realtime notification still re-checks them, since
+> posts already on screen can't change by themselves. The original request
+> follows.
+
 Post cards hide **Follow** when you already follow the author and offer
 **Unfollow** in the ⋮ menu instead. For that, the client has to know
 the relation for every post author.
@@ -380,9 +395,12 @@ fallback no longer triggers.
 
 ## Voice calls: push details, current call and rating
 
-See "Needed from the backend" in `VOICE_CALLS.md`: calls enabled for two test
-accounts, the iOS fallback alert and Android push options, `GET /calls/current`
-and a rating endpoint.
+**Rating: done (2026-12-26).** `POST /calls/{call}/rating` with `good` or
+`bad`, once per person; the app sends it from the ended-call screen.
+
+**Still open.** See "Needed from the backend" in `VOICE_CALLS.md`: calls enabled
+for two test accounts, the iOS fallback alert and Android push options, and
+`GET /calls/current`.
 
 ## Languages: errors, push text and `locale_chosen`
 

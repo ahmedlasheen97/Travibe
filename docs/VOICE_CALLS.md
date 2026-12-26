@@ -45,8 +45,9 @@ status line. They close after 3 seconds; failed offers "Try again".
 message draws both the "Started" and "Ended" cards; the start is the message
 time minus the duration.
 
-The rating is built but off (`kEnableCallRating`): there is no endpoint. Pass
-`onRated` to `CallScreen` when there is one.
+The rating (`kEnableCallRating`) is optional and shows after a completed call.
+`CallCubit.rate` sends `POST /calls/{call}/rating` once per call; a `409` counts
+as answered, any other failure brings the question back.
 
 `assets/sounds/` holds generated placeholder tones.
 
@@ -66,12 +67,11 @@ Soon:
 
 4. `GET /calls/current`: my ringing or active call, or null. Without it an
    iPhone user who opens the app from its icon while it rings sees nothing.
-5. A rating endpoint, e.g. `POST /calls/{call}/rating` with `good` or `bad`.
 
 Nice to have:
 
-6. `answered_at` and `ended_at` in the message's `call`, for exact card times.
-7. An error code on start `409`: "you are in a call" or "they are in a call".
+5. `answered_at` and `ended_at` in the message's `call`, for exact card times.
+6. An error code on start `409`: "you are in a call" or "they are in a call".
 
 The LiveKit URL needs nothing: `accept` and `token` return it.
 

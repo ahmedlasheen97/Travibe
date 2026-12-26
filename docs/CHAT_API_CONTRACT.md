@@ -150,8 +150,11 @@ Documented events:
 - `typing.updated`: conversation_id, user_id, is_typing. Ephemeral; repeated true
   events must not be permanently deduplicated by value.
 - `message.updated`: full MessageResource of an edited message, on the same two
-  channels as `message.sent`. The recipient's inbox gets no event; it shows the
-  new preview on its next fetch.
+  channels as `message.sent`.
+- `conversation.updated`: conversation_id and last_message (full
+  MessageResource) on the other user's own channel, when the latest message is
+  edited. Replace the preview only when the message id is the same; keep the
+  unread count and order.
 - `messages.read`: conversation_id, reader_id, last_read_message_id, read_at;
   update only own messages through the cursor and ignore own read echoes.
 - `notification.created`: NotificationResource plus unread_count. message_received
