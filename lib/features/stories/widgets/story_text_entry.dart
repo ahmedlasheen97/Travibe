@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
@@ -8,6 +9,7 @@ import 'package:travibe/features/stories/data/mentions_repo.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/features/stories/widgets/story_mention_sheet.dart';
 import 'package:travibe/features/stories/widgets/story_mention_text.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class StoryTextEntryResult {
   const StoryTextEntryResult({required this.text, required this.allowReshare});
@@ -131,7 +133,7 @@ class _StoryTextEntryState extends State<StoryTextEntry> {
             // Same spot as the editor's back button / Post (Figma
             // text_mode.png): X discards this edit, Done places the bubble.
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 12, 0),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 12, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -145,13 +147,14 @@ class _StoryTextEntryState extends State<StoryTextEntry> {
                       foregroundColor: DarkColors.primaryColor,
                       textStyle: const TextStyle(
                         fontFamily: _font,
+                        fontFamilyFallback: appFontFallback,
                         fontSize: 18,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0,
                       ),
                     ),
                     onPressed: _done,
-                    child: const Text('Done'),
+                    child: Text(context.l10n.commonDone),
                   ),
                 ],
               ),
@@ -175,9 +178,10 @@ class _StoryTextEntryState extends State<StoryTextEntry> {
                       fontSize: 24,
                       fontWeight: FontWeight.w600,
                       fontFamily: _font,
+                      fontFamilyFallback: appFontFallback,
                     ),
-                    decoration: const InputDecoration(
-                      hintText: 'Write something…',
+                    decoration: InputDecoration(
+                      hintText: context.l10n.writeSomething,
                       hintStyle: TextStyle(color: Colors.white54),
                       filled: false,
                       border: InputBorder.none,

@@ -6,6 +6,7 @@ import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/auth/data/google_auth_service.dart';
 import 'package:travibe/features/auth/data/auth_response_model.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 part 'auth_state.dart';
 
@@ -41,7 +42,7 @@ class AuthCubit extends Cubit<AuthState> {
         AuthFailure(
           error is ApiError
               ? ApiError.messageOf(error)
-              : 'Unable to sign in with Google. Please retry.',
+              : L10n.current.unableSignInWithGoogleRetry,
         ),
       );
     }
@@ -55,20 +56,20 @@ class AuthCubit extends Cubit<AuthState> {
 
   String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Please enter your email';
+      return L10n.current.enterEmail;
     }
     if (!_emailRegex.hasMatch(value.trim())) {
-      return 'Please enter a valid email address';
+      return L10n.current.enterValidEmailAddress;
     }
     return null;
   }
 
   String? validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter your password';
+      return L10n.current.enterPassword;
     }
     if (!_passwordRegex.hasMatch(value)) {
-      return 'Password must be at least 8 characters and contain a letter and a number';
+      return L10n.current.passwordMustAtLeast8Characters;
     }
     return null;
   }

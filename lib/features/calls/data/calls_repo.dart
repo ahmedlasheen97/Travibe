@@ -2,6 +2,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/features/chats/data/chat_resource_parsers.dart';
 import 'call_models.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Voice-call state (`docs/openapi.json`, "Voice Calls"). The audio itself
 /// runs through LiveKit; see `CallAudio`.
@@ -28,7 +29,7 @@ class CallsRepo {
 
   static String _id(String value) => isCallId(value)
       ? value
-      : throw ApiError(message: 'This call is unavailable.');
+      : throw ApiError(message: L10n.current.callUnavailable);
 
   static Call _call(Object? body) => _decode(body, Call.fromJson);
   static CallConnection _connection(Object? body) =>
@@ -44,7 +45,7 @@ class CallsRepo {
       return parse(data);
     } on FormatException {
       // Never include the body: it can carry the token and encryption key.
-      throw ApiError(message: 'Unable to read the call. Please try again.');
+      throw ApiError(message: L10n.current.unableReadCallTryAgain);
     }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:travibe/features/chats/data/chat_resource_parsers.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// `CallResource.status`.
 enum CallStatus { ringing, active, ended }
@@ -29,7 +30,7 @@ class CallPerson {
   const CallPerson({required this.id, required this.name, this.avatarUrl});
   factory CallPerson.fromJson(Map<String, dynamic> json) => CallPerson(
     id: chatId(json['id']),
-    name: chatString(json['name']) ?? 'Travibe member',
+    name: chatString(json['name']) ?? L10n.current.travibeMember,
     avatarUrl: chatString(json['avatar_url']),
   );
   final String id, name;
@@ -187,12 +188,17 @@ class CallSummary {
 
   bool get completed => endReason == CallEndReason.completed;
 
+  bool missed({required bool outgoing}) =>
+      endReason == CallEndReason.missed ||
+      endReason == CallEndReason.cancelled && !outgoing;
+
   /// Chat title. [outgoing] is true for the caller, who is the sender.
   String title({required bool outgoing}) => switch (endReason) {
-    CallEndReason.completed || null => 'Audio call',
-    CallEndReason.declined => 'Declined audio call',
-    CallEndReason.cancelled when outgoing => 'Cancelled audio call',
-    CallEndReason.cancelled || CallEndReason.missed => 'Missed audio call',
+    CallEndReason.completed || null => L10n.current.audioCall,
+    CallEndReason.declined => L10n.current.declinedAudioCall,
+    CallEndReason.cancelled when outgoing => L10n.current.cancelledAudioCall,
+    CallEndReason.cancelled ||
+    CallEndReason.missed => L10n.current.missedAudioCall,
   };
 }
 

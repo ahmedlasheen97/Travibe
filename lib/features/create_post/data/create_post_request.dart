@@ -1,13 +1,17 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/create_post/data/post_image.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum PostVisibility {
-  public('Public'),
-  followers('Followers'),
-  private('Private');
+  public,
+  followers,
+  private;
 
-  const PostVisibility(this.label);
-  final String label;
+  String get label => switch (this) {
+    public => L10n.current.visibilityPublic,
+    followers => L10n.current.visibilityFollowers,
+    private => L10n.current.visibilityPrivate,
+  };
 }
 
 /// A composed post. It is also the draft handed to the background uploader,
@@ -34,12 +38,12 @@ class CreatePostRequest {
   bool get hasContent => content.trim().isNotEmpty || images.isNotEmpty;
 
   String? get validationError {
-    if (!hasContent) return 'Write something or add a photo before publishing.';
+    if (!hasContent) return L10n.current.writeSomethingOrAddPhotoBefore;
     if (characterCount > maxContentLength) {
-      return 'Posts must be $maxContentLength characters or fewer.';
+      return L10n.current.postsMustCharactersOrFewer(maxContentLength);
     }
     if (images.length > maxImages) {
-      return 'You can add up to $maxImages photos.';
+      return L10n.current.photosLimitSentence(maxImages);
     }
     return null;
   }
@@ -54,7 +58,7 @@ class CreatePostRequest {
     final error = validationError;
     if (error != null) throw ApiError(message: error);
     if (images.any((image) => image.mediaId == null)) {
-      throw ApiError(message: 'Your photos have not finished uploading.');
+      throw ApiError(message: L10n.current.photosHaveNotFinishedUploading);
     }
     final text = content.trim();
     return {

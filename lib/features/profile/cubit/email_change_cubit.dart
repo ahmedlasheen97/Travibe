@@ -3,6 +3,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class EmailChangeState {
   const EmailChangeState({
@@ -53,8 +54,8 @@ class EmailChangeCubit extends Cubit<EmailChangeState> {
     _email = null;
     if (!isClosed) {
       emit(
-        const EmailChangeState(
-          error: 'Your session changed. Reopen Settings to continue.',
+        EmailChangeState(
+          error: L10n.current.sessionChangedReopenSettingsContinue,
         ),
       );
     }
@@ -88,7 +89,7 @@ class EmailChangeCubit extends Cubit<EmailChangeState> {
           passwordError: password,
           emailError: email,
           error: password == null && email == null
-              ? api?.message ?? 'Unable to send the code. Please retry.'
+              ? api?.message ?? L10n.current.unableSendCodeRetry
               : null,
         ),
       );
@@ -99,7 +100,7 @@ class EmailChangeCubit extends Cubit<EmailChangeState> {
   Future<void> resend() async {
     final password = _password, email = _email;
     if (password == null || email == null || !_current) {
-      throw ApiError(message: 'Reopen Email Address to request a new code.');
+      throw ApiError(message: L10n.current.reopenEmailAddressRequestNewCode);
     }
     await _repo.requestEmailChange(currentPassword: password, email: email);
   }
@@ -109,11 +110,11 @@ class EmailChangeCubit extends Cubit<EmailChangeState> {
     final email = _email;
     final session = _session;
     if (email == null || !_current) {
-      throw ApiError(message: 'Reopen Email Address to continue.');
+      throw ApiError(message: L10n.current.reopenEmailAddressContinue);
     }
     final profile = await _repo.verifyEmailChange(email: email, code: code);
     if (isClosed || session != _preferences.sessionRevision) {
-      throw ApiError(message: 'Your session changed. Reopen Settings.');
+      throw ApiError(message: L10n.current.sessionChangedReopenSettings);
     }
     _password = null;
     return profile;

@@ -25,6 +25,7 @@ import 'package:travibe/features/profile/widgets/profile_shimmer.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/search/cubit/search_cubit.dart';
 import 'package:travibe/features/shares/widgets/send_post_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Search's Posts tab: matching posts as shared [PostCard]s, paged on scroll.
 /// Likes, saves, comment counts, hides, blocks and deletes come from Root's
@@ -153,7 +154,7 @@ class _SearchPostResultsState extends State<SearchPostResults> {
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Text(
-        'No posts found',
+        context.l10n.noPostsFound,
         textAlign: TextAlign.center,
         style: TextStyle(
           color: Colors.white.withValues(alpha: 0.5),
@@ -316,7 +317,7 @@ class _SearchPostResultsState extends State<SearchPostResults> {
       );
     } else if (action == PostOptionAction.hidePost && hidden != null) {
       final error = await hidden.setHidden(post.id, true);
-      if (mounted) _snack(error?.message ?? 'Post hidden');
+      if (mounted) _snack(error?.message ?? context.l10n.postHidden);
     }
   }
 }

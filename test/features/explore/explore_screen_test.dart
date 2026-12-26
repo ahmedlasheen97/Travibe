@@ -104,7 +104,7 @@ void main() {
   testWidgets('Arabic renders RTL without overflow', (tester) async {
     await _pump(tester, locale: const Locale('ar'));
     expect(tester.takeException(), isNull);
-    expect(find.text('استكشف'), findsOneWidget);
+    expect(find.text('استكشاف'), findsOneWidget);
     expect(find.text('قريبًا'), findsOneWidget);
     expect(
       Directionality.of(tester.element(find.text('قريبًا'))),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ProfileTabs extends StatelessWidget {
   final int selectedIndex;
@@ -13,16 +14,19 @@ class ProfileTabs extends StatelessWidget {
     this.showSaved = true,
   });
 
-  static const _labels = ['Posts', 'About', 'Saved'];
-
   @override
   Widget build(BuildContext context) {
+    final labels = [
+      context.l10n.postsTab,
+      context.l10n.about,
+      context.l10n.savedTab,
+    ];
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        for (int i = 0; i < (showSaved ? _labels.length : 2); i++) ...[
-          _tabItem(_labels[i], i),
-          if (i != (showSaved ? _labels.length : 2) - 1)
+        for (int i = 0; i < (showSaved ? labels.length : 2); i++) ...[
+          _tabItem(labels[i], i),
+          if (i != (showSaved ? labels.length : 2) - 1)
             SizedBox(width: AppSizes.w24),
         ],
       ],

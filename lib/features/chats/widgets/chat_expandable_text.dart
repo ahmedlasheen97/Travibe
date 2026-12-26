@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Layout-measured preview, with original Unicode text retained for selection.
 class ChatExpandableText extends StatefulWidget {
@@ -97,7 +98,7 @@ class _ChatExpandableTextState extends State<ChatExpandableText> {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
-                _expanded ? 'Read Less' : 'Read More...',
+                _expanded ? context.l10n.readLess : context.l10n.readMore,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 13,

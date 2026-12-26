@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Sticky toasts stay until replaced, also on the SnackBar path outside Root.
 const _sticky = Duration(days: 1);
@@ -17,16 +18,16 @@ TravibeToastData? profilePictureToast({
 }) {
   if (uploading) {
     return TravibeToastData(
-      message: 'Uploading your picture',
+      message: L10n.current.uploadingYourPicture,
       leading: progress,
       duration: _sticky,
     );
   }
   if (failed) {
     return TravibeToastData(
-      message: 'Couldn’t upload your picture',
+      message: L10n.current.couldntUploadPicture,
       variant: TravibeToastVariant.error,
-      actionLabel: 'Retry',
+      actionLabel: L10n.current.commonRetry,
       onAction: onRetry,
       onClose: onDiscard,
       duration: _sticky,
@@ -35,8 +36,8 @@ TravibeToastData? profilePictureToast({
   return null;
 }
 
-const profilePictureUpdatedToast = TravibeToastData.success(
-  'Picture updated successfully',
-);
+TravibeToastData get profilePictureUpdatedToast =>
+    TravibeToastData.success(L10n.current.pictureUpdatedSuccessfully);
 
-const profileUpdatedToast = TravibeToastData.success('Profile updated');
+TravibeToastData get profileUpdatedToast =>
+    TravibeToastData.success(L10n.current.profileUpdated);

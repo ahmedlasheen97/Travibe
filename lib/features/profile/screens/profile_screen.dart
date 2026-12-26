@@ -34,6 +34,8 @@ import 'package:travibe/core/navigation/bottom_nav_visibility.dart';
 import 'package:travibe/features/profile/screens/edit_profile_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/core/reference/nationality_labels.dart';
+import 'package:travibe/l10n/l10n.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
@@ -414,9 +416,9 @@ class _ProfileViewState extends State<_ProfileView> {
         onViewStory: story,
         onViewPicture: picture,
         onTapWithoutStory: picture ?? () {},
-        viewStoryLabel: 'View my Story',
+        viewStoryLabel: context.l10n.viewMyStory,
         showAddStory: false,
-        semanticsLabel: 'My profile picture',
+        semanticsLabel: context.l10n.myProfilePicture,
         child: avatar,
       );
     }
@@ -470,7 +472,7 @@ class _ProfileViewState extends State<_ProfileView> {
         if (mounted) {
           TravibeToast.show(
             context,
-            const TravibeToastData.success('Story published successfully'),
+            TravibeToastData.success(context.l10n.storyPublishedSuccessfully),
           );
         }
       }
@@ -499,15 +501,13 @@ class _ProfileViewState extends State<_ProfileView> {
       if (!mounted) return;
       TravibeToast.show(
         context,
-        const TravibeToastData.error(
-          'Unable to share your profile. Please try again.',
-        ),
+        TravibeToastData.error(context.l10n.unableShareProfileTryAgain),
       );
     }
   }
 
   Widget _unavailable() => ErrorRetryView(
-    message: 'This profile is unavailable.',
+    message: context.l10n.profileUnavailable,
     onRetry: () => context.read<ProfileCubit>().refresh(),
   );
 
@@ -525,6 +525,7 @@ class _ProfileViewState extends State<_ProfileView> {
 
   @override
   Widget build(BuildContext context) => TopGlowBackground(
+    mirrorInRtl: false,
     color: DarkColors.backgroundColor,
     fadeOnScroll: true,
     child: Scaffold(
@@ -541,7 +542,7 @@ class _ProfileViewState extends State<_ProfileView> {
                   : null,
               centerTitle: true,
               title: Text(
-                'Profile',
+                context.l10n.profileTitle,
                 style: TextStyle(color: Colors.white, fontSize: AppSizes.sp18),
               ),
               actions: [
@@ -636,7 +637,7 @@ class _ProfileViewState extends State<_ProfileView> {
                     child: TravibeLoadingIndicator(
                       key: const ValueKey('profile-refresh-indicator'),
                       size: AppSizes.w30,
-                      semanticsLabel: 'Refreshing profile',
+                      semanticsLabel: context.l10n.refreshingProfile,
                     ),
                   ),
                 ),
@@ -681,7 +682,7 @@ class _ProfileViewState extends State<_ProfileView> {
                       ),
                       TextButton(
                         onPressed: () => context.read<ProfileCubit>().refresh(),
-                        child: const Text('Retry'),
+                        child: Text(context.l10n.commonRetry),
                       ),
                     ],
                   ),
@@ -780,7 +781,7 @@ class _ProfileViewState extends State<_ProfileView> {
                 profile.isMe == true,
           )
         else
-          _notLoaded('Saved hotels are not loaded yet.'),
+          _notLoaded(context.l10n.savedHotelsNotLoadedYet),
         // Posts and Saved own the clearance so their empty state can center
         // above the nav bar without adding scroll height.
         if (!ownsInset) SliverToBoxAdapter(child: SizedBox(height: inset)),
@@ -827,15 +828,15 @@ class _ProfileViewState extends State<_ProfileView> {
     final sections = <Widget>[
       if ((profile.nationality ?? profile.nationalityCode)?.isNotEmpty == true)
         AboutSection(
-          title: 'Nationality',
+          title: context.l10n.nationality,
           child: Text(
-            profile.nationality ?? profile.nationalityCode!,
+            profileNationality(profile.nationality, profile.nationalityCode)!,
             style: TextStyle(color: Colors.white70, fontSize: AppSizes.sp14),
           ),
         ),
       if (location != null)
         AboutSection(
-          title: 'Location',
+          title: context.l10n.location,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -859,15 +860,15 @@ class _ProfileViewState extends State<_ProfileView> {
         ),
       if (profile.gender?.trim().isNotEmpty == true)
         AboutSection(
-          title: 'Gender',
+          title: context.l10n.gender,
           child: Text(
-            profile.gender!,
+            context.l10n.genderValue(profile.gender!),
             style: TextStyle(color: Colors.white70, fontSize: AppSizes.sp14),
           ),
         ),
       if (bio != null && bio.trim().isNotEmpty)
         AboutSection(
-          title: 'Bio',
+          title: context.l10n.bio,
           child: Text(
             bio,
             maxLines: 2,
@@ -882,17 +883,20 @@ class _ProfileViewState extends State<_ProfileView> {
         ),
       if (profile.languages.isNotEmpty)
         AboutSection(
-          title: 'Languages',
+          title: context.l10n.languages,
           child: ChipsRow(items: profile.languages),
         ),
       if (profile.interests.isNotEmpty)
         AboutSection(
-          title: 'Interests',
-          child: ChipsRow(items: profile.interests, limitTitle: 'Interests'),
+          title: context.l10n.interests,
+          child: ChipsRow(
+            items: profile.interests,
+            limitTitle: context.l10n.interests,
+          ),
         ),
       if (profile.travelStyles.isNotEmpty)
         AboutSection(
-          title: 'Travel Style',
+          title: context.l10n.travelStyle,
           child: ChipsRow(items: profile.travelStyles),
         ),
     ];
@@ -907,7 +911,7 @@ class _ProfileViewState extends State<_ProfileView> {
               padding: EdgeInsets.only(top: AppSizes.ph24),
               child: Center(
                 child: Text(
-                  'No profile details to display',
+                  context.l10n.noProfileDetailsDisplay,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.5),
                     fontSize: AppSizes.sp14,

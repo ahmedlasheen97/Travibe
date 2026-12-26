@@ -22,6 +22,7 @@ class TopGlowBackground extends StatefulWidget {
     this.color,
     this.fadeOnScroll = false,
     this.fadeDistance = 120,
+    this.mirrorInRtl = true,
   });
 
   final Widget child;
@@ -33,6 +34,10 @@ class TopGlowBackground extends StatefulWidget {
   /// re-blur (the cached image is painted with a lower alpha).
   final bool fadeOnScroll;
   final double fadeDistance;
+
+  /// Arabic Figma moves the glow to the right on Home and Explore, but keeps
+  /// it on the left on the profile.
+  final bool mirrorInRtl;
 
   /// Optional page background painted under the glow (screens that own a
   /// Scaffold pass its color and make the Scaffold transparent). Without it
@@ -96,7 +101,11 @@ class _TopGlowBackgroundState extends State<TopGlowBackground> {
 
   @override
   Widget build(BuildContext context) {
-    final geometry = TopGlowGeometry.forWidth(MediaQuery.sizeOf(context).width);
+    final geometry = TopGlowGeometry.forWidth(
+      MediaQuery.sizeOf(context).width,
+      mirrored:
+          widget.mirrorInRtl && Directionality.of(context) == TextDirection.rtl,
+    );
     final image = TopGlowRaster.imageFor(geometry);
     final color = widget.color;
     Widget result = Stack(
@@ -415,37 +424,45 @@ class RenderTopGlowBackdrop extends RenderProxyBox {
 /// linearly by `width / 390`.
 @immutable
 class TopGlowGeometry {
-  TopGlowGeometry.forWidth(double screenWidth)
+  TopGlowGeometry.forWidth(double screenWidth, {this.mirrored = false})
     : scale = AppSizes.widthScale(screenWidth);
 
   final double scale;
+  final bool mirrored;
 
   Size get frame => Size(390 * scale, 391 * scale);
-  Rect get circle =>
-      Rect.fromLTWH(-25 * scale, -91 * scale, 182 * scale, 182 * scale);
+  Rect get circle => Rect.fromLTWH(
+    (mirrored ? 233 : -25) * scale,
+    -91 * scale,
+    182 * scale,
+    182 * scale,
+  );
   double get sigma =>
       TopGlowBackground.figmaLayerBlur * TopGlowBackground.blurToSigma * scale;
 
   @override
   bool operator ==(Object other) =>
-      other is TopGlowGeometry && other.scale == scale;
+      other is TopGlowGeometry &&
+      other.scale == scale &&
+      other.mirrored == mirrored;
 
   @override
-  int get hashCode => scale.hashCode;
+  int get hashCode => Object.hash(scale, mirrored);
 }
 
 /// Rasterized blurred circles, one per (rounded) screen scale.
 class TopGlowRaster {
   TopGlowRaster._();
 
-  static final _cache = <int, ui.Image>{};
+  static final _cache = <(int, bool), ui.Image>{};
 
   /// Number of blur rasterizations so far (tests assert it stays at one).
   @visibleForTesting
   static int debugRasterCount = 0;
 
   static ui.Image imageFor(TopGlowGeometry geometry) =>
-      _cache[(geometry.scale * 100).round()] ??= _rasterize(geometry);
+      _cache[((geometry.scale * 100).round(), geometry.mirrored)] ??=
+          _rasterize(geometry);
 
   static ui.Image _rasterize(TopGlowGeometry geometry) {
     debugRasterCount++;

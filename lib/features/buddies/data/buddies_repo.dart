@@ -6,6 +6,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'buddies_home_response.dart';
 import 'buddies_search_query.dart';
 import 'recent_destination.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BuddiesRepo {
   BuddiesRepo({ApiService? apiService}) : _api = apiService ?? ApiService();
@@ -27,7 +28,7 @@ class BuddiesRepo {
     final response = await _api.get(recentEndpoint);
     final data = response is Map ? response['data'] : null;
     if (data is! List) {
-      throw ApiError(message: 'Unable to read recent searches.');
+      throw ApiError(message: L10n.current.unableReadRecentSearches);
     }
     return data
         .map(RecentDestination.fromJson)
@@ -46,9 +47,7 @@ class BuddiesRepo {
       if (response is! Map<String, dynamic>) throw const FormatException();
       return BuddiesHomeResponse.fromJson(response);
     } on FormatException {
-      throw ApiError(
-        message: 'Unable to read traveler discovery. Please try again.',
-      );
+      throw ApiError(message: L10n.current.unableReadTravelerDiscoveryTryAgain);
     }
   }
 
@@ -81,9 +80,7 @@ class BuddiesRepo {
     final next = _safeNext('buddies/search', value);
     final page = int.tryParse(Uri.parse(next).queryParameters['page'] ?? '');
     if (page == null || page < 1) {
-      throw ApiError(
-        message: 'The server returned an invalid search page link.',
-      );
+      throw ApiError(message: L10n.current.serverReturnedInvalidSearchPageLink);
     }
     return next;
   }
@@ -94,9 +91,7 @@ class BuddiesRepo {
     try {
       uri = base.resolve(value);
     } on FormatException {
-      throw ApiError(
-        message: 'The server returned an invalid pagination link.',
-      );
+      throw ApiError(message: L10n.current.serverReturnedInvalidPaginationLink);
     }
     if (uri.scheme != 'https' ||
         uri.host != base.host ||
@@ -105,7 +100,7 @@ class BuddiesRepo {
         uri.fragment.isNotEmpty ||
         uri.path != base.path ||
         value.contains('\\')) {
-      throw ApiError(message: 'The server returned an unsafe pagination link.');
+      throw ApiError(message: L10n.current.serverReturnedUnsafePaginationLink);
     }
     return uri.toString();
   }
@@ -146,9 +141,7 @@ class BuddiesRepo {
     try {
       return BuddiesPage.search(response);
     } on FormatException {
-      throw ApiError(
-        message: 'Unable to read the traveler search. Please try again.',
-      );
+      throw ApiError(message: L10n.current.unableReadTravelerSearchTryAgain);
     }
   }
 
@@ -221,9 +214,7 @@ class BuddiesRepo {
     try {
       return BuddiesPage.fromJson(response, listing);
     } on FormatException {
-      throw ApiError(
-        message: 'Unable to read the traveler list. Please try again.',
-      );
+      throw ApiError(message: L10n.current.unableReadTravelerListTryAgain);
     }
   }
 }

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/features/stories/cubit/story_picker_cubit.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class PostStorySheet extends StatelessWidget {
   const PostStorySheet({super.key, required this.picker});
@@ -50,13 +52,14 @@ class PostStorySheet extends StatelessWidget {
             children: [
               const Center(child: SheetHandle()),
               const SizedBox(height: 32),
-              const Text(
-                'Post a Story',
+              Text(
+                context.l10n.postAStory,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Plus Jakarta Sans',
+                  fontFamilyFallback: appFontFallback,
                   letterSpacing: 0,
                 ),
               ),
@@ -81,6 +84,7 @@ class PostStorySheet extends StatelessWidget {
                   minimumSize: const Size.fromHeight(48),
                   textStyle: const TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontSize: 18,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0,
@@ -97,7 +101,7 @@ class PostStorySheet extends StatelessWidget {
                         width: 24,
                         height: 24,
                       ),
-                label: const Text('Take a Photo'),
+                label: Text(context.l10n.takeAPhotoTitle),
               ),
               const SizedBox(height: 12),
               TextButton.icon(
@@ -116,6 +120,7 @@ class PostStorySheet extends StatelessWidget {
                   textStyle: const TextStyle(
                     fontSize: 18,
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0,
                   ),
@@ -135,7 +140,7 @@ class PostStorySheet extends StatelessWidget {
                           BlendMode.srcIn,
                         ),
                       ),
-                label: const Text('Choose from Gallery'),
+                label: Text(context.l10n.chooseFromGallery),
               ),
               if (state.error != null)
                 Padding(
@@ -145,6 +150,7 @@ class PostStorySheet extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white70,
                       fontFamily: 'Plus Jakarta Sans',
+                      fontFamilyFallback: appFontFallback,
                     ),
                     semanticsLabel: state.error,
                   ),

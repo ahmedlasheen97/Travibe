@@ -558,41 +558,41 @@ void main() {
     },
   );
 
-  testWidgets(
-    'catalog selections use slugs and preserve existing localized labels',
-    (tester) async {
-      final repo = EditingRepo();
-      final owner = await showEditor(tester, repo);
-      await tester.scrollUntilVisible(
-        find.text('Languages'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      final edit = find.descendant(
-        of: find
-            .ancestor(of: find.text('Languages'), matching: find.byType(Row))
-            .first,
-        matching: find.text('Edit'),
-      );
-      await tester.tap(edit);
-      await tester.pumpAndSettle();
-      expect(find.byType(LanguagesScreen), findsOneWidget);
-      expect(find.text('العربية'), findsOneWidget);
-      // Not one of Figma's featured languages: behind Show More.
-      expect(find.text('New language'), findsNothing);
-      await tester.tap(find.text('Show More'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('New language'));
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Save Changes'));
-      await tester.pumpAndSettle();
-      expect(repo.writes.single, {
-        'languages_spoken': ['arabic', 'new_slug'],
-      });
-      await tester.runAsync(owner.close);
-    },
-  );
+  testWidgets('catalog selections use slugs and labels in the app language', (
+    tester,
+  ) async {
+    final repo = EditingRepo();
+    final owner = await showEditor(tester, repo);
+    await tester.scrollUntilVisible(
+      find.text('Languages'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final edit = find.descendant(
+      of: find
+          .ancestor(of: find.text('Languages'), matching: find.byType(Row))
+          .first,
+      matching: find.text('Edit'),
+    );
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
+    expect(find.byType(LanguagesScreen), findsOneWidget);
+    // Named in the app language, not as the server sent it.
+    expect(find.text('Arabic'), findsOneWidget);
+    // Not one of Figma's featured languages: behind Show More.
+    expect(find.text('New language'), findsNothing);
+    await tester.tap(find.text('Show More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New language'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+    expect(repo.writes.single, {
+      'languages_spoken': ['arabic', 'new_slug'],
+    });
+    await tester.runAsync(owner.close);
+  });
 
   testWidgets(
     'catalog loading shows skeleton chips in that section, no loading line',

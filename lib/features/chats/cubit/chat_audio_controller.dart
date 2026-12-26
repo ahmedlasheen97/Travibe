@@ -7,6 +7,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import '../data/chat_models.dart';
 import '../data/chat_device_media.dart';
 import '../data/chat_voice_waveform.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ChatVoiceDraft {
   ChatVoiceDraft(this.bytes, this.durationMs, {List<double>? waveform})
@@ -73,7 +74,7 @@ class ChatAudioController extends ChangeNotifier {
     try {
       await _deviceMedia.openSettings();
     } catch (_) {
-      error = 'Unable to open Settings.';
+      error = L10n.current.unableOpenSettings;
       _notify();
     }
   }
@@ -185,7 +186,7 @@ class ChatAudioController extends ChangeNotifier {
       });
       _errors ??= player.errorStream.listen((_) {
         if (_active) {
-          error = 'Unable to play this recording.';
+          error = L10n.current.unablePlayRecording;
           playing = false;
           _notify();
         }
@@ -213,7 +214,7 @@ class ChatAudioController extends ChangeNotifier {
         unawaited(
           player.play().catchError((Object _) {
             if (_active) {
-              error = 'Unable to play this recording.';
+              error = L10n.current.unablePlayRecording;
               _notify();
             }
           }),
@@ -221,7 +222,7 @@ class ChatAudioController extends ChangeNotifier {
       }
     } catch (_) {
       if (_active) {
-        error = 'Unable to play this recording.';
+        error = L10n.current.unablePlayRecording;
         currentMessageId = null;
       }
     } finally {
@@ -262,11 +263,11 @@ class ChatAudioController extends ChangeNotifier {
         // Settings-blocked: the composer's single Settings sheet explains it.
         error = needsSettings
             ? null
-            : 'Microphone access is needed. Tap the microphone to try again.';
+            : L10n.current.microphoneAccessNeededTapMicrophoneTry;
         return;
       }
       if (!await recorder.hasPermission(request: false)) {
-        error = 'Microphone access is unavailable.';
+        error = L10n.current.microphoneAccessUnavailable;
         return;
       }
       if (!_active || !_foreground || capture != _captureEpoch) return;
@@ -330,7 +331,7 @@ class ChatAudioController extends ChangeNotifier {
       });
       error = null;
     } catch (_) {
-      if (_active) error = 'Unable to start recording. Please try again.';
+      if (_active) error = L10n.current.unableStartRecordingTryAgain;
     } finally {
       if (!recording) await _removeTemporary();
       _busy = false;
@@ -360,11 +361,9 @@ class ChatAudioController extends ChangeNotifier {
         final file = File(path);
         final size = await file.exists() ? await file.length() : 0;
         if (elapsed < minRecording) {
-          notice =
-              'Voice note too short. Tap the mic and record at least '
-              '1 second.';
+          notice = L10n.current.voiceNoteTooShortTapMic;
         } else if (size == 0 || size > 20 * 1024 * 1024) {
-          error = 'This recording is too large or too long.';
+          error = L10n.current.recordingTooLargeOrTooLong;
         } else {
           final bytes = await file.readAsBytes();
           if (_active && capture == _captureEpoch) {
@@ -378,7 +377,7 @@ class ChatAudioController extends ChangeNotifier {
         }
       }
     } catch (_) {
-      if (_active) error = 'Unable to finish this recording.';
+      if (_active) error = L10n.current.unableFinishRecording;
     } finally {
       await _removeTemporary();
       _busy = false;
@@ -425,7 +424,7 @@ class ChatAudioController extends ChangeNotifier {
       );
     } catch (_) {
       if (_active) {
-        error = 'Unable to preview recording.';
+        error = L10n.current.unablePreviewRecording;
         _notify();
       }
     } finally {

@@ -1,5 +1,6 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/utils/json_parsers.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Profile responses are not fully described by the checked-in OpenAPI file.
 /// Keep field-name/shape assumptions here, separate from API and UI behavior.
@@ -258,9 +259,8 @@ class ProfileModel {
     );
   }
 
-  static ApiError _invalid() => ApiError(
-    message: 'Unable to read the profile response. Please try again.',
-  );
+  static ApiError _invalid() =>
+      ApiError(message: L10n.current.unableReadProfileResponseTryAgain);
 
   /// Parses the resource object, not an envelope. An empty array is not a profile.
   factory ProfileModel.fromJson(Map<String, dynamic> data) {

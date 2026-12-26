@@ -2,11 +2,12 @@ import 'package:travibe/core/widgets/app_loaders.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 const double _radius = 12;
 
 Widget _indicator(BuildContext context, {double? progress}) => Semantics(
-  label: 'Refreshing',
+  label: context.l10n.refreshing,
   liveRegion: progress == null,
   excludeSemantics: true,
   child: progress == null

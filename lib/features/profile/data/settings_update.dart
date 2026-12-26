@@ -1,9 +1,12 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SettingsUpdate {
   SettingsUpdate(Map<String, dynamic> values)
     : _values = Map.unmodifiable(values) {
-    if (values.isEmpty) throw ApiError(message: 'Choose a setting to update.');
+    if (values.isEmpty) {
+      throw ApiError(message: L10n.current.chooseSettingUpdate);
+    }
     for (final entry in values.entries) {
       final valid = switch (entry.key) {
         'locale' => {'en', 'ar'}.contains(entry.value),
@@ -17,7 +20,7 @@ class SettingsUpdate {
         'is_private' => entry.value is bool,
         _ => false,
       };
-      if (!valid) throw ApiError(message: 'Invalid settings update.');
+      if (!valid) throw ApiError(message: L10n.current.invalidSettingsUpdate);
     }
   }
   final Map<String, dynamic> _values;

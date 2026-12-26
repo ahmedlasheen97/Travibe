@@ -12,6 +12,7 @@ import '../widgets/chat_loading.dart';
 import '../widgets/chat_options.dart';
 import 'chat_image_viewer.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 List<ChatMessage> sharedChatMedia(Iterable<ChatMessage> messages) => messages
     .where(
@@ -86,7 +87,7 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         leading: const BackButtonWidget(),
-        title: const Text('Conversation details'),
+        title: Text(context.l10n.conversationDetails),
         centerTitle: true,
         actions: [
           if (widget.onMute != null || widget.onRefresh != null)
@@ -107,13 +108,15 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
                   PopupMenuItem(
                     value: 'mute',
                     child: Text(
-                      widget.conversation.isMuted == true ? 'Unmute' : 'Mute',
+                      widget.conversation.isMuted == true
+                          ? context.l10n.unmute
+                          : context.l10n.mute,
                     ),
                   ),
                 if (widget.onRefresh != null)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'refresh',
-                    child: Text('Refresh messages'),
+                    child: Text(context.l10n.refreshMessages),
                   ),
               ],
             ),
@@ -122,7 +125,7 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
       body: SafeArea(
         top: false,
         child: !_active
-            ? const Center(child: Text('Sign in again to view shared media.'))
+            ? Center(child: Text(context.l10n.signInAgainViewSharedMedia))
             : SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
                 child: Column(
@@ -143,6 +146,7 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
                           '@${user.username!.replaceFirst(RegExp(r"^@"), "")}',
+                          textDirection: TextDirection.ltr,
                           style: const TextStyle(color: Colors.white54),
                         ),
                       ),
@@ -156,10 +160,18 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
                           (
                             ChatOption.profile,
                             'profilepersonicon.svg',
-                            'User Profile',
+                            context.l10n.userProfile,
                           ),
-                          (ChatOption.report, 'flag.svg', 'Report'),
-                          (ChatOption.block, 'user_remove_2.svg', 'Block User'),
+                          (
+                            ChatOption.report,
+                            'flag.svg',
+                            context.l10n.commonReport,
+                          ),
+                          (
+                            ChatOption.block,
+                            'user_remove_2.svg',
+                            context.l10n.blockUserAction,
+                          ),
                         ])
                           SizedBox(
                             width: 80,
@@ -201,10 +213,10 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
                       ],
                     ),
                     const SizedBox(height: 32),
-                    const Align(
+                    Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        'Media',
+                        context.l10n.media,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 18,
@@ -230,10 +242,10 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
                             if (media.isEmpty &&
                                 state.error == null &&
                                 !state.loading)
-                              const Padding(
+                              Padding(
                                 padding: EdgeInsets.all(24),
                                 child: Text(
-                                  'No shared media in loaded history.',
+                                  context.l10n.noSharedMediaInLoadedHistory,
                                   style: TextStyle(color: Colors.white60),
                                 ),
                               ),
@@ -320,11 +332,11 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
                               TextButton(
                                 onPressed: () =>
                                     widget.messages.load(more: true),
-                                child: const Text('Load older media'),
+                                child: Text(context.l10n.loadOlderMedia),
                               ),
                             if (state.continuation != null)
-                              const Text(
-                                'Showing media from loaded history.',
+                              Text(
+                                context.l10n.showingMediaFromLoadedHistory,
                                 style: TextStyle(
                                   color: Colors.white54,
                                   fontSize: 12,

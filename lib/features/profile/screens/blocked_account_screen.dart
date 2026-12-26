@@ -1,5 +1,6 @@
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/l10n/l10n.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,7 +30,7 @@ class BlockedAccountsScreen extends StatelessWidget {
           leading: Navigator.of(context).canPop()
               ? const BackButtonWidget()
               : null,
-          title: const Text('Blocked Accounts'),
+          title: Text(context.l10n.blockedAccounts),
         ),
         body: BlocBuilder<FollowUsersCubit, FollowUsersState>(
           builder: (context, state) {
@@ -70,7 +71,7 @@ class BlockedAccountsScreen extends StatelessWidget {
                               if (users.isEmpty)
                                 Padding(
                                   padding: EdgeInsets.all(AppSizes.pw24),
-                                  child: Text('No blocked accounts'),
+                                  child: Text(context.l10n.noBlockedAccounts),
                                 ),
                             ],
                           ),
@@ -104,7 +105,7 @@ class BlockedAccountsScreen extends StatelessWidget {
                                   state.paginationError == null)
                                 TextButton(
                                   onPressed: list.more,
-                                  child: const Text('Load more'),
+                                  child: Text(context.l10n.commonLoadMore),
                                 ),
                             ],
                           ),
@@ -154,11 +155,15 @@ class _BlockedUserTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text(user.handle, style: const TextStyle(color: Colors.white54)),
+              Text(
+                user.handle,
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(color: Colors.white54),
+              ),
               if (user.isFollowing)
-                const Text(
-                  'Following',
-                  style: TextStyle(color: Colors.white54),
+                Text(
+                  context.l10n.followStateFollowing,
+                  style: const TextStyle(color: Colors.white54),
                 ),
             ],
           ),

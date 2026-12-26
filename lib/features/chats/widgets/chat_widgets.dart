@@ -19,6 +19,7 @@ import 'chat_post_card.dart';
 import 'chat_reply_preview.dart';
 import 'package:travibe/features/shares/screens/open_shared_post.dart';
 import 'package:travibe/features/stories/screens/open_shared_story.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ChatListTile extends StatelessWidget {
   const ChatListTile({
@@ -104,7 +105,7 @@ class ChatListTile extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Semantics(
-                      label: '${item.unread} unread messages',
+                      label: context.l10n.unreadMessages(item.unread),
                       child: Container(
                         constraints: const BoxConstraints(
                           minWidth: 32,
@@ -142,7 +143,7 @@ class ChatsLoadingSkeleton extends StatelessWidget {
   const ChatsLoadingSkeleton({super.key});
   @override
   Widget build(BuildContext context) => ChatSkeleton(
-    label: 'Loading conversations',
+    label: context.l10n.loadingConversations,
     child: Column(
       children: [
         const Padding(
@@ -218,7 +219,7 @@ class ChatVoiceMessage extends StatelessWidget {
     final total = duration;
     final at = position;
     final label = total == null
-        ? 'Audio'
+        ? context.l10n.audio
         : at != null && (playing || at > Duration.zero)
         ? formatVoiceClock(total - at)
         : formatVoiceClock(total);
@@ -228,10 +229,10 @@ class ChatVoiceMessage extends StatelessWidget {
         children: [
           IconButton(
             tooltip: onToggle == null
-                ? 'Voice playback unavailable'
+                ? context.l10n.voicePlaybackUnavailable
                 : playing
-                ? 'Pause voice message'
-                : 'Play voice message',
+                ? context.l10n.pauseVoiceMessage
+                : context.l10n.playVoiceMessage,
             onPressed: onToggle,
             style: IconButton.styleFrom(
               padding: EdgeInsets.zero,
@@ -357,10 +358,10 @@ class ChatMessageBubble extends StatelessWidget {
                 child: Semantics(
                   button: onDetailsTap != null || onRetry != null,
                   label: message.delivery == ChatDelivery.failed
-                      ? 'Retry failed message'
+                      ? context.l10n.retryFailedMessage
                       : detailsExpanded
-                      ? 'Hide message details'
-                      : 'Show message details',
+                      ? context.l10n.hideMessageDetails
+                      : context.l10n.showMessageDetails,
                   onTap: message.delivery == ChatDelivery.failed
                       ? onRetry
                       : onDetailsTap,
@@ -405,7 +406,10 @@ class ChatMessageBubble extends StatelessWidget {
                             child: _quote(),
                           ),
                         if (message.isDeleted)
-                          Text('Message deleted', style: chatCaptionStyle())
+                          Text(
+                            context.l10n.messageDeleted,
+                            style: chatCaptionStyle(),
+                          )
                         else
                           switch (message.kind) {
                             ChatMessageKind.text => ChatExpandableText(
@@ -471,7 +475,7 @@ class ChatMessageBubble extends StatelessWidget {
                             ),
                             ChatMessageKind.call ||
                             ChatMessageKind.unsupported => Text(
-                              'Unsupported message',
+                              context.l10n.unsupportedMessage,
                               style: chatCaptionStyle(),
                             ),
                           },
@@ -500,7 +504,7 @@ class ChatMessageBubble extends StatelessWidget {
               TextButton(
                 onPressed: onRetry,
                 child: Text(
-                  'Failed to send. Tap to retry.',
+                  context.l10n.failedSendTapRetry,
                   style: chatStatusStyle(color: Colors.redAccent),
                 ),
               ),
@@ -508,7 +512,7 @@ class ChatMessageBubble extends StatelessWidget {
               Padding(
                 key: ValueKey('chat-edited-${message.id}'),
                 padding: const EdgeInsets.only(top: 4),
-                child: Text('Edited', style: chatStatusStyle()),
+                child: Text(context.l10n.edited, style: chatStatusStyle()),
               ),
             if (detailsExpanded &&
                 !message.isDeleted &&
@@ -545,7 +549,8 @@ class ChatMessageBubble extends StatelessWidget {
     final orange = outgoing && !_isPostCard;
     return ChatReplyQuote(
       key: ValueKey('chat-reply-quote-${message.id}'),
-      title: replySenderName?.call(preview.senderId) ?? 'Reply',
+      title:
+          replySenderName?.call(preview.senderId) ?? L10n.current.commonReply,
       preview: preview,
       lineColor: orange ? Colors.white : chatReplyAccent,
       titleColor: orange ? Colors.white : chatReplyAccent,
@@ -593,7 +598,7 @@ class ChatMessageBubble extends StatelessWidget {
             const SizedBox(height: 8),
             Semantics(
               button: open != null,
-              label: 'Open story',
+              label: context.l10n.openStory,
               onTap: open,
               excludeSemantics: true,
               child: GestureDetector(
@@ -640,10 +645,10 @@ class ChatMessageBubble extends StatelessWidget {
   Widget _image(BuildContext context) {
     final url = message.mediaUrl;
     if (url == null || url.scheme != 'https' || url.host.isEmpty) {
-      return Text('Image unavailable', style: chatCaptionStyle());
+      return Text(context.l10n.imageUnavailable, style: chatCaptionStyle());
     }
     return Semantics(
-      label: 'Image message. Open preview',
+      label: context.l10n.imageMessageOpenPreview,
       button: true,
       child: InkWell(
         onTap: () => Navigator.of(context).push(
@@ -677,17 +682,17 @@ class ChatMessageBubble extends StatelessWidget {
     final status = !outgoing
         ? ''
         : message.delivery == ChatDelivery.sending
-        ? 'Sending…'
+        ? context.l10n.commonSending
         : message.delivery == ChatDelivery.failed
-        ? 'Failed'
+        ? context.l10n.failed
         : message.readAt != null
-        ? 'Seen'
+        ? context.l10n.seen
         : message.deliveredAt != null
-        ? 'Delivered'
-        : 'Sent';
+        ? context.l10n.delivered
+        : context.l10n.sent;
     return [
       time,
-      if (_edited) 'Edited',
+      if (_edited) context.l10n.edited,
       status,
     ].where((part) => part.isNotEmpty).join(' · ');
   }
@@ -703,7 +708,7 @@ class ChatSendingLabel extends StatelessWidget {
   Widget build(BuildContext context) => TextButton(
     key: const ValueKey('chat-message-sending'),
     onPressed: null,
-    child: Text('Sending…', style: chatStatusStyle()),
+    child: Text(context.l10n.commonSending, style: chatStatusStyle()),
   );
 }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/features/buddies/data/buddies_landing_data.dart';
 import 'package:travibe/features/buddies/widgets/buddies_traveler_card.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BuddiesSectionHeader extends StatelessWidget {
   const BuddiesSectionHeader({super.key, required this.title, this.onSeeAll});
@@ -29,8 +30,8 @@ class BuddiesSectionHeader extends StatelessWidget {
             constraints: BoxConstraints(maxWidth: constraints.maxWidth * .4),
             child: Tooltip(
               message: onSeeAll == null
-                  ? 'See All — navigation pending design verification'
-                  : 'See all travelers',
+                  ? context.l10n.seeAllNavigationPendingDesignVerification
+                  : context.l10n.seeAllTravelers,
               child: TextButton(
                 onPressed: onSeeAll,
                 style: TextButton.styleFrom(
@@ -48,7 +49,7 @@ class BuddiesSectionHeader extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                child: const Text('See All'),
+                child: Text(context.l10n.seeAll),
               ),
             ),
           ),

@@ -12,10 +12,10 @@ import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/buddies/cubit/allow_location_cubit.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
-const showInBuddiesSuccessMessage = "You're now visible in Buddies.";
-const showInBuddiesMessage =
-    'Share your current city so travelers in your city can discover you.';
+String get showInBuddiesSuccessMessage => L10n.current.youreNowVisibleInBuddies;
+String get showInBuddiesMessage => L10n.current.shareCurrentCitySoTravelersIn;
 
 /// Opens the current-city search; injectable for tests.
 typedef CityPicker = Future<CitySelection?> Function(BuildContext context);
@@ -58,7 +58,7 @@ Future<bool> showShowInBuddiesSheet(
     ),
   );
   if (enabled == true) {
-    toast.present(const TravibeToastData.success(showInBuddiesSuccessMessage));
+    toast.present(TravibeToastData.success(showInBuddiesSuccessMessage));
   }
   return enabled == true;
 }
@@ -128,7 +128,7 @@ class _ShowInBuddiesSheetState extends State<ShowInBuddiesSheet> {
                   ),
                   SizedBox(height: AppSizes.adaptiveHeight(12)),
                   Text(
-                    'Show me in Buddies',
+                    context.l10n.showMeInBuddies,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white,
@@ -139,7 +139,7 @@ class _ShowInBuddiesSheetState extends State<ShowInBuddiesSheet> {
                   SizedBox(height: AppSizes.adaptiveHeight(4)),
                   Text(
                     city != null
-                        ? "You'll appear to travelers in $city."
+                        ? context.l10n.youllAppearTravelersIn(city)
                         : showInBuddiesMessage,
                     key: const ValueKey('show-in-buddies-message'),
                     textAlign: TextAlign.center,
@@ -165,7 +165,9 @@ class _ShowInBuddiesSheetState extends State<ShowInBuddiesSheet> {
                   ],
                   SizedBox(height: AppSizes.adaptiveHeight(16)),
                   _PrimaryButton(
-                    label: city != null ? 'Turn On' : 'Choose City',
+                    label: city != null
+                        ? context.l10n.turnOnAction
+                        : context.l10n.chooseCity,
                     busy: state.busy,
                     onPressed: state.busy || _picking
                         ? null
@@ -177,7 +179,7 @@ class _ShowInBuddiesSheetState extends State<ShowInBuddiesSheet> {
                     SizedBox(height: AppSizes.adaptiveHeight(8)),
                     CustomButton(
                       key: const ValueKey('show-in-buddies-change-city'),
-                      title: 'Change City',
+                      title: context.l10n.changeCity,
                       isOutlined: true,
                       height: AppSizes.adaptiveHeight(48),
                       onPressed: state.busy || _picking
@@ -198,7 +200,7 @@ class _ShowInBuddiesSheetState extends State<ShowInBuddiesSheet> {
                       ),
                     ),
                     child: Text(
-                      'Not Now',
+                      context.l10n.commonNotNow,
                       style: TextStyle(
                         fontSize: AppSizes.adaptiveFont(16),
                         fontWeight: FontWeight.w500,
@@ -272,7 +274,7 @@ class _CityOnlyNote extends StatelessWidget {
         SizedBox(width: AppSizes.adaptiveWidth(8)),
         Expanded(
           child: Text(
-            "We'll show your city, not your exact location.",
+            context.l10n.wellShowCityNotExactLocation,
             style: TextStyle(
               color: _green,
               fontSize: AppSizes.adaptiveFont(13),

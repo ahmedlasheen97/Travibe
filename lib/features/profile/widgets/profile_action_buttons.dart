@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Share Profile is only shown when the profile has a backend share link
 /// (the caller passes [onShare]); Edit Profile then fills the row.
@@ -44,10 +45,10 @@ class ProfileActionButtons extends StatelessWidget {
                           : box.localToGlobal(Offset.zero) & box.size,
                     );
                   },
-                  child: const FittedBox(
+                  child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      'Share Profile',
+                      context.l10n.shareProfileButton,
                       maxLines: 1,
                       textAlign: TextAlign.center,
                     ),
@@ -61,10 +62,10 @@ class ProfileActionButtons extends StatelessWidget {
             child: FilledButton(
               style: style,
               onPressed: onEdit,
-              child: const FittedBox(
+              child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  'Edit Profile',
+                  context.l10n.editProfile,
                   maxLines: 1,
                   textAlign: TextAlign.center,
                 ),

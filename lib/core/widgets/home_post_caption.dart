@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/utils/text_direction.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Post card caption that collapses with a visible "read more..." link and
 /// expands in place (Home, Profile, Saved). No feed or transport dependencies.
@@ -86,7 +87,7 @@ class _HomePostCaptionState extends State<HomePostCaption> {
       // Assistive technology retains the complete original caption.
       TextSpan(text: '$prefix ', semanticsLabel: widget.text),
       TextSpan(
-        text: 'read more...',
+        text: context.l10n.captionReadMore,
         style: const TextStyle(
           color: DarkColors.primaryColor,
           fontWeight: FontWeight.w600,
@@ -161,7 +162,7 @@ class _HomePostCaptionState extends State<HomePostCaption> {
                 TextSpan(text: widget.text),
                 if (_overflows)
                   TextSpan(
-                    text: ' show less',
+                    text: context.l10n.captionShowLess,
                     style: const TextStyle(
                       color: DarkColors.primaryColor,
                       fontWeight: FontWeight.w600,

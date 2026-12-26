@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import '../data/account_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class AccountDeletionState {
   const AccountDeletionState({
@@ -48,8 +49,8 @@ class AccountDeletionCubit extends Cubit<AccountDeletionState> {
         AccountDeletionState(
           error: AccountDeletionFailure(
             message: !confirmed
-                ? 'Confirm permanent account deletion before continuing.'
-                : 'Enter your current password.',
+                ? L10n.current.confirmPermanentAccountDeletionBeforeContinuing
+                : L10n.current.enterCurrentPassword,
             statusCode: 422,
           ),
         ),
@@ -60,7 +61,7 @@ class AccountDeletionCubit extends Cubit<AccountDeletionState> {
       emit(
         AccountDeletionState(
           error: AccountDeletionFailure(
-            message: 'Sign in before deleting your account.',
+            message: L10n.current.signInBeforeDeletingAccount,
             statusCode: 401,
           ),
         ),

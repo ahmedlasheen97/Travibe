@@ -1,5 +1,6 @@
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:flutter/material.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ProfileSavedSubTabs extends StatelessWidget {
   final int selectedIndex;
@@ -11,10 +12,9 @@ class ProfileSavedSubTabs extends StatelessWidget {
     required this.onTabSelected,
   });
 
-  static const _labels = ['Posts', 'Hotels'];
-
   @override
   Widget build(BuildContext context) {
+    final labels = [context.l10n.postsTab, context.l10n.hotels];
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: AppSizes.pw20,
@@ -22,9 +22,9 @@ class ProfileSavedSubTabs extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (int i = 0; i < _labels.length; i++) ...[
-            _tabItem(_labels[i], i),
-            if (i != _labels.length - 1) SizedBox(width: AppSizes.w20),
+          for (int i = 0; i < labels.length; i++) ...[
+            _tabItem(labels[i], i),
+            if (i != labels.length - 1) SizedBox(width: AppSizes.w20),
           ],
         ],
       ),

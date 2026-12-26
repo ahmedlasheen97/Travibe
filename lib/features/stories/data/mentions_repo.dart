@@ -4,6 +4,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
 import 'package:travibe/core/datasource/remotedata/dio_client.dart';
 import 'package:travibe/core/models/public_user_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// `GET /mentions/suggestions`: without [q] the people the caller follows;
 /// with it a prefix match on username or name (a leading `@` is ignored).
@@ -52,7 +53,7 @@ class MentionsRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } on FormatException {
-      throw ApiError(message: 'Unable to load people. Please try again.');
+      throw ApiError(message: L10n.current.unableLoadPeopleTryAgain);
     }
   }
 }

@@ -7,13 +7,11 @@ import 'package:travibe/core/datasource/remotedata/dio_client.dart';
 import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/features/stories/data/story_audience.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class StoryCreationUncertain extends ApiError {
   StoryCreationUncertain()
-    : super(
-        message:
-            'We couldn’t confirm your story was posted. We’ll check before trying again.',
-      );
+    : super(message: L10n.current.weCouldntConfirmStoryPostedWell);
 }
 
 /// A failed `POST /stories/{id}/reshare`, with plain wording for the toast.
@@ -27,7 +25,7 @@ class StoryReshareError extends ApiError {
     this.reshareGone = false,
   });
 
-  static const fallback = 'Unable to reshare this story. Please try again.';
+  static String get fallback => L10n.current.unableReshareStoryTryAgain;
 
   factory StoryReshareError.from(ApiError error, Response<dynamic>? response) {
     final fields = error.fieldErrors;
@@ -41,12 +39,12 @@ class StoryReshareError extends ApiError {
       reshareGone:
           already || error.statusCode == 403 || error.statusCode == 404,
       message: already
-          ? 'You\'ve already reshared this story.'
+          ? L10n.current.youveAlreadyResharedStory
           : limit
           ? fields['stories']!.first
           : switch (error.statusCode) {
-              403 => 'You can\'t reshare this story.',
-              404 => 'This story has expired.',
+              403 => L10n.current.cantReshareStory,
+              404 => L10n.current.thisStoryExpiredLower,
               _ => response == null ? error.message : fallback,
             },
     );
@@ -67,7 +65,7 @@ class StoryReplyError extends ApiError {
     super.isTimeout,
   });
 
-  static const fallback = 'Unable to send your reply. Please try again.';
+  static String get fallback => L10n.current.unableSendReplyTryAgain;
 
   factory StoryReplyError.from(ApiError error, Response<dynamic>? response) =>
       StoryReplyError(
@@ -76,8 +74,8 @@ class StoryReplyError extends ApiError {
         isConnectionError: error.isConnectionError,
         isTimeout: error.isTimeout,
         message: switch (error.statusCode) {
-          403 => 'You can\'t reply to this story.',
-          404 => 'This story is no longer available.',
+          403 => L10n.current.cantReplyStory,
+          404 => L10n.current.storyNoLongerAvailable,
           _ => response == null ? error.message : fallback,
         },
       );
@@ -127,7 +125,7 @@ class StoriesRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } on FormatException {
-      throw ApiError(message: 'Unable to read Stories. Please retry.');
+      throw ApiError(message: L10n.current.unableReadStoriesRetry);
     }
   }
 
@@ -155,7 +153,7 @@ class StoriesRepo {
       if (status == 403 || status == 404) return null;
       throw ApiExceptions.handleError(e);
     } on FormatException {
-      throw ApiError(message: 'Unable to read Stories. Please retry.');
+      throw ApiError(message: L10n.current.unableReadStoriesRetry);
     }
   }
 
@@ -173,7 +171,7 @@ class StoriesRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } on FormatException {
-      throw ApiError(message: 'Unable to read this Story. Please retry.');
+      throw ApiError(message: L10n.current.unableReadStoryRetry);
     }
   }
 
@@ -259,7 +257,7 @@ class StoriesRepo {
       final status = response.statusCode;
       if (status == null || status < 200 || status >= 300) {
         throw ApiError(
-          message: 'Unable to confirm this view.',
+          message: L10n.current.unableConfirmView,
           statusCode: status,
         );
       }
@@ -291,7 +289,7 @@ class StoriesRepo {
       final status = response.statusCode;
       if (status == null || status < 200 || status >= 300) {
         throw ApiError(
-          message: 'Unable to update this Story like.',
+          message: L10n.current.unableUpdateStoryLike,
           statusCode: status,
         );
       }
@@ -300,15 +298,15 @@ class StoriesRepo {
       throw ApiError(
         statusCode: status,
         message: switch (status) {
-          401 => 'Your session has expired. Please sign in again.',
-          403 => 'You do not have access to this Story.',
-          404 => 'This Story has expired or is no longer available.',
-          422 => 'This Story like could not be updated.',
-          429 => 'Too many requests. Please wait before trying again.',
+          401 => L10n.current.sessionHasExpiredSignInAgain,
+          403 => L10n.current.doNotHaveAccessStory,
+          404 => L10n.current.storyHasExpiredOrNoLonger,
+          422 => L10n.current.storyLikeCouldNotUpdated,
+          429 => L10n.current.tooManyRequestsWaitBeforeTrying,
           _ =>
             error.response == null
                 ? ApiExceptions.handleError(error).message
-                : 'Unable to update this Story like. Please retry.',
+                : L10n.current.unableUpdateStoryLikeRetry,
         },
       );
     }
@@ -329,8 +327,7 @@ class StoriesRepo {
       throw ApiExceptions.handleError(e);
     } on FormatException {
       throw ApiError(
-        message:
-            'Deletion could not be confirmed. Refresh Stories before retrying.',
+        message: L10n.current.deletionCouldNotConfirmedRefreshStories,
       );
     }
   }
@@ -354,7 +351,7 @@ class StoriesRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } on FormatException {
-      throw ApiError(message: 'Unable to read Story viewers.');
+      throw ApiError(message: L10n.current.unableReadStoryViewers);
     }
   }
 
@@ -393,9 +390,7 @@ class StoriesRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } on FormatException {
-      throw ApiError(
-        message: 'Unable to confirm whether the Story was posted.',
-      );
+      throw ApiError(message: L10n.current.unableConfirmWhetherStoryPosted);
     }
   }
 

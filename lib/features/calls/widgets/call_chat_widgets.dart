@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/chats/data/chat_models.dart';
 import '../cubit/call_cubit.dart';
 import '../data/call_models.dart';
 import 'call_host.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 const _icons = 'assets/images/icons';
 const _grey = Color(0xFF989693);
@@ -40,7 +42,7 @@ class ChatCallButton extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(end: 8),
       child: IconButton(
         key: const ValueKey('chat-call-button'),
-        tooltip: 'Voice call',
+        tooltip: context.l10n.voiceCallTooltip,
         style: IconButton.styleFrom(
           minimumSize: const Size.square(44),
           maximumSize: const Size.square(44),
@@ -101,8 +103,12 @@ class ChatLiveCallCard extends StatelessWidget {
           ? const Color(0xFFE45C10)
           : const Color(0xFFB6450A),
       iconBackground: const Color(0xFF491601),
-      title: call.phase == CallPhase.incoming ? 'Calling you' : 'Audio call',
-      subtitle: call.outgoing && call.ringing ? time : 'Started at $time',
+      title: call.phase == CallPhase.incoming
+          ? context.l10n.callingYou
+          : context.l10n.audioCall,
+      subtitle: call.outgoing && call.ringing
+          ? time
+          : context.l10n.startedAt(time),
       onOpen: () => unawaited(CallScope.maybeOf(context)?.resume()),
     );
   }
@@ -124,10 +130,10 @@ class ChatCallMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final call = this.call, at = this.at;
-    final title = call?.title(outgoing: outgoing) ?? 'Audio call';
+    final title = call?.title(outgoing: outgoing) ?? context.l10n.audioCall;
     final ended = at == null ? null : _time(context, at);
     if (call == null || !call.completed) {
-      final missed = title.startsWith('Missed');
+      final missed = call?.missed(outgoing: outgoing) ?? false;
       return _CallCard(
         outgoing: outgoing,
         icon: missed ? 'call_received' : 'call_slash',
@@ -137,7 +143,7 @@ class ChatCallMessage extends StatelessWidget {
             : const Color(0xFF0E0D0D),
         title: title,
         titleColor: missed ? DarkColors.dangerColor : Colors.white,
-        subtitle: ended == null ? null : 'at $ended',
+        subtitle: ended == null ? null : context.l10n.at(ended),
       );
     }
     final duration = Duration(seconds: call.durationSeconds ?? 0);
@@ -153,7 +159,9 @@ class ChatCallMessage extends StatelessWidget {
             icon: 'call_filled',
             iconColor: _grey,
             title: title,
-            subtitle: 'Started at ${_time(context, at.subtract(duration))}',
+            subtitle: context.l10n.startedAt(
+              _time(context, at.subtract(duration)),
+            ),
           ),
           const SizedBox(height: 16),
         ],
@@ -162,7 +170,7 @@ class ChatCallMessage extends StatelessWidget {
           icon: 'call_slash',
           iconColor: _grey,
           title: title,
-          subtitle: ended == null ? null : 'Ended at $ended',
+          subtitle: ended == null ? null : context.l10n.endedAt(ended),
         ),
       ],
     );
@@ -192,6 +200,7 @@ class _CallCard extends StatelessWidget {
 
   TextStyle _style(FontWeight weight, Color color) => TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     color: color,
     fontSize: AppSizes.adaptiveFont(16),
     fontWeight: weight,
@@ -265,7 +274,7 @@ class _CallCard extends StatelessWidget {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Text(
-                    'Open',
+                    context.l10n.openAction,
                     style: _style(FontWeight.w500, Colors.white),
                   ),
                 ),

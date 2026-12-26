@@ -6,6 +6,7 @@ import 'package:travibe/core/reference/countries_repo.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Dark searchable country list (nationality pickers). [load] supplies the
 /// `/reference/countries` list; codes in [selected] show a check mark.
@@ -13,7 +14,7 @@ Future<ReferenceCountry?> showCountrySearchSheet(
   BuildContext context, {
   required Future<List<ReferenceCountry>> Function() load,
   Set<String> selected = const {},
-  String title = 'Nationality',
+  String? title,
 }) => showOptionsSheet<ReferenceCountry>(
   context,
   isScrollControlled: true,
@@ -27,11 +28,13 @@ class CountrySearchSheet extends StatefulWidget {
     super.key,
     required this.load,
     this.selected = const {},
-    this.title = 'Nationality',
+    this.title,
   });
   final Future<List<ReferenceCountry>> Function() load;
   final Set<String> selected;
-  final String title;
+
+  /// Defaults to "Nationality".
+  final String? title;
 
   @override
   State<CountrySearchSheet> createState() => _CountrySearchSheetState();
@@ -65,7 +68,7 @@ class _CountrySearchSheetState extends State<CountrySearchSheet> {
         setState(
           () => _error = error is ApiError
               ? error.message
-              : 'Unable to load countries.',
+              : context.l10n.unableLoadCountries,
         );
       }
     }
@@ -103,7 +106,7 @@ class _CountrySearchSheetState extends State<CountrySearchSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.title,
+                    widget.title ?? context.l10n.nationality,
                     style: TextStyle(
                       color: DarkColors.whiteColor,
                       fontSize: AppSizes.adaptiveFont(18),
@@ -126,7 +129,7 @@ class _CountrySearchSheetState extends State<CountrySearchSheet> {
                   ? Padding(
                       padding: EdgeInsets.all(AppSizes.adaptiveRadius(20)),
                       child: Text(
-                        'No countries found.',
+                        context.l10n.noCountriesFound,
                         style: TextStyle(
                           color: DarkColors.greyColor,
                           fontSize: AppSizes.adaptiveFont(14),
@@ -206,7 +209,7 @@ class _SearchField extends StatelessWidget {
           ),
           onChanged: onChanged,
           decoration: InputDecoration(
-            hintText: 'Search country',
+            hintText: context.l10n.searchCountry,
             hintStyle: const TextStyle(color: DarkColors.greyColor),
             prefixIcon: const Icon(
               Icons.search_rounded,
@@ -254,7 +257,7 @@ class _ErrorRow extends StatelessWidget {
             foregroundColor: DarkColors.primaryColor,
             padding: EdgeInsets.zero,
           ),
-          child: const Text('Retry'),
+          child: Text(context.l10n.commonRetry),
         ),
       ],
     ),

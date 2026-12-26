@@ -4,6 +4,7 @@ import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
 import 'package:travibe/core/datasource/remotedata/dio_client.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Opt-in observation; callers must sanitize data before logging anything.
 typedef ApiRequestObserver =
@@ -195,9 +196,7 @@ class ApiService {
         ),
       );
       if (response.statusCode != 204) {
-        throw ApiError(
-          message: 'The server did not confirm sign out. Please retry.',
-        );
+        throw ApiError(message: L10n.current.serverDidNotConfirmSignOut);
       }
       return true;
     } on DioException catch (error) {
@@ -214,7 +213,7 @@ class ApiService {
   Future<void> deleteAccount(String password, {String? reason}) async {
     if (password.isEmpty) {
       throw AccountDeletionFailure(
-        message: 'Enter your current password.',
+        message: L10n.current.enterCurrentPassword,
         statusCode: 422,
       );
     }
@@ -238,7 +237,7 @@ class ApiService {
       request = response.requestOptions;
       if (response.statusCode != 200 ||
           response.data is! Map ||
-          response.data['message'] != 'Account deleted successfully.') {
+          response.data['message'] != L10n.current.accountDeletedSuccessfully) {
         throw AccountDeletionFailure.uncertain();
       }
     } on DioException catch (error) {
@@ -247,14 +246,13 @@ class ApiService {
       // Fixed messages only; validation bodies can echo the supplied password.
       if (status == 422) {
         throw AccountDeletionFailure(
-          message: 'The password was not accepted. Check it and try again.',
+          message: L10n.current.passwordNotAcceptedCheckTryAgain,
           statusCode: 422,
         );
       }
       if (status == 401 || status == 403) {
         throw AccountDeletionFailure(
-          message:
-              'Your session could not be verified. Sign in to check your account status.',
+          message: L10n.current.sessionCouldNotVerifiedSignIn,
           statusCode: status,
         );
       }
@@ -285,8 +283,7 @@ class AccountDeletionFailure extends ApiError {
   });
   AccountDeletionFailure.uncertain()
     : this(
-        message:
-            'The deletion result could not be confirmed. Do not resubmit automatically. Check whether you can sign in, or contact support to verify your account status.',
+        message: L10n.current.deletionResultCouldNotConfirmedDo,
         outcomeUncertain: true,
       );
   final bool outcomeUncertain;

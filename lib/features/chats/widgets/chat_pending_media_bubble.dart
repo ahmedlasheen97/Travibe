@@ -5,6 +5,7 @@ import '../data/chat_media_selection.dart';
 import '../data/chat_models.dart';
 import 'chat_waveform.dart';
 import 'chat_widgets.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ChatPendingMediaBubble extends StatelessWidget {
   const ChatPendingMediaBubble({
@@ -35,8 +36,10 @@ class ChatPendingMediaBubble extends StatelessWidget {
 
   /// "Voice note · 0:12" — never the upload filename.
   static String voiceLabel(int? durationMs) => durationMs == null
-      ? 'Voice note'
-      : 'Voice note · ${formatVoiceClock(Duration(milliseconds: durationMs))}';
+      ? L10n.current.voiceNote
+      : L10n.current.voiceNoteDuration(
+          formatVoiceClock(Duration(milliseconds: durationMs)),
+        );
 
   @override
   Widget build(BuildContext context) => Align(
@@ -115,7 +118,7 @@ class ChatPendingMediaBubble extends StatelessWidget {
                       child: TextButton(
                         onPressed: onRetry,
                         child: Text(
-                          error ?? 'Failed to send. Tap to retry.',
+                          error ?? context.l10n.failedSendTapRetry,
                           style: chatStatusStyle(color: Colors.redAccent),
                         ),
                       ),
@@ -123,7 +126,7 @@ class ChatPendingMediaBubble extends StatelessWidget {
                     if (onDiscard != null &&
                         media.kind == ChatMessageKind.audio)
                       IconButton(
-                        tooltip: 'Discard voice note',
+                        tooltip: context.l10n.discardVoiceNote,
                         onPressed: onDiscard,
                         icon: const Icon(Icons.close, color: Colors.white60),
                       ),
@@ -198,12 +201,12 @@ class ChatPendingMediaBubble extends StatelessWidget {
             value: progress?.clamp(0.0, 1.0),
             strokeWidth: 3,
             backgroundColor: Colors.white24,
-            semanticsLabel: 'Uploading attachment',
+            semanticsLabel: L10n.current.uploadingAttachment,
           ),
         ),
         if (onCancel != null)
           IconButton(
-            tooltip: 'Cancel upload',
+            tooltip: L10n.current.cancelUpload,
             onPressed: onCancel,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints.tightFor(width: 44, height: 44),

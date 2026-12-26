@@ -6,11 +6,12 @@ import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/notifications/data/notification_targets.dart';
 import 'package:travibe/features/notifications/screens/notification_navigation.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Loads an authorized post (`GET posts/{id}` plus block/deleted checks).
 typedef SharedPostLoader = Future<NotificationContent> Function(int id);
 
-const sharedPostUnavailable = 'This post is no longer available.';
+String get sharedPostUnavailable => L10n.current.postNoLongerAvailable;
 
 Future<NotificationContent> _defaultLoad(int id) async {
   final resolver = NotificationTargetsRepository();
@@ -36,7 +37,7 @@ Future<void> openSharedPost(
   final session = preferences.sessionRevision;
   final toast = TravibeToast.of(context);
   void unavailable() =>
-      toast.present(const TravibeToastData.info(sharedPostUnavailable));
+      toast.present(TravibeToastData.info(sharedPostUnavailable));
   NotificationContent content;
   try {
     content = await (load ?? _defaultLoad)(id);

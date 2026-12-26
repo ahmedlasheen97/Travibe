@@ -7,6 +7,7 @@ import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
 import 'package:travibe/features/onboarding/data/models/app_locale.dart';
 import 'package:travibe/features/onboarding/data/onboarding_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 // Arabic is hidden, not shown disabled, while it is out of the MVP.
 bool _hiddenForMvp(String code) => code == 'ar' && !kArabicEnabled;
@@ -35,9 +36,7 @@ class LanguageButton extends StatelessWidget {
                 }
                 if (snapshot.hasError || !snapshot.hasData) {
                   return ErrorRetryView(
-                    message: preferences.getLanguage() == 'ar'
-                        ? 'تعذر تحميل اللغات.'
-                        : 'Unable to load languages.',
+                    message: context.l10n.unableLoadLanguages,
                     onRetry: () => update(
                       () => request = source.locales(preferences.getLanguage()),
                     ),
@@ -71,8 +70,8 @@ class LanguageButton extends StatelessWidget {
                                 update(() => saving = false);
                                 TravibeToast.show(
                                   context,
-                                  const TravibeToastData.error(
-                                    'Unable to save language. Please retry.',
+                                  TravibeToastData.error(
+                                    context.l10n.unableSaveLanguageRetry,
                                   ),
                                 );
                               }
@@ -93,7 +92,7 @@ class LanguageButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: PreferencesManager().getLanguage() == 'ar' ? 'اللغة' : 'Language',
+    label: context.l10n.language,
     child: InkWell(
       borderRadius: BorderRadius.circular(22),
       onTap: () => _open(context),

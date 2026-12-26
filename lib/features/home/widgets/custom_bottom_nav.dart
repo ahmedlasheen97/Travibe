@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class CustomBottomNav extends StatelessWidget {
   final int currentIndex;
@@ -36,7 +38,7 @@ class CustomBottomNav extends StatelessWidget {
                 index: 0,
                 currentIndex: currentIndex,
                 icon: 'assets/images/home/home.svg',
-                label: 'Home',
+                label: context.l10n.tabHome,
                 onTap: onItemSelected,
               ),
 
@@ -44,7 +46,7 @@ class CustomBottomNav extends StatelessWidget {
                 index: 1,
                 currentIndex: currentIndex,
                 icon: 'assets/images/home/Compas.svg',
-                label: 'Explore',
+                label: context.l10n.tabExplore,
                 onTap: onItemSelected,
               ),
 
@@ -54,7 +56,7 @@ class CustomBottomNav extends StatelessWidget {
                 index: 3,
                 currentIndex: currentIndex,
                 icon: 'assets/images/home/user.svg',
-                label: 'Buddies',
+                label: context.l10n.tabBuddies,
                 onTap: onItemSelected,
               ),
 
@@ -62,7 +64,7 @@ class CustomBottomNav extends StatelessWidget {
                 index: 4,
                 currentIndex: currentIndex,
                 icon: 'assets/images/home/profile-2user.svg',
-                label: 'Profile',
+                label: context.l10n.tabProfile,
                 onTap: onItemSelected,
               ),
             ],
@@ -118,6 +120,7 @@ class _NavItem extends StatelessWidget {
               label,
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
                 color: selected ? Colors.white : const Color(0xFF9E9E9E),

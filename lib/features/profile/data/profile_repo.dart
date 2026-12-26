@@ -8,6 +8,7 @@ import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
 
 import 'package:travibe/features/profile/data/profile_update.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ProfileRepo {
   ProfileRepo({ApiService? apiService})
@@ -23,8 +24,7 @@ class ProfileRepo {
         !data.containsKey('current_location') ||
         data['current_location'] is! String) {
       throw ApiError(
-        message:
-            'Unable to read the saved current location. Reload your profile.',
+        message: L10n.current.unableReadSavedCurrentLocationReload,
       );
     }
     return ProfileModel.fromJson(data);
@@ -45,17 +45,17 @@ class ProfileRepo {
     } on DioException catch (error) {
       throw ApiExceptions.handleError(error);
     } catch (_) {
-      throw ApiError(message: 'Unable to save your profile. Please try again.');
+      throw ApiError(message: L10n.current.unableSaveProfileTryAgain);
     }
   }
 
   Future<void> reportUser(String userId, String reason) async {
     final id = int.tryParse(userId);
     if (id == null || id < 1) {
-      throw ApiError(message: 'This profile is unavailable.');
+      throw ApiError(message: L10n.current.profileUnavailable);
     }
     if (!ReportReason.values.any((value) => value.apiValue == reason)) {
-      throw ApiError(message: 'Choose a valid report reason.');
+      throw ApiError(message: L10n.current.chooseValidReportReason);
     }
     final response = await _api.post('reports', {
       'type': 'user',
@@ -63,7 +63,7 @@ class ProfileRepo {
       'reason': reason,
     });
     if (response is! Map || response['data'] is! Map) {
-      throw ApiError(message: 'Unable to confirm the report. Please retry.');
+      throw ApiError(message: L10n.current.unableConfirmReportRetry);
     }
   }
 
@@ -78,22 +78,18 @@ class ProfileRepo {
     try {
       final response = await _api.get(path);
       if (response is! Map || !response.containsKey('data')) {
-        throw ApiError(
-          message: 'Unable to read the profile response. Please try again.',
-        );
+        throw ApiError(message: L10n.current.unableReadProfileResponseTryAgain);
       }
       final data = response['data'];
       // Only the public endpoint's explicit data:null denotes unavailability.
       if (data == null && publicUserId != null) return null;
       if (data is! Map<String, dynamic>) {
-        throw ApiError(
-          message: 'Unable to read the profile response. Please try again.',
-        );
+        throw ApiError(message: L10n.current.unableReadProfileResponseTryAgain);
       }
       final profile = ProfileModel.fromJson(data);
       if (publicUserId != null && profile.id != publicUserId.toString()) {
         throw ApiError(
-          message: 'The server returned a different profile. Please try again.',
+          message: L10n.current.serverReturnedDifferentProfileTryAgain,
         );
       }
       return profile;
@@ -102,7 +98,7 @@ class ProfileRepo {
     } on DioException catch (error) {
       throw ApiExceptions.handleError(error);
     } catch (_) {
-      throw ApiError(message: 'Unable to load this profile. Please try again.');
+      throw ApiError(message: L10n.current.unableLoadProfileTryAgain);
     }
   }
 }

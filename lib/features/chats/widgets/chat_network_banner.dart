@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:travibe/features/chats/data/chat_reachability.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Interface reachability only. A connected interface never proves API health.
 /// Unknown/unsupported capabilities do not become a fabricated offline state.
@@ -157,7 +158,7 @@ class _ChatNetworkBannerState extends State<ChatNetworkBanner>
                 borderRadius: BorderRadius.circular(12),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -168,7 +169,7 @@ class _ChatNetworkBannerState extends State<ChatNetworkBanner>
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'No internet connection',
+                      context.l10n.noInternetConnection,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.white, fontSize: 13),
                     ),

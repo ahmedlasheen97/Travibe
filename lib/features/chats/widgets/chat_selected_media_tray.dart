@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/chat_media_selection.dart';
 import '../data/chat_models.dart';
 import 'chat_send_button.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ChatSelectedMediaTray extends StatelessWidget {
   const ChatSelectedMediaTray({
@@ -60,13 +61,15 @@ class ChatSelectedMediaTray extends StatelessWidget {
                                 ),
                         ),
                       ),
-                      Positioned(
+                      PositionedDirectional(
                         top: 0,
-                        right: 0,
+                        end: 0,
                         child: SizedBox.square(
                           dimension: 36,
                           child: IconButton(
-                            tooltip: 'Remove selected attachment ${index + 1}',
+                            tooltip: context.l10n.removeSelectedAttachment(
+                              index + 1,
+                            ),
                             padding: EdgeInsets.zero,
                             style: IconButton.styleFrom(
                               backgroundColor: Colors.black54,
@@ -97,7 +100,9 @@ class ChatSelectedMediaTray extends StatelessWidget {
         if (showSendButton) ...[
           const SizedBox(width: 8),
           ChatSendButton(
-            tooltip: sending ? 'Sending attachments' : 'Send attachments',
+            tooltip: sending
+                ? context.l10n.sendingAttachments
+                : context.l10n.sendAttachments,
             loading: sending,
             onPressed: sending ? null : onSend,
           ),

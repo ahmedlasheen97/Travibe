@@ -4,6 +4,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/home/cubit/posts_cubit.dart';
 import 'package:travibe/features/home/data/hidden_post_response.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class HiddenPostsState {
   HiddenPostsState({
@@ -55,7 +56,7 @@ class HiddenPostsCubit extends Cubit<HiddenPostsState> {
       // Also validate injected repositories before altering any feed state.
       if (response.isHidden != hidden) {
         throw ApiError(
-          message: 'The server did not confirm the requested hidden state',
+          message: L10n.current.serverDidNotConfirmRequestedHidden,
         );
       }
       for (final feed in _feeds) {
@@ -86,7 +87,7 @@ class HiddenPostsCubit extends Cubit<HiddenPostsState> {
       }
       return e is ApiError
           ? e
-          : ApiError(message: 'Unable to update this post. Please try again.');
+          : ApiError(message: L10n.current.unableUpdatePostTryAgain);
     }
   }
 }

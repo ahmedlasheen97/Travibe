@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Presentation-only bones: no placeholder posts enter the repository/cache.
 class HomeFeedSkeleton extends StatelessWidget {
@@ -8,7 +9,7 @@ class HomeFeedSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Loading posts',
+    label: context.l10n.loadingPosts,
     child: Padding(
       padding: EdgeInsets.fromLTRB(
         AppSizes.adaptiveWidth(10),

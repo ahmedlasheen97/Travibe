@@ -9,6 +9,7 @@ import 'package:travibe/features/home/data/posts_page_model.dart';
 import 'package:travibe/features/search/data/recent_search.dart';
 import 'package:travibe/features/search/data/users_page_model.dart';
 import 'package:travibe/features/home/data/home_account_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SearchRepo {
   SearchRepo({ApiService? apiService})
@@ -25,7 +26,7 @@ class SearchRepo {
   Future<UsersPageModel> searchUsers(String query, {int page = 1}) async {
     final term = query.trim();
     if (term.runes.length < 3 || term.runes.length > 100 || page < 1) {
-      throw ApiError(message: 'Search must contain 3–100 characters.');
+      throw ApiError(message: L10n.current.searchMustContain3100Characters);
     }
     try {
       final response = await _apiService.get(
@@ -40,19 +41,19 @@ class SearchRepo {
           (item) => item is! Map || item['name'] is! String,
         )) {
           throw ApiError(
-            message: 'Unable to read the user search response. Please retry.',
+            message: L10n.current.unableReadUserSearchResponseRetry,
           );
         }
         return UsersPageModel.fromJson(response);
       } else {
-        throw ApiError(message: 'Invalid response format');
+        throw ApiError(message: L10n.current.invalidResponseFormat);
       }
     } on ApiError {
       rethrow;
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } catch (_) {
-      throw ApiError(message: 'Unable to search people. Please try again.');
+      throw ApiError(message: L10n.current.unableSearchPeopleTryAgain);
     }
   }
 
@@ -65,7 +66,7 @@ class SearchRepo {
   }) async {
     final term = query.trim();
     if (term.runes.length < 3 || term.runes.length > 100 || page < 1) {
-      throw ApiError(message: 'Search must contain 3–100 characters.');
+      throw ApiError(message: L10n.current.searchMustContain3100Characters);
     }
     try {
       final response = await _apiService.get(
@@ -82,9 +83,7 @@ class SearchRepo {
                 (item['id'] as int) < 1 ||
                 item['user'] is! Map,
           )) {
-        throw ApiError(
-          message: 'Unable to read the post search response. Please retry.',
-        );
+        throw ApiError(message: L10n.current.unableReadPostSearchResponseRetry);
       }
       return PostsPageModel.fromJson(response);
     } on ApiError {
@@ -92,7 +91,7 @@ class SearchRepo {
     } on DioException catch (e) {
       throw ApiExceptions.handleError(e);
     } catch (_) {
-      throw ApiError(message: 'Unable to search posts. Please try again.');
+      throw ApiError(message: L10n.current.unableSearchPostsTryAgain);
     }
   }
 

@@ -6,6 +6,7 @@ import 'buddies_filters_cubit.dart';
 import '../data/buddies_home_response.dart';
 import '../data/buddies_page.dart';
 import '../data/buddies_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BuddiesListingState {
   BuddiesListingState({
@@ -94,7 +95,7 @@ class BuddiesListingCubit extends Cubit<BuddiesListingState> {
         BuddiesListingState(
           filters: state.filters,
           error: ApiError(
-            message: 'Sign in to discover travelers.',
+            message: L10n.current.signInDiscoverTravelers,
             statusCode: 401,
           ),
         ),
@@ -120,9 +121,7 @@ class BuddiesListingCubit extends Cubit<BuddiesListingState> {
           ? null
           : BuddiesRepo.paginationKey(listing, next);
       if (nextKey != null && _visited.contains(nextKey)) {
-        throw ApiError(
-          message: 'Pagination did not advance. Pull down to refresh.',
-        );
+        throw ApiError(message: L10n.current.paginationDidNotAdvancePullDown);
       }
       final page = await _repo.getListing(
         listing,
@@ -137,9 +136,7 @@ class BuddiesListingCubit extends Cubit<BuddiesListingState> {
           (!reset && page.currentPage <= state.page!.currentPage) ||
           returnedNext != null &&
               (_visited.contains(returnedNext) || returnedNext == nextKey)) {
-        throw ApiError(
-          message: 'Pagination did not advance. Pull down to refresh.',
-        );
+        throw ApiError(message: L10n.current.paginationDidNotAdvancePullDown);
       }
       _pages.add(page.currentPage);
       if (nextKey != null) _visited.add(nextKey);
@@ -161,7 +158,7 @@ class BuddiesListingCubit extends Cubit<BuddiesListingState> {
       if (!current()) return;
       final failure = error is ApiError
           ? error
-          : ApiError(message: 'Unable to load travelers. Please try again.');
+          : ApiError(message: L10n.current.unableLoadTravelersTryAgain);
       final denied = [401, 403].contains(failure.statusCode);
       emit(
         BuddiesListingState(

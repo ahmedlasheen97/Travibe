@@ -19,6 +19,7 @@ import 'package:travibe/features/follow_requests/cubit/incoming_requests_cubit.d
 import 'package:travibe/features/follow_requests/widgets/follow_request_actions.dart';
 import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import 'package:travibe/features/profile/screens/profile_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Pending follow requests to my private account (Figma "Follow Requests").
 class FollowRequestsScreen extends StatefulWidget {
@@ -112,7 +113,7 @@ class _FollowRequestsScreenState extends State<FollowRequestsScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 52),
                     child: Text(
-                      'Follow Requests',
+                      context.l10n.followRequests,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -168,7 +169,7 @@ class _FollowRequestsScreenState extends State<FollowRequestsScreen> {
                       hasScrollBody: false,
                       child: Center(
                         child: Text(
-                          'No follow requests',
+                          context.l10n.noFollowRequests,
                           style: TextStyle(
                             color: DarkColors.greyColor,
                             fontSize: AppSizes.sp15,
@@ -257,6 +258,7 @@ class FollowRequestTile extends StatelessWidget {
                       if (user.handle.isNotEmpty)
                         Text(
                           user.handle,
+                          textDirection: TextDirection.ltr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

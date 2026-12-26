@@ -117,6 +117,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Generates lib/l10n/app_localizations*.dart from the .arb files (l10n.yaml).
+  generate: true
+
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/images/onboarding/
@@ -155,6 +158,22 @@ flutter:
           weight: 600
 
         - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+
+    # Arabic glyphs only: the theme lists it as a fallback (Figma: Cairo).
+    # Licence: assets/fonts/Cairo-OFL.txt
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+          weight: 400
+
+        - asset: assets/fonts/Cairo-Medium.ttf
+          weight: 500
+
+        - asset: assets/fonts/Cairo-SemiBold.ttf
+          weight: 600
+
+        - asset: assets/fonts/Cairo-Bold.ttf
           weight: 700
   #     fonts:
   #       - asset: fonts/TrajanPro.ttf

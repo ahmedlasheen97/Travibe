@@ -1,15 +1,17 @@
 import 'package:travibe/core/utils/json_parsers.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Public legal pages edited in the admin panel (/admin/legal-pages) and
 /// served by the website. No API exists yet (docs/BACKEND_REQUESTS.md).
 enum LegalPageSlug {
-  terms('Terms of Service'),
-  privacy('Privacy Policy');
-
-  const LegalPageSlug(this.title);
+  terms,
+  privacy;
 
   /// Shown until the page's own title has loaded.
-  final String title;
+  String get title => switch (this) {
+    terms => L10n.current.termsOfService,
+    privacy => L10n.current.privacyPolicy,
+  };
 
   static const host = 'travibeapp.com';
 

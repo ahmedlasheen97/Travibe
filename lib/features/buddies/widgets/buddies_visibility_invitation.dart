@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/features/buddies/widgets/buddies_promo_card.dart';
 import 'package:travibe/features/buddies/widgets/show_in_buddies_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Figma "Meet People in Your City" card, shown while Show in Buddies is off.
 class BuddiesVisibilityInvitation extends StatelessWidget {
@@ -16,9 +17,8 @@ class BuddiesVisibilityInvitation extends StatelessWidget {
     image: 'assets/images/buddies/visibility.png',
     imageWidth: 138,
     imageHeight: 117,
-    title: 'Meet People in Your City',
-    message:
-        'Turn on visibility to share your current city and let others discover you.',
+    title: context.l10n.meetPeopleInCity,
+    message: context.l10n.turnOnVisibilityShareCurrentCity,
     action: TextButton(
       onPressed: onTurnOn ?? () => showShowInBuddiesSheet(context),
       style: TextButton.styleFrom(
@@ -33,7 +33,7 @@ class BuddiesVisibilityInvitation extends StatelessWidget {
         shape: const StadiumBorder(),
       ),
       child: Text(
-        'Turn On Visibility',
+        context.l10n.turnOnVisibility,
         style: TextStyle(
           letterSpacing: 0,
           fontSize: AppSizes.adaptiveFont(16),
@@ -52,7 +52,7 @@ class BuddiesVisibilityInvitation extends StatelessWidget {
         SizedBox(width: AppSizes.adaptiveWidth(4)),
         Flexible(
           child: Text(
-            'You can turn this off from settings.',
+            context.l10n.canTurnOffFromSettings,
             style: TextStyle(
               letterSpacing: 0,
               color: Colors.white,

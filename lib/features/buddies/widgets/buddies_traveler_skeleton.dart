@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Placeholder geometry only: never sample travelers or synthetic data.
 /// Mirrors [BuddiesTravelerCard]: photo, name, destination, dates, chips.
@@ -162,7 +163,7 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Loading travelers',
+    label: context.l10n.loadingTravelers,
     liveRegion: true,
     child: ExcludeSemantics(child: IgnorePointer(child: child)),
   );

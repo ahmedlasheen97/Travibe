@@ -19,6 +19,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/profilesetup/data/profile_setup_repo.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/features/profilesetup/data/profile_setup_result.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 part 'profile_setup_state.dart';
 
@@ -135,8 +136,7 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
         emit(
           state.copyWith(
             restoring: false,
-            restoreError:
-                'Unable to restore saved profile details. Retry, or keep editing your details.',
+            restoreError: L10n.current.unableRestoreSavedProfileDetailsRetry,
           ),
         );
       }
@@ -179,7 +179,7 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
       if (currentUser != null) {
         if (!await currentUser!.clearLocation()) {
           throw currentUser!.state.error ??
-              ApiError(message: 'Unable to clear your current city.');
+              ApiError(message: L10n.current.unableClearCurrentCity);
         }
       } else {
         await _profiles.clearLocation();
@@ -212,14 +212,14 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
     if (currentUser != null) {
       if (!await currentUser!.saveLocation(city)) {
         throw currentUser!.state.error ??
-            ApiError(message: 'Unable to save your current city.');
+            ApiError(message: L10n.current.unableSaveCurrentCity);
       }
       location = currentUser!.state.profile?.currentLocation;
     } else {
       location = (await _profiles.saveLocation(city)).currentLocation;
     }
     if (isClosed || session != PreferencesManager().sessionRevision) {
-      throw ApiError(message: 'Your session changed.');
+      throw ApiError(message: L10n.current.yourSessionChanged);
     }
     emit(state.copyWith(currentLocation: location));
     _city = null;
@@ -309,11 +309,10 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
         return;
       }
       final message = switch (error) {
-        InvalidProfileAvatar() =>
-          'Choose a JPEG, PNG, GIF or WebP photo from your gallery.',
+        InvalidProfileAvatar() => L10n.current.chooseJpegPngGifOrWebp2,
         MissingPluginException() =>
-          'Photo selection is unavailable on this device.',
-        _ => 'Unable to select a photo. Please try again.',
+          L10n.current.photoSelectionUnavailableOnDevice,
+        _ => L10n.current.unableSelectPhotoTryAgain,
       };
       emit(state.copyWith(selectingAvatar: false, avatarError: message));
     }
@@ -346,7 +345,7 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
     try {
       final type = draft.contentType;
       if (type == null) {
-        throw ApiError(message: 'Choose a JPEG, PNG, GIF or WebP photo.');
+        throw ApiError(message: L10n.current.chooseJpegPngGifOrWebp3);
       }
       if (!identical(_readyAvatar, draft) || _readyMediaId == null) {
         final id = await _mediaUpload.upload(
@@ -402,10 +401,7 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
       }
       if (!active()) return;
       if (profile?.avatarUrl == null) {
-        throw ApiError(
-          message:
-              'The photo was saved but its preview is not available yet. Retry to refresh it.',
-        );
+        throw ApiError(message: L10n.current.photoSavedButItsPreviewNot);
       }
       currentUser?.cacheProfile(profile!, expectedSession: session);
       emit(
@@ -613,7 +609,7 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
       emit(
         state.copyWith(
           usernameStatus: UsernameStatus.idle,
-          usernameMessage: 'Username is required.',
+          usernameMessage: L10n.current.usernameIsRequired,
           normalizedUsername: '',
         ),
       );
@@ -697,11 +693,11 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
       errors['username'] = [
         state.usernameMessage.isNotEmpty
             ? state.usernameMessage
-            : 'Check your username.',
+            : L10n.current.checkYourUsername,
       ];
     }
     if (state.usernameStatus == UsernameStatus.taken) {
-      errors['username'] = ['Username is already taken.'];
+      errors['username'] = [L10n.current.usernameTakenSentence];
     }
     if (errors.isNotEmpty) {
       emit(state.copyWith(fieldErrors: errors));
@@ -793,7 +789,7 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
     var profile = result.profile;
     final previous = currentUser?.state.profile;
     if (profile != null && previous != null && previous.id != profile.id) {
-      throw ApiError(message: 'Your account changed. Reopen profile setup.');
+      throw ApiError(message: L10n.current.accountChangedReopenProfileSetup);
     }
     if (profile != null &&
         result.resourceFields.containsAll(const {
@@ -842,8 +838,7 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
       emit(
         state.copyWith(
           status: ProfileSetupStatus.failure,
-          errorMessage:
-              'The server has not confirmed profile completion. Please try again.',
+          errorMessage: L10n.current.serverHasNotConfirmedProfileCompletion,
         ),
       );
     } else {

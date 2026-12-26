@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:travibe/features/auth/cubit/sign_out_cubit.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Same explicit-only dismissal, API and session lifecycle; compact glass surface.
 Future<bool> showLogOutDialogWidget(
@@ -21,14 +22,14 @@ Future<bool> showLogOutDialogWidget(
         },
         builder: (context, state) => GlassConfirmDialog(
           surfaceKey: const ValueKey('logout-glass-surface'),
-          title: 'Log Out?',
-          message: 'Are you sure you want to log out of Travibe?',
-          confirmLabel: 'Log Out',
+          title: context.l10n.logOut,
+          message: context.l10n.sureWantLogOutTravibe,
+          confirmLabel: context.l10n.logOutTitle,
           loading: state.loading,
-          loadingLabel: 'Logging out',
+          loadingLabel: context.l10n.loggingOut,
           error: state.error,
           notice: state.sessionChanged
-              ? 'Your session changed. Close this dialog and reopen Settings.'
+              ? context.l10n.sessionChangedCloseDialogReopenSettings
               : null,
           confirmEnabled: !state.sessionChanged,
           onConfirm: context.read<SignOutCubit>().submit,

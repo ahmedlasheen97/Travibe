@@ -1,3 +1,5 @@
+import 'package:travibe/l10n/l10n.dart';
+
 class ApiError {
   final String message;
   final int? statusCode;
@@ -22,7 +24,7 @@ class ApiError {
   });
 
   /// Shown when there is no user-facing message to show.
-  static const fallbackMessage = 'Something went wrong. Please try again.';
+  static String get fallbackMessage => L10n.current.errorGeneric;
 
   /// The text to show a user for [error]: the server's message for an
   /// [ApiError], otherwise [fallbackMessage]. Never exposes `toString()`.

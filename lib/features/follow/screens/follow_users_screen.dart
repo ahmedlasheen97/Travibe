@@ -19,6 +19,7 @@ import 'package:travibe/features/follow/data/follow_repo.dart';
 import 'package:travibe/features/follow/widgets/follow_user_tile.dart';
 import 'package:travibe/features/follow/widgets/people_skeleton.dart';
 import 'package:travibe/features/profile/widgets/profile_empty_state.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class FollowUsersScreen extends StatefulWidget {
   const FollowUsersScreen({
@@ -136,9 +137,9 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
     if (list == null || follow.state.pending.contains(user.id)) return;
     final confirmed = await showGlassConfirmDialog(
       context,
-      title: 'Remove follower?',
-      message: 'Remove ${user.name} from your followers?',
-      confirmLabel: 'Remove',
+      title: context.l10n.removeFollower,
+      message: context.l10n.removeFromFollowers(user.name),
+      confirmLabel: context.l10n.commonRemove,
     );
     if (!mounted || !confirmed) return;
     final restore = list.removeLocally(user.id);
@@ -176,10 +177,10 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
     final title = username?.isNotEmpty == true
         ? (username!.startsWith('@') ? username : '@$username')
         : _selected == FollowListType.suggested
-        ? 'Suggested people'
+        ? context.l10n.suggestedPeople
         : widget.type == FollowListType.followers
-        ? 'Followers'
-        : 'Following';
+        ? context.l10n.followersTitle
+        : context.l10n.followingTitle;
     return Scaffold(
       backgroundColor: DarkColors.backgroundColor,
       appBar: AppBar(
@@ -190,6 +191,7 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
         centerTitle: true,
         title: Text(
           title,
+          textDirection: title.startsWith('@') ? TextDirection.ltr : null,
           style: TextStyle(
             color: DarkColors.whiteColor,
             fontSize: AppSizes.sp18,
@@ -331,7 +333,7 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
                                       state.paginationError == null)
                                     TextButton(
                                       onPressed: cubit.more,
-                                      child: const Text('Load more'),
+                                      child: Text(context.l10n.commonLoadMore),
                                     ),
                                 ],
                               ),
@@ -350,7 +352,7 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
                         child: Center(
                           child: TravibeLoadingIndicator(
                             size: AppSizes.w30,
-                            semanticsLabel: 'Refreshing people',
+                            semanticsLabel: context.l10n.refreshingPeople,
                           ),
                         ),
                       ),
@@ -405,7 +407,9 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
   }
 
   String _tabLabel(FollowListType type) {
-    final label = type == FollowListType.followers ? 'Followers' : 'Following';
+    final label = type == FollowListType.followers
+        ? context.l10n.followersTitle
+        : context.l10n.followingTitle;
     final count =
         _lists[type]?.state.total ??
         (type == FollowListType.followers
@@ -417,18 +421,20 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
   Widget _empty(FollowListType type) => ProfileEmptyState(
     asset: 'assets/images/profile/emptypic.png',
     title: switch (type) {
-      FollowListType.followers => 'No followers yet',
-      FollowListType.following => 'Not following anyone yet',
-      _ => 'No people yet',
+      FollowListType.followers => context.l10n.noFollowersYet,
+      FollowListType.following => context.l10n.notFollowingAnyoneYet,
+      _ => context.l10n.noPeopleYet,
     },
     description: switch (type) {
       FollowListType.followers =>
-        'Your travel community is just getting started',
+        context.l10n.travelCommunityJustGettingStarted,
       FollowListType.following =>
-        'Discover travelers and start building your travel community',
-      _ => 'Discover travelers in Buddies.',
+        context.l10n.discoverTravelersStartBuildingTravelCommunity,
+      _ => context.l10n.discoverTravelersInBuddies,
     },
-    actionLabel: type == FollowListType.following ? 'Explore People' : null,
+    actionLabel: type == FollowListType.following
+        ? context.l10n.explorePeople
+        : null,
     onAction: type == FollowListType.following ? _explore : null,
   );
 }

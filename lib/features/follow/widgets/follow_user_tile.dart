@@ -12,6 +12,7 @@ import 'package:travibe/features/follow/screens/follow_users_screen.dart';
 import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
 import 'package:travibe/features/search/widgets/person_result_tile.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// A people row: rounded card with the shared follow pill.
 /// Followers/Following lists drop the ⋮ menu (suggested rows keep it), show
@@ -60,7 +61,7 @@ class FollowUserTile extends StatelessWidget {
               trailing: listType != FollowListType.suggested
                   ? _remove(follow)
                   : PopupMenuButton<String>(
-                      tooltip: 'User options',
+                      tooltip: context.l10n.userOptions,
                       color: DarkColors.darkgreyColor,
                       icon: Icon(
                         Icons.more_vert,
@@ -95,7 +96,9 @@ class FollowUserTile extends StatelessWidget {
                           value: 'block',
                           enabled: !block.pending.contains(user.id),
                           child: Text(
-                            blocked ? 'Unblock' : 'Block',
+                            blocked
+                                ? context.l10n.commonUnblock
+                                : context.l10n.commonBlock,
                             style: TextStyle(
                               color: DarkColors.whiteColor,
                               fontSize: AppSizes.sp14,
@@ -105,7 +108,10 @@ class FollowUserTile extends StatelessWidget {
                         PopupMenuItem(
                           value: 'followers',
                           child: Text(
-                            countLabel(current.followersCount, 'follower'),
+                            countLabel(
+                              current.followersCount,
+                              context.l10n.followersCount,
+                            ),
                             style: TextStyle(
                               color: DarkColors.whiteColor,
                               fontSize: AppSizes.sp14,
@@ -115,7 +121,7 @@ class FollowUserTile extends StatelessWidget {
                         PopupMenuItem(
                           value: 'following',
                           child: Text(
-                            '${current.followingCount} following',
+                            context.l10n.followingCount(current.followingCount),
                             style: TextStyle(
                               color: DarkColors.whiteColor,
                               fontSize: AppSizes.sp14,
@@ -136,7 +142,7 @@ class FollowUserTile extends StatelessWidget {
     if (remove == null) return null;
     return IconButton(
       key: ValueKey('remove-follower-${user.id}'),
-      tooltip: 'Remove follower',
+      tooltip: L10n.current.removeFollower2,
       onPressed: follow.pending.contains(user.id) ? null : remove,
       padding: EdgeInsets.zero,
       constraints: BoxConstraints.tightFor(

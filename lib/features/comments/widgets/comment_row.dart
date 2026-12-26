@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/widgets/directional_text.dart';
@@ -6,10 +7,12 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/features/comments/data/comment_model.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 // Explicit styles prevent the app's legacy title decorations from leaking in.
 const commentTextStyle = TextStyle(
   fontFamily: 'Plus Jakarta Sans',
+  fontFamilyFallback: appFontFallback,
   fontSize: 14,
   height: 24 / 14,
   fontWeight: FontWeight.w400,
@@ -117,7 +120,7 @@ class CommentRow extends StatelessWidget {
                   UserProfileLink(
                     userId: comment.user?.id,
                     child: Text(
-                      comment.user?.name ?? 'User',
+                      comment.user?.name ?? context.l10n.user,
                       style: commentTextStyle.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -135,19 +138,24 @@ class CommentRow extends StatelessWidget {
                 ],
               ),
               DirectionalText(
-                comment.content ?? 'Media comment',
+                comment.content ?? context.l10n.mediaComment,
                 style: commentTextStyle,
               ),
-              CommentAction(label: 'Reply', onTap: onReply),
+              CommentAction(label: context.l10n.commonReply, onTap: onReply),
               if (expanded ||
                   comment.repliesCount == null ||
                   comment.repliesCount! > 0)
                 CommentAction(
                   label: expanded
-                      ? 'Hide replies'
+                      ? context.l10n.hideReplies
                       : comment.repliesCount == null
-                      ? 'View replies'
-                      : 'View ${countLabel(comment.repliesCount!, 'reply', 'replies')}',
+                      ? context.l10n.viewReplies
+                      : context.l10n.view(
+                          countLabel(
+                            comment.repliesCount!,
+                            context.l10n.repliesCount,
+                          ),
+                        ),
                   icon: expanded
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
@@ -164,8 +172,12 @@ class CommentRow extends StatelessWidget {
               toggled: comment.isLiked == true,
               enabled: !busy && !likePending && onLike != null,
               onTap: busy || likePending ? null : onLike,
-              label:
-                  '${comment.isLiked == true ? 'Unlike' : 'Like'} comment, ${countLabel(comment.likesCount ?? 0, 'like')}',
+              label: context.l10n.comment(
+                comment.isLiked == true
+                    ? context.l10n.unlike
+                    : context.l10n.likeAction,
+                countLabel(comment.likesCount ?? 0, context.l10n.likesSpoken),
+              ),
               child: ExcludeSemantics(
                 child: InkWell(
                   key: ValueKey('comment-like-${comment.id}'),
@@ -205,7 +217,7 @@ class CommentRow extends StatelessWidget {
               SizedBox(
                 height: 32,
                 child: PopupMenuButton<String>(
-                  tooltip: 'Comment options',
+                  tooltip: context.l10n.commentOptions,
                   padding: EdgeInsets.zero,
                   icon: const Icon(
                     Icons.more_horiz,
@@ -220,16 +232,19 @@ class CommentRow extends StatelessWidget {
                   },
                   itemBuilder: (_) => [
                     if (comment.permissions.canEdit)
-                      const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Text(context.l10n.commonEdit),
+                      ),
                     if (comment.permissions.canDelete)
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'delete',
-                        child: Text('Delete'),
+                        child: Text(context.l10n.commonDelete),
                       ),
                     if (onReport != null)
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'report',
-                        child: Text('Report'),
+                        child: Text(context.l10n.commonReport),
                       ),
                   ],
                 ),

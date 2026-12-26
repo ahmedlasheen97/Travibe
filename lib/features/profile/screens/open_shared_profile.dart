@@ -9,8 +9,9 @@ import 'package:travibe/features/profile/data/profile_model.dart';
 import 'package:travibe/features/profile/data/profile_repo.dart';
 import 'package:travibe/features/profile/screens/profile_screen.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
+import 'package:travibe/l10n/l10n.dart';
 
-const sharedProfileUnavailable = 'This profile is unavailable.';
+String get sharedProfileUnavailable => L10n.current.profileUnavailable;
 
 /// Opens a profile from a `travibe://users/{id}` link. The signed-in user's
 /// own id opens the Profile tab via [showMyProfile]. `GET users/{id}` with
@@ -28,7 +29,7 @@ Future<void> openSharedProfile(
   final session = preferences.sessionRevision;
   final toast = TravibeToast.of(context);
   void unavailable() =>
-      toast.present(const TravibeToastData.info(sharedProfileUnavailable));
+      toast.present(TravibeToastData.info(sharedProfileUnavailable));
   Future<void> openMine() async {
     if (showMyProfile != null) return showMyProfile();
     await ProfileScreen.open(

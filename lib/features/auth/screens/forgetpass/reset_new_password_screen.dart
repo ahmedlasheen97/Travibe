@@ -11,6 +11,7 @@ import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/auth/screens/forgetpass/create_new_password_screen.dart';
 import 'package:travibe/features/auth/screens/otp_verification_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ResetPasswordOtpScreen extends StatefulWidget {
   final String email;
@@ -75,10 +76,7 @@ class _ResetPasswordOtpScreenState extends State<ResetPasswordOtpScreen> {
   Future<void> _verify() async {
     if (_enteredOtp.length < 4 || _isVerifying) return;
     if (_attempts.locked) {
-      TravibeToast.show(
-        context,
-        const TravibeToastData.error(otpTooManyMessage),
-      );
+      TravibeToast.show(context, TravibeToastData.error(otpTooManyMessage));
       // Not synchronously: this runs inside the field's onCompleted, and a
       // clear there leaves the field thinking it is still full, so the next
       // code would never complete.
@@ -130,9 +128,7 @@ class _ResetPasswordOtpScreenState extends State<ResetPasswordOtpScreen> {
       _retype();
       TravibeToast.show(
         context,
-        const TravibeToastData.success(
-          'A new code has been sent to your email',
-        ),
+        TravibeToastData.success(context.l10n.newCodeHasBeenSentEmail),
       );
     } catch (e) {
       if (!mounted) return;
@@ -146,9 +142,9 @@ class _ResetPasswordOtpScreenState extends State<ResetPasswordOtpScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const AuthHeading.small(
-            'Verify your email',
-            subtitle: 'Please enter the 4-digit code we sent to your email',
+          AuthHeading.small(
+            context.l10n.verifyYourEmail,
+            subtitle: context.l10n.enter4DigitCodeWeSent,
           ),
           SizedBox(height: AppSizes.authSubtitleGap),
           SizedBox(
@@ -200,7 +196,7 @@ class _ResetPasswordOtpScreenState extends State<ResetPasswordOtpScreen> {
           ),
           SizedBox(height: AppSizes.authActionGap),
           CustomButton(
-            title: _isVerifying ? 'Verifying...' : 'Verify',
+            title: _isVerifying ? context.l10n.verifying : context.l10n.verify,
             onPressed: _isVerifying || _attempts.locked ? null : _verify,
           ),
           SizedBox(height: AppSizes.authActionGap),
@@ -218,7 +214,7 @@ class _ResetPasswordOtpScreenState extends State<ResetPasswordOtpScreen> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              "Didn't get OTP? ",
+              context.l10n.didntGetOtp,
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.7),
                 fontSize: AppSizes.authCaptionFont,
@@ -236,7 +232,7 @@ class _ResetPasswordOtpScreenState extends State<ResetPasswordOtpScreen> {
                 ),
               ),
               child: Text(
-                'Resend OTP',
+                context.l10n.resendOtp,
                 style: TextStyle(
                   color: _canResend
                       ? DarkColors.primaryColor

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'city_places_provider.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Public geocoding uses a separate Dio: never forward Travibe's Bearer token.
 class PhotonCityPlacesProvider implements CityPlacesProvider {
@@ -71,7 +72,7 @@ class PhotonCityPlacesProvider implements CityPlacesProvider {
           .timeout(
             requestTimeout,
             onTimeout: () {
-              cancel.cancel('City request timed out.');
+              cancel.cancel(L10n.current.cityRequestTimedOut);
               throw TimeoutException('City request timed out.');
             },
           );
@@ -160,8 +161,8 @@ class PhotonCityPlacesProvider implements CityPlacesProvider {
     final seconds = ((_retryAt!.difference(_now()).inMilliseconds) / 1000)
         .ceil();
     return seconds > 0
-        ? 'City search is busy. Try again in $seconds seconds.'
-        : 'City search is busy. Please try again shortly.';
+        ? L10n.current.citySearchBusyTryAgainIn(seconds)
+        : L10n.current.citySearchBusyTryAgainShortly;
   }
 
   String _bodyShape(dynamic body) {
@@ -201,8 +202,7 @@ class PhotonCityPlacesProvider implements CityPlacesProvider {
       if ((properties['osm_key'] != null && properties['osm_key'] != 'place') ||
           (properties['osm_value'] != null &&
               properties['osm_value'] != 'city') ||
-          (properties['type'] != null &&
-              properties['type'] != 'city')) {
+          (properties['type'] != null && properties['type'] != 'city')) {
         continue;
       }
       final coordinates = geometry['coordinates'];

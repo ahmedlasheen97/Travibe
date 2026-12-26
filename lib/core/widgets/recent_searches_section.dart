@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// "Recent Searches" header with Clear All and clock / label / X rows.
 /// Renders nothing when [items] is empty.
@@ -30,7 +31,7 @@ class RecentSearchesSection<T> extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Recent Searches',
+                context.l10n.recentSearches,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: AppSizes.sp18,
@@ -44,7 +45,7 @@ class RecentSearchesSection<T> extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSizes.ph4),
                 child: Text(
-                  'Clear All',
+                  context.l10n.clearAll,
                   style: TextStyle(color: muted, fontSize: AppSizes.sp14),
                 ),
               ),
@@ -68,7 +69,10 @@ class RecentSearchesSection<T> extends StatelessWidget {
                   SizedBox(width: AppSizes.w12),
                   Expanded(
                     child: Text(
-                      labelOf(items[i]),
+                      // A leading "@" would jump to the other end in Arabic.
+                      labelOf(items[i]).startsWith('@')
+                          ? '\u200E${labelOf(items[i])}'
+                          : labelOf(items[i]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -86,7 +90,9 @@ class RecentSearchesSection<T> extends StatelessWidget {
                         Icons.close_rounded,
                         color: muted,
                         size: AppSizes.sp22,
-                        semanticLabel: 'Remove ${labelOf(items[i])}',
+                        semanticLabel: context.l10n.removeItem(
+                          labelOf(items[i]),
+                        ),
                       ),
                     ),
                   ),

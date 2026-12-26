@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/permissions/device_settings.dart';
 import 'package:travibe/core/permissions/permission_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// The one place features go when a device permission blocks them.
 ///
@@ -47,9 +48,7 @@ abstract final class PermissionFlow {
     if (!await showPermissionSettingsSheet(context, permission)) return;
     if (!await settings.open()) {
       toast.present(
-        const TravibeToastData.info(
-          'Open Settings › Travibe to change this permission.',
-        ),
+        TravibeToastData.info(L10n.current.openSettingsTravibeChangePermission),
       );
     }
   }

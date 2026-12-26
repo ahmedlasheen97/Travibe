@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/features/stories/widgets/story_glass.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Reply field for the current story. Not persisted; [onSend] does the
 /// request and returns true when the reply was sent (the text is then
@@ -112,6 +114,7 @@ class _StoryReplyComposerState extends State<StoryReplyComposer>
             style: const TextStyle(
               color: Colors.white,
               fontFamily: 'Plus Jakarta Sans',
+              fontFamilyFallback: appFontFallback,
               fontSize: 14,
             ),
             readOnly: _sending,
@@ -127,10 +130,11 @@ class _StoryReplyComposerState extends State<StoryReplyComposer>
             onTapOutside: (_) => _focus.unfocus(),
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: 'Send Message',
+              hintText: context.l10n.sendMessage2,
               hintStyle: const TextStyle(
                 color: Colors.white70,
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 fontSize: 14,
               ),
               counterText: '',
@@ -167,7 +171,7 @@ class _StoryReplyComposerState extends State<StoryReplyComposer>
                           )
                         : IconButton(
                             key: const ValueKey('story-reply-send'),
-                            tooltip: 'Send reply',
+                            tooltip: context.l10n.sendReply,
                             icon: SvgPicture.asset(
                               'assets/images/interactions/send.svg',
                               width: 20,

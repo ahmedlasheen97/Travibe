@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Orange "Show More" / "Show Less" text button with a chevron, as in the
 /// Buddies filters and the profile option lists.
@@ -24,7 +25,7 @@ class ShowMoreToggle extends StatelessWidget {
       padding: EdgeInsets.zero,
     ),
     onPressed: onPressed,
-    label: Text(expanded ? 'Show Less' : 'Show More'),
+    label: Text(expanded ? context.l10n.showLess : context.l10n.showMore),
     icon: Icon(expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down),
   );
 }

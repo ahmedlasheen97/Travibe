@@ -29,6 +29,7 @@ import 'package:travibe/features/likes/widgets/liked_by_sheet.dart';
 import 'package:travibe/features/notifications/screens/notification_navigation.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/shares/widgets/send_post_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Figma "Post": one post with its comments inline and a pinned composer.
 /// Used by post cards, notifications and shared-post links.
@@ -241,7 +242,7 @@ class _PostScreenState extends State<PostScreen> {
       final error = await hidden.setHidden(_post.id, true);
       if (!mounted) return;
       if (error != null) return _snack(error.message);
-      _snack('Post hidden');
+      _snack(context.l10n.postHidden);
       _close();
     } else if (action == PostOptionAction.notInterested && hidden != null) {
       if (await notInterestedFlow(context, postId: _post.id, hidden: hidden) &&
@@ -268,7 +269,7 @@ class _PostScreenState extends State<PostScreen> {
     appBar: AppBar(
       backgroundColor: const Color(0xFF0B0B0B),
       leading: const BackButtonWidget(),
-      title: const Text('Post'),
+      title: Text(context.l10n.postNoun),
       centerTitle: true,
       actions: [
         // Mirrors the leading slot so ⋮ sits opposite the back button.
@@ -278,7 +279,7 @@ class _PostScreenState extends State<PostScreen> {
             child: Center(
               child: AppBarMoreButton(
                 key: const ValueKey('post-screen-more'),
-                tooltip: 'Post options',
+                tooltip: context.l10n.postOptions,
                 onTap: _options,
               ),
             ),
@@ -286,7 +287,7 @@ class _PostScreenState extends State<PostScreen> {
       ],
     ),
     body: !_active
-        ? const Center(child: Text('Sign in again to view this post.'))
+        ? Center(child: Text(context.l10n.signInAgainViewPost))
         : BlocProvider(
             create: (_) => CommentsCubit(
               postId: int.parse(_post.id),

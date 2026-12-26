@@ -3,6 +3,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:flutter/material.dart';
 import 'city_autocomplete_cubit.dart';
 import 'city_places_provider.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Compact inline panel inside the caller's scroll view (also works above a keyboard).
 class CityAutocompleteResults extends StatelessWidget {
@@ -54,11 +55,11 @@ class CityAutocompleteResults extends StatelessWidget {
             // Compact attribution stays visible above the scrollable suggestions.
             if (state.suggestions.isNotEmpty || state.selected != null)
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    '© OpenStreetMap contributors',
+                    context.l10n.openstreetmapContributors,
                     style: TextStyle(
                       color: currentCityStyle
                           ? DarkColors.greyColor
@@ -87,7 +88,9 @@ class CityAutocompleteResults extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      state.resolving ? 'Confirming city…' : 'Finding cities…',
+                      state.resolving
+                          ? context.l10n.confirmingCity
+                          : context.l10n.findingCities,
                       style: style,
                     ),
                   ),
@@ -96,7 +99,7 @@ class CityAutocompleteResults extends StatelessWidget {
             if (state.error != null) ...[
               Text(state.error!, style: style),
               Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: TextButton(
                   onPressed: onRetry,
                   style: currentCityStyle
@@ -104,12 +107,12 @@ class CityAutocompleteResults extends StatelessWidget {
                           foregroundColor: DarkColors.primaryColor,
                         )
                       : null,
-                  child: const Text('Retry cities'),
+                  child: Text(context.l10n.retryCities),
                 ),
               ),
             ],
             if (state.searched && state.suggestions.isEmpty)
-              Text('No cities found. Try another name.', style: style),
+              Text(context.l10n.noCitiesFoundTryAnotherName, style: style),
             for (final suggestion in state.suggestions)
               ListTile(
                 key: ValueKey(suggestion.id),

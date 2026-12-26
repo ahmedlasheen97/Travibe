@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/custom_button.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class FollowingEmptyState extends StatelessWidget {
   final VoidCallback onExplorePeople;
@@ -29,11 +31,12 @@ class FollowingEmptyState extends StatelessWidget {
               fit: BoxFit.contain,
             ),
             const SizedBox(height: 8),
-            const Text(
-              "You don’t follow anyone yet.",
+            Text(
+              context.l10n.dontFollowAnyoneYet,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 decoration: TextDecoration.none,
                 color: Colors.white,
                 fontSize: 16,
@@ -43,7 +46,7 @@ class FollowingEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Follow people to see their stories, adventures, and latest posts here.',
+              context.l10n.followPeopleSeeTheirStoriesAdventures,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.6),
@@ -55,7 +58,7 @@ class FollowingEmptyState extends StatelessWidget {
             SizedBox(
               width: 197,
               child: CustomButton(
-                title: 'Explore People',
+                title: context.l10n.explorePeople,
                 onPressed: onExplorePeople,
               ),
             ),

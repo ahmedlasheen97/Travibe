@@ -1,4 +1,5 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class HiddenPostResponse {
   const HiddenPostResponse({required this.isHidden, required this.message});
@@ -10,7 +11,7 @@ class HiddenPostResponse {
     if (json is! Map ||
         json['is_hidden'] is! bool ||
         json['message'] is! String) {
-      throw ApiError(message: 'Invalid hidden post response');
+      throw ApiError(message: L10n.current.invalidHiddenPostResponse);
     }
     return HiddenPostResponse(
       isHidden: json['is_hidden'] as bool,

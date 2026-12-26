@@ -5,6 +5,7 @@ import 'package:travibe/core/utils/viewer_identity.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:travibe/features/follow/widgets/follows_you_badge.dart';
 import 'package:travibe/features/home/widgets/home_user_avatar.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class PersonResultTile extends StatelessWidget {
   final PublicUserModel user;
@@ -78,6 +79,7 @@ class PersonResultTile extends StatelessWidget {
                         if (user.handle.isNotEmpty)
                           Text(
                             user.handle,
+                            textDirection: TextDirection.ltr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -114,12 +116,12 @@ class PersonResultTile extends StatelessWidget {
                           ),
                           child: Text(
                             isFollowingPending
-                                ? 'Updating…'
+                                ? context.l10n.commonUpdating
                                 : user.isFollowing
-                                ? 'Following'
+                                ? context.l10n.followStateFollowing
                                 : user.followRequested
-                                ? 'Requested'
-                                : 'Follow',
+                                ? context.l10n.followStateRequested
+                                : context.l10n.followAction,
                             maxLines: trailing == null ? null : 1,
                             overflow: trailing == null
                                 ? null

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Width of a chip's [label] drawn in [style] (merged onto the ambient
 /// [DefaultTextStyle], as `Text` does), plus [horizontalChrome] (padding and
@@ -112,7 +113,7 @@ class LimitedChipWrap extends StatelessWidget {
         more = Semantics(
           key: const ValueKey('chips-overflow'),
           button: onOverflowTap != null,
-          label: 'Show all ${items.length}',
+          label: context.l10n.showAll(items.length),
           child: ExcludeSemantics(
             child: onOverflowTap == null
                 ? chip

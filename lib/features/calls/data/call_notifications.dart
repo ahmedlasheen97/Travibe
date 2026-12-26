@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 import 'call_models.dart';
 import 'calls_repo.dart';
 
@@ -112,15 +113,17 @@ class AndroidCallNotifications implements CallNotifications {
     final left = push.expiresAt?.difference(now ?? DateTime.now());
     if (left != null && left <= Duration.zero) return;
     await _initialize();
+    // This isolate has no PreferencesManager.
+    final l10n = L10n.of(await PreferencesManager.activeLanguage());
     await _android?.show(
       id: notificationId(push.callId),
       title: push.callerName ?? 'Travibe',
-      body: 'Incoming voice call',
+      body: l10n.callNotificationIncoming,
       payload: push.callId,
       notificationDetails: AndroidNotificationDetails(
         'incoming_calls',
-        'Incoming calls',
-        channelDescription: 'Rings when someone calls you.',
+        l10n.callChannelIncoming,
+        channelDescription: l10n.callChannelIncomingDescription,
         importance: Importance.max,
         priority: Priority.max,
         category: AndroidNotificationCategory.call,
@@ -134,17 +137,17 @@ class AndroidCallNotifications implements CallNotifications {
         tag: _tag,
         color: DarkColors.primaryColor,
         timeoutAfter: (left ?? const Duration(seconds: 30)).inMilliseconds,
-        actions: const [
+        actions: [
           AndroidNotificationAction(
             declineAction,
-            'Decline',
+            l10n.commonDecline,
             titleColor: DarkColors.dangerColor,
           ),
           // Opens the app: Android only lets a microphone service start from
           // the foreground.
           AndroidNotificationAction(
             acceptAction,
-            'Accept',
+            l10n.commonAccept,
             titleColor: Color(0xFF22C55E),
             showsUserInterface: true,
           ),
@@ -175,18 +178,19 @@ class AndroidCallNotifications implements CallNotifications {
   @override
   Future<void> showOngoing(String name) async {
     try {
+      final l10n = L10n.current;
       await _android?.startForegroundService(
         id: _ongoingId,
         title: name,
-        body: 'Ongoing voice call',
+        body: l10n.callNotificationOngoing,
         startType: AndroidServiceStartType.startNotSticky,
         foregroundServiceTypes: {
           AndroidServiceForegroundType.foregroundServiceTypeMicrophone,
         },
-        notificationDetails: const AndroidNotificationDetails(
+        notificationDetails: AndroidNotificationDetails(
           'ongoing_call',
-          'Ongoing call',
-          channelDescription: 'Shown while you are in a call.',
+          l10n.callChannelOngoing,
+          channelDescription: l10n.callChannelOngoingDescription,
           importance: Importance.low,
           priority: Priority.low,
           category: AndroidNotificationCategory.call,

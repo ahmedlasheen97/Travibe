@@ -27,6 +27,7 @@ import 'package:travibe/features/home/widgets/own_post_actions.dart';
 import 'package:travibe/features/home/widgets/post_options_sheet.dart';
 import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
 import 'package:travibe/features/home/widgets/post_report_flow.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Lives inside Profile's existing CustomScrollView, including its refresh gesture.
 class SavedPostsSliver extends StatefulWidget {
@@ -74,7 +75,7 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
       children: [
         Text(text, style: const TextStyle(color: Colors.white70)),
         if (retry != null)
-          TextButton(onPressed: retry, child: const Text('Retry')),
+          TextButton(onPressed: retry, child: Text(context.l10n.commonRetry)),
       ],
     ),
   );
@@ -112,10 +113,10 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
           !state.hasMore) {
         return ProfileEmptyStateSliver(
           asset: 'assets/images/profile/emptyitems.png',
-          title: 'No saved items yet',
+          title: context.l10n.noSavedItemsYet,
           description: kShowSavedHotels
-              ? 'Save posts and hotels to find them here.'
-              : 'Save posts to find them here.',
+              ? context.l10n.savePostsHotelsFindThemHere
+              : context.l10n.savePostsFindThemHere,
           bottomInset: widget.bottomInset,
         );
       }
@@ -141,7 +142,7 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
                 state.status == SavedPostsStatus.loading)
               const ProfilePostSkeleton(),
             if (state.status == SavedPostsStatus.initial)
-              _message('Load your saved posts.', retry: cubit.load),
+              _message(context.l10n.loadSavedPosts, retry: cubit.load),
             if (state.status == SavedPostsStatus.failure)
               _message(state.error!.message, retry: cubit.load),
             if (state.status == SavedPostsStatus.loaded && state.error != null)
@@ -159,7 +160,7 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
               else if (state.hasMore && !state.loadingMore && !state.refreshing)
                 TextButton(
                   onPressed: cubit.loadMore,
-                  child: const Text('Load more'),
+                  child: Text(context.l10n.commonLoadMore),
                 ),
             ],
           ],
@@ -362,7 +363,7 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
       );
     } else if (action == PostOptionAction.hidePost && hidden != null) {
       final error = await hidden.setHidden(post.id, true);
-      if (mounted) _snack(error?.message ?? 'Post hidden');
+      if (mounted) _snack(error?.message ?? context.l10n.postHidden);
     }
   }
 }

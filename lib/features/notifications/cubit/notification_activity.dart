@@ -4,6 +4,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import '../data/notifications_repo.dart';
 import 'package:travibe/core/utils/freshness.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class NotificationReadEvent {
   const NotificationReadEvent(
@@ -128,7 +129,7 @@ class NotificationActivity extends ChangeNotifier {
         if (_current(revision) && generation == _generation) {
           error = e is ApiError
               ? e
-              : ApiError(message: 'Unable to load notification count.');
+              : ApiError(message: L10n.current.unableLoadNotificationCount);
           _publish();
         }
       }
@@ -202,7 +203,7 @@ class NotificationActivity extends ChangeNotifier {
         error = e is ApiError
             ? e
             : ApiError(
-                message: 'Unable to mark notifications as read. Please retry.',
+                message: L10n.current.unableMarkNotificationsAsReadRetry,
               );
         _publish();
         // Undo clearBadge(): the server still has unread notifications.

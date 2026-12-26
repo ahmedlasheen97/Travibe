@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/stories/cubit/story_upload_cubit.dart';
@@ -25,6 +26,7 @@ import 'package:travibe/features/stories/widgets/story_emoji_sheet.dart';
 import 'package:travibe/features/stories/widgets/story_mention_sheet.dart';
 import 'package:travibe/features/stories/data/mentions_repo.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Draw-mode palette: white, black, orange, red, yellow, green, blue.
 abstract final class StoryEditorScreenColors {
@@ -182,7 +184,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
       }
       // Hidden mentions: nothing is drawn; the @ button shows the count.
       final rejected = _editor.setMentions(selection.users);
-      if (rejected > 0) _snack('Some people can\'t be mentioned.');
+      if (rejected > 0) _snack(context.l10n.somePeopleCantMentioned);
     } finally {
       _pickingSticker = false;
     }
@@ -196,7 +198,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   Future<void> _addEmoji() async {
     if (_sheetOpen || _drawing || _publisher.state.busy) return;
     if (_editor.emojiCount >= StoryEditorCubit.maxEmojis) {
-      _snack('A Story can contain at most 30 emojis.');
+      _snack(context.l10n.storyCanContainAtMost30);
       return;
     }
     _pickingSticker = true;
@@ -221,9 +223,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     if (layer == null && _editor.elementCount >= StoryEditorCubit.maxElements) {
       TravibeToast.show(
         context,
-        const TravibeToastData.info(
-          'A Story can contain at most 50 text elements.',
-        ),
+        TravibeToastData.info(context.l10n.storyCanContainAtMost50),
       );
       return;
     }
@@ -296,7 +296,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
         if (widget.onPublished == null) {
           TravibeToast.show(
             context,
-            const TravibeToastData.success('Story published successfully'),
+            TravibeToastData.success(context.l10n.storyPublishedSuccessfully),
           );
         }
         Navigator.of(context).pop();
@@ -340,7 +340,12 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                   SafeArea(
                     top: false,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 20, 20, 12),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        20,
+                        20,
+                        12,
+                      ),
                       child: Column(
                         children: [
                           if (_drawing)
@@ -388,7 +393,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                       >(
                                         bloc: _editor,
                                         builder: (context, draft) => Tooltip(
-                                          message: 'Publish Story',
+                                          message: context.l10n.publishStory,
                                           child: FilledButton(
                                             key: const ValueKey('story-post'),
                                             onPressed:
@@ -420,6 +425,8 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                                   ),
                                               textStyle: const TextStyle(
                                                 fontFamily: 'Plus Jakarta Sans',
+                                                fontFamilyFallback:
+                                                    appFontFallback,
                                                 fontSize: 18,
                                                 height: 24 / 18,
                                                 fontWeight: FontWeight.w500,
@@ -441,7 +448,9 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                                       ),
                                                     ),
                                                   )
-                                                : const Text('Post'),
+                                                : Text(
+                                                    context.l10n.publishPost,
+                                                  ),
                                           ),
                                         ),
                                       ),
@@ -458,14 +467,14 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                     child: _drawControls(),
                                   )
                                 : Align(
-                                    alignment: Alignment.topRight,
+                                    alignment: AlignmentDirectional.topEnd,
                                     child: SingleChildScrollView(
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           _tool(
                                             'story-text-tool',
-                                            'Add text',
+                                            context.l10n.addText,
                                             text: 'Aa',
                                             onPressed: _editText,
                                           ),
@@ -481,14 +490,14 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                           ),
                                           _tool(
                                             'story-emoji-tool',
-                                            'Add emoji',
+                                            context.l10n.addEmoji,
                                             icon: Icons
                                                 .sentiment_satisfied_outlined,
                                             onPressed: _addEmoji,
                                           ),
                                           _tool(
                                             'story-draw-tool',
-                                            'Draw',
+                                            context.l10n.draw,
                                             svg:
                                                 'assets/images/icons/edit-2.svg',
                                             svgTint: Colors.white,
@@ -546,6 +555,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
               style: const TextStyle(
                 color: Colors.white,
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 letterSpacing: 0,
@@ -569,8 +579,10 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     final tool = _tool(
       'story-mention-tool',
       mentioned.isEmpty
-          ? 'Mention someone'
-          : 'Mentioned: ${mentioned.map((m) => '@${m.username}').join(', ')}',
+          ? context.l10n.mentionSomeone
+          : context.l10n.mentioned(
+              mentioned.map((m) => '@${m.username}').join(', '),
+            ),
       svg: 'assets/images/icons/mention_glyph.svg',
       onPressed: _addMention,
     );
@@ -579,9 +591,9 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
       clipBehavior: Clip.none,
       children: [
         tool,
-        Positioned(
+        PositionedDirectional(
           top: -4,
-          right: -4,
+          end: -4,
           child: IgnorePointer(
             child: Container(
               key: const ValueKey('story-mention-count'),
@@ -598,6 +610,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                 style: const TextStyle(
                   color: Colors.white,
                   fontFamily: 'Plus Jakarta Sans',
+                  fontFamilyFallback: appFontFallback,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   height: 1,
@@ -612,6 +625,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
 
   static const _drawLabel = TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: 16,
     fontWeight: FontWeight.w500,
     letterSpacing: 0,
@@ -626,7 +640,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
           children: [
             IconButton.filled(
               key: const ValueKey('story-draw-undo'),
-              tooltip: 'Undo last stroke',
+              tooltip: context.l10n.undoLastStroke,
               onPressed: canUndo ? _editor.undoStroke : null,
               style: _circleStyle(const Color(0xCC45433B)),
               icon: Icon(
@@ -646,7 +660,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                 shape: const StadiumBorder(),
                 textStyle: _drawLabel,
               ),
-              child: const Text('Done'),
+              child: Text(context.l10n.commonDone),
             ),
           ],
         ),
@@ -675,7 +689,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                 inactiveColor: Colors.white24,
                 thumbColor: _brushColor,
                 semanticFormatterCallback: (value) =>
-                    'Brush size ${value.round()}',
+                    context.l10n.brushSize(value.round()),
                 onChanged: (value) => setState(() => _brushWidth = value),
               ),
             ),
@@ -693,7 +707,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                   child: Semantics(
                     button: true,
                     selected: color == _brushColor,
-                    label: 'Brush color',
+                    label: context.l10n.brushColor,
                     child: GestureDetector(
                       key: ValueKey('story-brush-${color.toARGB32()}'),
                       onTap: () => setState(() => _brushColor = color),
@@ -738,7 +752,7 @@ class _StoryAudienceControl extends StatelessWidget {
       onTap: onPressed,
       borderRadius: BorderRadius.circular(28),
       child: Semantics(
-        label: 'Story audience: ${audience.label}',
+        label: context.l10n.storyAudience(audience.label),
         button: true,
         excludeSemantics: true,
         child: Container(
@@ -764,6 +778,7 @@ class _StoryAudienceControl extends StatelessWidget {
                   style: TextStyle(
                     color: Colors.white,
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontSize: 18,
                     height: 24 / 18,
                     fontWeight: FontWeight.w500,

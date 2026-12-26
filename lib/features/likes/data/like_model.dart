@@ -1,4 +1,5 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class LikeTarget {
   const LikeTarget.post(this.postId) : commentId = null;
@@ -33,9 +34,7 @@ class LikeValue {
         json['is_liked'] is! bool ||
         json['likes_count'] is! int ||
         (json['likes_count'] as int) < 0) {
-      throw ApiError(
-        message: 'Unable to read the like response. Please try again.',
-      );
+      throw ApiError(message: L10n.current.unableReadLikeResponseTryAgain);
     }
     return LikeValue(
       isLiked: json['is_liked'] as bool,

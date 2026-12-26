@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:travibe/core/utils/viewer_identity.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
@@ -17,6 +18,7 @@ import 'package:travibe/core/widgets/display_sized_image.dart';
 import 'package:travibe/core/widgets/image_retry_signal.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
 import 'package:travibe/features/home/widgets/post_image_viewer.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class PostCard extends StatefulWidget {
   final bool responsive;
@@ -203,9 +205,11 @@ class _PostCardState extends State<PostCard> {
     }
     return Semantics(
       button: true,
-      label:
-          '${video ? 'Play video' : 'View image'} '
-          '${index + 1} of ${_imageUrls.length}',
+      label: context.l10n.mediaPosition(
+        video ? context.l10n.playVideo : context.l10n.viewImage,
+        index + 1,
+        _imageUrls.length,
+      ),
       child: GestureDetector(
         key: ValueKey('post-image-$index'),
         behavior: HitTestBehavior.opaque,
@@ -263,7 +267,7 @@ class _PostCardState extends State<PostCard> {
     if (onOpen == null) return card;
     // Buttons inside win the gesture arena; everything else opens the post.
     return Semantics(
-      onTapHint: 'Open post',
+      onTapHint: context.l10n.openPost,
       child: GestureDetector(
         key: const ValueKey('post-open'),
         behavior: HitTestBehavior.opaque,
@@ -464,12 +468,12 @@ class _PostCardState extends State<PostCard> {
             : null,
         child: Text(
           widget.isFollowPending
-              ? 'Updating…'
+              ? context.l10n.commonUpdating
               : widget.isFollowing
-              ? 'Following'
+              ? context.l10n.followStateFollowing
               : widget.isFollowRequested
-              ? 'Requested'
-              : 'Follow',
+              ? context.l10n.followStateRequested
+              : context.l10n.followAction,
           style: TextStyle(
             color: !widget.isFollowPending && widget.isFollowRequested
                 ? const Color(0xFF989693)
@@ -488,6 +492,7 @@ class _PostCardState extends State<PostCard> {
         widget.text,
         style: TextStyle(
           fontFamily: 'Plus Jakarta Sans',
+          fontFamilyFallback: appFontFallback,
           color: Colors.white,
           fontSize: _font(16),
           height: 1.5,
@@ -501,6 +506,7 @@ class _PostCardState extends State<PostCard> {
         text: widget.text,
         style: TextStyle(
           fontFamily: 'Plus Jakarta Sans',
+          fontFamilyFallback: appFontFallback,
           color: Colors.white,
           fontSize: _font(14),
           height: 1.4,
@@ -668,7 +674,7 @@ class _PostCardState extends State<PostCard> {
       _ownTap(
         Semantics(
           button: true,
-          label: 'Share post',
+          label: context.l10n.sharePost,
           enabled: widget.onShareTap != null,
           child: ActionIconButton(
             key: const ValueKey('post-share'),
@@ -684,10 +690,12 @@ class _PostCardState extends State<PostCard> {
       Semantics(
         button: true,
         toggled: widget.isSaved,
-        label: widget.isSaved ? 'Unsave post' : 'Save post',
+        label: widget.isSaved ? context.l10n.unsavePost : context.l10n.savePost,
         enabled: !widget.isSavePending && widget.onSaveTap != null,
         child: Tooltip(
-          message: widget.isSaved ? 'Unsave post' : 'Save post',
+          message: widget.isSaved
+              ? context.l10n.unsavePost
+              : context.l10n.savePost,
           child: ActionIconButton(
             key: const ValueKey('post-save'),
             responsive: widget.responsive,
@@ -747,7 +755,7 @@ extension on _PostCardState {
     final halfGap = (responsive ? AppSizes.adaptiveWidth(6) : 6) / 2;
     final heart = Semantics(
       button: true,
-      label: widget.isLiked ? 'Unlike post' : 'Like post',
+      label: widget.isLiked ? context.l10n.unlikePost : context.l10n.likePost,
       toggled: widget.isLiked,
       enabled: !widget.isLikePending && widget.onLikeTap != null,
       child: InkWell(
@@ -780,7 +788,7 @@ extension on _PostCardState {
       ),
       child: Text(
         widget.detailPresentation
-            ? countLabel(widget.likes, 'Like')
+            ? countLabel(widget.likes, context.l10n.likesCount)
             : widget.likes,
         style: TextStyle(
           color: DarkColors.whiteColor,
@@ -806,7 +814,7 @@ extension on _PostCardState {
           else
             Semantics(
               button: true,
-              label: 'View likes',
+              label: context.l10n.viewLikes,
               child: InkWell(
                 key: const ValueKey('post-likes-count'),
                 borderRadius: radius,

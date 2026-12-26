@@ -22,6 +22,7 @@ import 'package:travibe/features/auth/widgets/custom_or_login_widget.dart';
 import 'package:travibe/features/auth/widgets/social_login_button.dart';
 import 'package:travibe/features/auth/widgets/terms_privacy_checkbox.dart';
 import 'package:travibe/root.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key, this.authRepo, this.initialEmail = ''});
@@ -172,7 +173,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         }
       },
       child: AuthPage(
-        barTitle: 'Sign Up',
+        barTitle: context.l10n.signUp,
         onBack: () => AuthNavigation.backToLogin(context),
         gapScale: gap,
         child: Form(
@@ -180,7 +181,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AuthHeading('Create\nyour account'),
+              AuthHeading(context.l10n.createYourAccount),
               // CustomTextField(
               //   controller: nameController,
               //   validator: (value) {
@@ -207,22 +208,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$',
                   );
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter your email';
+                    return context.l10n.enterEmail;
                   }
 
                   if (!emailRegex.hasMatch(value.trim())) {
-                    return 'Please enter a valid email address';
+                    return context.l10n.enterValidEmailAddress;
                   }
 
                   return null;
                 },
-                title: 'Email',
+                title: context.l10n.email,
                 prefixIcon: SvgPicture.asset(
                   'assets/images/auth/sms.svg',
                   width: AppSizes.authIconSize,
                   height: AppSizes.authIconSize,
                 ),
-                hintText: 'Enter your email',
+                hintText: context.l10n.enterYourEmailHint,
               ),
               SizedBox(height: AppSizes.authFieldGap * gap),
               CustomTextField(
@@ -232,22 +233,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     r'^(?=.*[A-Za-z])(?=.*\d).{8,}$',
                   );
                   if (value == null || value.isEmpty) {
-                    return 'Please enter a password';
+                    return context.l10n.enterPassword2;
                   }
 
                   if (!passwordRegex.hasMatch(value)) {
-                    return 'Password must be at least 8 characters and contain a letter and a number';
+                    return context.l10n.passwordMustAtLeast8Characters;
                   }
 
                   return null;
                 },
-                title: 'Password',
+                title: context.l10n.password,
                 prefixIcon: SvgPicture.asset(
                   'assets/images/auth/lock.svg',
                   width: AppSizes.authIconSize,
                   height: AppSizes.authIconSize,
                 ),
-                hintText: 'Enter your password',
+                hintText: context.l10n.enterYourPasswordHint,
                 obscureText: true,
                 passwordVisibilityToggle: true,
               ),
@@ -256,22 +257,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 controller: confirmPasswordController,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please confirm your password';
+                    return context.l10n.confirmPassword2;
                   }
 
                   if (value != passwordController.text) {
-                    return 'Passwords do not match';
+                    return context.l10n.passwordsDoNotMatch;
                   }
 
                   return null;
                 },
-                title: 'Confirm Password',
+                title: context.l10n.confirmPassword,
                 prefixIcon: SvgPicture.asset(
                   'assets/images/auth/lock.svg',
                   width: AppSizes.authIconSize,
                   height: AppSizes.authIconSize,
                 ),
-                hintText: 'Re-enter your password',
+                hintText: context.l10n.reEnterPassword,
                 obscureText: true,
                 passwordVisibilityToggle: true,
               ),
@@ -285,7 +286,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               SizedBox(height: AppSizes.authActionGap * gap),
               CustomButton(
-                title: 'Sign Up',
+                title: context.l10n.signUp,
                 // Disabled until the age and Terms box is checked.
                 onPressed: !_agreedToTerms || _registering || _emailDialogOpen
                     ? null
@@ -300,7 +301,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     BlocBuilder<AuthCubit, AuthState>(
                       bloc: _googleCubit,
                       builder: (_, state) => SocialLoginButton(
-                        title: 'Google',
+                        title: context.l10n.google,
                         iconPath: 'assets/images/auth/google.svg',
                         onPressed: _registering || state is AuthLoading
                             ? null
@@ -311,7 +312,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     SizedBox(width: AppSizes.authSocialButtonGap),
 
                     SocialLoginButton(
-                      title: 'Apple',
+                      title: context.l10n.apple,
                       iconPath: 'assets/images/auth/apple.svg',
                       onPressed: () {
                         // Apple login
@@ -327,7 +328,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      'Already have an account?',
+                      context.l10n.alreadyHaveAccount,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: AppSizes.authBodyFont,
@@ -336,7 +337,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     TextButton(
                       onPressed: () => AuthNavigation.backToLogin(context),
                       child: Text(
-                        'Login',
+                        context.l10n.loginTitle,
                         style: TextStyle(
                           color: DarkColors.primaryColor,
                           fontSize: AppSizes.authBodyFont,

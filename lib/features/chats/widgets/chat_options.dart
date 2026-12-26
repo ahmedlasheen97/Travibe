@@ -9,6 +9,7 @@ import 'package:travibe/features/profile/data/profile_repo.dart';
 import 'package:travibe/features/home/widgets/report_reason_sheet.dart';
 import '../data/chat_models.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum ChatOption { profile, delete, report, block }
 
@@ -55,10 +56,10 @@ class ChatOptionsSheet extends StatelessWidget {
                   ),
                   title: Text(
                     switch (option) {
-                      ChatOption.profile => 'View user profile',
-                      ChatOption.delete => 'Delete chat',
-                      ChatOption.report => 'Report',
-                      ChatOption.block => 'Block user',
+                      ChatOption.profile => context.l10n.viewUserProfile,
+                      ChatOption.delete => context.l10n.deleteChat2,
+                      ChatOption.report => context.l10n.commonReport,
+                      ChatOption.block => context.l10n.blockUser,
                     },
                     style: TextStyle(
                       color: option == ChatOption.block
@@ -107,15 +108,15 @@ Future<void> chatUserAction(
         if (context.mounted && active()) {
           TravibeToast.show(
             context,
-            const TravibeToastData.success('Report submitted.'),
+            TravibeToastData.success(context.l10n.reportSubmitted),
           );
         }
       case ChatOption.block:
         if (context.read<BlockCubit?>() == null) {
           TravibeToast.show(
             context,
-            const TravibeToastData.error(
-              'User actions are unavailable. Please reopen this conversation.',
+            TravibeToastData.error(
+              context.l10n.userActionsUnavailableReopenConversation,
             ),
           );
           return;
@@ -133,9 +134,7 @@ Future<void> chatUserAction(
     if (context.mounted && active()) {
       TravibeToast.show(
         context,
-        const TravibeToastData.error(
-          'Unable to complete this action. Please try again.',
-        ),
+        TravibeToastData.error(context.l10n.unableCompleteActionTryAgain),
       );
     }
   }

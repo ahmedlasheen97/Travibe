@@ -4,6 +4,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/follow/data/follow_errors.dart';
 import 'package:travibe/features/follow/data/follow_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// What the follow button shows for a user.
 enum FollowRelation { follow, following, requested }
@@ -340,7 +341,7 @@ class FollowCubit extends Cubit<FollowState> {
     if (isClosed || state.pending.contains(id)) return null;
     if (!canInteract(id)) {
       return ApiError(
-        message: 'Unblock this user before changing follow status.',
+        message: L10n.current.unblockUserBeforeChangingFollowStatus,
       );
     }
     final generation = _generation;
@@ -363,7 +364,7 @@ class FollowCubit extends Cubit<FollowState> {
       final user = await repo.setFollowing(id, next);
       if (!_current(generation)) return null;
       if (user.id != id) {
-        throw ApiError(message: 'Follow returned a different user');
+        throw ApiError(message: L10n.current.followReturnedDifferentUser);
       }
       _actionAt[id] = _clock();
       _update(
@@ -437,7 +438,9 @@ class FollowCubit extends Cubit<FollowState> {
 
   Future<ApiError?> removeFollower(String id) async {
     if (isClosed || state.pending.contains(id)) return null;
-    if (!canInteract(id)) return ApiError(message: 'This user is unavailable.');
+    if (!canInteract(id)) {
+      return ApiError(message: L10n.current.userUnavailable);
+    }
     final generation = _generation;
     _update(pending: {...state.pending, id});
     try {

@@ -2,6 +2,7 @@ import 'package:travibe/core/models/cursor_pagination.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/home/data/post_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class CommentPermissions {
   const CommentPermissions({required this.canEdit, required this.canDelete});
@@ -69,7 +70,7 @@ class CommentModel {
         permissions is! Map ||
         permissions['can_edit'] is! bool ||
         permissions['can_delete'] is! bool) {
-      throw ApiError(message: 'Invalid comment response');
+      throw ApiError(message: L10n.current.invalidCommentResponse);
     }
     return CommentModel(
       id: json['id'] as int,
@@ -110,9 +111,9 @@ class CommentTextRequest {
   final int? parentId;
 
   String? get validationError => content.trim().isEmpty
-      ? 'Enter a comment.'
+      ? L10n.current.enterAComment
       : content.trim().runes.length > 2000
-      ? 'Comments must be 2000 characters or fewer.'
+      ? L10n.current.commentsMust2000CharactersOrFewer
       : null;
 
   Map<String, dynamic> toJson() {

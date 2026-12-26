@@ -1,4 +1,3 @@
-import 'package:travibe/core/constants/app_languages.dart';
 import 'package:travibe/core/datasource/remotedata/dio_client.dart';
 import 'package:travibe/root.dart';
 import 'package:travibe/features/buddies/widgets/buddies_traveler_skeleton.dart';
@@ -597,14 +596,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // English shows the Figma demonym; Arabic keeps the localized name.
+      // Both languages show the demonym.
       expect(find.widgetWithText(InputChip, 'Egyptian'), findsOneWidget);
       await preferences.saveLanguage('ar');
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(InputChip, 'مصر'), findsOneWidget);
+      expect(find.widgetWithText(InputChip, 'مصري'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
-    skip: !kArabicEnabled, // Arabic is out of the MVP
   );
   test(
     'refresh retains cached search results and failed refresh retries page one',

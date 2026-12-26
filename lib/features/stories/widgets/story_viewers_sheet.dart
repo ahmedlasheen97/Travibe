@@ -14,6 +14,7 @@ import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import 'package:travibe/features/home/widgets/post_options_sheet.dart';
 import 'package:travibe/features/stories/cubit/story_viewers_cubit.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class StoryViewersSheet extends StatelessWidget {
   const StoryViewersSheet({
@@ -87,7 +88,7 @@ class StoryViewersSheet extends StatelessWidget {
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
-                                  countLabel(count, 'View'),
+                                  countLabel(count, context.l10n.viewsCount),
                                   textAlign: TextAlign.start,
                                   style: const TextStyle(
                                     color: Colors.white,
@@ -98,10 +99,10 @@ class StoryViewersSheet extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.only(top: 10, bottom: 20),
                             child: Text(
-                              'Only you can see who viewed your story.',
+                              context.l10n.onlyCanSeeWhoViewedStory,
                               textAlign: TextAlign.start,
                               style: TextStyle(color: Colors.white70),
                             ),
@@ -123,23 +124,25 @@ class StoryViewersSheet extends StatelessWidget {
                                   onPressed: state.users.isEmpty
                                       ? cubit.refresh
                                       : cubit.loadMore,
-                                  child: const Text('Retry'),
+                                  child: Text(context.l10n.commonRetry),
                                 ),
                               ],
                             ),
                           if (!state.loading &&
                               state.error == null &&
                               users.isEmpty)
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.all(24),
-                              child: Center(child: Text('No viewers yet.')),
+                              child: Center(
+                                child: Text(context.l10n.noViewersYet),
+                              ),
                             ),
                           if (state.hasMore &&
                               !state.loading &&
                               state.error == null)
                             TextButton(
                               onPressed: cubit.loadMore,
-                              child: const Text('Load more'),
+                              child: Text(context.l10n.commonLoadMore),
                             ),
                         ],
                       ),
@@ -165,7 +168,7 @@ class StoryViewersSheet extends StatelessWidget {
           Expanded(
             child: Semantics(
               button: true,
-              label: 'Open ${user.author.name}\'s profile',
+              label: context.l10n.openSProfile(user.author.name),
               excludeSemantics: true,
               child: InkWell(
                 key: ValueKey('story-viewer-row-${user.author.id}'),
@@ -195,7 +198,7 @@ class StoryViewersSheet extends StatelessWidget {
               key: ValueKey('story-viewer-liked-${user.author.id}'),
               width: 20,
               height: 20,
-              semanticsLabel: 'Liked this story',
+              semanticsLabel: context.l10n.likedThisStory,
             ),
           ],
           const SizedBox(width: 8),
@@ -223,7 +226,7 @@ class StoryViewersSheet extends StatelessWidget {
             ),
           if (blocks != null && !own)
             IconButton(
-              tooltip: 'Viewer options',
+              tooltip: context.l10n.viewerOptions,
               icon: const Icon(Icons.more_vert, color: Colors.white),
               onPressed: () async {
                 final action = await PostOptionsSheet.show(

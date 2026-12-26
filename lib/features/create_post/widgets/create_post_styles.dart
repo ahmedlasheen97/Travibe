@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 
 const createPostTextStyle = TextStyle(
   fontFamily: 'Plus Jakarta Sans',
+  fontFamilyFallback: appFontFallback,
   fontSize: 16,
   height: 1.5,
   fontWeight: FontWeight.w400,

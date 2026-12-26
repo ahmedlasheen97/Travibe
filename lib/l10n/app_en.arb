@@ -1,0 +1,1803 @@
+{
+  "@@locale": "en",
+  "commonRetry": "Retry",
+  "unableLoadResultsTryAgain": "Unable to load results. Please try again.",
+  "unableSynchronizeNotificationsRetry": "Unable to synchronize notifications. Please retry.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "requestCancelledTryAgain": "The request was cancelled. Please try again.",
+  "connectionTimedOutTryAgain": "The connection timed out. Please try again.",
+  "serverTookTooLongRespondTry": "The server took too long to respond. Please try again.",
+  "noInternetConnectionCheckConnectionRetry": "No internet connection. Check your connection and retry.",
+  "unableConnectSecurelyTryAgain": "Unable to connect securely. Please try again.",
+  "serverDidNotConfirmSignOut": "The server did not confirm sign out. Please retry.",
+  "enterCurrentPassword": "Enter your current password.",
+  "accountDeletedSuccessfully": "Account deleted successfully.",
+  "passwordNotAcceptedCheckTryAgain": "The password was not accepted. Check it and try again.",
+  "sessionCouldNotVerifiedSignIn": "Your session could not be verified. Sign in to check your account status.",
+  "deletionResultCouldNotConfirmedDo": "The deletion result could not be confirmed. Do not resubmit automatically. Check whether you can sign in, or contact support to verify your account status.",
+  "accountSessionChanged": "The account session changed.",
+  "videoSavedGallery": "Video Saved to Gallery",
+  "imageSavedGallery": "Image Saved to Gallery",
+  "unableSaveImageCheckConnectionAvailable": "Unable to save image. Check your connection and available storage, then try again.",
+  "imageUnavailable": "Image unavailable",
+  "signInAgainViewImage": "Sign in again to view this image.",
+  "media": "Media",
+  "saveVideoGallery": "Save video to gallery",
+  "saveImageGallery": "Save image to gallery",
+  "existingPhotoUploadHasNotFinished": "The existing photo upload has not finished processing. Your selected photo and edits are kept. Save again to check its status.",
+  "uploadResultUncertainPhotoEditsKept": "The upload result is uncertain. Your photo and edits are kept. Save again to check its status; do not upload it again until the server confirms the result.",
+  "photoUploadCancelled": "Photo upload was cancelled.",
+  "chooseJpegPngGifOrWebp": "Choose a JPEG, PNG, GIF or WebP photo with a valid filename.",
+  "selectedMediaTooLarge": "The selected media is too large.",
+  "photoUploadAuthorizationExpiredSaveAgain": "Photo upload authorization expired. Save again to retry.",
+  "photoCouldNotProcessedSaveAgain": "The photo could not be processed. Save again to retry.",
+  "serverReturnedUnexpectedUploadResponsePhoto": "The server returned an unexpected upload response. Your photo and edits are kept. Save again to check the existing media status.",
+  "photoBytesWereUploadedButProcessing": "The photo bytes were uploaded, but processing could not be confirmed. Your photo and edits are kept. Save again to check the existing media status.",
+  "unableUploadPhotoSaveAgainRetry": "Unable to upload your photo. Save again to retry.",
+  "unableReadCursorPaginationRetry": "Unable to read cursor pagination. Please retry.",
+  "unableReadPaginatedResultsRetry": "Unable to read paginated results. Please retry.",
+  "turnOnNotifications": "Turn on notifications",
+  "getNotifiedWhenSomeoneFollowsLikes": "Get notified when someone follows you, likes your posts or sends you a message",
+  "commonTurnOn": "Turn On",
+  "unableRefreshNotifications": "Unable to refresh notifications.",
+  "unableReceiveNotifications": "Unable to receive notifications.",
+  "unableOpenNotifications": "Unable to open notifications.",
+  "unableReadInitialNotification": "Unable to read the initial notification.",
+  "notificationsCurrentlyUnavailable": "Notifications are currently unavailable.",
+  "unableResetNotificationRegistration": "Unable to reset notification registration.",
+  "unableCheckNotificationPermission": "Unable to check notification permission.",
+  "unableRequestNotificationPermission": "Unable to request notification permission.",
+  "unableRetrieveNotificationToken": "Unable to retrieve the notification token.",
+  "newNotificationTokenNotAvailableYet": "A new notification token is not available yet.",
+  "unableRegisterNotificationsRetry": "Unable to register notifications. Please retry.",
+  "unableRevokePreviousNotificationRegistration": "Unable to revoke the previous notification registration.",
+  "unableRemoveEarlierNotificationRegistrationRetry": "Unable to remove an earlier notification registration. Please retry.",
+  "notificationsAreOff": "Notifications are off",
+  "turnOnNotificationsInSettingsKnow": "Turn on notifications in Settings to know when someone follows you, likes your posts or sends you a message.",
+  "allowPhotoAccess": "Allow photo access",
+  "travibeNeedsAccessPhotosSoCan": "Travibe needs access to your photos so you can add pictures to your posts, stories, profile and chats. You can turn it on in Settings.",
+  "allowSavingPhotos": "Allow saving to Photos",
+  "travibeNeedsPermissionAddPhotosSo": "Travibe needs permission to add photos so it can save media from your conversations. You can turn it on in Settings.",
+  "allowCameraAccess": "Allow camera access",
+  "travibeNeedsCameraTakePhotosPosts": "Travibe needs your camera to take photos for your posts, stories and chats. You can turn it on in Settings.",
+  "allowMicrophoneAccess": "Allow microphone access",
+  "travibeNeedsMicrophoneVoiceCallsVoice": "Travibe needs your microphone for voice calls and voice messages. You can turn it on in Settings.",
+  "openSettingsTravibeChangePermission": "Open Settings › Travibe to change this permission.",
+  "commonNotNow": "Not Now",
+  "commonOpenSettings": "Open Settings",
+  "signInChooseCity": "Sign in to choose a city.",
+  "unableLoadCitySuggestionsTryAgain": "Unable to load city suggestions. Try again.",
+  "unableConfirmCityChooseCityAgain": "Unable to confirm this city. Choose a city again.",
+  "openstreetmapContributors": "© OpenStreetMap contributors",
+  "confirmingCity": "Confirming city…",
+  "findingCities": "Finding cities…",
+  "retryCities": "Retry cities",
+  "noCitiesFoundTryAnotherName": "No cities found. Try another name.",
+  "currentCity": "Current City",
+  "searchCurrentCity": "Search for your current city",
+  "cityRequestTimedOut": "City request timed out.",
+  "citySearchBusyTryAgainIn": "City search is busy. Try again in {seconds} seconds.",
+  "@citySearchBusyTryAgainIn": {
+    "placeholders": {
+      "seconds": {}
+    }
+  },
+  "citySearchBusyTryAgainShortly": "City search is busy. Please try again shortly.",
+  "unableReadCountriesTryAgain": "Unable to read countries. Please try again.",
+  "nationality": "Nationality",
+  "unableLoadCountries": "Unable to load countries.",
+  "noCountriesFound": "No countries found.",
+  "searchCountry": "Search country",
+  "fieldRequired": "{text}, required",
+  "@fieldRequired": {
+    "placeholders": {
+      "text": {}
+    }
+  },
+  "hidePassword": "Hide password",
+  "showPassword": "Show password",
+  "commonCancel": "Cancel",
+  "captionReadMore": "read more...",
+  "captionShowLess": " show less",
+  "showAll": "Show all {length}",
+  "@showAll": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "moreOptions": "More options",
+  "mediaPosition": "{image} {index} of {length}",
+  "@mediaPosition": {
+    "placeholders": {
+      "image": {},
+      "index": {},
+      "length": {}
+    }
+  },
+  "playVideo": "Play video",
+  "viewImage": "View image",
+  "openPost": "Open post",
+  "commonUpdating": "Updating…",
+  "followStateFollowing": "Following",
+  "followStateRequested": "Requested",
+  "followAction": "Follow",
+  "sharePost": "Share post",
+  "unsavePost": "Unsave post",
+  "savePost": "Save post",
+  "unlikePost": "Unlike post",
+  "likePost": "Like post",
+  "likeAction": "Like",
+  "viewLikes": "View likes",
+  "recentSearches": "Recent Searches",
+  "clearAll": "Clear All",
+  "removeItem": "Remove {labelOf}",
+  "@removeItem": {
+    "placeholders": {
+      "labelOf": {}
+    }
+  },
+  "showLess": "Show Less",
+  "showMore": "Show More",
+  "commonLoading": "Loading",
+  "commonDismiss": "Dismiss",
+  "uploadedPercent": "Upload {round}%",
+  "@uploadedPercent": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "countThousands": "{count}K",
+  "@countThousands": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "countMillions": "{count}M",
+  "@countMillions": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "timeNow": "now",
+  "timeMinutes": "{count}min",
+  "@timeMinutes": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "timeHours": "{count}h",
+  "@timeHours": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "timeDays": "{count}d",
+  "@timeDays": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "timeWeeks": "{count}w",
+  "@timeWeeks": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "likesCount": "{count, plural, =1{{text} Like} other{{text} Likes}}",
+  "@likesCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCount": "{count, plural, =1{{text} View} other{{text} Views}}",
+  "@viewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "repliesCount": "{count, plural, =1{{text} reply} other{{text} replies}}",
+  "@repliesCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "followersCount": "{count, plural, =1{{text} follower} other{{text} followers}}",
+  "@followersCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "followingCount": "{count} following",
+  "@followingCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "likesSpoken": "{count, plural, =1{{text} like} other{{text} likes}}",
+  "@likesSpoken": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsSpoken": "{count, plural, =1{{text} view} other{{text} views}}",
+  "@viewsSpoken": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "nationalityName": "{code, select, AC{Ascension Islander} AD{Andorran} AE{Emirati} AF{Afghan} AG{Antiguan} AI{Anguillan} AL{Albanian} AM{Armenian} AO{Angolan} AQ{Antarctic} AR{Argentine} AS{American Samoan} AT{Austrian} AU{Australian} AW{Aruban} AX{Ålander} AZ{Azerbaijani} BA{Bosnian} BB{Barbadian} BD{Bangladeshi} BE{Belgian} BF{Burkinabè} BG{Bulgarian} BH{Bahraini} BI{Burundian} BJ{Beninese} BL{Barthélemois} BM{Bermudian} BN{Bruneian} BO{Bolivian} BQ{Bonairean} BR{Brazilian} BS{Bahamian} BT{Bhutanese} BV{Bouvet Islander} BW{Botswanan} BY{Belarusian} BZ{Belizean} CA{Canadian} CC{Cocos Islander} CD{Congolese} CF{Central African} CG{Congolese} CH{Swiss} CI{Ivorian} CK{Cook Islander} CL{Chilean} CM{Cameroonian} CN{Chinese} CO{Colombian} CR{Costa Rican} CU{Cuban} CV{Cape Verdean} CW{Curaçaoan} CX{Christmas Islander} CY{Cypriot} CZ{Czech} DE{German} DJ{Djiboutian} DK{Danish} DM{Dominican} DO{Dominican} DZ{Algerian} EC{Ecuadorian} EE{Estonian} EG{Egyptian} EH{Sahrawi} ER{Eritrean} ES{Spanish} ET{Ethiopian} FI{Finnish} FJ{Fijian} FK{Falkland Islander} FM{Micronesian} FO{Faroese} FR{French} GA{Gabonese} GB{British} GD{Grenadian} GE{Georgian} GF{French Guianese} GG{Guernseyman} GH{Ghanaian} GI{Gibraltarian} GL{Greenlandic} GM{Gambian} GN{Guinean} GP{Guadeloupean} GQ{Equatorial Guinean} GR{Greek} GS{South Georgian} GT{Guatemalan} GU{Guamanian} GW{Bissau-Guinean} GY{Guyanese} HK{Hongkonger} HM{Heard Islander} HN{Honduran} HR{Croatian} HT{Haitian} HU{Hungarian} ID{Indonesian} IE{Irish} IL{Israeli} IM{Manx} IN{Indian} IO{Chagossian} IQ{Iraqi} IR{Iranian} IS{Icelandic} IT{Italian} JE{Jersey Islander} JM{Jamaican} JO{Jordanian} JP{Japanese} KE{Kenyan} KG{Kyrgyz} KH{Cambodian} KI{I-Kiribati} KM{Comoran} KN{Kittitian} KP{North Korean} KR{South Korean} KW{Kuwaiti} KY{Caymanian} KZ{Kazakh} LA{Lao} LB{Lebanese} LC{Saint Lucian} LI{Liechtensteiner} LK{Sri Lankan} LR{Liberian} LS{Basotho} LT{Lithuanian} LU{Luxembourgish} LV{Latvian} LY{Libyan} MA{Moroccan} MC{Monégasque} MD{Moldovan} ME{Montenegrin} MF{Saint-Martinois} MG{Malagasy} MH{Marshallese} MK{North Macedonian} ML{Malian} MM{Burmese} MN{Mongolian} MO{Macanese} MP{Northern Mariana Islander} MQ{Martinican} MR{Mauritanian} MS{Montserratian} MT{Maltese} MU{Mauritian} MV{Maldivian} MW{Malawian} MX{Mexican} MY{Malaysian} MZ{Mozambican} NA{Namibian} NC{New Caledonian} NE{Nigerien} NF{Norfolk Islander} NG{Nigerian} NI{Nicaraguan} NL{Dutch} NO{Norwegian} NP{Nepali} NR{Nauruan} NU{Niuean} NZ{New Zealander} OM{Omani} PA{Panamanian} PE{Peruvian} PF{French Polynesian} PG{Papua New Guinean} PH{Filipino} PK{Pakistani} PL{Polish} PM{Saint-Pierrais} PN{Pitcairn Islander} PR{Puerto Rican} PS{Palestinian} PT{Portuguese} PW{Palauan} PY{Paraguayan} QA{Qatari} RE{Réunionese} RO{Romanian} RS{Serbian} RU{Russian} RW{Rwandan} SA{Saudi} SB{Solomon Islander} SC{Seychellois} SD{Sudanese} SE{Swedish} SG{Singaporean} SH{Saint Helenian} SI{Slovenian} SJ{Svalbardian} SK{Slovak} SL{Sierra Leonean} SM{Sammarinese} SN{Senegalese} SO{Somali} SR{Surinamese} SS{South Sudanese} ST{São Toméan} SV{Salvadoran} SX{Sint Maartener} SY{Syrian} SZ{Swazi} TA{Tristanian} TC{Turks and Caicos Islander} TD{Chadian} TF{French Southern} TG{Togolese} TH{Thai} TJ{Tajik} TK{Tokelauan} TL{Timorese} TM{Turkmen} TN{Tunisian} TO{Tongan} TR{Turkish} TT{Trinidadian} TV{Tuvaluan} TW{Taiwanese} TZ{Tanzanian} UA{Ukrainian} UG{Ugandan} UM{American} US{American} UY{Uruguayan} UZ{Uzbek} VA{Vatican} VC{Vincentian} VE{Venezuelan} VG{British Virgin Islander} VI{U.S. Virgin Islander} VN{Vietnamese} VU{Ni-Vanuatu} WF{Wallisian} WS{Samoan} XK{Kosovar} YE{Yemeni} YT{Mahoran} ZA{South African} ZM{Zambian} ZW{Zimbabwean} other{}}",
+  "@nationalityName": {
+    "description": "Nationality (masculine in Arabic) by ISO 3166-1 alpha-2 code.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "unableVerifySessionCheckConnectionRetry": "Unable to verify your session. Check your connection and retry.",
+  "unableLoadOnboardingData": "Unable to load {path}. Please try again.",
+  "@unableLoadOnboardingData": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "unableSaveChoiceRetry": "Unable to save your choice. Please retry.",
+  "unableLoadOnboarding": "Unable to load onboarding.",
+  "skip": "Skip",
+  "getStarted": "Get Started",
+  "commonNext": "Next",
+  "unableLoadLanguages": "Unable to load languages.",
+  "unableSaveLanguageRetry": "Unable to save language. Please retry.",
+  "language": "Language",
+  "unableSignInWithGoogleRetry": "Unable to sign in with Google. Please retry.",
+  "enterEmail": "Please enter your email",
+  "enterValidEmailAddress": "Please enter a valid email address",
+  "enterPassword": "Please enter your password",
+  "passwordMustAtLeast8Characters": "Password must be at least 8 characters and contain a letter and a number",
+  "logOutCouldNotConfirmedStill": "Log out could not be confirmed. You are still signed in on this device. Check your connection and try again.",
+  "unableVerifyAccountRetry": "Unable to verify your account. Please retry.",
+  "googleDidNotReturnIdToken": "Google did not return an ID token. Please retry.",
+  "signInInterrupted": "Sign-in was interrupted.",
+  "unableReadGoogleSignInResponse": "Unable to read the Google sign-in response.",
+  "invalidResponseFormat": "Invalid response format",
+  "unableConfirmNewEmailRetry": "Unable to confirm your new email. Please retry.",
+  "noResetTokenReturnedByServer": "No reset token returned by the server",
+  "googleSignInCurrentlyAvailableOn": "Google sign-in is currently available on iOS.",
+  "cancelPasswordReset": "Cancel password reset?",
+  "newPasswordWontSavedYoullReturn": "Your new password won't be saved. You'll return to Login.",
+  "cancelReset": "Cancel reset",
+  "commonContinue": "Continue",
+  "createNewPassword": "Create new password",
+  "newPasswordMustDifferentFromPrevious": "Your new password must be different from your previous password.",
+  "newPassword": "New Password",
+  "enterYourPasswordHint": "Enter your password",
+  "enterNewPassword": "Please enter a new password",
+  "passwordMustAtLeast8Characters2": "Password must be at least 8 characters",
+  "confirmPassword": "Confirm Password",
+  "reEnterPassword": "Re-enter your password",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "resetting": "Resetting...",
+  "resetPassword": "Reset Password",
+  "atLeast8Characters": "At least 8 characters",
+  "passwordUpdated": "Password updated!",
+  "passwordHasBeenChangedSuccessfullyCan": "Your password has been changed successfully. You can now log in with your new password.",
+  "logInNow": "Log In Now",
+  "forgotYourPassword": "Forgot your password?",
+  "noWorriesEnterEmailAddressWell": "No worries! Enter your email address and we'll send you a verification code to reset your password.",
+  "email": "Email",
+  "enterYourEmailHint": "Enter your email",
+  "commonSendingDots": "Sending...",
+  "sendCode": "Send Code",
+  "rememberYourPassword": "Remember your password?",
+  "logInAction": "Log In",
+  "newCodeHasBeenSentEmail": "A new code has been sent to your email",
+  "verifyYourEmail": "Verify your email",
+  "enter4DigitCodeWeSent": "Please enter the 4-digit code we sent to your email",
+  "verifying": "Verifying...",
+  "verify": "Verify",
+  "didntGetOtp": "Didn't get OTP? ",
+  "resendOtp": "Resend OTP",
+  "loginTitle": "Login",
+  "heyWelcomeBack": "Hey,\nWelcome Back!",
+  "password": "Password",
+  "forgotPassword": "Forgot Password?",
+  "loggingIn": "Logging in...",
+  "google": "Google",
+  "apple": "Apple",
+  "dontHaveAccount": "Don't have an account?",
+  "signUp": "Sign Up",
+  "wrongOtpTryAgain": "Wrong OTP Try Again",
+  "tooManyAttemptsTapResendOtp": "Too many attempts. Tap Resend OTP",
+  "createYourAccount": "Create\nyour account",
+  "enterPassword2": "Please enter a password",
+  "confirmPassword2": "Please confirm your password",
+  "alreadyHaveAccount": "Already have an account?",
+  "orLoginWith": "Or Login With",
+  "emailAlreadyExists": "Email already exists",
+  "accountWithEmailExistsLogIn": "An account with this email exists. Please log in or use another email.",
+  "logInInstead": "Log In Instead",
+  "tryAnotherEmail": "Try Another Email",
+  "termsAgreement": "I'm 13 or older and agree to the Terms of Service and Privacy Policy",
+  "termsAgreementLead": "I'm 13 or older and agree to the ",
+  "termsOfService": "Terms of Service",
+  "termsAgreementAnd": " and ",
+  "privacyPolicy": "Privacy Policy",
+  "unableRestoreSavedProfileDetailsRetry": "Unable to restore saved profile details. Retry, or keep editing your details.",
+  "unableClearCurrentCity": "Unable to clear your current city.",
+  "unableSaveCurrentCity": "Unable to save your current city.",
+  "yourSessionChanged": "Your session changed.",
+  "chooseJpegPngGifOrWebp2": "Choose a JPEG, PNG, GIF or WebP photo from your gallery.",
+  "photoSelectionUnavailableOnDevice": "Photo selection is unavailable on this device.",
+  "unableSelectPhotoTryAgain": "Unable to select a photo. Please try again.",
+  "chooseJpegPngGifOrWebp3": "Choose a JPEG, PNG, GIF or WebP photo.",
+  "photoSavedButItsPreviewNot": "The photo was saved but its preview is not available yet. Retry to refresh it.",
+  "usernameIsRequired": "Username is required.",
+  "checkYourUsername": "Check your username.",
+  "usernameTakenSentence": "Username is already taken.",
+  "accountChangedReopenProfileSetup": "Your account changed. Reopen profile setup.",
+  "serverHasNotConfirmedProfileCompletion": "The server has not confirmed profile completion. Please try again.",
+  "fullNameRequired": "Full name is required.",
+  "useAtMost255Characters": "Use at most 255 characters.",
+  "use330Characters": "Use 3–30 characters.",
+  "useLettersNumbersUnderscoresOrDots": "Use letters, numbers, underscores or dots; do not start or end with a dot.",
+  "selectUpDistinct": "Select up to {limit} distinct {path}.",
+  "@selectUpDistinct": {
+    "placeholders": {
+      "limit": {},
+      "path": {}
+    }
+  },
+  "selectFromCurrentCatalog": "Select {path} from the current catalog.",
+  "@selectFromCurrentCatalog": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "unableUpdateProfileSetupTryAgain": "Unable to update profile setup. Please try again.",
+  "invalidPhoto": "Invalid photo.",
+  "selectMaleFemaleOrOther": "Select male, female or other.",
+  "unableReadProfileSetupResponseTry": "Unable to read the profile setup response. Please try again.",
+  "referenceOptionsTemporarilyUnavailableTryAgain": "Reference options are temporarily unavailable. Please try again later.",
+  "invalidReferenceCatalogResponse": "Invalid reference catalog response.",
+  "duplicateReferenceCatalogValue": "Duplicate reference catalog value.",
+  "commonRefresh": "Refresh",
+  "profileSetup": "Profile Setup",
+  "commonDone": "Done",
+  "continueToHome": "Continue to Home",
+  "noOptionsAvailableRightNow": "No options are available right now.",
+  "skipForNow": "Skip For Now",
+  "stepOf": "Step {current} of {count}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {},
+      "count": {}
+    }
+  },
+  "addProfilePhoto": "Add a profile photo",
+  "helpOthersRecognize": "Help others recognize you",
+  "retryPhoto": "Retry photo",
+  "removeSelectedPhoto": "Remove selected photo",
+  "fullName": "Full Name",
+  "enterFullName": "enter your full name",
+  "userName": "User Name",
+  "enterYourUsername": "enter your username",
+  "commonSavingDots": "Saving...",
+  "checkingAvailability": "Checking availability...",
+  "usernameIsAvailable": "Username is available",
+  "usernameAlreadyTaken": "Username is already taken",
+  "invalidUsername": "Invalid username",
+  "retryUsernameCheck": "Retry username check",
+  "selectCurrentCity": "Select your current city",
+  "clearCurrentCity": "Clear current city",
+  "canSelectUpLanguages": "You can select up to {maxLanguages} languages",
+  "@canSelectUpLanguages": {
+    "placeholders": {
+      "maxLanguages": {}
+    }
+  },
+  "canSelectUpInterests": "You can select up to {maxInterests} interests",
+  "@canSelectUpInterests": {
+    "placeholders": {
+      "maxInterests": {}
+    }
+  },
+  "languagesSpoken": "Languages Spoken",
+  "selectLanguagesSpeakMax": "Select languages you speak ({maxLanguages} max)",
+  "@selectLanguagesSpeakMax": {
+    "placeholders": {
+      "maxLanguages": {}
+    }
+  },
+  "interests": "Interests",
+  "whatExcitesMostMax": "What excites you most? ({maxInterests} max)",
+  "@whatExcitesMostMax": {
+    "placeholders": {
+      "maxInterests": {}
+    }
+  },
+  "addAnother": "Add Another",
+  "canSelectUpTravelStyles": "You can select up to {maxSelection} travel styles",
+  "@canSelectUpTravelStyles": {
+    "placeholders": {
+      "maxSelection": {}
+    }
+  },
+  "travelStyle": "Travel Style",
+  "howDoLoveTravelMax": "How do you love to travel? ({maxSelection} max)",
+  "@howDoLoveTravelMax": {
+    "placeholders": {
+      "maxSelection": {}
+    }
+  },
+  "destinations": "Destinations",
+  "hotels": "Hotels",
+  "trips": "Trips",
+  "localGuides": "Local guides",
+  "explore": "Explore",
+  "comingSoon": "Coming soon",
+  "discoverDestinationsHotelsHiddenGemsWere": "Discover destinations, hotels and hidden gems. We're building something special for you.",
+  "greetingFallbackName": "there",
+  "reportThanks": "Thanks, we'll review this {noun}",
+  "@reportThanks": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "reportAlreadySent": "You've already reported this {noun}. We're reviewing it.",
+  "@reportAlreadySent": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "reportTargetGone": "This {noun} is no longer available.",
+  "@reportTargetGone": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "reportTargetClosed": "This {noun} can no longer be reported.",
+  "@reportTargetClosed": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      }
+    }
+  },
+  "serverDidNotConfirmRequestedHidden": "The server did not confirm the requested hidden state",
+  "unableUpdatePostTryAgain": "Unable to update this post. Please try again.",
+  "unableLoadAccountTryAgain": "Unable to load your account. Please try again.",
+  "postUnavailable": "This post is unavailable.",
+  "unableLoadPostsTryAgain": "Unable to load posts. Please try again.",
+  "invalidHiddenPostResponse": "Invalid hidden post response",
+  "unableReadAccountTryAgain": "Unable to read your account. Please try again.",
+  "unableLoadFollowingCountTryAgain": "Unable to load your following count. Please try again.",
+  "unableReadProfilePostsTryAgain": "Unable to read profile posts. Please try again.",
+  "serverReturnedInvalidAuthorPostsTry": "The server returned invalid author posts. Please try again.",
+  "unableLoadProfilePostsTryAgain": "Unable to load profile posts. Please try again.",
+  "serverDidNotConfirmBookmarkRefresh": "The server did not confirm the bookmark. Please refresh and try again.",
+  "unableUpdateBookmarkTryAgain": "Unable to update the bookmark. Please try again.",
+  "unableLoadSavedPostsTryAgain": "Unable to load saved posts. Please try again.",
+  "unableDeletePostTryAgain": "Unable to delete the post. Please try again.",
+  "serverDidNotConfirmCommentingChange": "The server did not confirm the commenting change. Please refresh and try again.",
+  "unableUpdateCommentingTryAgain": "Unable to update commenting. Please try again.",
+  "invalidFeedResponseFormat": "Invalid feed response format",
+  "unableReadFeedResponse": "Unable to read the feed response",
+  "spamOrScam": "Spam or scam",
+  "harassment": "Harassment",
+  "inappropriateContent": "Inappropriate content",
+  "somethingElse": "Something else",
+  "unableConfirmReportRetry": "Unable to confirm the report. Please retry.",
+  "unableSendReportTryAgain": "Unable to send the report. Please try again.",
+  "noInternetConnection": "No internet connection",
+  "couldntLoadTryAgain": "Couldn't load. Try again.",
+  "storyPublishedSuccessfully": "Story published successfully",
+  "postHidden": "Post hidden",
+  "commonUndo": "Undo",
+  "loadingPosts": "Loading posts",
+  "noPostsYet": "No posts yet",
+  "newPostsFromPeopleFollowWill": "New posts from people you follow will appear here.",
+  "commonLoadMore": "Load more",
+  "loadingMorePosts": "Loading more posts",
+  "postNoun": "Post",
+  "postOptions": "Post options",
+  "signInAgainViewPost": "Sign in again to view this post.",
+  "tabHome": "Home",
+  "tabExplore": "Explore",
+  "tabBuddies": "Buddies",
+  "tabProfile": "Profile",
+  "dontFollowAnyoneYet": "You don’t follow anyone yet.",
+  "followPeopleSeeTheirStoriesAdventures": "Follow people to see their stories, adventures, and latest posts here.",
+  "explorePeople": "Explore People",
+  "commonYou": "You",
+  "moreStories": "More Stories",
+  "unseenStoriesSuffix": ", unseen stories",
+  "viewerUnavailableSuffix": ", viewer unavailable",
+  "forYou": "For You",
+  "feedFollowing": "Following",
+  "commonSearch": "Search",
+  "hello": "Hello",
+  "helloComma": "Hello, ",
+  "discoverConnectExplore": "Discover. Connect. Explore.",
+  "unreadMessages": "{count} unread messages",
+  "@unreadMessages": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "unreadNotifications": "{badgeCount} unread notifications",
+  "@unreadNotifications": {
+    "placeholders": {
+      "badgeCount": {}
+    }
+  },
+  "deleteThisPost": "Delete this post?",
+  "actionCantUndone": "This action can’t be undone.",
+  "commonDelete": "Delete",
+  "linkCopied": "Link copied",
+  "unableCopyLinkTryAgain": "Unable to copy the link. Please try again.",
+  "commentingTurnedOff": "Commenting turned off",
+  "commentingTurnedOn": "Commenting turned on",
+  "postDeleted": "Post deleted",
+  "turnOnCommenting": "Turn on commenting",
+  "turnOffCommenting": "Turn off commenting",
+  "copyLink": "Copy link",
+  "deletePost": "Delete post",
+  "commonUnfollow": "Unfollow",
+  "notInterested": "Not interested",
+  "hidePost": "Hide post",
+  "commonReport": "Report",
+  "blockUser": "Block user",
+  "thanksWellReviewPost": "Thanks, we'll review this post",
+  "youveAlreadyReportedPostWereReviewing": "You've already reported this post. We're reviewing it.",
+  "postCanNoLongerReported": "This post can no longer be reported.",
+  "gotWellShowFewerPostsLike": "Got it. We'll show you fewer posts like this.",
+  "whyReporting": "Why are you reporting this?",
+  "tellUsMoreOptional": "Tell us more (optional)",
+  "submitReport": "Submit Report",
+  "suggestedForYouTitle": "Suggested for You",
+  "suggestedForYou": "Suggested for you",
+  "seeAll": "See All",
+  "noSuggestionsRightNow": "No suggestions right now",
+  "morePeople": "More people",
+  "uploadingYourPost": "Uploading your post",
+  "couldntPublishPost": "Couldn’t publish your post",
+  "postPublishedSuccessfully": "Post published successfully",
+  "photosLimitSentence": "You can add up to {maxImages} photos.",
+  "@photosLimitSentence": {
+    "placeholders": {
+      "maxImages": {}
+    }
+  },
+  "somePhotosWereSkippedUseJpeg": "Some photos were skipped. Use JPEG, PNG, GIF or WebP under 20 MB.",
+  "unableLoadProfile": "Unable to load your profile.",
+  "couldntUploadPost": "Couldn’t upload your post.",
+  "photosLimit": "You can add up to {maxImages} photos",
+  "@photosLimit": {
+    "placeholders": {
+      "maxImages": {}
+    }
+  },
+  "unableReadPublishedPostRefreshFeed": "Unable to read the published post. Please refresh your feed.",
+  "unablePublishPostTryAgain": "Unable to publish your post. Please try again.",
+  "visibilityPublic": "Public",
+  "visibilityFollowers": "Followers",
+  "visibilityPrivate": "Private",
+  "writeSomethingOrAddPhotoBefore": "Write something or add a photo before publishing.",
+  "postsMustCharactersOrFewer": "Posts must be {maxContentLength} characters or fewer.",
+  "@postsMustCharactersOrFewer": {
+    "placeholders": {
+      "maxContentLength": {}
+    }
+  },
+  "photosHaveNotFinishedUploading": "Your photos have not finished uploading.",
+  "unableOpenCamera": "Unable to open the camera.",
+  "unableOpenPhotos": "Unable to open your photos.",
+  "createPost": "Create Post",
+  "closeComposer": "Close composer",
+  "publishPost": "Post",
+  "retryProfile": "Retry profile",
+  "whatsOnMind": "What’s on your mind?",
+  "addPost": "Add to your post",
+  "addPhotos": "Add photos",
+  "takeAPhoto": "Take a photo",
+  "showKeyboard": "Show keyboard",
+  "addEmoji": "Add emoji",
+  "removePhoto": "Remove photo",
+  "discardPost": "Discard Post?",
+  "postWontSaved": "Your post won’t be saved.",
+  "commonDiscard": "Discard",
+  "commentNoun": "comment",
+  "commentDeleted": "This comment was deleted.",
+  "waitLikeUpdateFinish": "Wait for the like update to finish.",
+  "cannotEditComment": "You cannot edit this comment.",
+  "cannotDeleteComment": "You cannot delete this comment.",
+  "unableLoadCommentsTryAgain": "Unable to load comments. Please try again.",
+  "invalidCommentResponse": "Invalid comment response",
+  "enterAComment": "Enter a comment.",
+  "commentsMust2000CharactersOrFewer": "Comments must be 2000 characters or fewer.",
+  "commentsReturnedDifferentThread": "Comments returned for a different thread",
+  "commentReturnedDifferentResource": "Comment returned for a different resource",
+  "commentReturnedDifferentThread": "Comment returned for a different thread",
+  "invalidCommentDeletionResponse": "Invalid comment deletion response",
+  "serverDidNotReturnCommentCount": "The server did not return a comment count",
+  "deleteComment": "Delete comment?",
+  "repliesMayAlsoAffectedDeletedReplies": "Replies may also be affected. Deleted replies are restored individually.",
+  "restore": "Restore: {commentNoun}",
+  "@restore": {
+    "placeholders": {
+      "commentNoun": {}
+    }
+  },
+  "comments": "Comments",
+  "replies": "Replies",
+  "countRefreshFailed": "Count refresh failed: {message}",
+  "@countRefreshFailed": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "discardComment": "Discard comment?",
+  "commentWontPosted": "Your comment won’t be posted.",
+  "dismissError": "Dismiss error",
+  "editingComment": "Editing comment",
+  "replyingTo": "Replying to {value}",
+  "@replyingTo": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "user": "User",
+  "newCommentsUnavailable": "New comments are unavailable.",
+  "editComment": "Edit comment",
+  "addAComment": "Add a comment",
+  "addAReply": "Add a reply",
+  "commonSend": "Send",
+  "commonSave": "Save",
+  "mediaComment": "Media comment",
+  "noCommentsYet": "No comments yet",
+  "noRepliesYet": "No replies yet",
+  "loadMoreReplies": "Load more replies",
+  "commonReply": "Reply",
+  "hideReplies": "Hide replies",
+  "viewReplies": "View replies",
+  "view": "View {countLabel}",
+  "@view": {
+    "placeholders": {
+      "countLabel": {}
+    }
+  },
+  "comment": "{value} comment, {countLabel}",
+  "@comment": {
+    "placeholders": {
+      "value": {},
+      "countLabel": {}
+    }
+  },
+  "unlike": "Unlike",
+  "commentOptions": "Comment options",
+  "commonEdit": "Edit",
+  "likeStatusUnavailableRefresh": "Like status is unavailable. Please refresh.",
+  "unableUpdateLikeTryAgain": "Unable to update like. Please try again.",
+  "likeUpdated": "Like updated. {message}",
+  "@likeUpdated": {
+    "placeholders": {
+      "message": {}
+    }
+  },
+  "unableReadLikeResponseTryAgain": "Unable to read the like response. Please try again.",
+  "contentUnavailable": "This content is unavailable.",
+  "unableReadLikesTryAgain": "Unable to read likes. Please try again.",
+  "likedBy": "Liked by",
+  "noLikesYet": "No likes yet",
+  "userOptions": "User options",
+  "signInViewSavedPosts": "Please sign in to view saved posts.",
+  "signInSavePosts": "Please sign in to save posts.",
+  "bookmarkStatusUnavailableRefresh": "Bookmark status is unavailable. Please refresh.",
+  "serverDidNotConfirmBookmark": "The server did not confirm the bookmark.",
+  "unableReadSavedPostsTryAgain": "Unable to read saved posts. Please try again.",
+  "noSavedItemsYet": "No saved items yet",
+  "savePostsHotelsFindThemHere": "Save posts and hotels to find them here.",
+  "savePostsFindThemHere": "Save posts to find them here.",
+  "loadSavedPosts": "Load your saved posts.",
+  "peopleCount": "{count} people",
+  "@peopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sentToPeople": "Sent to {count} people",
+  "@sentToPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unableReadPeopleTryAgain": "Unable to read people. Please try again.",
+  "unableLoadPeopleTryAgain": "Unable to load people. Please try again.",
+  "postCannotShared": "This post cannot be shared.",
+  "mayNotHaveBeenSent": "May not have been sent to {name}.",
+  "@mayNotHaveBeenSent": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "youCantMessage": "You can't message {name}.",
+  "@youCantMessage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "cantSeePost": "{name} can't see this post.",
+  "@cantSeePost": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "unableSendTryAgain": "Unable to send. Please try again.",
+  "postNoLongerAvailable": "This post is no longer available.",
+  "postOnTravibe": "A post on Travibe.",
+  "onlyPublicPostsCanShared": "Only public posts can be shared.",
+  "sentTo": "Sent to {name}",
+  "@sentTo": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "messageDidntSend": "{label}. Your message didn't send to {who}.",
+  "@messageDidntSend": {
+    "placeholders": {
+      "label": {},
+      "who": {}
+    }
+  },
+  "copyLinkTitle": "Copy Link",
+  "moreOptions2": "More Options",
+  "unableOpenSharingOptionsTryAgain": "Unable to open sharing options. Please try again.",
+  "sendPost": "Send Post",
+  "searchMustContain3100Characters": "Search must contain 3–100 characters.",
+  "loadingPeople": "Loading people",
+  "noSuggestedPeopleYet": "No suggested people yet.",
+  "noPeopleFound": "No people found.",
+  "commonLoading2": "Loading…",
+  "retryPeople": "Retry people",
+  "writeMessage": "Write Message",
+  "commonSending": "Sending…",
+  "openingShareAction": "Opening share action",
+  "unableSearch": "Unable to search {people}. Please try again.",
+  "@unableSearch": {
+    "placeholders": {
+      "people": {}
+    }
+  },
+  "unableReadUserSearchResponseRetry": "Unable to read the user search response. Please retry.",
+  "unableSearchPeopleTryAgain": "Unable to search people. Please try again.",
+  "unableReadPostSearchResponseRetry": "Unable to read the post search response. Please retry.",
+  "unableSearchPostsTryAgain": "Unable to search posts. Please try again.",
+  "unableReadUserSearchListResponse": "Unable to read the user search/list response. Please retry.",
+  "typeAtLeast3CharactersSearch": "Type at least 3 characters to search",
+  "useNoMoreThan100Characters": "Use no more than 100 characters",
+  "noPeopleFound2": "No people found for “{searchTerm}”",
+  "@noPeopleFound2": {
+    "placeholders": {
+      "searchTerm": {}
+    }
+  },
+  "searchTravelersPosts": "Search for travelers, posts..",
+  "clearSearch": "Clear search",
+  "noPostsFound": "No posts found",
+  "postsTab": "Posts",
+  "peopleTab": "People",
+  "unblockUserBeforeChangingFollowStatus": "Unblock this user before changing follow status.",
+  "followReturnedDifferentUser": "Follow returned a different user",
+  "userUnavailable": "This user is unavailable.",
+  "unableUpdateFollowStatusTryAgain": "Unable to update follow status. Please try again.",
+  "cantFollowAccount": "You can't follow this account.",
+  "alreadyFollowOrRequestedAccount": "You already follow or requested this account.",
+  "followRequestAlreadyHandled": "This follow request was already handled.",
+  "requestAlreadyHandled": "This request was already handled.",
+  "invalidFollowStatusResponse": "Invalid follow status response",
+  "invalidFollowResponse": "Invalid follow response",
+  "serverDidNotConfirmFollowerRemoval": "The server did not confirm follower removal. Please refresh.",
+  "followStatusReturnedDifferentUser": "Follow status returned a different user",
+  "invalidUserListResponse": "Invalid user list response",
+  "removeFollower": "Remove follower?",
+  "removeFromFollowers": "Remove {name} from your followers?",
+  "@removeFromFollowers": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "commonRemove": "Remove",
+  "suggestedPeople": "Suggested people",
+  "followersTitle": "Followers",
+  "followingTitle": "Following",
+  "refreshingPeople": "Refreshing people",
+  "noFollowersYet": "No followers yet",
+  "notFollowingAnyoneYet": "Not following anyone yet",
+  "noPeopleYet": "No people yet",
+  "travelCommunityJustGettingStarted": "Your travel community is just getting started",
+  "discoverTravelersStartBuildingTravelCommunity": "Discover travelers and start building your travel community",
+  "discoverTravelersInBuddies": "Discover travelers in Buddies.",
+  "cancelFollowRequest": "Cancel follow request?",
+  "canRequestFollowAccountAgainLater": "You can request to follow this account again later.",
+  "cancelFollowRequest2": "Cancel request",
+  "keepRequest": "Keep",
+  "unfollow": "Unfollow {name}?",
+  "@unfollow": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "theirPostsWillNoLongerAppear": "Their posts will no longer appear in your Following feed.",
+  "updatingFollowStatus": "Updating follow status",
+  "commonUnblock": "Unblock",
+  "commonBlock": "Block",
+  "removeFollower2": "Remove follower",
+  "followsYou": "Follows you",
+  "invalidFollowRequestsResponse": "Invalid follow requests response",
+  "invalidFollowRequestResponse": "Invalid follow request response",
+  "followRequests": "Follow Requests",
+  "noFollowRequests": "No follow requests",
+  "commonDecline": "Decline",
+  "blockUserTitle": "Block user?",
+  "unblockUserTitle": "Unblock user?",
+  "thisUser": "this user",
+  "waitUsersFollowRequestFinish": "Wait for this user’s follow request to finish.",
+  "serverDidNotConfirmRequestedBlock": "The server did not confirm the requested block state",
+  "unableUpdateBlockStatusTryAgain": "Unable to update block status. Please try again.",
+  "invalidBlockResponse": "Invalid block response",
+  "invalidBlockStatusResponse": "Invalid block status response",
+  "invalidBlockedUserList": "Invalid blocked-user list",
+  "blockExistingFollowsWillRemain": "Block {thisUser}? Existing follows will remain.",
+  "@blockExistingFollowsWillRemain": {
+    "placeholders": {
+      "thisUser": {}
+    }
+  },
+  "unblockExistingFollowRelationshipsWillRemain": "Unblock {thisUser}? Existing follow relationships will remain.",
+  "@unblockExistingFollowRelationshipsWillRemain": {
+    "placeholders": {
+      "thisUser": {}
+    }
+  },
+  "buddiesHeadlineAccent": "adventure",
+  "signInAllowLocation": "Sign in to allow location.",
+  "unableSaveCurrentCityTryAgain": "Unable to save your current city. Try again.",
+  "chooseCurrentCityFirst": "Choose your current city first.",
+  "citySavedRetryTurningOnBuddies": "Your city is saved. Retry turning on Buddies.",
+  "unableTurnOnBuddiesTryAgain": "Unable to turn on Buddies. Try again.",
+  "signInDiscoverTravelers": "Sign in to discover travelers.",
+  "unableLoadTravelersTryAgain": "Unable to load travelers. Please try again.",
+  "paginationDidNotAdvancePullDown": "Pagination did not advance. Pull down to refresh.",
+  "recentDestinationCouldNotSaved": "Recent destination could not be saved.",
+  "signInSearchTravelers": "Sign in to search travelers.",
+  "unableSearchTravelersTryAgain": "Unable to search travelers. Please try again.",
+  "inYourCity": "In Your City",
+  "withSameInterests": "With Same Interests",
+  "unableReadRecentSearches": "Unable to read recent searches.",
+  "unableReadTravelerDiscoveryTryAgain": "Unable to read traveler discovery. Please try again.",
+  "serverReturnedInvalidSearchPageLink": "The server returned an invalid search page link.",
+  "serverReturnedInvalidPaginationLink": "The server returned an invalid pagination link.",
+  "serverReturnedUnsafePaginationLink": "The server returned an unsafe pagination link.",
+  "unableReadTravelerSearchTryAgain": "Unable to read the traveler search. Please try again.",
+  "unableReadTravelerListTryAgain": "Unable to read the traveler list. Please try again.",
+  "use1120Characters": "Use 1–120 characters.",
+  "unableLoadFilterOptions": "Unable to load {path} options.",
+  "@unableLoadFilterOptions": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "retryNamed": "Retry {title}",
+  "@retryNamed": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "optionsAreUnavailable": "Options are unavailable.",
+  "selectedNamed": "Selected: {slug}",
+  "@selectedNamed": {
+    "placeholders": {
+      "slug": {}
+    }
+  },
+  "previouslyAppliedSelectionNotInAvailable": "Previously applied selection; not in the available {title} options",
+  "@previouslyAppliedSelectionNotInAvailable": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "filters": "Filters",
+  "sessionChangedReopenFilters": "Your session changed. Reopen filters.",
+  "gender": "Gender",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "selectNationality": "Select nationality",
+  "languages": "Languages",
+  "reset": "Reset",
+  "apply": "Apply",
+  "noCurrentCityAvailable": "No current city is available.",
+  "noTravelersFound": "No travelers found.",
+  "buddiesHeadline": "Find people for your next ",
+  "travelerDiscoveryNotAvailableYet": "Traveler discovery is not available yet.",
+  "noTravelersFoundYet": "No travelers found yet.",
+  "destinationSearchUnavailableUntilApiIntegration": "Destination search is unavailable until API integration is verified",
+  "chooseDestination": "Choose Destination",
+  "searchByDestination": "Search by destination",
+  "typeAtLeast2CharactersChoose": "Type at least 2 characters and choose a city.",
+  "noBuddiesFoundInCityYet": "No buddies found in this city yet.",
+  "resultsAvailableButRecentDestinationCould": "Results are available, but the recent destination could not be saved.",
+  "completeYourProfile": "Complete your profile",
+  "addMoreDetailsSoPeopleCan": "Add more details so people can get to know you more.",
+  "completeProfileAction": "Complete Profile",
+  "filtersActive": "Filters, {count} active",
+  "@filtersActive": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "loadingBuddies": "Loading buddies",
+  "seeAllNavigationPendingDesignVerification": "See All — navigation pending design verification",
+  "seeAllTravelers": "See all travelers",
+  "loadingTravelers": "Loading travelers",
+  "meetPeopleInCity": "Meet People in Your City",
+  "turnOnVisibilityShareCurrentCity": "Turn on visibility to share your current city and let others discover you.",
+  "turnOnVisibility": "Turn On Visibility",
+  "canTurnOffFromSettings": "You can turn this off from settings.",
+  "youreNowVisibleInBuddies": "You're now visible in Buddies.",
+  "shareCurrentCitySoTravelersIn": "Share your current city so travelers in your city can discover you.",
+  "showMeInBuddies": "Show me in Buddies",
+  "youllAppearTravelersIn": "You'll appear to travelers in {city}.",
+  "@youllAppearTravelersIn": {
+    "placeholders": {
+      "city": {}
+    }
+  },
+  "turnOnAction": "Turn On",
+  "chooseCity": "Choose City",
+  "changeCity": "Change City",
+  "wellShowCityNotExactLocation": "We'll show your city, not your exact location.",
+  "statPost": "Post",
+  "statPosts": "Posts",
+  "statFollower": "Follower",
+  "statFollowers": "Followers",
+  "genderValue": "{gender}",
+  "@genderValue": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmPermanentAccountDeletionBeforeContinuing": "Confirm permanent account deletion before continuing.",
+  "signInBeforeDeletingAccount": "Sign in before deleting your account.",
+  "unableUpdatePasswordRetry": "Unable to update your password. Please retry.",
+  "currencyHasNotBeenConfirmedAs": "This currency has not been confirmed as supported.",
+  "serverReturnedDifferentAccountReopenSettings": "The server returned a different account. Reopen Settings.",
+  "accountChangedReopenProfile": "Your account changed. Reopen your profile.",
+  "unableUpdateSettingsTryAgain": "Unable to update settings. Please try again.",
+  "chooseValidImageFromGallery": "Choose a valid image from your gallery.",
+  "openOwnProfileBeforeEditing": "Open your own profile before editing.",
+  "profileChangesWereSavedButReloading": "Your profile changes were saved, but reloading failed. Retry to continue saving your current city.",
+  "unableSaveProfileTryAgain": "Unable to save your profile. Please try again.",
+  "sessionChangedReopenSettingsContinue": "Your session changed. Reopen Settings to continue.",
+  "unableSendCodeRetry": "Unable to send the code. Please retry.",
+  "reopenEmailAddressRequestNewCode": "Reopen Email Address to request a new code.",
+  "reopenEmailAddressContinue": "Reopen Email Address to continue.",
+  "sessionChangedReopenSettings": "Your session changed. Reopen Settings.",
+  "unableLoadProfileTryAgain": "Unable to load this profile. Please try again.",
+  "sessionChangedReopenProfile": "Your session changed. Reopen your profile.",
+  "reloadOwnProfileBeforeSavingIts": "Reload your own profile before saving its current city.",
+  "serverReturnedDifferentAccountReopenEdit": "The server returned a different account. Reopen Edit Profile.",
+  "profileChangedReopenEditProfile": "Your profile changed. Reopen Edit Profile.",
+  "profileUnavailable": "This profile is unavailable.",
+  "sessionChangedReopenProfile2": "Your session changed. Reopen this profile.",
+  "unableSendReportRetry": "Unable to send your report. Please retry.",
+  "unableReadProfileResponseTryAgain": "Unable to read the profile response. Please try again.",
+  "unableReadSavedCurrentLocationReload": "Unable to read the saved current location. Reload your profile.",
+  "chooseValidReportReason": "Choose a valid report reason.",
+  "serverReturnedDifferentProfileTryAgain": "The server returned a different profile. Please try again.",
+  "enterFullName1255Characters": "Enter a full name of 1–255 characters.",
+  "use330LettersNumbersUnderscores": "Use 3–30 letters, numbers, underscores or periods.",
+  "bioMustAtMost180Characters": "Bio must be at most 180 characters.",
+  "selectValidTwoLetterCountryCode": "Select a valid two-letter country code.",
+  "invalidAvatarMediaId": "Invalid avatar media ID.",
+  "select1DistinctOptionsOrExplicitly": "Select 1–{max} distinct options, or explicitly clear the selection.",
+  "@select1DistinctOptionsOrExplicitly": {
+    "placeholders": {
+      "max": {}
+    }
+  },
+  "unsupportedProfileField": "Unsupported profile field.",
+  "unableReadConfirmedSettingsRefreshTry": "Unable to read the confirmed settings. Refresh and try again.",
+  "chooseSettingUpdate": "Choose a setting to update.",
+  "invalidSettingsUpdate": "Invalid settings update.",
+  "blockedAccounts": "Blocked Accounts",
+  "noBlockedAccounts": "No blocked accounts",
+  "passwordUpdated2": "Password updated",
+  "currentPasswordFieldTitle": "Current password.",
+  "enterCurrentPassword2": "enter your current password",
+  "enterCurrentPassword3": "Please enter your current password",
+  "enterNewPassword2": "enter your new password",
+  "confirmNewPassword": "Confirm New Password",
+  "renterNewPassword": "renter your new password",
+  "changePassword": "Change Password",
+  "updatePassword": "Update Password",
+  "currency": "Currency",
+  "searchForCurrency": "Search for currency",
+  "currencyNone": "None",
+  "deleteYourAccount": "Delete your account?",
+  "actionCannotUndoneTravibeAccountWill": "This action cannot be undone. Your Travibe account will be permanently deleted.",
+  "deleteAccount": "Delete Account",
+  "deleteMyAccount": "Delete my Account",
+  "deletingAccount": "Deleting account",
+  "accountProfilePostsMessagesRelatedData": "Your account, profile, posts, messages, and related data will be permanently deleted.",
+  "currentPasswordTitle": "Current password",
+  "problem": "Problem",
+  "whyWantDeleteAccount": "Why you want to delete this account?",
+  "sessionChangedReopenSettingsBeforeContinuing": "Your session changed. Reopen Settings before continuing.",
+  "unableLoadOptionsTapEditRetry": "Unable to load options. Tap Edit to retry.",
+  "clearProfileDetails": "Clear profile details?",
+  "clearingUsernameOrRequiredSelectionsMay": "Clearing your username or required selections may make your profile incomplete.",
+  "clearAndSave": "Clear and Save",
+  "removeYourCity": "Remove your city?",
+  "youllHiddenFromBuddiesUntilAdd": "You'll be hidden from Buddies until you add a city.",
+  "removeCity": "Remove City",
+  "unableHideFromBuddiesTryAgain": "Unable to hide you from Buddies. Try again.",
+  "editProfile": "Edit Profile",
+  "sessionChangedReopenEditProfile": "Your session changed. Reopen Edit Profile.",
+  "selectYourNationality": "Select your nationality",
+  "notSpecified": "Not specified",
+  "genderOther": "Other",
+  "changeProfilePhoto": "Change profile photo",
+  "enterYourFullNameHint": "Enter your full name",
+  "enterYourUsernameHint": "Enter your username",
+  "commonClear": "Clear",
+  "chooseCurrentCity": "Choose current city",
+  "bio": "Bio",
+  "savingProfile": "Saving profile",
+  "saveChanges": "Save Changes",
+  "verifyNewEmail": "Verify your new email",
+  "emailAddressUpdated": "Your email address was updated",
+  "emailAddress": "Email Address",
+  "verifyNewEmail2": "Verify New Email",
+  "currentEmailAddress": "Current email address",
+  "changeEmailAddress": "Change Email Address",
+  "newEmail": "New email",
+  "enterNewEmail": "enter your new email",
+  "alreadyEmailAddress": "This is already your email address",
+  "wellSendOtpNewEmailAddress": "We'll send an OTP to your new email address",
+  "verified": "Verified",
+  "notVerified": "Not verified",
+  "confirmYourPassword": "Confirm your password",
+  "enterCurrentPasswordSendCode": "Enter your current password to send a code to {email}.",
+  "@enterCurrentPasswordSendCode": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "sendCodeAction": "Send code",
+  "sendingCode": "Sending code",
+  "viewMyStory": "View my Story",
+  "myProfilePicture": "My profile picture",
+  "unableShareProfileTryAgain": "Unable to share your profile. Please try again.",
+  "profileTitle": "Profile",
+  "refreshingProfile": "Refreshing profile",
+  "savedHotelsNotLoadedYet": "Saved hotels are not loaded yet.",
+  "location": "Location",
+  "noProfileDetailsDisplay": "No profile details to display",
+  "somePhotosWereSkippedUseJpeg2": "Some photos were skipped. Use JPEG, PNG, GIF or WebP up to 20 MB.",
+  "canAddUpScreenshots": "You can add up to {maxScreenshots} screenshots.",
+  "@canAddUpScreenshots": {
+    "placeholders": {
+      "maxScreenshots": {}
+    }
+  },
+  "thanksWeReceivedReport": "Thanks, we received your report",
+  "reportAProblem": "Report a Problem",
+  "sendingReport": "Sending report",
+  "describeYourProblem": "Describe your problem",
+  "addScreenshotLead": "Add Screenshot ",
+  "addScreenshot": "Add screenshot",
+  "removeScreenshot": "Remove screenshot",
+  "loadingSettings": "Loading settings",
+  "serverSettingsUnavailable": "Server settings are unavailable.",
+  "retrySettings": "Retry settings",
+  "account": "Account",
+  "privacy": "Privacy",
+  "activeStatus": "Active Status",
+  "showMeInBuddiesSetting": "Show Me in Buddies",
+  "showCurrentCity": "Show your current city.",
+  "privateAccount": "Private Account",
+  "appPreferences": "App Preferences",
+  "commonSaving": "Saving…",
+  "notifications": "Notifications",
+  "pushNotifications": "Push Notifications",
+  "receiveNotificationsOnPhone": "Receive notifications on your phone",
+  "helpLegal": "Help & Legal",
+  "logOutTitle": "Log Out",
+  "switchToPublic": "Switch to public?",
+  "allPendingFollowRequestsWillAccepted": "All pending follow requests will be accepted.",
+  "switchToPublic2": "Switch to public",
+  "settingsAndPrivacy": "Settings and Privacy",
+  "storyStyle": "Story Style",
+  "savingSetting": "Saving setting",
+  "commonUnavailable": "Unavailable",
+  "discardChanges": "Discard Changes?",
+  "haveUnsavedChangesSureWantLeave": "You have unsaved changes. Are you sure you want to leave?",
+  "requestedFollow": "Requested to follow you.",
+  "logOut": "Log Out?",
+  "sureWantLogOutTravibe": "Are you sure you want to log out of Travibe?",
+  "loggingOut": "Logging out",
+  "sessionChangedCloseDialogReopenSettings": "Your session changed. Close this dialog and reopen Settings.",
+  "unblockUser": "Unblock user",
+  "shareProfile": "Share profile",
+  "copyProfileLink": "Copy profile link",
+  "reportUser": "Report user",
+  "profileOptions": "Profile options",
+  "unableCompleteActionRetry": "Unable to complete this action. Please retry.",
+  "willNoLongerFollow": "{displayName} will no longer follow you.",
+  "@willNoLongerFollow": {
+    "placeholders": {
+      "displayName": {}
+    }
+  },
+  "reportSubmitted": "Report submitted.",
+  "opening": "Opening…",
+  "messageAction": "Message",
+  "accountPrivate": "This account is private",
+  "followAccountSeeTheirPosts": "Follow this account to see their posts",
+  "shareProfileButton": "Share Profile",
+  "profilePictureOptions": "Profile picture options",
+  "addStory": "Add story",
+  "uploadingYourPicture": "Uploading your picture",
+  "couldntUploadPicture": "Couldn’t upload your picture",
+  "pictureUpdatedSuccessfully": "Picture updated successfully",
+  "profileUpdated": "Profile updated",
+  "travelerHasntSharedAnyPostsYet": "This traveler hasn’t shared any posts yet.",
+  "postHiddenFromFeedsRemainsVisible": "Post hidden from feeds. It remains visible on this profile.",
+  "about": "About",
+  "savedTab": "Saved",
+  "myProfile": "My Profile",
+  "commonSettings": "Settings",
+  "notificationText": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}",
+  "@notificationText": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationTextOthers": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}",
+  "@notificationTextOthers": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationWithOthers": "{count, plural, =1{and 1 other {text}} other{and {count} others {text}}}",
+  "@notificationWithOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationExcerpt": "{type, select, post_commented{commented} comment_replied{replied to your comment} other{mentioned you}}: {excerpt}",
+  "@notificationExcerpt": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "excerpt": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationStoryMention": "mentioned you in a story.",
+  "notificationStoryReply": "replied to your story",
+  "notificationMessageRequest": "sent you a message request",
+  "mutualFollowers": "{count, plural, =1{1 mutual follower} other{{count} mutual followers}}",
+  "@mutualFollowers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unableLoadNotificationCount": "Unable to load notification count.",
+  "unableMarkNotificationsAsReadRetry": "Unable to mark notifications as read. Please retry.",
+  "unsupportedNotificationDevice": "Unsupported notification device.",
+  "unableConfirmDeviceRegistrationRetry": "Unable to confirm device registration. Please retry.",
+  "invalidDeviceRecord": "Invalid device record.",
+  "unableConfirmDeviceRemovalRetry": "Unable to confirm device removal. Please retry.",
+  "signInAgainSynchronizeNotifications": "Sign in again to synchronize notifications.",
+  "verifyEmailAccountAccessEnableNotifications": "Verify your email and account access to enable notifications.",
+  "unableReadNotificationCountRetry": "Unable to read notification count. Please retry.",
+  "notification": "Notification",
+  "accountSessionChanged2": "Account session changed.",
+  "storyHasExpired": "This Story has expired.",
+  "commentUnavailable": "This comment is unavailable.",
+  "conversationDetailsUnavailable": "Conversation details are unavailable.",
+  "conversationUnavailable": "This conversation is unavailable.",
+  "serverDidNotConfirmNotificationRead": "The server did not confirm notification read state. Please retry.",
+  "unableReadNotificationsRetry": "Unable to read notifications. Please retry.",
+  "signInAgainViewContent": "Sign in again to view this content.",
+  "signInViewNotifications": "Sign in to view your notifications.",
+  "noNotificationsYet": "No notifications yet.",
+  "notificationHasNoAvailableDestination": "This notification has no available destination.",
+  "storyNoLongerAvailable": "This story is no longer available.",
+  "contentUnavailableExpiredOrCannotAccessed": "This content is unavailable, expired, or cannot be accessed.",
+  "unreadNotification": "Unread notification",
+  "readNotification": "Read notification",
+  "openProfile": "Open profile",
+  "notificationsArentAllowedOnDeviceYet": "Notifications aren’t allowed on this device yet.",
+  "notificationsBlockedOnDeviceAllowThem": "Notifications are blocked on this device. Allow them in device Settings.",
+  "waitingAppleNotificationRegistration": "Waiting for Apple notification registration.",
+  "checking": "Checking…",
+  "enable": "Enable",
+  "check": "Check",
+  "couldntReadPageTryAgain": "Couldn't read this page. Please try again.",
+  "couldntLoadCheckConnection": "Couldn't load. Check your connection.",
+  "couldntOpenPageCheckConnection": "Couldn't open the page. Check your connection.",
+  "copied": "Copied",
+  "openInBrowser": "Open in browser",
+  "lastUpdated": "Last updated: {formatLegalDate}",
+  "@lastUpdated": {
+    "placeholders": {
+      "formatLegalDate": {}
+    }
+  },
+  "viewOnWebsite": "View on website",
+  "commonAccept": "Accept",
+  "callNotificationIncoming": "Incoming voice call",
+  "callChannelIncoming": "Incoming calls",
+  "callChannelIncomingDescription": "Rings when someone calls you.",
+  "callNotificationOngoing": "Ongoing voice call",
+  "callChannelOngoing": "Ongoing call",
+  "callChannelOngoingDescription": "Shown while you are in a call.",
+  "cantCallPersonRightNow": "You can’t call this person right now.",
+  "tooManyCallsTryAgainIn": "Too many calls. Try again in {inSeconds} seconds.",
+  "@tooManyCallsTryAgainIn": {
+    "placeholders": {
+      "inSeconds": {}
+    }
+  },
+  "unableConnectCallTryAgain": "Unable to connect the call. Please try again.",
+  "callCouldNotSecuredSoEnded": "This call could not be secured, so it was ended.",
+  "callDisconnected": "The call was disconnected.",
+  "travibeMember": "Travibe member",
+  "audioCall": "Audio call",
+  "declinedAudioCall": "Declined audio call",
+  "cancelledAudioCall": "Cancelled audio call",
+  "missedAudioCall": "Missed audio call",
+  "callUnavailable": "This call is unavailable.",
+  "unableReadCallTryAgain": "Unable to read the call. Please try again.",
+  "minimizeCall": "Minimize call",
+  "incomingVoiceCall": "Incoming voice Call",
+  "voiceCall": "Voice Call",
+  "reconnecting": "Reconnecting...",
+  "isCallingYou": "Is calling you...",
+  "calling": "Calling...",
+  "connecting": "Connecting...",
+  "mute": "Mute",
+  "speaker": "Speaker",
+  "end": "End",
+  "callEnded": "Call ended",
+  "callDeclined": "Call declined",
+  "noAnswer": "No answer",
+  "missedCall": "Missed call",
+  "lineBusyTryAgainLater": "Line busy. Try again later.",
+  "answeredOnAnotherDevice": "Answered on another device",
+  "callFailed": "Call failed",
+  "voiceCallToday": "Voice call · Today, {of}",
+  "@voiceCallToday": {
+    "placeholders": {
+      "of": {}
+    }
+  },
+  "tryAgainAction": "Try again",
+  "thanksFeedback": "Thanks for your feedback",
+  "howCallQuality": "How was the call quality?",
+  "good": "Good",
+  "bad": "Bad",
+  "ongoingCallTapReturn": "Ongoing call · {elapsed} · Tap to return",
+  "@ongoingCallTapReturn": {
+    "placeholders": {
+      "elapsed": {}
+    }
+  },
+  "ongoingCallTapReturn2": "Ongoing call · Tap to return",
+  "tapReturnCallCalling": "Tap to return to call - Calling you...",
+  "tapReturnCallConnecting": "Tap to return to call - Connecting...",
+  "tapReturnCallRinging": "Tap to return to call - Ringing...",
+  "voiceCallTooltip": "Voice call",
+  "callingYou": "Calling you",
+  "startedAt": "Started at {time}",
+  "@startedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "at": "at {ended}",
+  "@at": {
+    "placeholders": {
+      "ended": {}
+    }
+  },
+  "endedAt": "Ended at {ended}",
+  "@endedAt": {
+    "placeholders": {
+      "ended": {}
+    }
+  },
+  "openAction": "Open",
+  "useMicrophoneCalls": "Use your microphone for calls",
+  "travibeNeedsMicrophoneSoOtherPerson": "Travibe needs your microphone so the other person can hear you. It is only on during a call.",
+  "messageFallbackName": "message",
+  "unableOpenSettings": "Unable to open Settings.",
+  "unablePlayRecording": "Unable to play this recording.",
+  "microphoneAccessNeededTapMicrophoneTry": "Microphone access is needed. Tap the microphone to try again.",
+  "microphoneAccessUnavailable": "Microphone access is unavailable.",
+  "unableStartRecordingTryAgain": "Unable to start recording. Please try again.",
+  "voiceNoteTooShortTapMic": "Voice note too short. Tap the mic and record at least 1 second.",
+  "recordingTooLargeOrTooLong": "This recording is too large or too long.",
+  "unableFinishRecording": "Unable to finish this recording.",
+  "unablePreviewRecording": "Unable to preview recording.",
+  "unableLoadMessagesRetry": "Unable to load messages. Please retry.",
+  "unableEditMessageTryAgain": "Unable to edit this message. Please try again.",
+  "unableConnectTapFailedMessageRetry": "Unable to connect. Tap the failed message to retry.",
+  "sendNotConfirmedCheckConversationBefore": "Send was not confirmed. Check the conversation before trying again.",
+  "unableIdentifyAccountRetry": "Unable to identify your account. Please retry.",
+  "unableReadSearchPageRetry": "Unable to read this search page. Please retry.",
+  "unavailableUser": "Unavailable user",
+  "sharedAPost": "Shared a post",
+  "photoLabel": "Photo",
+  "voiceMessage": "Voice message",
+  "videoLabel": "Video",
+  "storyUnavailable": "Story unavailable",
+  "repliedStory": "Replied to your story",
+  "repliedTheirStory": "You replied to their story",
+  "typing": "Typing…",
+  "online": "Online",
+  "lastSeenJustNow": "Last seen just now",
+  "lastSeenAgo": "Last seen {relative} ago",
+  "@lastSeenAgo": {
+    "placeholders": {
+      "relative": {}
+    }
+  },
+  "messagingNotAvailableYetTryAgain": "Messaging is not available yet. Please try again later.",
+  "unableConnectCheckConnectionTryAgain": "Unable to connect. Check your connection and try again.",
+  "deliveryNotYetConfirmed": "Delivery is not yet confirmed.",
+  "signInUseMessaging": "Sign in to use messaging.",
+  "messagingTimedOutRetry": "Messaging timed out. Please retry.",
+  "serverDidNotConfirmOperationRefresh": "The server did not confirm this operation. Refresh before retrying.",
+  "signInAgainUseMessaging": "Sign in again to use messaging.",
+  "messagingNotPermittedAccountOrConversation": "Messaging is not permitted for this account or conversation.",
+  "conversationNoLongerAvailable": "This conversation is no longer available.",
+  "messageOrRequestNotAccepted": "The message or request was not accepted.",
+  "tooManyRequestsWaitBeforeTrying": "Too many requests. Please wait before trying again.",
+  "unableConnectMessagingRetry": "Unable to connect to messaging. Please retry.",
+  "unableReadMessagingResponseRetry": "Unable to read the messaging response. Please retry.",
+  "unableReadConversationRetry": "Unable to read this conversation. Please retry.",
+  "enterAMessage": "Enter a message.",
+  "acceptanceNotConfirmedRefreshBeforeRetrying": "Acceptance was not confirmed. Refresh before retrying.",
+  "serverDidNotConfirmChangeRefresh": "The server did not confirm this change. Refresh before retrying.",
+  "invalidMessagingIdentifier": "Invalid messaging identifier.",
+  "attachmentNotValidMessageType": "The attachment is not valid for this message type.",
+  "enterMessageUp5000Characters": "Enter a message of up to 5000 characters.",
+  "messageCanNoLongerEdited": "This message can no longer be edited.",
+  "messageNoLongerAvailable": "This message is no longer available.",
+  "unableAuthorizeNotificationChannel": "Unable to authorize the notification channel.",
+  "unableReadConversationResponseRetry": "Unable to read the conversation response. Please retry.",
+  "chats": "Chats",
+  "messages": "Messages",
+  "requests": "Requests",
+  "requests2": "Requests ({requestCount})",
+  "@requests2": {
+    "placeholders": {
+      "requestCount": {}
+    }
+  },
+  "newConversation": "New conversation",
+  "couldntLoadRequests": "Couldn't load requests",
+  "couldntLoadChats": "Couldn't load chats",
+  "noResultsFound": "No Results Found",
+  "noMessageRequests": "No message requests",
+  "noMessagesYet": "No messages yet",
+  "startConversationWithSomeoneChatsWill": "Start a conversation with someone and your chats will appear here.",
+  "conversationDetails": "Conversation details",
+  "unmute": "Unmute",
+  "refreshMessages": "Refresh messages",
+  "signInAgainViewSharedMedia": "Sign in again to view shared media.",
+  "userProfile": "User Profile",
+  "blockUserAction": "Block User",
+  "noSharedMediaInLoadedHistory": "No shared media in loaded history.",
+  "loadOlderMedia": "Load older media",
+  "showingMediaFromLoadedHistory": "Showing media from loaded history.",
+  "deliveryUnknownTapCheck": "Delivery unknown. Tap to check.",
+  "unableLoadConversationRetry": "Unable to load this conversation. Please retry.",
+  "unableSynchronizeMessageUpdatesRetry": "Unable to synchronize message updates. Please retry.",
+  "conversationOptions": "Conversation options",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "messagingBlockedConversation": "Messaging is blocked for this conversation.",
+  "acceptRequestFromMessageRequestsBefore": "Accept this request from Message Requests before replying.",
+  "sendingCurrentlyUnavailable": "Sending is currently unavailable.",
+  "unableAcceptRequestTryAgainOr": "Unable to accept request. Please try again or refresh.",
+  "messageRequestDeclined": "Message request declined",
+  "waitRequestUpdateFinish": "Wait for the request update to finish.",
+  "waitAttachmentUploadFinish": "Wait for the attachment upload to finish.",
+  "discardAttachment": "Discard attachment?",
+  "unsentRecordingOrAttachmentWillDiscarded": "Your unsent recording or attachment will be discarded.",
+  "commonConfirm": "Confirm",
+  "deliveryUnknown": "Delivery unknown",
+  "historyRefreshedButSendCannotIdentified": "History was refreshed, but this send cannot be identified reliably. Sending again may create a duplicate.",
+  "finishOrCancelRecordingBeforeOpening": "Finish or cancel the recording before opening shared media.",
+  "unableUpdateConversationRetry": "Unable to update the conversation. Please retry.",
+  "finishOrCancelCurrentSendOr": "Finish or cancel the current send or attachment before deleting this chat.",
+  "deleteChat": "Delete chat?",
+  "willRemoveChatFromMessages": "This will remove the chat from your messages.",
+  "unableDeleteChatTryAgain": "Unable to delete chat. Please try again.",
+  "finishOrDiscardCurrentAttachmentFirst": "Finish or discard the current attachment first.",
+  "deleteForEveryone": "Delete for everyone?",
+  "messageWillRemovedBoth": "This message will be removed for both of you.",
+  "unableChangeMessageRefreshBeforeRetrying": "Unable to change this message. Refresh before retrying.",
+  "originalMessageIsntAvailable": "Original message isn't available",
+  "chooseMediaSmallerThan100Mb": "Choose media smaller than 100 MB.",
+  "chooseSupportedImageOrMp4Mov": "Choose a supported image or MP4, MOV or WebM video.",
+  "chooseImagesSmallerThan20Mb": "Choose images smaller than 20 MB.",
+  "unableSelectMediaTryAgain": "Unable to select this media. Please try again.",
+  "imageCaptionsCanContainUp1000": "Image captions can contain up to 1000 characters.",
+  "historyCouldNotConfirmAttachmentSending": "History could not confirm this attachment. Sending again may create a duplicate.",
+  "unableStartConversationRetry": "Unable to start conversation. Please retry.",
+  "searchPeople3Characters": "Search people (3+ characters)",
+  "signInAgainFindPeople": "Sign in again to find people.",
+  "enter3100CharactersFindPeople": "Enter 3–100 characters to find people.",
+  "noAvailablePeopleMatchAccountBlocked": "No available people match. Your account and blocked users are hidden.",
+  "noPeopleFoundTryAnotherName": "No people found. Try another name or username.",
+  "viewProfile": "View {name} profile",
+  "@viewProfile": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "cameraSource": "Camera",
+  "gallerySource": "Gallery",
+  "cantRecordDuringCall": "You can’t record during a call.",
+  "editingMessage": "Editing message",
+  "cancelEditing": "Cancel editing",
+  "cancelReply": "Cancel reply",
+  "attachments": "Attachments",
+  "typeMessage": "Type Message",
+  "showEmojiPicker": "Show emoji picker",
+  "saveEdit": "Save edit",
+  "sendAttachments": "Send attachments",
+  "sendMessage": "Send message",
+  "recordVoiceMessage": "Record voice message",
+  "voiceRecordingUnavailable": "Voice recording unavailable",
+  "readLess": "Read Less",
+  "readMore": "Read More...",
+  "loadingImage": "Loading image",
+  "imageFailedLoad": "Image failed to load",
+  "retryImage": "Retry image",
+  "loadingMessages": "Loading messages",
+  "loadingSharedMedia": "Loading shared media",
+  "copyMessage": "Copy message",
+  "deleteForMe": "Delete for me",
+  "deleteForEveryone2": "Delete for everyone",
+  "viewUserProfile": "View user profile",
+  "deleteChat2": "Delete chat",
+  "userActionsUnavailableReopenConversation": "User actions are unavailable. Please reopen this conversation.",
+  "unableCompleteActionTryAgain": "Unable to complete this action. Please try again.",
+  "voiceNote": "Voice note",
+  "voiceNoteDuration": "Voice note · {formatVoiceClock}",
+  "@voiceNoteDuration": {
+    "placeholders": {
+      "formatVoiceClock": {}
+    }
+  },
+  "failedSendTapRetry": "Failed to send. Tap to retry.",
+  "discardVoiceNote": "Discard voice note",
+  "uploadingAttachment": "Uploading attachment",
+  "cancelUpload": "Cancel upload",
+  "postUnavailable2": "Post unavailable",
+  "sharedPostByOpenPost": "Shared post by {name}. Open post",
+  "@sharedPostByOpenPost": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "refreshing": "Refreshing",
+  "photo": "📷 Photo",
+  "video": "🎥 Video",
+  "voiceNote2": "🎤 Voice note",
+  "voiceNote3": "🎤 Voice note · {clock}",
+  "@voiceNote3": {
+    "placeholders": {
+      "clock": {}
+    }
+  },
+  "messageNoun": "Message",
+  "storyReply": "Story reply",
+  "storyReply2": "Story reply · {label}",
+  "@storyReply2": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "messageDeleted": "Message deleted",
+  "showOriginalMessage": "Show original message",
+  "inProgress": "{label} in progress",
+  "@inProgress": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "acceptRequestReply": "Accept request to reply",
+  "declineMessageRequest": "Decline message request?",
+  "requestWillRemovedFromRequests": "This request will be removed from your requests.",
+  "unableDeclineRequestTryAgain": "Unable to decline request. Please try again.",
+  "removeSelectedAttachment": "Remove selected attachment {index}",
+  "@removeSelectedAttachment": {
+    "placeholders": {
+      "index": {}
+    }
+  },
+  "sendingAttachments": "Sending attachments",
+  "videoUnavailable": "Video unavailable",
+  "unablePlayVideo": "Unable to play this video.",
+  "pauseVideo": "Pause video",
+  "discardVoiceNote2": "Discard voice note?",
+  "recordingWillDeleted": "This recording will be deleted.",
+  "sendVoiceNote": "Send voice note",
+  "stopRecording": "Stop recording",
+  "liveMicrophoneLevel": "Live microphone level",
+  "pauseVoiceNote": "Pause voice note",
+  "playVoiceNote": "Play voice note",
+  "voiceMessagePosition": "Voice message position",
+  "loadingConversations": "Loading conversations",
+  "audio": "Audio",
+  "voicePlaybackUnavailable": "Voice playback unavailable",
+  "pauseVoiceMessage": "Pause voice message",
+  "playVoiceMessage": "Play voice message",
+  "retryFailedMessage": "Retry failed message",
+  "hideMessageDetails": "Hide message details",
+  "showMessageDetails": "Show message details",
+  "unsupportedMessage": "Unsupported message",
+  "edited": "Edited",
+  "openStory": "Open story",
+  "imageMessageOpenPreview": "Image message. Open preview",
+  "failed": "Failed",
+  "seen": "Seen",
+  "delivered": "Delivered",
+  "sent": "Sent",
+  "thanksWellReviewMessage": "Thanks, we'll review this message",
+  "youveAlreadyReportedMessageWereReviewing": "You've already reported this message. We're reviewing it.",
+  "messageCanNoLongerReported": "This message can no longer be reported.",
+  "unableLoadStoriesRetry": "Unable to load Stories. Please retry.",
+  "storyNoLongerAvailableTitle": "This Story is no longer available.",
+  "unableUpdateStoryLike": "Unable to update this Story like.",
+  "likeStatusCouldNotConfirmedTap": "Like status could not be confirmed. Tap again to refresh its status before making another change.",
+  "imageCouldNotOpenedChooseAnother": "This image could not be opened. Please choose another photo.",
+  "cameraUnavailableOnDevice": "The camera is unavailable on this device.",
+  "photoPickerUnavailableOnDevice": "The photo picker is unavailable on this device.",
+  "unableTakePhotoTryAgain": "Unable to take a photo. Please try again.",
+  "unableOpenThatPhotoTryAgain": "Unable to open that photo. Please try again.",
+  "preparingPhoto": "Preparing photo…",
+  "uploadingPhoto": "Uploading photo…",
+  "processingPhoto": "Processing photo…",
+  "publishingStory": "Publishing Story…",
+  "couldntMentionSomePeople": "Couldn't mention some people",
+  "couldntPublishStoryCheckConnectionTry": "Couldn’t publish your story. Check your connection and try again.",
+  "signedOutSoStoryWasntPosted": "You signed out, so your story wasn’t posted.",
+  "signInWithVerifiedEmailPublish": "Sign in with a verified email to publish a Story.",
+  "couldntPublishStory": "Couldn’t publish your story",
+  "storyResponseDidNotMatchAuthor": "The Story response did not match this author.",
+  "sessionHasExpiredSignInAgain": "Your session has expired. Please sign in again.",
+  "doNotHaveAccessStory": "You do not have access to this Story.",
+  "storyHasExpiredOrNoLonger": "This Story has expired or is no longer available.",
+  "deletionCouldNotConfirmedRetryWill": "Deletion could not be confirmed. Retry will check whether this story still exists first.",
+  "storyHasNoAvailablePhoto": "This Story has no available photo.",
+  "storyContainsUnsupportedTextDocument": "This Story contains an unsupported text document.",
+  "unableLoadStoryRetry": "Unable to load this Story. Please retry.",
+  "unableDisplayStoryPhotoRetry": "Unable to display this Story photo. Please retry.",
+  "unableLoadViewersRetry": "Unable to load viewers. Please retry.",
+  "weCouldntConfirmStoryPostedWell": "We couldn’t confirm your story was posted. We’ll check before trying again.",
+  "unableReshareStoryTryAgain": "Unable to reshare this story. Please try again.",
+  "youveAlreadyResharedStory": "You've already reshared this story.",
+  "cantReshareStory": "You can't reshare this story.",
+  "thisStoryExpiredLower": "This story has expired.",
+  "unableSendReplyTryAgain": "Unable to send your reply. Please try again.",
+  "cantReplyStory": "You can't reply to this story.",
+  "unableReadStoriesRetry": "Unable to read Stories. Please retry.",
+  "unableReadStoryRetry": "Unable to read this Story. Please retry.",
+  "unableConfirmView": "Unable to confirm this view.",
+  "storyLikeCouldNotUpdated": "This Story like could not be updated.",
+  "unableUpdateStoryLikeRetry": "Unable to update this Story like. Please retry.",
+  "deletionCouldNotConfirmedRefreshStories": "Deletion could not be confirmed. Refresh Stories before retrying.",
+  "unableReadStoryViewers": "Unable to read Story viewers.",
+  "unableConfirmWhetherStoryPosted": "Unable to confirm whether the Story was posted.",
+  "anyoneCanSeeStory": "Anyone can see your story.",
+  "onlyPeopleWhoFollowCanSee": "Only people who follow you can see your story.",
+  "circle": "Circle",
+  "rectangle": "Rectangle",
+  "unableOpenStoryRetry": "Unable to open this story. Please retry.",
+  "somePeopleCantMentioned": "Some people can't be mentioned.",
+  "storyCanContainAtMost30": "A Story can contain at most 30 emojis.",
+  "storyCanContainAtMost50": "A Story can contain at most 50 text elements.",
+  "publishStory": "Publish Story",
+  "addText": "Add text",
+  "draw": "Draw",
+  "mentionSomeone": "Mention someone",
+  "mentioned": "Mentioned: {map}",
+  "@mentioned": {
+    "placeholders": {
+      "map": {}
+    }
+  },
+  "undoLastStroke": "Undo last stroke",
+  "brushSize": "Brush size {round}",
+  "@brushSize": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "brushColor": "Brush color",
+  "storyAudience": "Story audience: {label}",
+  "@storyAudience": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "storyReshared": "Story reshared",
+  "replySent": "Reply sent",
+  "deleteStory": "Delete story",
+  "deleteStory2": "Delete story?",
+  "storyWillRemoved": "This story will be removed.",
+  "nextStory": "Next Story",
+  "storyOptions": "Story options",
+  "closeStory": "Close Story",
+  "resharedFrom": "{time} • reshared from @{handle}",
+  "@resharedFrom": {
+    "placeholders": {
+      "time": {},
+      "handle": {}
+    }
+  },
+  "resharedFromOpenProfile": "Reshared from {name}. Open profile",
+  "@resharedFromOpenProfile": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "reshare": "Reshare",
+  "discardStory": "Discard story?",
+  "storyWontPosted": "Your story won’t be posted.",
+  "postAStory": "Post a Story",
+  "takeAPhotoTitle": "Take a Photo",
+  "chooseFromGallery": "Choose from Gallery",
+  "storyAudienceTitle": "Story audience",
+  "unableDisplayPhoto": "Unable to display this photo.",
+  "dropHereDelete": "Drop here to delete",
+  "editText": "Edit text: {text}",
+  "@editText": {
+    "placeholders": {
+      "text": {}
+    }
+  },
+  "emoji": "Emoji {emoji}",
+  "@emoji": {
+    "placeholders": {
+      "emoji": {}
+    }
+  },
+  "refreshLikeStatus": "Refresh like status",
+  "unlikeStory": "Unlike Story",
+  "likeStory": "Like Story",
+  "viewProfile2": "View profile",
+  "viewProfileOf": "View profile of {username}",
+  "@viewProfileOf": {
+    "placeholders": {
+      "username": {}
+    }
+  },
+  "canMentionUpPeople": "You can mention up to {maxMentions} people.",
+  "@canMentionUpPeople": {
+    "placeholders": {
+      "maxMentions": {}
+    }
+  },
+  "followPeopleMentionThemOrSearch": "Follow people to mention them, or search by name.",
+  "mention": "Mention",
+  "commonAdd": "Add",
+  "searchPeople": "Search people",
+  "peopleMentionCanReshareStory": "People you mention can reshare this story",
+  "sendMessage2": "Send Message",
+  "sendReply": "Send reply",
+  "writeSomething": "Write something…",
+  "uploadingYourStory": "Uploading your story",
+  "postAnyway": "Post anyway",
+  "somePeopleCouldntMentioned": "Some people couldn't be mentioned",
+  "onlyCanSeeWhoViewedStory": "Only you can see who viewed your story.",
+  "noViewersYet": "No viewers yet.",
+  "openSProfile": "Open {name}'s profile",
+  "@openSProfile": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "likedThisStory": "Liked this story",
+  "viewerOptions": "Viewer options",
+  "viewStory": "View Story",
+  "addToStory": "Add to Story",
+  "yourStory": "Your Story",
+  "viewerUnavailable": "{viewStoryLabel}. Viewer unavailable.",
+  "@viewerUnavailable": {
+    "placeholders": {
+      "viewStoryLabel": {}
+    }
+  },
+  "viewerUnavailable2": "Viewer unavailable",
+  "viewProfilePicture": "View profile picture",
+  "or": "{semanticsLabel}. {viewStoryLabel} or {addStoryLabel}",
+  "@or": {
+    "placeholders": {
+      "semanticsLabel": {},
+      "viewStoryLabel": {},
+      "addStoryLabel": {}
+    }
+  },
+  "monthName": "{month, select, m1{January} m2{February} m3{March} m4{April} m5{May} m6{June} m7{July} m8{August} m9{September} m10{October} m11{November} m12{December} other{}}",
+  "@monthName": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  }
+}

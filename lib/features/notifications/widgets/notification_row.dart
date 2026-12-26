@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/utils/formatters.dart';
@@ -7,6 +8,7 @@ import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import '../data/notification_model.dart';
 import '../data/notification_presentation.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Flat, adaptive inbox row. All content comes from Laravel or a verified
 /// presentation adapter. No API calls or destination guessing in this widget.
@@ -45,13 +47,16 @@ class NotificationRow extends StatelessWidget {
         overlaySize = AppSizes.adaptiveRadius(20);
     final textStyle = TextStyle(
       fontFamily: 'Plus Jakarta Sans',
+      fontFamilyFallback: appFontFallback,
       color: Colors.white,
       fontSize: AppSizes.adaptiveFont(16),
       fontWeight: FontWeight.w400,
       height: 1.5,
     );
     return Semantics(
-      label: unread ? 'Unread notification' : 'Read notification',
+      label: unread
+          ? context.l10n.unreadNotification
+          : context.l10n.readNotification,
       child: InkWell(
         key: ValueKey('notification-${item.id}'),
         onTap: onRead,
@@ -184,7 +189,7 @@ class _AvatarTap extends StatelessWidget {
       ? child
       : Semantics(
           button: true,
-          label: 'Open profile',
+          label: context.l10n.openProfile,
           child: GestureDetector(
             key: ValueKey('notification-avatar-$id'),
             behavior: HitTestBehavior.opaque,

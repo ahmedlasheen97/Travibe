@@ -12,6 +12,7 @@ import 'package:travibe/features/profile/data/support_repo.dart';
 import 'package:travibe/features/profile/widgets/settings_form.dart';
 import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ReportProblemScreen extends StatefulWidget {
   const ReportProblemScreen({super.key, this.repo, this.picker, this.device});
@@ -64,8 +65,8 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
         toast.present(
           TravibeToastData.error(
             pick.rejected > 0
-                ? 'Some photos were skipped. Use JPEG, PNG, GIF or WebP up to 20 MB.'
-                : 'You can add up to ${SupportRepo.maxScreenshots} screenshots.',
+                ? context.l10n.somePhotosWereSkippedUseJpeg2
+                : context.l10n.canAddUpScreenshots(SupportRepo.maxScreenshots),
           ),
         );
       }
@@ -74,9 +75,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
         await PermissionFlow.showSettings(context, AppPermission.photos);
       }
     } catch (_) {
-      toast.present(
-        const TravibeToastData.error('Unable to open your photos.'),
-      );
+      toast.present(TravibeToastData.error(context.l10n.unableOpenPhotos));
     } finally {
       _picking = false;
     }
@@ -100,14 +99,14 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
             final toast = TravibeToast.of(context);
             Navigator.of(context).pop();
             toast.present(
-              const TravibeToastData.success('Thanks, we received your report'),
+              TravibeToastData.success(context.l10n.thanksWeReceivedReport),
             );
           } else if (state.error case final message?) {
             TravibeToast.show(
               context,
               TravibeToastData.error(
                 message,
-                actionLabel: 'Retry',
+                actionLabel: context.l10n.commonRetry,
                 onAction: _submit,
               ),
             );
@@ -116,22 +115,22 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
         builder: (context, state) {
           final busy = state.submitting || state.sent;
           return SettingsFormScaffold(
-            title: 'Report a Problem',
+            title: context.l10n.reportAProblem,
             busy: busy,
             button: SettingsActionButton(
               key: const ValueKey('submit-report'),
-              label: 'Submit Report',
+              label: context.l10n.submitReport,
               loading: busy,
-              loadingLabel: 'Sending report',
+              loadingLabel: context.l10n.sendingReport,
               onPressed: _canSubmit ? _submit : null,
             ),
             children: [
               CustomTextField(
                 fieldKey: const ValueKey('problem-description'),
-                title: 'Problem',
+                title: context.l10n.problem,
                 isRequired: true,
                 controller: _description,
-                hintText: 'Describe your problem',
+                hintText: context.l10n.describeYourProblem,
                 maxLength: SupportRepo.maxDescription,
                 reservePrefixSpace: false,
                 minLines: AppSizes.fieldMultilineMinLines,
@@ -147,7 +146,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                     fontSize: AppSizes.sp16,
                   ),
                   children: [
-                    const TextSpan(text: 'Add Screenshot '),
+                    TextSpan(text: context.l10n.addScreenshotLead),
                     TextSpan(
                       text: '(optional)',
                       style: TextStyle(
@@ -175,7 +174,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                   if (_screenshots.length < SupportRepo.maxScreenshots)
                     IconButton(
                       key: const ValueKey('add-screenshot'),
-                      tooltip: 'Add screenshot',
+                      tooltip: context.l10n.addScreenshot,
                       onPressed: busy ? null : _addScreenshots,
                       style: IconButton.styleFrom(
                         minimumSize: const Size.square(44),
@@ -210,8 +209,8 @@ class _Thumbnail extends StatelessWidget {
       dimension: size + 8,
       child: Stack(
         children: [
-          Positioned(
-            left: 0,
+          PositionedDirectional(
+            start: 0,
             bottom: 0,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppSizes.adaptiveRadius(12)),
@@ -224,12 +223,12 @@ class _Thumbnail extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
+          PositionedDirectional(
             top: 0,
-            right: 0,
+            end: 0,
             child: Semantics(
               button: true,
-              label: 'Remove screenshot',
+              label: context.l10n.removeScreenshot,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onRemove,

@@ -5,13 +5,14 @@ import 'package:travibe/features/home/cubit/posts_cubit.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/widgets/post_options_sheet.dart';
 import 'package:travibe/features/shares/data/post_share_actions.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 Future<bool> showDeletePostDialog(BuildContext context) =>
     showGlassConfirmDialog(
       context,
-      title: 'Delete this post?',
-      message: 'This action can’t be undone.',
-      confirmLabel: 'Delete',
+      title: context.l10n.deleteThisPost,
+      message: context.l10n.actionCantUndone,
+      confirmLabel: context.l10n.commonDelete,
     );
 
 /// Runs an own-post menu action. [feed] performs the mutation; every other
@@ -31,22 +32,24 @@ Future<void> runOwnPostAction(
     case PostOptionAction.copyLink:
       try {
         await PostShareActions(verifiedPostUri: post.shareUri).copyLink();
-        show('Link copied');
+        show(L10n.current.linkCopied);
       } catch (_) {
-        show('Unable to copy the link. Please try again.', error: true);
+        show(L10n.current.unableCopyLinkTryAgain, error: true);
       }
     case PostOptionAction.toggleComments:
       final disable = !post.commentsDisabled;
       final error = await feed.setCommentsDisabled(post, disable);
       show(
         error?.message ??
-            (disable ? 'Commenting turned off' : 'Commenting turned on'),
+            (disable
+                ? L10n.current.commentingTurnedOff
+                : L10n.current.commentingTurnedOn),
         error: error != null,
       );
     case PostOptionAction.deletePost:
       if (!await showDeletePostDialog(context)) return;
       final error = await feed.deletePost(post);
-      show(error?.message ?? 'Post deleted', error: error != null);
+      show(error?.message ?? L10n.current.postDeleted, error: error != null);
     default:
       return;
   }

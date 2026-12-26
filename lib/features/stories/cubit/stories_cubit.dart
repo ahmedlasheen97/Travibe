@@ -7,6 +7,7 @@ import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
 import 'package:travibe/core/utils/freshness.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class StoriesState {
   StoriesState({
@@ -278,7 +279,7 @@ class StoriesCubit extends Cubit<StoriesState> {
           hasMore: state.hasMore,
           error: error is ApiError
               ? error
-              : ApiError(message: 'Unable to load Stories. Please retry.'),
+              : ApiError(message: L10n.current.unableLoadStoriesRetry),
         ),
       );
     }

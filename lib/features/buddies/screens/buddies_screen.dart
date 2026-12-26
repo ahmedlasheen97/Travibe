@@ -24,6 +24,7 @@ import 'package:travibe/features/buddies/data/buddies_landing_data.dart';
 import 'package:travibe/features/buddies/widgets/buddies_traveler_section.dart';
 import 'package:travibe/features/buddies/widgets/buddies_visibility_invitation.dart';
 import 'package:travibe/features/buddies/widgets/buddies_complete_profile_card.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BuddiesScreen extends StatelessWidget {
   const BuddiesScreen({super.key, this.repo, this.refreshSignal});
@@ -209,14 +210,14 @@ class BuddiesLandingView extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const SizedBox(
+                            SizedBox(
                               width: 286,
                               child: Text.rich(
                                 TextSpan(
-                                  text: 'Find people for your next ',
+                                  text: context.l10n.buddiesHeadline,
                                   children: [
                                     TextSpan(
-                                      text: 'adventure',
+                                      text: context.l10n.buddiesHeadlineAccent,
                                       style: TextStyle(
                                         letterSpacing: 0,
                                         color: Colors.white,
@@ -264,7 +265,7 @@ class BuddiesLandingView extends StatelessWidget {
                               if (onRetry != null)
                                 TextButton(
                                   onPressed: onRetry,
-                                  child: const Text('Retry'),
+                                  child: Text(context.l10n.commonRetry),
                                 ),
                             ],
                             if (invitation) ...[
@@ -287,15 +288,17 @@ class BuddiesLandingView extends StatelessWidget {
                             padding: const EdgeInsets.all(20),
                             child: Text(
                               meta == null
-                                  ? 'Traveler discovery is not available yet.'
-                                  : 'No travelers found yet.',
+                                  ? context
+                                        .l10n
+                                        .travelerDiscoveryNotAvailableYet
+                                  : context.l10n.noTravelersFoundYet,
                               style: const TextStyle(color: Color(0xFFBDBCBB)),
                             ),
                           ),
                         if (nearbyTravelers.isNotEmpty) ...[
                           const SizedBox(height: 28),
                           BuddiesTravelerSection(
-                            title: 'In Your City',
+                            title: context.l10n.inYourCity,
                             onSeeAll: onSeeCity,
                             onOpenTraveler: onOpenTraveler,
                             travelers: nearbyTravelers,
@@ -308,7 +311,7 @@ class BuddiesLandingView extends StatelessWidget {
                                 : 24,
                           ),
                           BuddiesTravelerSection(
-                            title: 'With Same Interests',
+                            title: context.l10n.withSameInterests,
                             onSeeAll: onSeeInterests,
                             onOpenTraveler: onOpenTraveler,
                             travelers: sharedInterestTravelers,
@@ -333,10 +336,10 @@ class _DestinationSearch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tooltip(
     message: onTap == null
-        ? 'Destination search is unavailable until API integration is verified'
-        : 'Choose Destination',
+        ? context.l10n.destinationSearchUnavailableUntilApiIntegration
+        : context.l10n.chooseDestination,
     child: Semantics(
-      label: 'Choose Destination',
+      label: context.l10n.chooseDestination,
       button: true,
       enabled: onTap != null,
       onTap: onTap,
@@ -359,9 +362,9 @@ class _DestinationSearch extends StatelessWidget {
                 height: 20,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Choose Destination',
+                  context.l10n.chooseDestination,
                   style: TextStyle(
                     letterSpacing: 0,
                     color: Color(0xFFBDBCBB),

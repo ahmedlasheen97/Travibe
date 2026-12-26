@@ -7,6 +7,7 @@ import 'package:travibe/core/widgets/glass_surface.dart';
 import '../cubit/chat_audio_controller.dart';
 import 'chat_send_button.dart';
 import 'chat_waveform.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Preview pill grey and the dark play circle (Figma voice preview).
 const chatVoicePreviewColor = Color(0xFF4A4A4A);
@@ -41,9 +42,9 @@ class ChatVoiceComposer extends StatelessWidget {
     if (length >= chatVoiceConfirmDiscardAfter) {
       final confirmed = await showGlassConfirmDialog(
         context,
-        title: 'Discard voice note?',
-        message: 'This recording will be deleted.',
-        confirmLabel: 'Discard',
+        title: context.l10n.discardVoiceNote2,
+        message: context.l10n.recordingWillDeleted,
+        confirmLabel: context.l10n.commonDiscard,
       );
       if (!confirmed) return;
     }
@@ -65,10 +66,10 @@ class ChatVoiceComposer extends StatelessWidget {
         Row(
           children: [
             Tooltip(
-              message: 'Discard voice note',
+              message: context.l10n.discardVoiceNote,
               child: Semantics(
                 button: true,
-                label: 'Discard voice note',
+                label: context.l10n.discardVoiceNote,
                 excludeSemantics: true,
                 child: GestureDetector(
                   key: const ValueKey('chat-voice-discard'),
@@ -95,7 +96,7 @@ class ChatVoiceComposer extends StatelessWidget {
             ),
             const Spacer(),
             ChatSendButton(
-              tooltip: 'Send voice note',
+              tooltip: context.l10n.sendVoiceNote,
               onPressed: !canSend || uploading ? null : _send,
             ),
           ],
@@ -155,7 +156,7 @@ class ChatVoiceComposer extends StatelessWidget {
     children: [
       _circle(
         key: const ValueKey('chat-voice-stop'),
-        tooltip: 'Stop recording',
+        tooltip: L10n.current.stopRecording,
         color: Colors.white,
         onTap: audio.stopRecording,
         child: Container(
@@ -170,7 +171,7 @@ class ChatVoiceComposer extends StatelessWidget {
       SizedBox(width: AppSizes.chatVoiceGap),
       Expanded(
         child: Semantics(
-          label: 'Live microphone level',
+          label: L10n.current.liveMicrophoneLevel,
           child: ChatWaveform(samples: List.of(audio.levels), alignEnd: true),
         ),
       ),
@@ -197,7 +198,9 @@ class ChatVoiceComposer extends StatelessWidget {
       children: [
         _circle(
           key: const ValueKey('chat-voice-preview-toggle'),
-          tooltip: playing ? 'Pause voice note' : 'Play voice note',
+          tooltip: playing
+              ? L10n.current.pauseVoiceNote
+              : L10n.current.playVoiceNote,
           color: chatVoicePlayCircleColor,
           onTap: uploading ? null : audio.previewDraft,
           child: Icon(

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/widgets/story_mention_text.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Shared layer geometry keeps editor hit testing, viewer rendering and the
 /// flattened export aligned. Sizes are unscaled; [StoryEditorLayer.scale] and
@@ -160,7 +161,7 @@ class StoryTextGeometry extends StoryLayerGeometry {
   late final double maxScale;
 
   @override
-  String get semanticLabel => 'Edit text: ${layer.text}';
+  String get semanticLabel => L10n.current.editText(layer.text);
 
   @override
   Widget content() {
@@ -222,7 +223,7 @@ class StoryEmojiGeometry extends StoryLayerGeometry {
   late final double maxScale;
 
   @override
-  String get semanticLabel => 'Emoji ${layer.emoji}';
+  String get semanticLabel => L10n.current.emoji(layer.emoji);
 
   @override
   Widget content() => Padding(

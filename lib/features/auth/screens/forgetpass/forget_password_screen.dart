@@ -11,6 +11,7 @@ import 'package:travibe/core/widgets/custom_text_field.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/auth/screens/forgetpass/reset_new_password_screen.dart';
 import 'package:travibe/features/auth/screens/auth_navigation.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -61,16 +62,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const AuthHeading.small(
-              'Forgot your password?',
-              subtitle:
-                  "No worries! Enter your email address and we'll send you a verification code to reset your password.",
+            AuthHeading.small(
+              context.l10n.forgotYourPassword,
+              subtitle: context.l10n.noWorriesEnterEmailAddressWell,
             ),
             SizedBox(height: AppSizes.authTitleGap),
             CustomTextField(
-              title: 'Email',
+              title: context.l10n.email,
               controller: _emailController,
-              hintText: 'Enter your email',
+              hintText: context.l10n.enterYourEmailHint,
               keyboardType: TextInputType.emailAddress,
               prefixIcon: SvgPicture.asset(
                 'assets/images/auth/sms.svg',
@@ -80,17 +80,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               validator: (value) {
                 final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,}$');
                 if (value == null || value.trim().isEmpty) {
-                  return 'Please enter your email';
+                  return context.l10n.enterEmail;
                 }
                 if (!emailRegex.hasMatch(value.trim())) {
-                  return 'Please enter a valid email address';
+                  return context.l10n.enterValidEmailAddress;
                 }
                 return null;
               },
             ),
             SizedBox(height: AppSizes.authActionGap),
             CustomButton(
-              title: _isSubmitting ? 'Sending...' : 'Send Code',
+              title: _isSubmitting
+                  ? context.l10n.commonSendingDots
+                  : context.l10n.sendCode,
               onPressed: _isSubmitting ? null : _sendCode,
             ),
             SizedBox(height: AppSizes.authActionGap),
@@ -100,7 +102,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'Remember your password?',
+                    context.l10n.rememberYourPassword,
                     style: AppStyles.grey16MediumStyle.copyWith(
                       fontSize: AppSizes.authBodyFont,
                     ),
@@ -109,7 +111,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     // Login sits beneath; don't stack a second one.
                     onPressed: () => AuthNavigation.backToLogin(context),
                     child: Text(
-                      'Log In',
+                      context.l10n.logInAction,
                       style: AppStyles.orange16MediumStyle.copyWith(
                         fontSize: AppSizes.authBodyFont,
                       ),

@@ -2,6 +2,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/core/models/cursor_pagination.dart';
 import 'notification_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Laravel remains authoritative; push data never supplies inbox records.
 class NotificationsRepo {
@@ -21,10 +22,7 @@ class NotificationsRepo {
         result['message'] is! String ||
         count is! int ||
         count < 0) {
-      throw ApiError(
-        message:
-            'The server did not confirm notification read state. Please retry.',
-      );
+      throw ApiError(message: L10n.current.serverDidNotConfirmNotificationRead);
     }
   }
 
@@ -53,7 +51,7 @@ class NotificationsRepo {
       if (item is! Map ||
           !(item['id'] is String && (item['id'] as String).isNotEmpty ||
               item['id'] is int && (item['id'] as int) > 0)) {
-        throw ApiError(message: 'Unable to read notifications. Please retry.');
+        throw ApiError(message: L10n.current.unableReadNotificationsRetry);
       }
       return Map<String, dynamic>.unmodifiable(item);
     });

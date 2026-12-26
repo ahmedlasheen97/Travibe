@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/features/chats/widgets/chat_reverb_host.dart';
 import 'package:travibe/features/chats/cubit/chat_unread_cubit.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/notifications/push_notifications_host.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class HomeTopBar extends StatelessWidget {
   final String? name;
@@ -28,12 +30,14 @@ class HomeTopBar extends StatelessWidget {
 
   static TextStyle get greetingStyle => TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: AppSizes.adaptiveFont(18),
     color: Colors.white,
     fontWeight: FontWeight.w400,
   );
   static TextStyle get subtitleStyle => TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: AppSizes.adaptiveFont(14),
     color: const Color(0xFFBDBCBB),
     fontWeight: FontWeight.w400,
@@ -41,7 +45,7 @@ class HomeTopBar extends StatelessWidget {
   static double preferredHeight(BuildContext context) {
     double line(TextStyle style) {
       final painter = TextPainter(
-        text: TextSpan(text: 'Hello', style: style),
+        text: TextSpan(text: context.l10n.hello, style: style),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
       )..layout();
@@ -89,13 +93,13 @@ class HomeTopBar extends StatelessWidget {
                     style: greetingStyle,
                     children: [
                       if (name?.trim().isNotEmpty != true && signedIn)
-                        const TextSpan(text: 'Hello')
+                        TextSpan(text: context.l10n.hello)
                       else ...[
-                        const TextSpan(text: 'Hello, '),
+                        TextSpan(text: context.l10n.helloComma),
                         TextSpan(
                           text: name?.trim().isNotEmpty == true
                               ? name!.trim().split(RegExp(r'\s+')).first
-                              : 'there',
+                              : context.l10n.greetingFallbackName,
                           style: greetingStyle.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -106,7 +110,7 @@ class HomeTopBar extends StatelessWidget {
                 ),
                 SizedBox(height: AppSizes.adaptiveHeight(4)),
                 Text(
-                  'Discover. Connect. Explore.',
+                  context.l10n.discoverConnectExplore,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: subtitleStyle,
@@ -151,7 +155,7 @@ class HomeTopBar extends StatelessWidget {
             end: -4,
             child: IgnorePointer(
               child: Semantics(
-                label: '$count unread messages',
+                label: context.l10n.unreadMessages(count),
                 child: Container(
                   key: const ValueKey('chat-unread-badge'),
                   constraints: const BoxConstraints(
@@ -212,11 +216,11 @@ class HomeTopBar extends StatelessWidget {
           children: [
             icon,
             if (badgeCount > 0)
-              Positioned(
+              PositionedDirectional(
                 top: 0,
-                right: 0,
+                end: 0,
                 child: Semantics(
-                  label: '$badgeCount unread notifications',
+                  label: L10n.current.unreadNotifications(badgeCount),
                   child: Container(
                     key: const ValueKey('notification-unread-badge'),
                     constraints: const BoxConstraints(

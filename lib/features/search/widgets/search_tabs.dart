@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/features/search/cubit/search_cubit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SearchTabs extends StatelessWidget {
   final SearchTab selected;
@@ -11,12 +12,15 @@ class SearchTabs extends StatelessWidget {
     required this.onSelected,
   });
 
-  static const _labels = {SearchTab.posts: 'Posts', SearchTab.people: 'People'};
+  static Map<SearchTab, String> get _labels => {
+    SearchTab.posts: L10n.current.postsTab,
+    SearchTab.people: L10n.current.peopleTab,
+  };
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 20),
+      padding: const EdgeInsetsDirectional.only(start: 20),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
@@ -24,8 +28,8 @@ class SearchTabs extends StatelessWidget {
           children: [
             for (final tab in SearchTab.values)
               Padding(
-                padding: EdgeInsets.only(
-                  right: tab == SearchTab.values.last ? 0 : 28,
+                padding: EdgeInsetsDirectional.only(
+                  end: tab == SearchTab.values.last ? 0 : 28,
                 ),
                 child: _item(tab),
               ),

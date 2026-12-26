@@ -2,12 +2,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/onboarding/cubit/startup_cubit.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/features/onboarding/data/onboarding_repo.dart';
 import 'package:travibe/features/onboarding/screens/splash_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Coordinates readiness around the unchanged finite splash animation.
 class StartupScreen extends StatefulWidget {
@@ -114,6 +116,7 @@ class _StartupScreenState extends State<StartupScreen>
 // Fixed sizes: the splash renders before/without ScreenUtil-dependent styles.
 const _startupText = TextStyle(
   fontFamily: 'Plus Jakarta Sans',
+  fontFamilyFallback: appFontFallback,
   fontSize: 16,
   fontWeight: FontWeight.w600,
   color: DarkColors.whiteColor,
@@ -166,7 +169,7 @@ class _StartupErrorView extends StatelessWidget {
                           key: ValueKey('startup-retrying'),
                           color: DarkColors.whiteColor,
                         )
-                      : const Text('Retry', style: _startupText),
+                      : Text(context.l10n.commonRetry, style: _startupText),
                 ),
               ),
             ],

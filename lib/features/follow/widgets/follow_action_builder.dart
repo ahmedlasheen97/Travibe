@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:travibe/core/notifications/notification_soft_ask.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 export 'package:travibe/features/follow/cubit/follow_cubit.dart'
     show FollowRelation;
@@ -13,9 +14,9 @@ extension FollowRelationLabel on FollowRelation {
   bool get isFollowing => this == FollowRelation.following;
   bool get isRequested => this == FollowRelation.requested;
   String get label => switch (this) {
-    FollowRelation.follow => 'Follow',
-    FollowRelation.following => 'Following',
-    FollowRelation.requested => 'Requested',
+    FollowRelation.follow => L10n.current.followAction,
+    FollowRelation.following => L10n.current.followingTitle,
+    FollowRelation.requested => L10n.current.followStateRequested,
   };
 }
 
@@ -51,10 +52,10 @@ class FollowActionBuilder extends StatelessWidget {
   static Future<bool> confirmCancelRequest(BuildContext context) =>
       showGlassConfirmDialog(
         context,
-        title: 'Cancel follow request?',
-        message: 'You can request to follow this account again later.',
-        confirmLabel: 'Cancel request',
-        cancelLabel: 'Keep',
+        title: context.l10n.cancelFollowRequest,
+        message: context.l10n.canRequestFollowAccountAgainLater,
+        confirmLabel: context.l10n.cancelFollowRequest2,
+        cancelLabel: context.l10n.keepRequest,
       );
 
   /// "Unfollow {name}?" then an optimistic unfollow of [userId] (every card
@@ -69,9 +70,9 @@ class FollowActionBuilder extends StatelessWidget {
     final toast = TravibeToast.of(context);
     final confirmed = await showGlassConfirmDialog(
       context,
-      title: 'Unfollow $name?',
-      message: "Their posts will no longer appear in your Following feed.",
-      confirmLabel: 'Unfollow',
+      title: context.l10n.unfollow(name),
+      message: context.l10n.theirPostsWillNoLongerAppear,
+      confirmLabel: context.l10n.commonUnfollow,
     );
     if (!confirmed) return false;
     final error = await cubit.toggle(userId, currentlyFollowing: true);

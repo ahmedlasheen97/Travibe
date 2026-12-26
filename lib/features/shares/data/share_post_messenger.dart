@@ -2,6 +2,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/chats/data/chat_repository.dart';
 import 'package:travibe/features/home/data/post_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SharePostResult {
   SharePostResult({
@@ -64,22 +65,22 @@ class SharePostMessenger {
   ) async {
     final chat = _chat;
     if (postId == null || postId < 1 || chat is! ChatOperationsRepository) {
-      return const _Failed('This post cannot be shared.');
+      return _Failed(L10n.current.postCannotShared);
     }
     final String conversationId;
     try {
       conversationId = (await chat.create(user.id)).id;
       await (chat as ChatOperationsRepository).sendPost(conversationId, postId);
     } on ChatUnconfirmedSend {
-      return _Failed('May not have been sent to ${user.name}.');
+      return _Failed(L10n.current.mayNotHaveBeenSent(user.name));
     } on ApiError catch (error) {
       return _Failed(switch (error.statusCode) {
-        403 => "You can't message ${user.name}.",
-        422 => "${user.name} can't see this post.",
+        403 => L10n.current.youCantMessage(user.name),
+        422 => L10n.current.cantSeePost(user.name),
         _ => error.message,
       });
     } catch (_) {
-      return const _Failed('Unable to send. Please try again.');
+      return _Failed(L10n.current.unableSendTryAgain);
     }
     if (note.isEmpty) return const _Sent();
     try {

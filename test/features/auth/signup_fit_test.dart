@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/features/auth/screens/sign_up_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 void main() {
   setUpAll(() async {
@@ -37,6 +38,7 @@ void main() {
       testWidgets(
         'signup $size $language scale=$scale keyboard=$keyboard fits=$fits',
         (tester) async {
+          final l10n = L10n.of(language);
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
           tester.view.padding = const FakeViewPadding(top: 59, bottom: 34);
@@ -74,20 +76,20 @@ void main() {
           if (fits) {
             expect(position.maxScrollExtent, closeTo(0, .01));
             expect(
-              find.text('Create\nyour account').hitTestable(),
+              find.text(l10n.createYourAccount).hitTestable(),
               findsOneWidget,
             );
             expect(find.byType(Checkbox).hitTestable(), findsOneWidget);
             expect(
-              find.text('Already have an account?').hitTestable(),
+              find.text(l10n.alreadyHaveAccount).hitTestable(),
               findsOneWidget,
             );
           } else {
             expect(position.maxScrollExtent, greaterThan(0));
-            await tester.ensureVisible(find.text('Login'));
+            await tester.ensureVisible(find.text(l10n.loginTitle));
             await tester.pumpAndSettle();
           }
-          expect(find.text('Login').hitTestable(), findsOneWidget);
+          expect(find.text(l10n.loginTitle).hitTestable(), findsOneWidget);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox());
         },

@@ -1,5 +1,6 @@
 import 'chat_models.dart';
 import 'package:travibe/core/utils/formatters.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 String? chatPresenceLabel(
   ChatConversation conversation, {
@@ -13,7 +14,7 @@ String? chatPresenceLabel(
       !(conversation.isAccepted == true || conversation.canSend)) {
     return null;
   }
-  if (typing) return 'Typing…';
+  if (typing) return L10n.current.typing;
   final peer = conversation.participant;
   // Missing/withheld REST presence fields are not permission to expose presence.
   final available =
@@ -21,9 +22,11 @@ String? chatPresenceLabel(
       peer.onlineStatus != null ||
       peer.lastSeenAt != null;
   if (!available) return null;
-  if (memberOnline || peer.online == true) return 'Online';
+  if (memberOnline || peer.online == true) return L10n.current.online;
   final seen = peer.lastSeenAt;
   if (seen == null) return null;
   final relative = timeAgo(seen);
-  return relative == 'now' ? 'Last seen just now' : 'Last seen $relative ago';
+  return relative == L10n.current.timeNow
+      ? L10n.current.lastSeenJustNow
+      : L10n.current.lastSeenAgo(relative);
 }

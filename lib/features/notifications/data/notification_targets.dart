@@ -11,6 +11,7 @@ import 'package:travibe/features/chats/data/chat_models.dart';
 import 'package:travibe/features/chats/data/chat_repository.dart';
 import 'notification_model.dart';
 import 'notification_presentation.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum NotificationTargetKind {
   post,
@@ -206,7 +207,7 @@ class NotificationTargetsRepository {
   Future<Object?> _get(String endpoint) async {
     final revision = _revision;
     if (!_current(revision)) {
-      throw ApiError(message: 'Account session changed.');
+      throw ApiError(message: L10n.current.accountSessionChanged2);
     }
     while (_active >= maxConcurrent && _current(revision)) {
       final waiter = Completer<void>();
@@ -214,7 +215,7 @@ class NotificationTargetsRepository {
       await waiter.future;
     }
     if (!_current(revision)) {
-      throw ApiError(message: 'Account session changed.');
+      throw ApiError(message: L10n.current.accountSessionChanged2);
     }
     _active++;
     try {
@@ -236,10 +237,10 @@ class NotificationTargetsRepository {
             },
           );
       if (!_current(revision)) {
-        throw ApiError(message: 'Account session changed.');
+        throw ApiError(message: L10n.current.accountSessionChanged2);
       }
       if (response.statusCode != 200) {
-        throw ApiError(message: 'This content is unavailable.');
+        throw ApiError(message: L10n.current.contentUnavailable);
       }
       return response.data;
     } finally {
@@ -266,7 +267,7 @@ class NotificationTargetsRepository {
       (value) {
         complete = true;
         if (!_current(revision)) {
-          throw ApiError(message: 'Account session changed.');
+          throw ApiError(message: L10n.current.accountSessionChanged2);
         }
         return value.inSession(revision);
       },
@@ -284,7 +285,7 @@ class NotificationTargetsRepository {
   Map<String, dynamic> _resource(Object? response, int id) {
     final data = response is Map ? response['data'] : null;
     if (data is! Map || data['id'] != id) {
-      throw ApiError(message: 'This content is unavailable.');
+      throw ApiError(message: L10n.current.contentUnavailable);
     }
     return Map<String, dynamic>.from(data);
   }
@@ -295,7 +296,7 @@ class NotificationTargetsRepository {
         final json = _resource(await _get('posts/${target.id}'), target.id);
         final post = PostModel.fromJson(json);
         if (post.user.isBlocked || json['deleted_at'] != null) {
-          throw ApiError(message: 'This post is unavailable.');
+          throw ApiError(message: L10n.current.postUnavailable);
         }
         return NotificationContent(target, post: post);
       case NotificationTargetKind.story:
@@ -304,7 +305,7 @@ class NotificationTargetsRepository {
         );
         if (story.expiresAt == null ||
             !story.expiresAt!.isAfter(DateTime.now())) {
-          throw ApiError(message: 'This Story has expired.');
+          throw ApiError(message: L10n.current.storyHasExpired);
         }
         return NotificationContent(target, story: story);
       case NotificationTargetKind.comment:
@@ -315,7 +316,7 @@ class NotificationTargetsRepository {
           ),
         );
         if (comment.postId != target.postId || comment.deletedAt != null) {
-          throw ApiError(message: 'This comment is unavailable.');
+          throw ApiError(message: L10n.current.commentUnavailable);
         }
         final post = await resolve(
           NotificationTarget(NotificationTargetKind.post, target.postId!),
@@ -324,13 +325,13 @@ class NotificationTargetsRepository {
       case NotificationTargetKind.conversation:
         final repository = _chats;
         if (repository is! ConversationDetailsRepository) {
-          throw ApiError(message: 'Conversation details are unavailable.');
+          throw ApiError(message: L10n.current.conversationDetailsUnavailable);
         }
         final conversation = await (repository as ConversationDetailsRepository)
             .conversation('${target.id}');
         if (conversation.id != '${target.id}' ||
             conversation.isBlocked != false) {
-          throw ApiError(message: 'This conversation is unavailable.');
+          throw ApiError(message: L10n.current.conversationUnavailable);
         }
         return NotificationContent(target, conversation: conversation);
       case NotificationTargetKind.profile:

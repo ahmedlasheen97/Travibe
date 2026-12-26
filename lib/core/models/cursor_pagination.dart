@@ -1,4 +1,5 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Cursor values are opaque: never trim, decode, increment, or build them locally.
 class CursorPaginationMeta {
@@ -20,17 +21,13 @@ class CursorPaginationMeta {
         json['per_page'] is! int ||
         (json['per_page'] as int) < 1 ||
         (json['per_page'] as int) > 100) {
-      throw ApiError(
-        message: 'Unable to read cursor pagination. Please retry.',
-      );
+      throw ApiError(message: L10n.current.unableReadCursorPaginationRetry);
     }
     for (final key in ['next_cursor', 'prev_cursor']) {
       if (!json.containsKey(key) ||
           (json[key] != null &&
               (json[key] is! String || (json[key] as String).isEmpty))) {
-        throw ApiError(
-          message: 'Unable to read cursor pagination. Please retry.',
-        );
+        throw ApiError(message: L10n.current.unableReadCursorPaginationRetry);
       }
     }
     return CursorPaginationMeta(
@@ -58,9 +55,7 @@ class CursorPage<T> {
 
   factory CursorPage.fromJson(dynamic json, T Function(dynamic) parseItem) {
     if (json is! Map || json['data'] is! List) {
-      throw ApiError(
-        message: 'Unable to read paginated results. Please retry.',
-      );
+      throw ApiError(message: L10n.current.unableReadPaginatedResultsRetry);
     }
     final pagination = CursorPaginationMeta.fromJson(json['meta']);
     return CursorPage(

@@ -17,6 +17,7 @@ import 'package:travibe/features/profilesetup/widgets/step1_basic_info.dart';
 import 'package:travibe/features/profilesetup/widgets/step2_languages_interests.dart';
 import 'package:travibe/features/profilesetup/widgets/step3_travel_style.dart';
 import 'package:travibe/root.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({
@@ -123,7 +124,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 context,
                 TravibeToastData.error(
                   _failedCatalog(state) ?? ReferenceItem.unavailableMessage,
-                  actionLabel: 'Refresh',
+                  actionLabel: context.l10n.commonRefresh,
                   onAction: cubit.retryFailedCatalogs,
                 ),
               );
@@ -183,8 +184,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             onTap: () => Navigator.of(context).maybePop(),
                           )
                         : null,
-                    title: const Text(
-                      'Profile Setup',
+                    title: Text(
+                      context.l10n.profileSetup,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 17,
@@ -234,8 +235,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                               onFinish: state.isSaving ? null : cubit.finish,
                               onSkip: state.isSaving ? null : cubit.skip,
                               finishLabel: widget.popOnComplete
-                                  ? 'Done'
-                                  : 'Continue to Home',
+                                  ? context.l10n.commonDone
+                                  : context.l10n.continueToHome,
                               isSubmitting: state.isSaving,
                             ),
                           ],

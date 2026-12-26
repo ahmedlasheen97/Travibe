@@ -26,6 +26,7 @@ import 'package:travibe/features/likes/data/like_model.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/shares/widgets/send_post_sheet.dart';
 import 'package:travibe/features/shares/data/send_post_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ProfilePostsSliver extends StatefulWidget {
   const ProfilePostsSliver({
@@ -59,7 +60,7 @@ class _ProfilePostsSliverState extends State<ProfilePostsSliver> {
       children: [
         Text(text, style: const TextStyle(color: Colors.white70)),
         if (retry != null)
-          TextButton(onPressed: retry, child: const Text('Retry')),
+          TextButton(onPressed: retry, child: Text(context.l10n.commonRetry)),
       ],
     ),
   );
@@ -77,10 +78,10 @@ class _ProfilePostsSliverState extends State<ProfilePostsSliver> {
           !state.hasMore) {
         return ProfileEmptyStateSliver(
           asset: 'assets/images/profile/emptypost.png',
-          title: 'No posts yet',
+          title: context.l10n.noPostsYet,
           description: widget.owner
               ? null
-              : 'This traveler hasn’t shared any posts yet.',
+              : context.l10n.travelerHasntSharedAnyPostsYet,
           // No button: the nav bar's + creates posts.
           bottomInset: widget.bottomInset,
         );
@@ -123,7 +124,7 @@ class _ProfilePostsSliverState extends State<ProfilePostsSliver> {
                   !loaded.isLoadingMore)
                 TextButton(
                   onPressed: posts.loadMore,
-                  child: const Text('Load more'),
+                  child: Text(context.l10n.commonLoadMore),
                 ),
             ],
           ],
@@ -280,8 +281,8 @@ class _ProfilePostsSliverState extends State<ProfilePostsSliver> {
         TravibeToast.show(
           context,
           TravibeToastData.info(
-            'Post hidden from feeds. It remains visible on this profile.',
-            actionLabel: 'Undo',
+            context.l10n.postHiddenFromFeedsRemainsVisible,
+            actionLabel: context.l10n.commonUndo,
             onAction: () async {
               if (!mounted) return;
               final error = await hidden.setHidden(post.id, false);

@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Replaces posts/About on a private account the viewer cannot see.
 class PrivateProfileLocked extends StatelessWidget {
@@ -34,7 +35,7 @@ class PrivateProfileLocked extends StatelessWidget {
         ),
         SizedBox(height: AppSizes.h16),
         Text(
-          'This account is private',
+          context.l10n.accountPrivate,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: DarkColors.whiteColor,
@@ -44,7 +45,7 @@ class PrivateProfileLocked extends StatelessWidget {
         ),
         SizedBox(height: AppSizes.h8),
         Text(
-          'Follow this account to see their posts',
+          context.l10n.followAccountSeeTheirPosts,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: DarkColors.greyColor,

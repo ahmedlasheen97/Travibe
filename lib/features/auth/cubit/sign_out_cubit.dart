@@ -2,6 +2,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/features/auth/data/auth_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SignOutState {
   const SignOutState({
@@ -60,12 +61,7 @@ class SignOutCubit extends Cubit<SignOutState> {
     } catch (_) {
       if (!current()) return;
       // No raw transport error may disclose tokens or claim uncertain revocation.
-      emit(
-        const SignOutState(
-          error:
-              'Log out could not be confirmed. You are still signed in on this device. Check your connection and try again.',
-        ),
-      );
+      emit(SignOutState(error: L10n.current.logOutCouldNotConfirmedStill));
     }
   }
 

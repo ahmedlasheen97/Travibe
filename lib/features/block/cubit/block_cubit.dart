@@ -4,6 +4,7 @@ import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/block/data/block_repo.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/search/data/users_page_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BlockState {
   BlockState({
@@ -82,18 +83,14 @@ class BlockCubit extends Cubit<BlockState> {
   Future<ApiError?> setBlocked(String id, bool blocked) async {
     if (isClosed || state.pending.contains(id)) return null;
     if (follow.state.pending.contains(id)) {
-      return ApiError(
-        message: 'Wait for this user’s follow request to finish.',
-      );
+      return ApiError(message: L10n.current.waitUsersFollowRequestFinish);
     }
     _pending(id, true);
     try {
       final user = await repo.setBlocked(id, blocked);
       if (isClosed) return null;
       if (user.id != id || user.isBlocked != blocked) {
-        throw ApiError(
-          message: 'The server did not confirm the requested block state',
-        );
+        throw ApiError(message: L10n.current.serverDidNotConfirmRequestedBlock);
       }
       _commit(id, blocked, user: user, mutated: true);
       return null;
@@ -107,9 +104,7 @@ class BlockCubit extends Cubit<BlockState> {
   Future<ApiError?> checkStatus(String id) async {
     if (isClosed || state.pending.contains(id)) return null;
     if (follow.state.pending.contains(id)) {
-      return ApiError(
-        message: 'Wait for this user’s follow request to finish.',
-      );
+      return ApiError(message: L10n.current.waitUsersFollowRequestFinish);
     }
     _pending(id, true);
     try {
@@ -159,5 +154,5 @@ class BlockCubit extends Cubit<BlockState> {
 
   ApiError _error(Object e) => e is ApiError
       ? e
-      : ApiError(message: 'Unable to update block status. Please try again.');
+      : ApiError(message: L10n.current.unableUpdateBlockStatusTryAgain);
 }

@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/features/stories/widgets/story_ring.dart';
 import 'package:travibe/features/home/widgets/home_loading_skeleton.dart';
 import 'dart:math' as math;
@@ -9,6 +10,7 @@ import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/data/story_style.dart';
 import 'package:travibe/features/stories/widgets/open_story_viewer.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class HomeStories extends StatelessWidget {
   const HomeStories({
@@ -67,6 +69,7 @@ class HomeStories extends StatelessWidget {
 
   static TextStyle get labelStyle => TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: AppSizes.adaptiveFont(12),
     color: Colors.white70,
   );
@@ -76,7 +79,7 @@ class HomeStories extends StatelessWidget {
   ]) {
     final painter = TextPainter(
       text: TextSpan(
-        text: 'You',
+        text: context.l10n.commonYou,
         style: DefaultTextStyle.of(context).style.merge(labelStyle),
       ),
       textDirection: Directionality.of(context),
@@ -142,7 +145,7 @@ class HomeStories extends StatelessWidget {
                   child: TextButton(
                     key: const ValueKey('stories-more'),
                     onPressed: onLoadMore,
-                    child: const Text('More Stories'),
+                    child: Text(context.l10n.moreStories),
                   ),
                 ),
               );
@@ -153,14 +156,14 @@ class HomeStories extends StatelessWidget {
             final url = isYou
                 ? avatarUrl ?? group?.user.avatarUrl
                 : group!.user.avatarUrl;
-            final label = isYou ? 'You' : group!.user.name;
+            final label = isYou ? context.l10n.commonYou : group!.user.name;
             final bubble = SizedBox(
               width: ringDiameter + AppSizes.adaptiveWidth(8),
               child: Column(
                 children: [
                   Semantics(
                     label:
-                        '$label${group?.hasUnseen == true ? ', unseen stories' : ''}${!isYou && onViewStory == null ? ', viewer unavailable' : ''}',
+                        '$label${group?.hasUnseen == true ? context.l10n.unseenStoriesSuffix : ''}${!isYou && onViewStory == null ? context.l10n.viewerUnavailableSuffix : ''}',
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
@@ -189,9 +192,9 @@ class HomeStories extends StatelessWidget {
                           ),
                         ),
                         if (isYou)
-                          Positioned(
+                          PositionedDirectional(
                             bottom: rectangle ? cardBadgeInset : badgeInset,
-                            right: rectangle ? cardBadgeInset : badgeInset,
+                            end: rectangle ? cardBadgeInset : badgeInset,
                             // The whole own-story bubble owns one tap action.
                             // Badge taps must pass through the same menu gate.
                             child: ExcludeSemantics(

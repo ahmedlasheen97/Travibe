@@ -9,6 +9,7 @@ import 'package:travibe/features/profile/data/profile_repo.dart';
 import 'package:travibe/features/profile/data/profile_update.dart';
 import 'dart:async';
 import 'current_user_cubit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 part 'profile_state.dart';
 
@@ -140,7 +141,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       }
       final failure = error is ApiError
           ? error
-          : ApiError(message: 'Unable to load this profile. Please try again.');
+          : ApiError(message: L10n.current.unableLoadProfileTryAgain);
       final current = state;
       emit(
         current is ProfileLoaded &&
@@ -159,12 +160,12 @@ class ProfileCubit extends Cubit<ProfileState> {
         userId != null ||
         state is! ProfileLoaded ||
         (state as ProfileLoaded).profile.id != expectedId) {
-      throw ApiError(message: 'Open your own profile before editing.');
+      throw ApiError(message: L10n.current.openOwnProfileBeforeEditing);
     }
     final sessionRevision = PreferencesManager().sessionRevision;
     await _profileRepo.updateProfile(update);
     if (isClosed || sessionRevision != PreferencesManager().sessionRevision) {
-      throw ApiError(message: 'Your session changed. Reopen your profile.');
+      throw ApiError(message: L10n.current.sessionChangedReopenProfile);
     }
     // Never let a pre-save read or old values replace the committed profile.
     ++_generation;
@@ -181,9 +182,7 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   Future<String?> saveCurrentLocation(CitySelection? city) async {
     if (isClosed || userId != null || state is! ProfileLoaded) {
-      throw ApiError(
-        message: 'Reload your own profile before saving its current city.',
-      );
+      throw ApiError(message: L10n.current.reloadOwnProfileBeforeSavingIts);
     }
     final previous = (state as ProfileLoaded).profile;
     final session = PreferencesManager().sessionRevision;
@@ -196,7 +195,7 @@ class ProfileCubit extends Cubit<ProfileState> {
           : await _currentUser.saveLocation(city);
       if (!saved) {
         throw _currentUser.state.error ??
-            ApiError(message: 'Unable to save your current city.');
+            ApiError(message: L10n.current.unableSaveCurrentCity);
       }
       profile = previous.withLocation(
         _currentUser.state.profile?.currentLocation,
@@ -208,8 +207,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       final saved = await _profileRepo.saveLocation(city);
       if (saved.id != previous.id) {
         throw ApiError(
-          message:
-              'The server returned a different account. Reopen Edit Profile.',
+          message: L10n.current.serverReturnedDifferentAccountReopenEdit,
         );
       }
       profile = previous.withLocation(saved.currentLocation);
@@ -217,7 +215,7 @@ class ProfileCubit extends Cubit<ProfileState> {
     if (isClosed ||
         session != PreferencesManager().sessionRevision ||
         generation != _generation) {
-      throw ApiError(message: 'Your profile changed. Reopen Edit Profile.');
+      throw ApiError(message: L10n.current.profileChangedReopenEditProfile);
     }
     emit(ProfileLoaded(profile));
     return profile.currentLocation;
@@ -228,12 +226,12 @@ class ProfileCubit extends Cubit<ProfileState> {
         userId == null ||
         state is! ProfileLoaded ||
         (state as ProfileLoaded).profile.isMe == true) {
-      throw ApiError(message: 'This profile is unavailable.');
+      throw ApiError(message: L10n.current.profileUnavailable);
     }
     final session = PreferencesManager().sessionRevision;
     await _profileRepo.reportUser('$userId', reason);
     if (isClosed || session != PreferencesManager().sessionRevision) {
-      throw ApiError(message: 'Your session changed. Reopen this profile.');
+      throw ApiError(message: L10n.current.sessionChangedReopenProfile2);
     }
   }
 

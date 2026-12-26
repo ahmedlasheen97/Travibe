@@ -3,6 +3,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/features/comments/data/comment_model.dart';
 import 'package:travibe/features/home/data/report_reason.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class CommentsRepo {
   CommentsRepo({ApiService? apiService}) : _api = apiService ?? ApiService();
@@ -26,20 +27,20 @@ class CommentsRepo {
     if (result.comments.any(
       (c) => c.postId != postId || c.parentId != parentId,
     )) {
-      throw ApiError(message: 'Comments returned for a different thread');
+      throw ApiError(message: L10n.current.commentsReturnedDifferentThread);
     }
     return result;
   }
 
   CommentModel _comment(dynamic response, int postId, {int? id}) {
     if (response is! Map || response['data'] is! Map) {
-      throw ApiError(message: 'Invalid comment response');
+      throw ApiError(message: L10n.current.invalidCommentResponse);
     }
     final result = CommentModel.fromJson(
       Map<String, dynamic>.from(response['data']),
     );
     if (result.postId != postId || (id != null && result.id != id)) {
-      throw ApiError(message: 'Comment returned for a different resource');
+      throw ApiError(message: L10n.current.commentReturnedDifferentResource);
     }
     return result;
   }
@@ -53,7 +54,7 @@ class CommentsRepo {
       postId,
     );
     if (result.parentId != request.parentId) {
-      throw ApiError(message: 'Comment returned for a different thread');
+      throw ApiError(message: L10n.current.commentReturnedDifferentThread);
     }
     return result;
   }
@@ -73,7 +74,7 @@ class CommentsRepo {
   Future<void> delete(int postId, int id) async {
     final response = await _api.delete('posts/$postId/comments/$id');
     if (response is! Map || response['message'] is! String) {
-      throw ApiError(message: 'Invalid comment deletion response');
+      throw ApiError(message: L10n.current.invalidCommentDeletionResponse);
     }
   }
 
@@ -104,7 +105,7 @@ class CommentsRepo {
         data['id'] != postId ||
         data['comments_count'] is! int ||
         (data['comments_count'] as int) < 0) {
-      throw ApiError(message: 'The server did not return a comment count');
+      throw ApiError(message: L10n.current.serverDidNotReturnCommentCount);
     }
     return data['comments_count'] as int;
   }

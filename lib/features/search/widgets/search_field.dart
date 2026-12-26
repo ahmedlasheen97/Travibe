@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SearchField extends StatelessWidget {
   final TextEditingController controller;
@@ -35,7 +36,7 @@ class SearchField extends StatelessWidget {
         cursorColor: Colors.white,
         style: const TextStyle(color: Colors.white, fontSize: 15),
         decoration: InputDecoration(
-          hintText: 'Search for travelers, posts..',
+          hintText: context.l10n.searchTravelersPosts,
           hintStyle: TextStyle(
             color: Colors.white.withValues(alpha: 0.5),
             fontSize: 15,
@@ -53,7 +54,7 @@ class SearchField extends StatelessWidget {
               : IconButton(
                   icon: const Icon(Icons.close_rounded, color: Colors.white70),
                   onPressed: onClear,
-                  tooltip: 'Clear search',
+                  tooltip: context.l10n.clearSearch,
                 ),
           filled: true,
           fillColor: const Color(0xFF141414),

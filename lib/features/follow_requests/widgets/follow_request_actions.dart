@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/follow_requests/cubit/incoming_requests_cubit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Orange "Accept" pill plus decline (an X, or a "decline" pill on the
 /// profile card). Both resolve through [IncomingRequestsCubit], so every
@@ -64,7 +65,7 @@ class FollowRequestActions extends StatelessWidget {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: _pillShape,
                 ),
-                child: Text('Accept', style: label),
+                child: Text(context.l10n.commonAccept, style: label),
               ),
               SizedBox(width: declineAsPill ? AppSizes.w8 : AppSizes.w4),
               if (declineAsPill)
@@ -79,12 +80,12 @@ class FollowRequestActions extends StatelessWidget {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: _pillShape,
                   ),
-                  child: Text('decline', style: label),
+                  child: Text(context.l10n.commonDecline, style: label),
                 )
               else
                 IconButton(
                   key: ValueKey('decline-request-$userId'),
-                  tooltip: 'Decline',
+                  tooltip: context.l10n.commonDecline,
                   onPressed: busy ? null : () => _run(context, accept: false),
                   icon: const Icon(Icons.close, color: DarkColors.whiteColor),
                   constraints: const BoxConstraints.tightFor(

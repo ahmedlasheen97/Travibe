@@ -4,6 +4,7 @@ import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/data/story_photo_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 part 'story_picker_state.dart';
 
@@ -44,20 +45,20 @@ class StoryPickerCubit extends Cubit<StoryPickerState> {
 
   String _message(Object error, {required bool camera}) {
     if (error is InvalidStoryImage) {
-      return 'This image could not be opened. Please choose another photo.';
+      return L10n.current.imageCouldNotOpenedChooseAnother;
     }
     if (error is MissingPluginException) {
-      if (camera) return 'The camera is unavailable on this device.';
-      return 'The photo picker is unavailable on this device.';
+      if (camera) return L10n.current.cameraUnavailableOnDevice;
+      return L10n.current.photoPickerUnavailableOnDevice;
     }
     if (error is PlatformException && error.code == 'no_available_camera') {
-      return 'The camera is unavailable on this device.';
+      return L10n.current.cameraUnavailableOnDevice;
     }
     if (camera && (error is UnsupportedError || error is UnimplementedError)) {
-      return 'The camera is unavailable on this device.';
+      return L10n.current.cameraUnavailableOnDevice;
     }
     return camera
-        ? 'Unable to take a photo. Please try again.'
-        : 'Unable to open that photo. Please try again.';
+        ? L10n.current.unableTakePhotoTryAgain
+        : L10n.current.unableOpenThatPhotoTryAgain;
   }
 }

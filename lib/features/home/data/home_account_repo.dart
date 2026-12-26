@@ -1,5 +1,6 @@
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 int? _nonNegativeCount(dynamic value) {
   final count = value is int
@@ -30,7 +31,7 @@ class HomeAccount {
       data = data['data'];
     }
     if (data is! Map || data['id'] is! int || data['name'] is! String) {
-      throw ApiError(message: 'Unable to read your account. Please try again.');
+      throw ApiError(message: L10n.current.unableReadAccountTryAgain);
     }
     // Accept integer strings without rounding fractional values or treating
     // absent/malformed counts as zero relationships.
@@ -72,9 +73,7 @@ class HomeAccountRepo {
     final meta = response is Map ? response['meta'] : null;
     final count = meta is Map ? _nonNegativeCount(meta['total']) : null;
     if (count == null) {
-      throw ApiError(
-        message: 'Unable to load your following count. Please try again.',
-      );
+      throw ApiError(message: L10n.current.unableLoadFollowingCountTryAgain);
     }
     return HomeAccount(
       id: account.id,

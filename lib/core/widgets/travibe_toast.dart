@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/navigation/bottom_nav_visibility.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum TravibeToastVariant { success, info, error }
 
@@ -355,6 +357,7 @@ class TravibeToastView extends StatelessWidget {
     final trailing = data.actionLabel != null || data.onClose != null;
     final textStyle = TextStyle(
       fontFamily: 'Plus Jakarta Sans',
+      fontFamilyFallback: appFontFallback,
       fontSize: AppSizes.adaptiveFont(16),
       height: 1.4,
       fontWeight: FontWeight.w400,
@@ -417,7 +420,7 @@ class TravibeToastView extends StatelessWidget {
             if (data.onClose != null)
               IconButton(
                 onPressed: onClose,
-                tooltip: 'Dismiss',
+                tooltip: context.l10n.commonDismiss,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
                   Icons.close,

@@ -7,6 +7,7 @@ import 'package:travibe/features/notifications/data/push_token_repository.dart';
 
 import 'firebase_messaging_client.dart';
 import 'push_message.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum PushTokenStatus { unavailable, idle, waitingForApns, ready, failed }
 
@@ -105,15 +106,15 @@ class PushNotificationService extends ChangeNotifier {
       _subscriptions.addAll([
         client.tokenRefresh.listen(
           _refreshedToken,
-          onError: (Object _) => _fail('Unable to refresh notifications.'),
+          onError: (Object _) => _fail(L10n.current.unableRefreshNotifications),
         ),
         client.foreground.listen(
           (m) => _message(m, PushActivityKind.foreground),
-          onError: (Object _) => _fail('Unable to receive notifications.'),
+          onError: (Object _) => _fail(L10n.current.unableReceiveNotifications),
         ),
         client.opened.listen(
           (m) => _message(m, PushActivityKind.opened),
-          onError: (Object _) => _fail('Unable to open notifications.'),
+          onError: (Object _) => _fail(L10n.current.unableOpenNotifications),
         ),
       ]);
       await refreshPermission();
@@ -126,10 +127,10 @@ class PushNotificationService extends ChangeNotifier {
           _message(initial, PushActivityKind.initial);
         }
       } catch (_) {
-        _fail('Unable to read the initial notification.');
+        _fail(L10n.current.unableReadInitialNotification);
       }
     } catch (_) {
-      _fail('Notifications are currently unavailable.');
+      _fail(L10n.current.notificationsCurrentlyUnavailable);
     }
     _publish();
   }
@@ -227,7 +228,7 @@ class PushNotificationService extends ChangeNotifier {
       if (generation == _generation) _rotate = false;
     } catch (_) {
       if (generation == _generation) {
-        _fail('Unable to reset notification registration.');
+        _fail(L10n.current.unableResetNotificationRegistration);
       }
     } finally {
       _rotating = false;
@@ -254,7 +255,7 @@ class PushNotificationService extends ChangeNotifier {
       }
       _publish();
     } catch (_) {
-      _fail('Unable to check notification permission.');
+      _fail(L10n.current.unableCheckNotificationPermission);
     }
   }
 
@@ -285,7 +286,7 @@ class PushNotificationService extends ChangeNotifier {
         await _rotateWithoutOwner();
       }
     } catch (_) {
-      _fail('Unable to request notification permission.');
+      _fail(L10n.current.unableRequestNotificationPermission);
     } finally {
       _requesting = false;
       _publish();
@@ -325,7 +326,7 @@ class PushNotificationService extends ChangeNotifier {
     } catch (_) {
       if (_current(generation)) {
         _tokenStatus = PushTokenStatus.failed;
-        _fail('Unable to retrieve the notification token.');
+        _fail(L10n.current.unableRetrieveNotificationToken);
       }
     }
   }
@@ -367,7 +368,7 @@ class PushNotificationService extends ChangeNotifier {
         token != token.trim() ||
         _retiredTokens.contains(token)) {
       _tokenStatus = PushTokenStatus.failed;
-      _fail('A new notification token is not available yet.');
+      _fail(L10n.current.newNotificationTokenNotAvailableYet);
       return;
     }
     _token = token;
@@ -421,7 +422,7 @@ class PushNotificationService extends ChangeNotifier {
       } catch (_) {
         if (_current(generation) && identical(_registration, registration)) {
           _backend = PushBackendStatus.failed;
-          _fail('Unable to register notifications. Please retry.');
+          _fail(L10n.current.unableRegisterNotificationsRetry);
         }
       }
     });
@@ -434,7 +435,7 @@ class PushNotificationService extends ChangeNotifier {
         await _repository.unregister(record);
       } catch (_) {
         if (_account == record.registration.account) {
-          _fail('Unable to revoke the previous notification registration.');
+          _fail(L10n.current.unableRevokePreviousNotificationRegistration);
         }
       }
     });
@@ -450,9 +451,7 @@ class PushNotificationService extends ChangeNotifier {
       await _repository.cleanup(account, exceptId: exceptId);
     } catch (_) {
       if (_account == account) {
-        _fail(
-          'Unable to remove an earlier notification registration. Please retry.',
-        );
+        _fail(L10n.current.unableRemoveEarlierNotificationRegistrationRetry);
       }
     }
   }

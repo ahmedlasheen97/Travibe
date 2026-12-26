@@ -4,6 +4,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
 import 'package:travibe/features/onboarding/data/models/app_locale.dart';
 import 'package:travibe/features/onboarding/data/models/onboarding_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class _PublicEntry {
   const _PublicEntry(this.value, this.expires, this.etag);
@@ -124,7 +125,7 @@ class OnboardingRepo {
     } on DioException catch (error) {
       throw ApiExceptions.handleError(error);
     } on FormatException {
-      throw ApiError(message: 'Unable to load $path. Please try again.');
+      throw ApiError(message: L10n.current.unableLoadOnboardingData(path));
     }
   }
 }

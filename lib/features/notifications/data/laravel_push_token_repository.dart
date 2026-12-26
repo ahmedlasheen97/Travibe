@@ -3,6 +3,7 @@ import 'package:travibe/core/datasource/remotedata/dio_client.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'push_device_store.dart';
 import 'push_token_repository.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Uses the existing Dio interceptors, but freezes Authorization per operation.
 /// Errors use fixed messages: server validation bodies can echo secret tokens.
@@ -38,7 +39,7 @@ class LaravelPushTokenRepository implements PushTokenRepository {
     if (!{'ios', 'android'}.contains(platform) ||
         registration.token.trim().isEmpty ||
         registration.token != registration.token.trim()) {
-      throw ApiError(message: 'Unsupported notification device.');
+      throw ApiError(message: L10n.current.unsupportedNotificationDevice);
     }
     try {
       final response = await _client.dio.post<dynamic>(
@@ -54,7 +55,7 @@ class LaravelPushTokenRepository implements PushTokenRepository {
           id == null ||
           data['platform'] != platform) {
         throw ApiError(
-          message: 'Unable to confirm device registration. Please retry.',
+          message: L10n.current.unableConfirmDeviceRegistrationRetry,
         );
       }
       final record = PushDeviceRecord(id: id, registration: registration);
@@ -70,16 +71,16 @@ class LaravelPushTokenRepository implements PushTokenRepository {
       _revoke(record.registration.account, record.id);
 
   Future<void> _revoke(PushAccount account, String id) async {
-    if (_id(id) == null) throw ApiError(message: 'Invalid device record.');
+    if (_id(id) == null) {
+      throw ApiError(message: L10n.current.invalidDeviceRecord);
+    }
     try {
       final response = await _client.dio.delete<dynamic>(
         'device-tokens/$id',
         options: _options(account),
       );
       if (response.statusCode != 204) {
-        throw ApiError(
-          message: 'Unable to confirm device removal. Please retry.',
-        );
+        throw ApiError(message: L10n.current.unableConfirmDeviceRemovalRetry);
       }
     } on DioException catch (error) {
       // Account-scoped absence is successful cleanup, never a reason to retry
@@ -101,9 +102,9 @@ class LaravelPushTokenRepository implements PushTokenRepository {
   static ApiError _failure(int? status) => ApiError(
     statusCode: status,
     message: status == 401
-        ? 'Sign in again to synchronize notifications.'
+        ? L10n.current.signInAgainSynchronizeNotifications
         : status == 403
-        ? 'Verify your email and account access to enable notifications.'
-        : 'Unable to synchronize notifications. Please retry.',
+        ? L10n.current.verifyEmailAccountAccessEnableNotifications
+        : L10n.current.unableSynchronizeNotificationsRetry,
   );
 }

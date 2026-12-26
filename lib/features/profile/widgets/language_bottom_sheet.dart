@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_languages.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/l10n/l10n.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
@@ -51,7 +52,7 @@ class _LanguageBottomSheetState extends State<LanguageBottomSheet> {
               child: Row(
                 children: [
                   Text(
-                    'Language',
+                    context.l10n.language,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: AppSizes.sp17,

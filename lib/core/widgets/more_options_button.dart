@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/glass_surface.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Circular-bordered ⋮ button used on post cards and profiles.
 class MoreOptionsButton extends StatelessWidget {
@@ -49,18 +50,20 @@ class AppBarMoreButton extends StatelessWidget {
   const AppBarMoreButton({
     super.key,
     required this.onTap,
-    this.tooltip = 'More options',
+    this.tooltip,
     this.size = 44,
     this.iconSize = 24,
   });
   final VoidCallback? onTap;
-  final String tooltip;
+
+  /// Defaults to "More options".
+  final String? tooltip;
   final double size, iconSize;
 
   @override
   Widget build(BuildContext context) => IconButton(
     iconSize: size,
-    tooltip: tooltip,
+    tooltip: tooltip ?? context.l10n.moreOptions,
     onPressed: onTap,
     style: IconButton.styleFrom(
       padding: EdgeInsets.zero,

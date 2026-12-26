@@ -7,6 +7,7 @@ import 'package:travibe/core/notifications/push_notification_service.dart';
 import 'package:travibe/core/notifications/push_notifications_host.dart';
 import 'package:travibe/core/permissions/permission_sheet.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Moments that may lead to the notifications soft ask.
 enum NotificationPromptTrigger { afterSetup, firstChatMessage, firstFollow }
@@ -90,11 +91,9 @@ abstract final class NotificationSoftAsk {
       context,
       sheetKey: const ValueKey('notification-soft-ask'),
       art: const _BellArt(),
-      title: 'Turn on notifications',
-      message:
-          'Get notified when someone follows you, likes your posts or '
-          'sends you a message',
-      confirmLabel: 'Turn On',
+      title: context.l10n.turnOnNotifications,
+      message: context.l10n.getNotifiedWhenSomeoneFollowsLikes,
+      confirmLabel: context.l10n.commonTurnOn,
     );
     if (turnOn) await service.requestPermission();
     return true;

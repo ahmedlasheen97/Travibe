@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Profile Setup progress (Figma): equal rounded bars, orange for completed
 /// and current steps, grey for upcoming ones.
@@ -18,7 +19,7 @@ class SetupStepIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Step ${current + 1} of $count',
+    label: context.l10n.stepOf(current + 1, count),
     excludeSemantics: true,
     child: Row(
       mainAxisSize: MainAxisSize.min,

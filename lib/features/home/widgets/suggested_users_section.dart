@@ -13,6 +13,7 @@ import 'package:travibe/features/follow/screens/follow_users_screen.dart';
 import 'package:travibe/features/follow/widgets/follow_user_tile.dart';
 import 'package:travibe/features/follow/widgets/people_skeleton.dart';
 import 'package:travibe/features/home/widgets/suggested_user_card.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class SuggestedUsersSection extends StatelessWidget {
   const SuggestedUsersSection({
@@ -68,7 +69,9 @@ class SuggestedUsersSection extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              compact ? 'Suggested for You' : 'Suggested for you',
+              compact
+                  ? context.l10n.suggestedForYouTitle
+                  : context.l10n.suggestedForYou,
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 16,
@@ -80,7 +83,7 @@ class SuggestedUsersSection extends StatelessWidget {
             onPressed: () =>
                 FollowUsersScreen.open(context, type: FollowListType.suggested),
             child: Text(
-              'See All',
+              context.l10n.seeAll,
               style: compact
                   ? const TextStyle(color: Colors.white70, fontSize: 14)
                   : null,
@@ -126,7 +129,7 @@ class SuggestedUsersSection extends StatelessWidget {
                 if (compact) return _cards(context, state, unique);
                 return Column(
                   children: [
-                    if (users.isEmpty) const Text('No suggestions right now'),
+                    if (users.isEmpty) Text(context.l10n.noSuggestionsRightNow),
                     for (final user in unique.take(3))
                       FollowUserTile(key: ValueKey(user.id), user: user),
                   ],
@@ -149,10 +152,10 @@ class SuggestedUsersSection extends StatelessWidget {
         if (state.error != null && !hideErrors)
           ErrorRetryView(message: state.error!.message, onRetry: list.load),
         if (users.isEmpty && !state.hasMore && !hideErrors)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'No suggestions right now',
+              context.l10n.noSuggestionsRightNow,
               style: TextStyle(color: Colors.white54),
             ),
           ),
@@ -211,8 +214,8 @@ class SuggestedUsersSection extends StatelessWidget {
                                   ),
                                   child: Text(
                                     state.paginationError == null
-                                        ? 'More people'
-                                        : 'Retry',
+                                        ? context.l10n.morePeople
+                                        : context.l10n.commonRetry,
                                     style: const TextStyle(color: Colors.white),
                                   ),
                                 ),

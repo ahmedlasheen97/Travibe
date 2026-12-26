@@ -8,6 +8,7 @@ import 'package:travibe/features/follow_requests/cubit/incoming_requests_cubit.d
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/profile/screens/settings_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ProfileTopBar extends StatelessWidget {
   const ProfileTopBar({super.key});
@@ -25,7 +26,7 @@ class ProfileTopBar extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Text(
-              'My Profile',
+              context.l10n.myProfile,
               style: TextStyle(
                 color: DarkColors.whiteColor,
                 fontSize: AppSizes.sp16,
@@ -33,12 +34,12 @@ class ProfileTopBar extends StatelessWidget {
               ),
             ),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               // Same 44×44 glass circle and 24 white icon as the header's
               // Back / ⋮ buttons.
               child: IconButton(
                 key: const ValueKey('profile-settings'),
-                tooltip: 'Settings',
+                tooltip: context.l10n.commonSettings,
                 iconSize: AppSizes.w44,
                 style: IconButton.styleFrom(
                   padding: EdgeInsets.zero,

@@ -12,6 +12,7 @@ import 'package:travibe/features/auth/data/auth_repo.dart';
 import 'package:travibe/core/routing/app_routes.dart';
 import 'package:travibe/features/auth/screens/auth_navigation.dart';
 import 'package:travibe/features/profilesetup/screens/profile_setup_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Toast text for a failed signup/reset code. Any 422 (wrong, invalid or
 /// expired code; the server sends one generic "Invalid or expired code.") is
@@ -23,8 +24,8 @@ String otpFailureMessage(Object error) {
   return otpWrongMessage;
 }
 
-const otpWrongMessage = 'Wrong OTP Try Again';
-const otpTooManyMessage = 'Too many attempts. Tap Resend OTP';
+String get otpWrongMessage => L10n.current.wrongOtpTryAgain;
+String get otpTooManyMessage => L10n.current.tooManyAttemptsTapResendOtp;
 
 /// The server invalidates a code after five wrong attempts.
 const otpMaxAttempts = 5;
@@ -57,7 +58,9 @@ class OtpAttempts {
 /// [onVerified].
 class OtpVerificationScreen extends StatefulWidget {
   final String email;
-  final String title;
+
+  /// Defaults to "Verify your email".
+  final String? title;
   final AuthRepo? authRepo;
 
   /// Verifies the code; throws (e.g. [ApiError]) when it is wrong.
@@ -72,7 +75,7 @@ class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen({
     super.key,
     required this.email,
-    this.title = 'Verify your email',
+    this.title,
     this.authRepo,
     this.onVerify,
     this.onResend,
@@ -138,10 +141,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   Future<void> _verify() async {
     if (_enteredOtp.length < 4 || _isVerifying) return;
     if (!_custom && _attempts.locked) {
-      TravibeToast.show(
-        context,
-        const TravibeToastData.error(otpTooManyMessage),
-      );
+      TravibeToast.show(context, TravibeToastData.error(otpTooManyMessage));
       // Not synchronously: this runs inside the field's onCompleted, and a
       // clear there leaves the field thinking it is still full, so the next
       // code would never complete.
@@ -207,9 +207,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       _retype();
       TravibeToast.show(
         context,
-        const TravibeToastData.success(
-          'A new code has been sent to your email',
-        ),
+        TravibeToastData.success(context.l10n.newCodeHasBeenSentEmail),
       );
     } catch (e) {
       if (!mounted) return;
@@ -240,8 +238,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AuthHeading.small(
-            widget.title,
-            subtitle: 'Please enter the 4-digit code we sent to your email',
+            widget.title ?? context.l10n.verifyYourEmail,
+            subtitle: context.l10n.enter4DigitCodeWeSent,
           ),
           SizedBox(height: AppSizes.authSubtitleGap),
           SizedBox(
@@ -293,7 +291,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           ),
           SizedBox(height: AppSizes.authActionGap),
           CustomButton(
-            title: _isVerifying ? 'Verifying...' : 'Verify',
+            title: _isVerifying ? context.l10n.verifying : context.l10n.verify,
             onPressed: _isVerifying || (!_custom && _attempts.locked)
                 ? null
                 : _verify,
@@ -313,7 +311,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              "Didn't get OTP? ",
+              context.l10n.didntGetOtp,
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.7),
                 fontSize: AppSizes.authCaptionFont,
@@ -331,7 +329,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 ),
               ),
               child: Text(
-                'Resend OTP',
+                context.l10n.resendOtp,
                 style: TextStyle(
                   color: _canResend
                       ? DarkColors.primaryColor

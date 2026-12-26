@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/widgets/story_drawing.dart';
 import 'package:travibe/features/stories/widgets/story_layer_geometry.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 export 'package:travibe/features/stories/widgets/story_layer_geometry.dart';
 
@@ -301,9 +302,9 @@ class _GestureCanvasState extends State<_GestureCanvas> {
                     _photoReady = synchronous || frame != null;
                     return child;
                   },
-                  errorBuilder: (_, _, _) => const Center(
+                  errorBuilder: (_, _, _) => Center(
                     child: Text(
-                      'Unable to display this photo.',
+                      context.l10n.unableDisplayPhoto,
                       style: TextStyle(color: Colors.white),
                     ),
                   ),
@@ -333,7 +334,7 @@ class _GestureCanvasState extends State<_GestureCanvas> {
           rect: _deleteRect,
           child: IgnorePointer(
             child: Semantics(
-              label: 'Drop here to delete',
+              label: context.l10n.dropHereDelete,
               child: Container(
                 key: const ValueKey('story-delete-target'),
                 decoration: BoxDecoration(
@@ -343,12 +344,12 @@ class _GestureCanvasState extends State<_GestureCanvas> {
                   borderRadius: BorderRadius.circular(36),
                   border: Border.all(color: Colors.white54),
                 ),
-                child: const Column(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.delete_outline, color: Colors.white),
                     Text(
-                      'Delete',
+                      context.l10n.commonDelete,
                       style: TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ],

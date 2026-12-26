@@ -5,6 +5,7 @@ import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import '../data/chat_models.dart';
 import 'chat_history_image.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Card for a `post` message (Figma: chat / shared post). A null [post] means
 /// the post was removed or the viewer may no longer open it: shown as
@@ -24,7 +25,7 @@ class ChatPostCard extends StatelessWidget {
     final post = this.post;
     if (post == null) {
       return Semantics(
-        label: 'Post unavailable',
+        label: context.l10n.postUnavailable2,
         child: _card(
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -36,7 +37,7 @@ class ChatPostCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Post unavailable',
+                context.l10n.postUnavailable2,
                 style: TextStyle(
                   color: Colors.white60,
                   fontSize: AppSizes.chatCaptionFont,
@@ -54,7 +55,7 @@ class ChatPostCard extends StatelessWidget {
       container: true,
       button: onOpen != null,
       onTap: onOpen,
-      label: 'Shared post by ${post.author.name}. Open post',
+      label: context.l10n.sharedPostByOpenPost(post.author.name),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

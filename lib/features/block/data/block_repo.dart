@@ -2,6 +2,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/search/data/users_page_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BlockStatus {
   const BlockStatus({required this.userId, required this.isBlocked});
@@ -28,18 +29,16 @@ class BlockRepo {
     if (response is! Map ||
         response['data'] is! Map ||
         response['message'] is! String) {
-      throw ApiError(message: 'Invalid block response');
+      throw ApiError(message: L10n.current.invalidBlockResponse);
     }
     final data = Map<String, dynamic>.from(response['data']);
     final flag = data['is_blocked'];
     if (!['true', 'false', '1', '0', true, false, 1, 0].contains(flag)) {
-      throw ApiError(message: 'Invalid block response');
+      throw ApiError(message: L10n.current.invalidBlockResponse);
     }
     final user = PublicUserModel.fromJson(data);
     if (user.id != id || user.isBlocked != blocked) {
-      throw ApiError(
-        message: 'The server did not confirm the requested block state',
-      );
+      throw ApiError(message: L10n.current.serverDidNotConfirmRequestedBlock);
     }
     return user;
   }
@@ -52,7 +51,7 @@ class BlockRepo {
         data['user_id'] is! int ||
         data['user_id'].toString() != id ||
         data['is_blocked'] is! bool) {
-      throw ApiError(message: 'Invalid block status response');
+      throw ApiError(message: L10n.current.invalidBlockStatusResponse);
     }
     return BlockStatus(userId: id, isBlocked: data['is_blocked'] as bool);
   }
@@ -68,7 +67,7 @@ class BlockRepo {
     if (response is! Map<String, dynamic> ||
         response['data'] is! List ||
         response['meta'] is! Map) {
-      throw ApiError(message: 'Invalid blocked-user list');
+      throw ApiError(message: L10n.current.invalidBlockedUserList);
     }
     return UsersPageModel.fromJson(response);
   }

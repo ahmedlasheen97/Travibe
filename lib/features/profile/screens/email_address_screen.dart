@@ -13,6 +13,7 @@ import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:travibe/features/profile/cubit/email_change_cubit.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
 import 'package:travibe/features/profile/widgets/settings_form.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// `Sal******21@gmail.com`: first 3 and last 2 characters of the local part.
 String maskEmail(String email) {
@@ -85,7 +86,7 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
         MaterialPageRoute(
           builder: (_) => OtpVerificationScreen(
             email: email,
-            title: 'Verify your new email',
+            title: context.l10n.verifyNewEmail,
             authRepo: widget.authRepo,
             onVerify: (code) async => updated = await _cubit.verify(code),
             onResend: _cubit.resend,
@@ -100,81 +101,81 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
       );
       final toast = TravibeToast.of(context);
       Navigator.of(context).pop();
-      toast.present(
-        const TravibeToastData.success('Your email address was updated'),
-      );
+      toast.present(TravibeToastData.success(context.l10n.emailAddressUpdated));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => BlocBuilder<CurrentUserCubit, CurrentUserState>(
-    bloc: widget.currentUser,
-    builder: (context, user) => BlocBuilder<EmailChangeCubit, EmailChangeState>(
-      bloc: _cubit,
-      builder: (context, state) => SettingsFormScaffold(
-        title: 'Email Address',
-        busy: _busy && state.sending,
-        dirty: _newEmail.isNotEmpty && !_sameAsCurrent,
-        button: SettingsActionButton(
-          key: const ValueKey('verify-new-email'),
-          label: 'Verify New Email',
-          onPressed: _canSubmit ? _verify : null,
-        ),
-        children: [
-          _heading('Current email address'),
-          SizedBox(height: AppSizes.h8),
-          Text(
-            switch (user.profile?.email) {
-              final String email when email.isNotEmpty => maskEmail(email),
-              _ => '—',
-            },
-            key: const ValueKey('current-email'),
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: .7),
-              fontSize: AppSizes.sp16,
+  Widget build(BuildContext context) =>
+      BlocBuilder<CurrentUserCubit, CurrentUserState>(
+        bloc: widget.currentUser,
+        builder: (context, user) =>
+            BlocBuilder<EmailChangeCubit, EmailChangeState>(
+              bloc: _cubit,
+              builder: (context, state) => SettingsFormScaffold(
+                title: context.l10n.emailAddress,
+                busy: _busy && state.sending,
+                dirty: _newEmail.isNotEmpty && !_sameAsCurrent,
+                button: SettingsActionButton(
+                  key: const ValueKey('verify-new-email'),
+                  label: context.l10n.verifyNewEmail2,
+                  onPressed: _canSubmit ? _verify : null,
+                ),
+                children: [
+                  _heading(context.l10n.currentEmailAddress),
+                  SizedBox(height: AppSizes.h8),
+                  Text(
+                    switch (user.profile?.email) {
+                      final String email when email.isNotEmpty => maskEmail(
+                        email,
+                      ),
+                      _ => '—',
+                    },
+                    key: const ValueKey('current-email'),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: .7),
+                      fontSize: AppSizes.sp16,
+                    ),
+                  ),
+                  SizedBox(height: AppSizes.h12),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _VerifiedChip(
+                      verified: user.profile?.emailVerifiedAt != null,
+                    ),
+                  ),
+                  SizedBox(height: AppSizes.adaptiveHeight(28)),
+                  _heading(context.l10n.changeEmailAddress),
+                  SizedBox(height: AppSizes.h12),
+                  CustomTextField(
+                    key: const ValueKey('new-email'),
+                    title: context.l10n.newEmail,
+                    hintText: context.l10n.enterNewEmail,
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.done,
+                    enabled: !_busy,
+                    prefixIcon: SvgPicture.asset(
+                      'assets/images/auth/sms.svg',
+                      width: AppSizes.authIconSize,
+                      height: AppSizes.authIconSize,
+                    ),
+                    errorText: _newEmail.isNotEmpty && _sameAsCurrent
+                        ? context.l10n.alreadyEmailAddress
+                        : state.emailError,
+                    onChanged: (_) {
+                      _cubit.clearEmailError();
+                      setState(() {});
+                    },
+                  ),
+                  SizedBox(height: AppSizes.h20),
+                  SettingsNotice(context.l10n.wellSendOtpNewEmailAddress),
+                ],
+              ),
             ),
-          ),
-          SizedBox(height: AppSizes.h12),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: _VerifiedChip(
-              verified: user.profile?.emailVerifiedAt != null,
-            ),
-          ),
-          SizedBox(height: AppSizes.adaptiveHeight(28)),
-          _heading('Change Email Address'),
-          SizedBox(height: AppSizes.h12),
-          CustomTextField(
-            key: const ValueKey('new-email'),
-            title: 'New email',
-            hintText: 'enter your new email',
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.done,
-            enabled: !_busy,
-            prefixIcon: SvgPicture.asset(
-              'assets/images/auth/sms.svg',
-              width: AppSizes.authIconSize,
-              height: AppSizes.authIconSize,
-            ),
-            errorText: _newEmail.isNotEmpty && _sameAsCurrent
-                ? 'This is already your email address'
-                : state.emailError,
-            onChanged: (_) {
-              _cubit.clearEmailError();
-              setState(() {});
-            },
-          ),
-          SizedBox(height: AppSizes.h20),
-          const SettingsNotice("We'll send an OTP to your new email address"),
-        ],
-      ),
-    ),
-  );
+      );
 
   Widget _heading(String text) => Text(
     text,
@@ -206,7 +207,7 @@ class _VerifiedChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSizes.adaptiveRadius(6)),
       ),
       child: Text(
-        verified ? 'Verified' : 'Not verified',
+        verified ? context.l10n.verified : context.l10n.notVerified,
         style: TextStyle(color: color, fontSize: AppSizes.sp14),
       ),
     );
@@ -243,13 +244,12 @@ class _PasswordDialogState extends State<_PasswordDialog> {
         },
         builder: (context, state) => GlassConfirmDialog(
           surfaceKey: const ValueKey('email-password-dialog'),
-          title: 'Confirm your password',
-          message:
-              'Enter your current password to send a code to ${widget.email}.',
-          confirmLabel: 'Send code',
+          title: context.l10n.confirmYourPassword,
+          message: context.l10n.enterCurrentPasswordSendCode(widget.email),
+          confirmLabel: context.l10n.sendCodeAction,
           destructive: false,
           loading: state.sending,
-          loadingLabel: 'Sending code',
+          loadingLabel: context.l10n.sendingCode,
           error: state.error,
           confirmEnabled: _password.text.isNotEmpty,
           onConfirm: () => context.read<EmailChangeCubit>().request(
@@ -258,8 +258,8 @@ class _PasswordDialogState extends State<_PasswordDialog> {
           ),
           content: CustomTextField(
             key: const ValueKey('email-change-password'),
-            title: 'Current password',
-            hintText: 'enter your current password',
+            title: context.l10n.currentPasswordTitle,
+            hintText: context.l10n.enterCurrentPassword2,
             controller: _password,
             autofocus: true,
             passwordVisibilityToggle: true,

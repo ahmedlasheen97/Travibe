@@ -62,12 +62,13 @@ import 'package:travibe/features/home/widgets/suggested_users_section.dart';
 import 'package:travibe/features/search/screens/search_screen.dart';
 import 'package:travibe/features/notifications/screens/notification_navigation.dart';
 import 'package:travibe/features/stories/cubit/story_upload_cubit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Home's single shared error toast (sticky key and copy).
 abstract final class HomeErrorToast {
   static const key = 'home-error';
-  static const offlineMessage = 'No internet connection';
-  static const failureMessage = "Couldn't load. Try again.";
+  static String get offlineMessage => L10n.current.noInternetConnection;
+  static String get failureMessage => L10n.current.couldntLoadTryAgain;
 }
 
 class HomeScreen extends StatelessWidget {
@@ -254,7 +255,7 @@ class _HomeViewState extends State<_HomeView> {
         HomeErrorToast.key,
         TravibeToastData.error(
           message ?? HomeErrorToast.failureMessage,
-          actionLabel: 'Refresh',
+          actionLabel: context.l10n.commonRefresh,
           onAction: () => unawaited(_retryAll()),
         ),
       );
@@ -587,7 +588,7 @@ class _HomeViewState extends State<_HomeView> {
       if (mounted) {
         TravibeToast.show(
           context,
-          const TravibeToastData.success('Story published successfully'),
+          TravibeToastData.success(context.l10n.storyPublishedSuccessfully),
         );
       }
     }
@@ -725,7 +726,7 @@ class _HomeViewState extends State<_HomeView> {
       toast.present(
         TravibeToastData.error(
           error.message,
-          actionLabel: 'Retry',
+          actionLabel: context.l10n.commonRetry,
           onAction: () => _setPostHidden(postId, hidden),
         ),
       );
@@ -734,8 +735,8 @@ class _HomeViewState extends State<_HomeView> {
       if (!hidden) return;
       toast.present(
         TravibeToastData.info(
-          'Post hidden',
-          actionLabel: 'Undo',
+          context.l10n.postHidden,
+          actionLabel: context.l10n.commonUndo,
           onAction: () => _setPostHidden(postId, false),
         ),
       );
@@ -965,7 +966,7 @@ class _HomeViewState extends State<_HomeView> {
       }
       // The enclosing SafeArea puts this floating overlay below system UI.
       // Positioned contributes no height to the header, tabs or post list.
-      return const Positioned(
+      return Positioned(
         top: 0,
         left: 0,
         right: 0,
@@ -974,7 +975,7 @@ class _HomeViewState extends State<_HomeView> {
             child: TravibeLoadingIndicator(
               key: ValueKey('home-top-loading'),
               size: 30,
-              semanticsLabel: 'Loading posts',
+              semanticsLabel: context.l10n.loadingPosts,
             ),
           ),
         ),
@@ -1068,7 +1069,7 @@ class _HomeViewState extends State<_HomeView> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'No posts yet',
+          context.l10n.noPostsYet,
           textAlign: TextAlign.center,
           style: TextStyle(
             color: Colors.white70,
@@ -1078,7 +1079,7 @@ class _HomeViewState extends State<_HomeView> {
         if (following) ...[
           SizedBox(height: AppSizes.adaptiveHeight(8)),
           Text(
-            'New posts from people you follow will appear here.',
+            context.l10n.newPostsFromPeopleFollowWill,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white54,
@@ -1088,7 +1089,10 @@ class _HomeViewState extends State<_HomeView> {
           ),
         ],
         if (state.hasMore)
-          TextButton(onPressed: _activeFeed.loadMore, child: Text('Load more')),
+          TextButton(
+            onPressed: _activeFeed.loadMore,
+            child: Text(context.l10n.commonLoadMore),
+          ),
       ],
     ),
   );
@@ -1130,12 +1134,12 @@ class _HomeViewState extends State<_HomeView> {
       // (_syncHomeError), not as rows in the feed.
       trailing: [
         if (state.isLoadingMore && !_explicitRefreshes.containsKey(feed))
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Center(
               child: TravibeLoadingIndicator(
                 size: 32,
-                semanticsLabel: 'Loading more posts',
+                semanticsLabel: context.l10n.loadingMorePosts,
               ),
             ),
           ),

@@ -9,6 +9,7 @@ import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/data/story_elements.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum StoryViewerStatus { loading, ready, failure, finished }
 
@@ -144,12 +145,10 @@ class StoryViewerCubit extends Cubit<StoryViewerState> {
       final fresh = await repo.getStory(detail.id);
       if (!_active || request != _generation) return;
       if (fresh.id != detail.id || fresh.userId != detail.userId) {
-        throw ApiError(
-          message: 'The Story response did not match this author.',
-        );
+        throw ApiError(message: L10n.current.storyResponseDidNotMatchAuthor);
       }
       if (fresh.expiresAt?.isAfter(_now()) == false) {
-        throw ApiError(message: 'This Story has expired.', statusCode: 404);
+        throw ApiError(message: L10n.current.storyHasExpired, statusCode: 404);
       }
       if (likeRevision != null) {
         likes?.accept(fresh, requestRevision: likeRevision);
@@ -175,9 +174,9 @@ class StoryViewerCubit extends Cubit<StoryViewerState> {
             error: ApiError(
               statusCode: error.statusCode,
               message: switch (error.statusCode) {
-                401 => 'Your session has expired. Please sign in again.',
-                403 => 'You do not have access to this Story.',
-                _ => 'This Story has expired or is no longer available.',
+                401 => L10n.current.sessionHasExpiredSignInAgain,
+                403 => L10n.current.doNotHaveAccessStory,
+                _ => L10n.current.storyHasExpiredOrNoLonger,
               },
             ),
           ),
@@ -231,8 +230,7 @@ class StoryViewerCubit extends Cubit<StoryViewerState> {
           (error.statusCode ?? 0) >= 500) {
         _uncertainDeletes.add(id);
         return ApiError(
-          message:
-              'Deletion could not be confirmed. Retry will check whether this story still exists first.',
+          message: L10n.current.deletionCouldNotConfirmedRetryWill,
         );
       }
       return error;
@@ -313,12 +311,10 @@ class StoryViewerCubit extends Cubit<StoryViewerState> {
       }
       if (detail.id != summary.id ||
           detail.userId != _groups[_group].author.id) {
-        throw ApiError(
-          message: 'The Story response did not match this author.',
-        );
+        throw ApiError(message: L10n.current.storyResponseDidNotMatchAuthor);
       }
       if (detail.expiresAt != null && !detail.expiresAt!.isAfter(_now())) {
-        throw ApiError(message: 'This Story has expired.', statusCode: 404);
+        throw ApiError(message: L10n.current.storyHasExpired, statusCode: 404);
       }
       final url = detail.media.url;
       final uri = url == null ? null : Uri.tryParse(url);
@@ -326,7 +322,7 @@ class StoryViewerCubit extends Cubit<StoryViewerState> {
           !['https', 'http'].contains(uri.scheme) ||
           uri.host.isEmpty ||
           uri.userInfo.isNotEmpty) {
-        throw ApiError(message: 'This Story has no available photo.');
+        throw ApiError(message: L10n.current.storyHasNoAvailablePhoto);
       }
       if (likeRevision != null) {
         likes?.accept(detail, requestRevision: likeRevision);
@@ -336,7 +332,7 @@ class StoryViewerCubit extends Cubit<StoryViewerState> {
         layers = StoryElements.decode(detail.elements);
       } on FormatException {
         throw ApiError(
-          message: 'This Story contains an unsupported text document.',
+          message: L10n.current.storyContainsUnsupportedTextDocument,
         );
       }
       emit(
@@ -355,10 +351,10 @@ class StoryViewerCubit extends Cubit<StoryViewerState> {
       if (!_active || request != _generation) return;
       final api = error is ApiError
           ? error
-          : ApiError(message: 'Unable to load this Story. Please retry.');
+          : ApiError(message: L10n.current.unableLoadStoryRetry);
       final message = switch (api.statusCode) {
-        403 => 'You do not have access to this Story.',
-        404 => 'This Story has expired or is no longer available.',
+        403 => L10n.current.doNotHaveAccessStory,
+        404 => L10n.current.storyHasExpiredOrNoLonger,
         _ => api.message,
       };
       emit(
@@ -397,9 +393,7 @@ class StoryViewerCubit extends Cubit<StoryViewerState> {
         index: _story,
         count: state.count,
         request: request,
-        error: ApiError(
-          message: 'Unable to display this Story photo. Please retry.',
-        ),
+        error: ApiError(message: L10n.current.unableDisplayStoryPhotoRetry),
       ),
     );
   }

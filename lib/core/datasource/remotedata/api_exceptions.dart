@@ -1,30 +1,29 @@
 import 'package:dio/dio.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ApiExceptions {
   static ApiError handleError(DioException error) {
     switch (error.type) {
       case DioExceptionType.cancel:
-        return ApiError(
-          message: 'The request was cancelled. Please try again.',
-        );
+        return ApiError(message: L10n.current.requestCancelledTryAgain);
 
       case DioExceptionType.connectionTimeout:
         return ApiError(
-          message: 'The connection timed out. Please try again.',
+          message: L10n.current.connectionTimedOutTryAgain,
           isConnectionError: true,
           isTimeout: true,
         );
 
       case DioExceptionType.sendTimeout:
         return ApiError(
-          message: 'The connection timed out. Please try again.',
+          message: L10n.current.connectionTimedOutTryAgain,
           isTimeout: true,
         );
 
       case DioExceptionType.receiveTimeout:
         return ApiError(
-          message: 'The server took too long to respond. Please try again.',
+          message: L10n.current.serverTookTooLongRespondTry,
           isTimeout: true,
         );
 
@@ -36,14 +35,12 @@ class ApiExceptions {
 
       case DioExceptionType.connectionError:
         return ApiError(
-          message: 'No internet connection. Check your connection and retry.',
+          message: L10n.current.noInternetConnectionCheckConnectionRetry,
           isConnectionError: true,
         );
 
       case DioExceptionType.badCertificate:
-        return ApiError(
-          message: 'Unable to connect securely. Please try again.',
-        );
+        return ApiError(message: L10n.current.unableConnectSecurelyTryAgain);
 
       case DioExceptionType.unknown:
         return ApiError(message: ApiError.fallbackMessage);

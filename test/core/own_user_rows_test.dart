@@ -25,6 +25,7 @@ import 'package:travibe/features/stories/cubit/story_viewer_cubit.dart';
 import 'package:travibe/features/stories/cubit/story_viewers_cubit.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/widgets/story_viewers_sheet.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 import '../features/likes/likers_fixtures.dart';
 import '../features/profile/fixtures.dart' as profile;
@@ -371,10 +372,10 @@ void main() {
 
   group('pluralization', () {
     test('countLabel', () {
-      expect(countLabel(1, 'View'), '1 View');
-      expect(countLabel(2, 'View'), '2 Views');
-      expect(countLabel(0, 'View'), '0 Views');
-      expect(countLabel(1, 'follower'), '1 follower');
+      expect(countLabel(1, L10n.of('en').viewsCount), '1 View');
+      expect(countLabel(2, L10n.of('en').viewsCount), '2 Views');
+      expect(countLabel(0, L10n.of('en').viewsCount), '0 Views');
+      expect(countLabel(1, L10n.of('en').followersCount), '1 follower');
     });
 
     testWidgets('profile stats: "1 Post", "1 Follower"', (tester) async {

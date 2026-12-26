@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class HomeTabs extends StatelessWidget {
   const HomeTabs({
@@ -13,7 +15,10 @@ class HomeTabs extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
   final VoidCallback onSearchTap;
-  static const _labels = ['For You', 'Following'];
+  static List<String> _labels(BuildContext context) => [
+    context.l10n.forYou,
+    context.l10n.feedFollowing,
+  ];
   static double get _dot => AppSizes.adaptiveRadius(6);
   static double get _indicatorSpace => AppSizes.adaptiveHeight(6) + _dot;
   static Size _measureLabel(
@@ -27,6 +32,7 @@ class HomeTabs extends StatelessWidget {
         style: DefaultTextStyle.of(context).style.merge(
           TextStyle(
             fontFamily: 'Plus Jakarta Sans',
+            fontFamilyFallback: appFontFallback,
             fontSize: AppSizes.adaptiveFont(15),
             fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
           ),
@@ -42,7 +48,7 @@ class HomeTabs extends StatelessWidget {
 
   static double preferredHeight(BuildContext context) => math.max(
     48.0,
-    _measureLabel(context, _labels[1]).height + _indicatorSpace,
+    _measureLabel(context, _labels(context)[1]).height + _indicatorSpace,
   );
 
   @override
@@ -55,14 +61,14 @@ class HomeTabs extends StatelessWidget {
           final first =
               _measureLabel(
                 context,
-                _labels[0],
+                _labels(context)[0],
                 selected: selectedIndex == 0,
               ).width +
               1;
           final second =
               _measureLabel(
                 context,
-                _labels[1],
+                _labels(context)[1],
                 selected: selectedIndex == 1,
               ).width +
               1;
@@ -86,7 +92,7 @@ class HomeTabs extends StatelessWidget {
                     children: [
                       SizedBox(
                         width: first * ratio,
-                        child: _tabItem(_labels[0], 0),
+                        child: _tabItem(_labels(context)[0], 0),
                       ),
                       SizedBox(
                         key: const ValueKey('home-feed-tab-gap'),
@@ -94,7 +100,7 @@ class HomeTabs extends StatelessWidget {
                       ),
                       SizedBox(
                         width: second * ratio,
-                        child: _tabItem(_labels[1], 1),
+                        child: _tabItem(_labels(context)[1], 1),
                       ),
                     ],
                   ),
@@ -107,7 +113,7 @@ class HomeTabs extends StatelessWidget {
                   height: preferredHeight(context),
                   child: IconButton(
                     key: const ValueKey('home-search'),
-                    tooltip: 'Search',
+                    tooltip: context.l10n.commonSearch,
                     onPressed: onSearchTap,
                     padding: EdgeInsets.zero,
                     icon: Transform.translate(
@@ -147,6 +153,7 @@ class HomeTabs extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontSize: AppSizes.adaptiveFont(15),
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                     color: selected ? Colors.white : Colors.white54,

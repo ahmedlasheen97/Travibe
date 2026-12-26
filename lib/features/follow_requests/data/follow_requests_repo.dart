@@ -2,6 +2,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/search/data/users_page_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Incoming follow requests to the signed-in (private) account.
 class FollowRequestsRepo {
@@ -25,7 +26,7 @@ class FollowRequestsRepo {
       queryParameters: {'page': page, 'per_page': perPage},
     );
     if (response is! Map<String, dynamic>) {
-      throw ApiError(message: 'Invalid follow requests response');
+      throw ApiError(message: L10n.current.invalidFollowRequestsResponse);
     }
     return UsersPageModel.fromJson(response);
   }
@@ -37,7 +38,7 @@ class FollowRequestsRepo {
       {},
     );
     if (response is! Map || response['data'] is! Map) {
-      throw ApiError(message: 'Invalid follow request response');
+      throw ApiError(message: L10n.current.invalidFollowRequestResponse);
     }
     return PublicUserModel.fromJson(
       Map<String, dynamic>.from(response['data'] as Map),

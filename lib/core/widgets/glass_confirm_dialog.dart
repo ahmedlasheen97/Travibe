@@ -2,6 +2,8 @@ import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/glass_surface.dart';
+import 'package:travibe/core/theme/app_font.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Shows the app-wide glass confirmation (Log Out look). Resolves to true only
 /// when [confirmLabel] is tapped.
@@ -10,7 +12,7 @@ Future<bool> showGlassConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String? cancelLabel,
   bool destructive = true,
   bool barrierDismissible = true,
 }) async =>
@@ -37,7 +39,7 @@ class GlassConfirmDialog extends StatelessWidget {
     required this.title,
     required this.message,
     required this.confirmLabel,
-    this.cancelLabel = 'Cancel',
+    this.cancelLabel,
     this.destructive = true,
     this.loading = false,
     this.loadingLabel,
@@ -56,7 +58,9 @@ class GlassConfirmDialog extends StatelessWidget {
   final String title;
   final String message;
   final String confirmLabel;
-  final String cancelLabel;
+
+  /// Defaults to "Cancel".
+  final String? cancelLabel;
   final bool destructive;
   final bool loading;
   final String? loadingLabel;
@@ -72,6 +76,8 @@ class GlassConfirmDialog extends StatelessWidget {
   /// primary orange; Cancel white. Labels stay on one line.
   static const buttonFontSize = 18.0;
   static const _buttonText = TextStyle(
+    fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: buttonFontSize,
     fontWeight: FontWeight.w500,
   );
@@ -173,7 +179,9 @@ class GlassConfirmDialog extends StatelessWidget {
                             textStyle: _buttonText,
                             padding: _buttonPadding,
                           ),
-                          child: _oneLine(cancelLabel),
+                          child: _oneLine(
+                            cancelLabel ?? context.l10n.commonCancel,
+                          ),
                         ),
                       ),
                     ],

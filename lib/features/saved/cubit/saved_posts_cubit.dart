@@ -9,6 +9,7 @@ import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum SavedPostsStatus { initial, loading, loaded, failure }
 
@@ -144,7 +145,7 @@ class SavedPostsCubit extends Cubit<SavedPostsState> {
         SavedPostsState(
           status: SavedPostsStatus.failure,
           error: ApiError(
-            message: 'Please sign in to view saved posts.',
+            message: L10n.current.signInViewSavedPosts,
             statusCode: 401,
           ),
         ),
@@ -271,7 +272,7 @@ class SavedPostsCubit extends Cubit<SavedPostsState> {
 
   ApiError _error(Object e) => e is ApiError
       ? e
-      : ApiError(message: 'Unable to load saved posts. Please try again.');
+      : ApiError(message: L10n.current.unableLoadSavedPostsTryAgain);
   @override
   Future<void> close() async {
     ++_generation;

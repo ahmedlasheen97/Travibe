@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// White determinate ring used by the floating upload toasts (stories,
 /// profile pictures).
@@ -12,7 +13,7 @@ class UploadProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Upload ${(progress * 100).round()}%',
+    label: context.l10n.uploadedPercent((progress * 100).round()),
     child: progress <= 0
         ? const AppActivityIndicator(radius: 10)
         : CircularProgressIndicator(

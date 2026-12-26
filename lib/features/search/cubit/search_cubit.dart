@@ -8,6 +8,7 @@ import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/search/data/recent_search.dart';
 import 'package:travibe/features/search/data/search_repo.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 part 'search_state.dart';
 
@@ -382,7 +383,7 @@ class SearchCubit extends Cubit<SearchState> {
 
   String _messageFrom(Object e, {bool posts = false}) => e is ApiError
       ? e.message
-      : 'Unable to search ${posts ? 'posts' : 'people'}. Please try again.';
+      : L10n.current.unableSearch(posts ? 'posts' : 'people');
 
   @override
   Future<void> close() {

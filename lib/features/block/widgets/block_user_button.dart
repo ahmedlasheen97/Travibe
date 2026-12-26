@@ -1,4 +1,5 @@
 import 'package:travibe/core/widgets/travibe_toast.dart';
+import 'package:travibe/l10n/l10n.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,13 +23,21 @@ Future<void> confirmBlockChange(
       cubit.state.isBlocked(userId) == blocked) {
     return;
   }
-  final action = blocked ? 'Block' : 'Unblock';
+  final action = blocked
+      ? context.l10n.commonBlock
+      : context.l10n.commonUnblock;
   final confirmed = await showGlassConfirmDialog(
     context,
-    title: '$action user?',
+    title: blocked
+        ? context.l10n.blockUserTitle
+        : context.l10n.unblockUserTitle,
     message: blocked
-        ? 'Block ${name ?? 'this user'}? Existing follows will remain.'
-        : 'Unblock ${name ?? 'this user'}? Existing follow relationships will remain.',
+        ? context.l10n.blockExistingFollowsWillRemain(
+            name ?? context.l10n.thisUser,
+          )
+        : context.l10n.unblockExistingFollowRelationshipsWillRemain(
+            name ?? context.l10n.thisUser,
+          ),
     confirmLabel: action,
     destructive: blocked,
   );
@@ -40,7 +49,7 @@ Future<void> confirmBlockChange(
       context,
       TravibeToastData.error(
         result.message,
-        actionLabel: 'Retry',
+        actionLabel: context.l10n.commonRetry,
         onAction: () =>
             confirmBlockChange(context, userId, blocked: blocked, name: name),
       ),
@@ -75,10 +84,10 @@ class BlockUserButton extends StatelessWidget {
               ),
         child: Text(
           pending
-              ? 'Updating…'
+              ? context.l10n.commonUpdating
               : blocked
-              ? 'Unblock'
-              : 'Block',
+              ? context.l10n.commonUnblock
+              : context.l10n.commonBlock,
         ),
       );
     },

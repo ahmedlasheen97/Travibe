@@ -3,6 +3,7 @@ import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
 import 'package:travibe/core/models/cursor_pagination.dart';
 import 'package:travibe/core/models/public_user_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class LikesRepo {
   LikesRepo({ApiService? apiService}) : _api = apiService ?? ApiService();
@@ -11,7 +12,7 @@ class LikesRepo {
   void _validate(LikeTarget target) {
     if (target.postId < 1 ||
         (target.commentId != null && target.commentId! < 1)) {
-      throw ApiError(message: 'This content is unavailable.');
+      throw ApiError(message: L10n.current.contentUnavailable);
     }
   }
 
@@ -73,7 +74,7 @@ class LikesRepo {
     } on ApiError {
       rethrow;
     } catch (_) {
-      throw ApiError(message: 'Unable to read likes. Please try again.');
+      throw ApiError(message: L10n.current.unableReadLikesTryAgain);
     }
   }
 }

@@ -7,23 +7,24 @@ import 'package:travibe/core/datasource/remotedata/dio_client.dart';
 import 'chat_models.dart';
 import 'chat_reachability.dart';
 import 'laravel_conversation_contract.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ChatUnavailable extends ApiError {
   ChatUnavailable()
-    : super(message: 'Messaging is not available yet. Please try again later.');
+    : super(message: L10n.current.messagingNotAvailableYetTryAgain);
 }
 
 /// A transport rejection before request transmission is safe to retry directly.
 class ChatPreSendFailure extends ApiError {
   ChatPreSendFailure()
-    : super(message: 'Unable to connect. Check your connection and try again.');
+    : super(message: L10n.current.unableConnectCheckConnectionTryAgain);
 }
 
 /// A successful create acknowledgement with an incomplete resource may still
 /// provide a correlation ID. It is not shown as Sent until REST resolves it.
 class ChatUnconfirmedSend extends ApiError {
   ChatUnconfirmedSend({this.serverMessageId})
-    : super(message: 'Delivery is not yet confirmed.');
+    : super(message: L10n.current.deliveryNotYetConfirmed);
   final String? serverMessageId;
 }
 
@@ -151,7 +152,7 @@ class LaravelChatRepository
     String? contentType,
   }) async {
     if (!_preferences.hasSession) {
-      throw ApiError(message: 'Sign in to use messaging.');
+      throw ApiError(message: L10n.current.signInUseMessaging);
     }
     final revision = _preferences.sessionRevision;
     final cancellation = _cancel;
@@ -174,12 +175,12 @@ class LaravelChatRepository
             const Duration(seconds: 25),
             onTimeout: () {
               cancellation.cancel();
-              throw ApiError(message: 'Messaging timed out. Please retry.');
+              throw ApiError(message: L10n.current.messagingTimedOutRetry);
             },
           );
       _reachability.markReachable();
       if (revision != _preferences.sessionRevision) {
-        throw ApiError(message: 'The account session changed.');
+        throw ApiError(message: L10n.current.accountSessionChanged);
       }
       if (contract is LaravelConversationContract) {
         final expected = method == 'POST' && path == 'conversations'
@@ -189,8 +190,7 @@ class LaravelChatRepository
             : {200};
         if (!expected.contains(response.statusCode)) {
           throw ApiError(
-            message:
-                'The server did not confirm this operation. Refresh before retrying.',
+            message: L10n.current.serverDidNotConfirmOperationRefresh,
           );
         }
       }
@@ -210,23 +210,21 @@ class LaravelChatRepository
       throw ApiError(
         statusCode: status,
         message: switch (status) {
-          401 => 'Sign in again to use messaging.',
-          403 => 'Messaging is not permitted for this account or conversation.',
-          404 => 'This conversation is no longer available.',
-          422 => 'The message or request was not accepted.',
-          429 => 'Too many requests. Please wait before trying again.',
+          401 => L10n.current.signInAgainUseMessaging,
+          403 => L10n.current.messagingNotPermittedAccountOrConversation,
+          404 => L10n.current.conversationNoLongerAvailable,
+          422 => L10n.current.messageOrRequestNotAccepted,
+          429 => L10n.current.tooManyRequestsWaitBeforeTrying,
           _ =>
             error.type == DioExceptionType.cancel
-                ? 'The account session changed.'
-                : 'Unable to connect to messaging. Please retry.',
+                ? L10n.current.accountSessionChanged
+                : L10n.current.unableConnectMessagingRetry,
         },
       );
     } on ApiError {
       rethrow;
     } catch (_) {
-      throw ApiError(
-        message: 'Unable to read the messaging response. Please retry.',
-      );
+      throw ApiError(message: L10n.current.unableReadMessagingResponseRetry);
     }
   }
 
@@ -304,16 +302,16 @@ class LaravelChatRepository
       await _request('GET', 'conversations/${_id(id)}'),
     );
     if (result.id != id) {
-      throw ApiError(
-        message: 'Unable to read this conversation. Please retry.',
-      );
+      throw ApiError(message: L10n.current.unableReadConversationRetry);
     }
     return result;
   }
 
   @override
   Future<ChatMessage> sendText(String id, String text) async {
-    if (text.trim().isEmpty) throw ApiError(message: 'Enter a message.');
+    if (text.trim().isEmpty) {
+      throw ApiError(message: L10n.current.enterAMessage);
+    }
     final wire = _require(capabilities.sendText);
     return _decodeSent(
       wire,
@@ -377,7 +375,7 @@ class LaravelChatRepository
     final result = wire.decodeConversation(response);
     if (result.id != id || result.isAccepted != true) {
       throw ApiError(
-        message: 'Acceptance was not confirmed. Refresh before retrying.',
+        message: L10n.current.acceptanceNotConfirmedRefreshBeforeRetrying,
       );
     }
     return result.withSending(result.isBlocked == false);
@@ -403,17 +401,14 @@ class LaravelChatRepository
 
   void _confirmation(Object? response) {
     if (response is! Map || response['message'] is! String) {
-      throw ApiError(
-        message:
-            'The server did not confirm this change. Refresh before retrying.',
-      );
+      throw ApiError(message: L10n.current.serverDidNotConfirmChangeRefresh);
     }
   }
 
   int _numeric(String id) {
     final value = int.tryParse(id);
     if (value == null || value < 1) {
-      throw ApiError(message: 'Invalid messaging identifier.');
+      throw ApiError(message: L10n.current.invalidMessagingIdentifier);
     }
     return value;
   }
@@ -466,7 +461,7 @@ class LaravelChatRepository
 
   @override
   Future<ChatMessage> sendPost(String id, int postId) async {
-    if (postId < 1) throw ApiError(message: 'This post cannot be shared.');
+    if (postId < 1) throw ApiError(message: L10n.current.postCannotShared);
     final wire = _require(capabilities.sendText);
     return _decodeSent(
       wire,
@@ -505,9 +500,7 @@ class LaravelChatRepository
         (kind == ChatMessageKind.image && durationMs != null) ||
         (posterMediaId != null && posterMediaId < 1) ||
         (kind != ChatMessageKind.video && posterMediaId != null)) {
-      throw ApiError(
-        message: 'The attachment is not valid for this message type.',
-      );
+      throw ApiError(message: L10n.current.attachmentNotValidMessageType);
     }
     return _decodeSent(
       wire,
@@ -532,7 +525,7 @@ class LaravelChatRepository
     final wire = _require(capabilities.sendText);
     if (text.trim().isEmpty || text.runes.length > 5000) {
       throw ApiError(
-        message: 'Enter a message of up to 5000 characters.',
+        message: L10n.current.enterMessageUp5000Characters,
         statusCode: 422,
       );
     }
@@ -546,8 +539,8 @@ class LaravelChatRepository
       );
     } on ApiError catch (error) {
       final message = switch (error.statusCode) {
-        403 => 'This message can no longer be edited.',
-        404 => 'This message is no longer available.',
+        403 => L10n.current.messageCanNoLongerEdited,
+        404 => L10n.current.messageNoLongerAvailable,
         _ => null,
       };
       if (message == null) rethrow;
@@ -608,7 +601,7 @@ class LaravelChatRepository
         (response['auth'] as String).isEmpty ||
         (response['channel_data'] != null &&
             response['channel_data'] is! String)) {
-      throw ApiError(message: 'Unable to authorize the notification channel.');
+      throw ApiError(message: L10n.current.unableAuthorizeNotificationChannel);
     }
     return ChatChannelAuthorization(
       response['auth'] as String,
@@ -650,9 +643,7 @@ class ObservedEmptyConversationContract implements ChatWireContract {
     if (response is! Map ||
         response['data'] is! List ||
         response['meta'] is! Map) {
-      throw ApiError(
-        message: 'Unable to read the conversation response. Please retry.',
-      );
+      throw ApiError(message: L10n.current.unableReadConversationResponseRetry);
     }
     final data = response['data'] as List;
     final meta = response['meta'] as Map;
@@ -662,9 +653,7 @@ class ObservedEmptyConversationContract implements ChatWireContract {
         meta['last_page'] != 1 ||
         meta['per_page'] is! int ||
         (meta['per_page'] as int) < 1) {
-      throw ApiError(
-        message: 'Unable to read the conversation response. Please retry.',
-      );
+      throw ApiError(message: L10n.current.unableReadConversationResponseRetry);
     }
     return ChatPage(const <ChatConversation>[]);
   }

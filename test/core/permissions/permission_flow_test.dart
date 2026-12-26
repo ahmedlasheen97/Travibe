@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/permissions/device_settings.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -77,8 +78,8 @@ void main() {
           find.byKey(ValueKey('permission-settings-${permission.name}')),
           findsOneWidget,
         );
-        expect(find.text(permission.title), findsOneWidget);
-        expect(find.text(permission.message), findsOneWidget);
+        expect(find.text(permission.title(L10n.of('en'))), findsOneWidget);
+        expect(find.text(permission.message(L10n.of('en'))), findsOneWidget);
         expect(find.text('Open Settings'), findsOneWidget);
         expect(find.text('Not Now'), findsOneWidget);
         await tester.tap(find.text('Open Settings'));
@@ -96,7 +97,10 @@ void main() {
       await tester.pumpAndSettle();
       await done;
       expect(calls, isEmpty);
-      expect(find.text(AppPermission.camera.title), findsNothing);
+      expect(
+        find.text(AppPermission.camera.title(L10n.of('en'))),
+        findsNothing,
+      );
     });
 
     testWidgets('swiping the sheet away is the same as Not Now', (

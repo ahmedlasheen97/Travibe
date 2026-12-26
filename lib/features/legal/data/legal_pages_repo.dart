@@ -6,6 +6,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_exceptions.dart';
 import 'package:travibe/features/legal/data/legal_html_parser.dart';
 import 'package:travibe/features/legal/data/legal_page.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 /// Loads the public website legal pages and keeps the last good copy for
 /// offline use. Public, device-wide content: never uses the authenticated
@@ -59,7 +60,7 @@ class LegalPagesRepo {
     } on DioException catch (error) {
       throw ApiExceptions.handleError(error);
     } on FormatException {
-      throw ApiError(message: "Couldn't read this page. Please try again.");
+      throw ApiError(message: L10n.current.couldntReadPageTryAgain);
     }
     try {
       await (await _preferences()).setString(

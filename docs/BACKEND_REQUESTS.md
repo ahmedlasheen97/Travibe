@@ -383,3 +383,41 @@ fallback no longer triggers.
 See "Needed from the backend" in `VOICE_CALLS.md`: calls enabled for two test
 accounts, the iOS fallback alert and Android push options, `GET /calls/current`
 and a rating endpoint.
+
+## Languages: errors, push text and `locale_chosen`
+
+The app now runs in English and Arabic. Its own texts are translated; two
+things still come from the server in English.
+
+**1. Error messages and push text.** Please write `message` / `errors` and the
+title and body of push notifications in the account's `locale` (or, for
+requests, in `Accept-Language`).
+
+Before turning this on, please add a stable machine `code` to the errors the
+app now recognizes by their English text; otherwise these checks break:
+
+- follow and block conflicts (`lib/features/follow/data/follow_errors.dart`)
+- report already sent (`lib/features/home/data/report_reason.dart`)
+- email already registered (`lib/features/auth/data/registration_error.dart`)
+
+Until then the app does **not** send `Accept-Language: ar` on account calls.
+
+Please also return `name_ar` / `name_en` (or `name` in the account's `locale`)
+for the languages, interests and travel styles inside profiles and traveler
+cards. They only carry `slug` and `name` today, so the app shows whatever
+language the server picked for `name`.
+
+**2. `locale_chosen` (boolean) in the user settings.** The phone's language
+decides the app language until the user picks one in Settings, and after login
+the app updates the account's `locale` when it differs. The server can't tell
+these two cases apart. Please store and return `locale_chosen`, and accept it
+next to `locale` when settings are updated:
+
+- `true`: the user picked the language in the app.
+- `false`: it was taken from the phone.
+
+With it, a language picked on one phone could follow the user to a new one,
+and emails or pushes could prefer a real choice.
+
+**Client today.** The choice is remembered on the phone only. The app does not
+send `locale_chosen`, because the API does not document it.

@@ -15,6 +15,7 @@ import '../data/buddies_landing_data.dart';
 import '../data/buddies_repo.dart';
 import '../widgets/buddies_traveler_card.dart';
 import 'buddies_filters_screen.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class BuddiesListingScreen extends StatelessWidget {
   const BuddiesListingScreen({
@@ -112,7 +113,7 @@ class _ListingView extends StatelessWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: BuddiesFilterButton(
                         count: state.filters.activeCount,
                         onPressed: () async {
@@ -138,17 +139,17 @@ class _ListingView extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     if (state.page?.hasCurrentCity == false)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.all(24),
-                        child: Text('No current city is available.'),
+                        child: Text(context.l10n.noCurrentCityAvailable),
                       ),
                     if (!state.loading &&
                         state.error == null &&
                         items.isEmpty &&
                         state.page?.hasCurrentCity != false)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.all(24),
-                        child: Text('No travelers found.'),
+                        child: Text(context.l10n.noTravelersFound),
                       ),
                     // Rows grow with their content, preserving chips and large text
                     // without a fixed grid aspect ratio clipping the cards.
@@ -218,14 +219,14 @@ class _ListingView extends StatelessWidget {
                                   cubit.loadMore();
                                 }
                               },
-                        child: const Text('Retry'),
+                        child: Text(context.l10n.commonRetry),
                       ),
                     ] else if (!state.loading &&
                         state.page?.next != null &&
                         state.page?.hasCurrentCity != false)
                       TextButton(
                         onPressed: cubit.loadMore,
-                        child: const Text('Load more'),
+                        child: Text(context.l10n.commonLoadMore),
                       ),
                   ],
                 ),

@@ -2,6 +2,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/search/data/users_page_model.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 enum FollowListType { suggested, followers, following }
 
@@ -22,7 +23,7 @@ class FollowStatus {
     if (data is! Map ||
         data['user_id'] is! int ||
         data['is_following'] is! bool) {
-      throw ApiError(message: 'Invalid follow status response');
+      throw ApiError(message: L10n.current.invalidFollowStatusResponse);
     }
     return FollowStatus(
       userId: data['user_id'].toString(),
@@ -48,7 +49,7 @@ class FollowRepo {
       {},
     );
     if (response is! Map<String, dynamic> || response['data'] is! Map) {
-      throw ApiError(message: 'Invalid follow response');
+      throw ApiError(message: L10n.current.invalidFollowResponse);
     }
     return PublicUserModel.fromJson(
       Map<String, dynamic>.from(response['data']),
@@ -58,20 +59,18 @@ class FollowRepo {
   Future<void> removeFollower(String userId) async {
     final response = await _api.delete('users/${_id(userId)}/follower');
     if (response is! Map || response['message'] is! String) {
-      throw ApiError(
-        message: 'The server did not confirm follower removal. Please refresh.',
-      );
+      throw ApiError(message: L10n.current.serverDidNotConfirmFollowerRemoval);
     }
   }
 
   Future<FollowStatus> status(String userId) async {
     final response = await _api.get('users/${_id(userId)}/following');
     if (response is! Map<String, dynamic>) {
-      throw ApiError(message: 'Invalid follow status response');
+      throw ApiError(message: L10n.current.invalidFollowStatusResponse);
     }
     final status = FollowStatus.fromJson(response);
     if (status.userId != _id(userId)) {
-      throw ApiError(message: 'Follow status returned a different user');
+      throw ApiError(message: L10n.current.followStatusReturnedDifferentUser);
     }
     return status;
   }
@@ -95,7 +94,7 @@ class FollowRepo {
     if (response is! Map<String, dynamic> ||
         response['data'] is! List ||
         response['meta'] is! Map) {
-      throw ApiError(message: 'Invalid user list response');
+      throw ApiError(message: L10n.current.invalidUserListResponse);
     }
     return UsersPageModel.fromJson(response);
   }
