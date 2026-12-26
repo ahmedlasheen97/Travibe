@@ -63,6 +63,9 @@ class ApiService {
           endpoint == 'notifications' ||
           endpoint.startsWith('notifications/') ||
           endpoint.startsWith('media/') ||
+          endpoint == 'feed/reels' ||
+          endpoint == 'reels' ||
+          endpoint.startsWith('reels/') ||
           endpoint.startsWith('calls/') ||
           RegExp(r'^conversations/[^/]+/calls$').hasMatch(endpoint) ||
           endpoint == 'user')

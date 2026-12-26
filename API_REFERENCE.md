@@ -122,7 +122,16 @@ Description/security conflicts are recorded under specification caveats.
 - Post/comment creation needs content, media, or both; content max 2000 characters.
   Post visibility: `public`, `followers`, `private`; edits use PUT, not PATCH.
 - Media uses presign → direct storage PUT with returned headers → finalize → poll.
-  Accepted MIME types: JPEG/PNG/GIF/WebP; default maximum 20 MB. No video upload contract.
+  Images and audio: at most 20 MB.
+- Reels (2026-12-26): a reel is a post with `type: reel` and one HLS video.
+  POST `/reels/uploads` (`filename`, `content_type`, `size`; 1 GB, 90 s) returns
+  `media`, `part_size`, `part_urls`, `expires_at` (six hours). POST `/reels` right
+  away (repeating it returns the same reel, `status: processing`), PUT each part's
+  raw bytes to its link without the bearer token, then POST `/media/{media}/finalize`.
+  The server publishes it; no polling. The author gets `reel_published` or
+  `reel_failed` (`data.error`). It is not TUS.
+  Lists: GET `/feed/reels` and GET `/posts?user_id=&type=reel`. Playback links
+  expire after 2-3 hours: refetch GET `/posts/{post}` on a 403, never store them.
 - Most resources use `data`; message-only successes and empty 204s are exceptions.
   Content deletions generally return 200, so do not assume every DELETE is 204.
 - 422 validation: `{message: string, errors: {field: [string, ...]}}`.

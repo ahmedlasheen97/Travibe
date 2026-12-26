@@ -86,6 +86,8 @@ void main() {
         kind('post_liked', r'App\Models\Post'),
         NotificationTargetKind.post,
       );
+      expect(kind('reel_published', 'post'), NotificationTargetKind.post);
+      expect(kind('reel_failed', 'post'), NotificationTargetKind.post);
       expect(kind('story_liked', 'story'), NotificationTargetKind.story);
       expect(kind('story_reshared', 'story'), NotificationTargetKind.story);
       expect(

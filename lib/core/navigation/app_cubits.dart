@@ -7,6 +7,7 @@ import 'package:travibe/features/home/cubit/hidden_posts_cubit.dart';
 import 'package:travibe/features/home/cubit/post_activity_cubit.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
+import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
 import 'package:travibe/features/saved/cubit/saved_posts_cubit.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/stories/cubit/stories_cubit.dart';
@@ -25,6 +26,7 @@ typedef AppCubitSet = ({
   IncomingRequestsCubit incoming,
   StoriesCubit stories,
   StoryLikesCubit storyLikes,
+  ReelUploadCubit reelUploads,
 });
 
 /// Root's shared cubits, for screens pushed where Root's providers are not
@@ -83,6 +85,8 @@ Widget Function(Widget child) captureAppCubits(BuildContext context) {
       BlocProvider<StoriesCubit>.value(value: c),
     if (pick<StoryLikesCubit>(root?.storyLikes) case final c?)
       BlocProvider<StoryLikesCubit>.value(value: c),
+    if (pick<ReelUploadCubit>(root?.reelUploads) case final c?)
+      BlocProvider<ReelUploadCubit>.value(value: c),
   ];
   return (child) => providers.isEmpty
       ? child

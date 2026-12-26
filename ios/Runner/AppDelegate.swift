@@ -8,6 +8,7 @@ import Network
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var pendingShare: FlutterResult?
   private var sharingChannel: FlutterMethodChannel?
+  private let network = TravibeNetworkStream()
 
   override func application(
     _ application: UIApplication,
@@ -22,6 +23,8 @@ import Network
     media.setMethodCallHandler { call, result in
       DispatchQueue.main.async { TravibeChatMedia.handle(call, result: result) }
     }
+    FlutterEventChannel(name: "travibe/network", binaryMessenger: engineBridge.applicationRegistrar.messenger())
+      .setStreamHandler(network)
     // This is an application channel on the actual storyboard/scene engine.
     let channel = FlutterMethodChannel(name: "travibe/post_sharing",
                                       binaryMessenger: engineBridge.applicationRegistrar.messenger())
@@ -135,6 +138,58 @@ import Network
 }
 
 
+/// True on mobile data, false on Wi-Fi or cable; silent while offline. The app
+/// listens only while a large reel must stay on Wi-Fi.
+private final class TravibeNetworkStream: NSObject, FlutterStreamHandler {
+  private var monitor: NWPathMonitor?
+  private var observers: [NSObjectProtocol] = []
+  private var background = UIBackgroundTaskIdentifier.invalid
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    stop()
+    let monitor = NWPathMonitor()
+    self.monitor = monitor
+    monitor.pathUpdateHandler = { path in
+      guard path.status == .satisfied else { return }
+      events(path.usesInterfaceType(.cellular) && !path.usesInterfaceType(.wifi)
+        && !path.usesInterfaceType(.wiredEthernet))
+    }
+    monitor.start(queue: .main)
+    // iOS stops the app soon after it leaves the screen. This keeps it running
+    // a little longer, to notice that Wi-Fi was lost.
+    let center = NotificationCenter.default
+    observers = [
+      center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+        guard let self = self, self.background == .invalid else { return }
+        self.background = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endBackground() }
+      },
+      center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+        self?.endBackground()
+      },
+    ]
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    stop()
+    return nil
+  }
+
+  private func stop() {
+    monitor?.cancel()
+    monitor = nil
+    observers.forEach(NotificationCenter.default.removeObserver)
+    observers = []
+    endBackground()
+  }
+
+  private func endBackground() {
+    guard background != .invalid else { return }
+    UIApplication.shared.endBackgroundTask(background)
+    background = .invalid
+  }
+}
+
 private enum TravibeChatMedia {
   private static let pathMonitor = NWPathMonitor()
   private static var hasPath = false
@@ -166,6 +221,26 @@ private enum TravibeChatMedia {
   static func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "networkStatus": result(currentNetworkStatus())
+    case "isMobileData":
+      // The first path arrives shortly after the monitor starts.
+      let wait = currentNetworkStatus() == nil ? 0.5 : 0
+      DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+        let path = pathMonitor.currentPath
+        result(path.usesInterfaceType(.cellular) && !path.usesInterfaceType(.wifi)
+          && !path.usesInterfaceType(.wiredEthernet))
+      }
+    // Free bytes for reel uploads; their folder stays out of iCloud backups.
+    case "prepareReelStorage":
+      guard let args = call.arguments as? [String: Any], let path = args["path"] as? String else {
+        result(nil); return
+      }
+      var folder = URL(fileURLWithPath: path, isDirectory: true)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try? folder.setResourceValues(values)
+      let free = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        .volumeAvailableCapacityForImportantUsage
+      result(free)
     case "microphoneStatus": result(microphoneStatus())
     case "requestMicrophone":
       guard microphoneStatus() == "notDetermined" else { result(microphoneStatus()); return }

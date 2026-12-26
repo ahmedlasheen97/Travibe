@@ -47,7 +47,8 @@
 - Keep API calls in repositories and JSON conversion in models.
 
 ## Figma reference for UI work
-- Design: https://www.figma.com/design/SI9VCqSKenZVSy5mFZQ8eH/Travibe?node-id=0-1
+- Design: https://www.figma.com/design/qK4aY12s9Q7Y3Hf9oUcSww/Travibe--Copy-?node-id=3289-41429
+  (file key `qK4aY12s9Q7Y3Hf9oUcSww`; original: `SI9VCqSKenZVSy5mFZQ8eH`)
 - Read `docs/FIGMA_REFERENCE.md` for node mappings and access status.
 - Inspect metadata first, then design context/screenshots for relevant frames only.
 - Do not invent designs or node IDs; report access failures before design changes.

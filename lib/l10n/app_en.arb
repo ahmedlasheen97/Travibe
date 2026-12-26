@@ -59,9 +59,9 @@
   "allowSavingPhotos": "Allow saving to Photos",
   "travibeNeedsPermissionAddPhotosSo": "Travibe needs permission to add photos so it can save media from your conversations. You can turn it on in Settings.",
   "allowCameraAccess": "Allow camera access",
-  "travibeNeedsCameraTakePhotosPosts": "Travibe needs your camera to take photos for your posts, stories and chats. You can turn it on in Settings.",
+  "travibeNeedsCameraTakePhotosPosts": "Travibe needs your camera to take photos for your posts, stories and chats, and to record reels. You can turn it on in Settings.",
   "allowMicrophoneAccess": "Allow microphone access",
-  "travibeNeedsMicrophoneVoiceCallsVoice": "Travibe needs your microphone for voice calls and voice messages. You can turn it on in Settings.",
+  "travibeNeedsMicrophoneVoiceCallsVoice": "Travibe needs your microphone for voice calls, voice messages and the sound of your reels. You can turn it on in Settings.",
   "openSettingsTravibeChangePermission": "Open Settings › Travibe to change this permission.",
   "commonNotNow": "Not Now",
   "commonOpenSettings": "Open Settings",
@@ -1196,7 +1196,7 @@
   "savedTab": "Saved",
   "myProfile": "My Profile",
   "commonSettings": "Settings",
-  "notificationText": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}",
+  "notificationText": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} reel_published{Your reel is live} reel_failed{Your reel couldn't be published} other{New notification}}",
   "@notificationText": {
     "placeholders": {
       "type": {
@@ -1204,7 +1204,7 @@
       }
     }
   },
-  "notificationTextOthers": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}",
+  "notificationTextOthers": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} reel_published{Your reel is live} reel_failed{Your reel couldn't be published} other{New notification}}",
   "@notificationTextOthers": {
     "placeholders": {
       "type": {
@@ -1787,5 +1787,84 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tabReels": "Reels",
+  "reelNoun": "Reel",
+  "newReel": "New Reel",
+  "createReel": "Create a reel",
+  "writeCaption": "Write a caption...",
+  "shareNow": "Share Now",
+  "noReelsYet": "No reels yet",
+  "beFirstToShareReel": "Be the first to share one.",
+  "reelsWillAppearHere": "Reels will appear here.",
+  "unableLoadReelsTryAgain": "Unable to load reels. Try again.",
+  "reelCouldNotPlay": "This reel couldn't be played.",
+  "playbackSpeed": "Speed",
+  "deleteReel": "Delete reel",
+  "deleteThisReel": "Delete this reel?",
+  "deletedReelCantBeRestored": "A deleted reel can't be restored.",
+  "reelDeleted": "Reel deleted",
+  "hideReel": "Hide reel",
+  "reelHidden": "Reel hidden",
+  "reelOptions": "Reel options",
+  "openReel": "Open reel",
+  "captionMore": "more...",
+  "reelTooLong": "This video is too long. Reels can be up to {seconds} seconds.",
+  "@reelTooLong": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "reelTooLarge": "This video is too large. Reels can be up to {size}.",
+  "@reelTooLarge": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "reelUnsupportedVideo": "This video can't be used. Choose an MP4, MOV or WebM video.",
+  "reelCameraUnavailable": "The camera isn't available. Choose a video from your gallery.",
+  "reelRecordingFailed": "The recording failed. Try again.",
+  "startRecording": "Start recording",
+  "switchCamera": "Switch camera",
+  "chooseVideoFromGallery": "Choose a video from the gallery",
+  "uploadingYourReel": "Uploading your reel",
+  "reelProcessing": "Your reel is processing. It will be published when it's ready.",
+  "reelFailedShort": "Failed",
+  "reelProcessingShort": "Processing",
+  "reelPublished": "Your reel is live",
+  "couldntPublishReel": "Couldn't publish your reel",
+  "reelUploadInterrupted": "The upload was interrupted. Check your connection and retry.",
+  "reelVideoGone": "The video is no longer on this phone. Create the reel again.",
+  "reelNotEnoughSpace": "Not enough space on your phone. Free up {size} and try again.",
+  "@reelNotEnoughSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileData": "Mobile data",
+  "reelUseMobileData": "This video is {size} MB. Upload using mobile data?",
+  "@reelUseMobileData": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadAction": "Upload",
+  "waitForWifi": "Wait for Wi-Fi",
+  "reelWaitingForWifi": "Waiting for Wi-Fi",
+  "reelUploadPaused": "Upload paused: waiting for Wi-Fi",
+  "continueOnMobileData": "Continue on mobile data",
+  "reelUploadsChannel": "Reel uploads",
+  "reelUploadsChannelDescription": "Tells you when an upload waits for Wi-Fi",
+  "couldntDeleteReel": "Couldn't delete the reel. Try again.",
+  "reelProcessingFailed": "The video couldn't be processed. Try another one.",
+  "discardReel": "Discard reel?",
+  "reelWontBePublished": "This reel won't be published."
 }

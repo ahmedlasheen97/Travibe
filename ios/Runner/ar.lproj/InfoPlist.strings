@@ -1,5 +1,5 @@
 /* Permission texts shown by iOS. */
-"NSCameraUsageDescription" = "يستخدم Travibe الكاميرا لالتقاط صور لمنشوراتك وقصصك ورسائل الدردشة.";
-"NSPhotoLibraryUsageDescription" = "يصل Travibe إلى صورك لتتمكن من اختيار الصور والفيديوهات لمنشوراتك وقصصك وصورة ملفك الشخصي ورسائل الدردشة.";
+"NSCameraUsageDescription" = "يستخدم Travibe الكاميرا لالتقاط صور لمنشوراتك وقصصك ورسائل الدردشة ولتسجيل مقاطع الريلز.";
+"NSPhotoLibraryUsageDescription" = "يصل Travibe إلى صورك لتتمكن من اختيار الصور والفيديوهات لمنشوراتك وقصصك ومقاطع الريلز وصورة ملفك الشخصي ورسائل الدردشة.";
 "NSPhotoLibraryAddUsageDescription" = "يحفظ Travibe في مكتبة الصور ما تختاره من صور وفيديوهات من محادثاتك.";
-"NSMicrophoneUsageDescription" = "يستخدم Travibe الميكروفون للمكالمات الصوتية ولتسجيل الرسائل الصوتية التي ترسلها في الدردشات.";
+"NSMicrophoneUsageDescription" = "يستخدم Travibe الميكروفون للمكالمات الصوتية ولتسجيل الرسائل الصوتية وصوت مقاطع الريلز.";

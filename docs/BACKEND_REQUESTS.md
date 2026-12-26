@@ -447,6 +447,103 @@ and emails or pushes could prefer a real choice.
 **Client today.** The choice is remembered on the phone only. The app does not
 send `locale_chosen`, because the API does not document it.
 
+## Reels
+
+The app uses `POST /reels/uploads`, `POST /reels`, `POST /media/{media}/finalize`,
+`GET /media/{media}`, `GET /feed/reels` and `GET /posts?user_id=&type=reel`.
+Requests 1, 2, 3 and 10 are done; the others are missing today and their UI is
+hidden in the app. Listed by priority.
+
+### 1. Raise the size limit to 1 GB: done (2026-12-26)
+
+`POST /reels/uploads` accepts videos up to 1 GB (1,073,741,824 bytes) and 90
+seconds. The app uses these limits, and asks before it sends more than 100 MB
+over mobile data.
+
+### 1a. Send the limits
+
+**Ask.** Send the limits in `meta` of `GET /feed/reels`, which the app loads
+before any upload starts:
+
+```json
+"meta": { "limits": { "max_bytes": 1073741824, "max_duration_seconds": 90 } }
+```
+
+**Client today.** Uses `meta.limits` when it is sent, else 1 GB and 90 s, so no
+app update is needed when a limit changes.
+
+### 2. Publish a reel when its video becomes ready: done (2026-12-26)
+
+`POST /reels` is accepted before the parts are sent, and the server publishes
+the reel (`status`: `processing`, `published`, `failed`). The app no longer
+polls, and no longer has to be opened again within 24 hours.
+
+### 3. Tell the app when a reel is published or failed: done (2026-12-26)
+
+Shipped as the `reel_published` and `reel_failed` notifications.
+
+### 3a. Finalize as soon as the last part arrives
+
+The phone calls finalize after the last part. If the app was closed meanwhile,
+the parts still arrive, but nothing can call finalize: background uploads run
+without the app, and we do not store the bearer token outside secure storage.
+The server then finalizes by itself only when the links expire, up to 6 hours
+later, so the reel stays "Processing" for hours.
+
+**Ask.** Check a `processing` reel's upload every minute or two (or use the
+storage's upload events) and finalize it once every part is there.
+
+**Client today.** Finalizes at once while the app runs, else on the next open.
+
+### 3b. Send the reason on a failed reel
+
+**Ask.** `error` on `PostResource` for the author's own `failed` reel, and a
+stable `error_code` so the app can translate it: `data.error` is English only.
+
+**Client today.** Reads `GET /media/{media}` for its own uploads. A reel that
+failed on another phone shows a general message.
+
+### 4. Sounds
+
+**Ask.**
+
+- Extract the original sound of every reel on the server.
+- Return `sound` on a reel: `id`, `title`, `is_original`, `user`, `audio_url`,
+  `duration_seconds`, `reels_count`.
+- `GET /sounds/{sound}` and `GET /sounds/{sound}/reels` (cursor).
+- Search, "For you" and saved lists of sounds (Figma: Sounds screen).
+- `sound_id` on `POST /reels` ("use this sound"), and who mixes the audio.
+
+### 5. Reels from people I follow
+
+Figma has "For You" and "Following". **Ask.** `GET /feed/reels?scope=following`
+or `GET /feed/following-reels`, same shape as `GET /feed/reels`.
+
+### 6. Views
+
+Figma shows a view count on each profile tile. **Ask.** `views_count` on a reel
+and `POST /reels/{post}/view`, with the rule for what counts as one view.
+
+### 7. Cover
+
+Figma has "Edit Cover". **Ask.** `cover_media_id` or `cover_time_ms` on
+`POST /reels` and `PUT /posts/{post}`.
+
+### 8. Downloads
+
+Figma has "Allow Downloads" and "Download". **Ask.** `allow_downloads` on
+create, update and `PostResource`, and a signed MP4 link: an HLS playlist
+cannot be saved to the gallery.
+
+### 9. Saved reels
+
+Figma splits Saved into Posts and Reels. **Ask.** `type=post|reel` on
+`GET /users/me/saved`.
+
+### 10. Follow state of the author: done (2026-12-26)
+
+`follow_status` is always sent on a reel's author.
+
 ## Comments: let the post owner delete any comment on their post: done (2026-12-26)
 
 Today `DELETE /posts/{post}/comments/{comment}` is for the comment's author

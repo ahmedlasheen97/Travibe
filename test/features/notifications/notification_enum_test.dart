@@ -55,6 +55,16 @@ const cases = <String, (NotificationKind, String?, String)>{
     'assets/images/icons/reshare.svg',
     'reshared your story',
   ),
+  'reel_published': (
+    NotificationKind.reel,
+    'assets/images/icons/reel.svg',
+    'Your reel is live',
+  ),
+  'reel_failed': (
+    NotificationKind.reel,
+    'assets/images/icons/reel.svg',
+    "Your reel couldn't be published",
+  ),
 };
 InboxNotification notification(
   String type, {
@@ -89,10 +99,21 @@ void main() {
       expect(resolver.description(item), message);
       await tester.pumpWidget(app(NotificationRow(item: item, onRead: () {})));
       await tester.pumpAndSettle();
+      // The actor of a reel notification is the viewer: no name.
+      final named = kind != NotificationKind.reel;
       expect(
-        find.textContaining('Actual actor $message', findRichText: true),
+        find.textContaining(
+          named ? 'Actual actor $message' : message,
+          findRichText: true,
+        ),
         findsOneWidget,
       );
+      if (!named) {
+        expect(
+          find.textContaining('Actual actor', findRichText: true),
+          findsNothing,
+        );
+      }
       expect(
         find.textContaining('Unverified', findRichText: true),
         findsNothing,
@@ -114,15 +135,17 @@ void main() {
           findsOneWidget,
         );
       }
-      final text = tester.widget<Text>(
-        find.byWidgetPredicate((w) => w is Text && w.textSpan != null).first,
-      );
-      expect(
-        ((text.textSpan as TextSpan).children!.first as TextSpan)
-            .style!
-            .fontWeight,
-        FontWeight.w600,
-      );
+      if (named) {
+        final text = tester.widget<Text>(
+          find.byWidgetPredicate((w) => w is Text && w.textSpan != null).first,
+        );
+        expect(
+          ((text.textSpan as TextSpan).children!.first as TextSpan)
+              .style!
+              .fontWeight,
+          FontWeight.w600,
+        );
+      }
       expect(
         find.byKey(const ValueKey('notification-unread-record')),
         findsOneWidget,
@@ -130,6 +153,15 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+  test('a failed reel shows the reason from data.error', () {
+    InboxNotification failed(Object? error) => InboxNotification.fromJson({
+      'id': 'r',
+      'type': 'reel_failed',
+      'data': {'error': ?error},
+    });
+    expect(resolver.secondary(failed(' Too long ')), 'Too long');
+    expect(resolver.secondary(failed(null)), isNull);
+  });
   test('only the exact documented enum values are production aliases', () {
     expect(resolver.verifiedTypes.keys.toSet(), cases.keys.toSet());
     for (final type in [

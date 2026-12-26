@@ -13,6 +13,7 @@ class HomePostCaption extends StatefulWidget {
     required this.style,
     this.postId,
     this.collapsedLines = homeCollapsedLines,
+    this.moreLabel,
   });
   final String text;
   final String? postId;
@@ -20,6 +21,9 @@ class HomePostCaption extends StatefulWidget {
 
   /// Lines shown while collapsed, including the "read more..." link.
   final int collapsedLines;
+
+  /// Defaults to "read more...".
+  final String? moreLabel;
   static const homeCollapsedLines = 4;
 
   @override
@@ -87,7 +91,7 @@ class _HomePostCaptionState extends State<HomePostCaption> {
       // Assistive technology retains the complete original caption.
       TextSpan(text: '$prefix ', semanticsLabel: widget.text),
       TextSpan(
-        text: context.l10n.captionReadMore,
+        text: widget.moreLabel ?? context.l10n.captionReadMore,
         style: const TextStyle(
           color: DarkColors.primaryColor,
           fontWeight: FontWeight.w600,
@@ -107,6 +111,7 @@ class _HomePostCaptionState extends State<HomePostCaption> {
     final key = (
       widget.text,
       widget.collapsedLines,
+      widget.moreLabel,
       width,
       style,
       scaler,

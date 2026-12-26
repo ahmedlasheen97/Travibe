@@ -19,6 +19,9 @@ import 'package:travibe/features/home/cubit/posts_cubit.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/profile/widgets/profile_posts_scope.dart';
 import 'package:travibe/features/profile/widgets/profile_posts_sliver.dart';
+import 'package:travibe/features/reels/cubit/reels_list_cubit.dart';
+import 'package:travibe/features/reels/data/reels_repo.dart';
+import 'package:travibe/features/reels/widgets/profile_reels_sliver.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/saved/cubit/saved_posts_cubit.dart';
 import 'package:travibe/features/saved/widgets/saved_posts_sliver.dart';
@@ -67,6 +70,7 @@ class ProfileScreen extends StatelessWidget {
     this.userId,
     this.profileRepo,
     this.postsRepo,
+    this.reelsRepo,
     this.chatRepository,
     this.refreshSignal,
     this.storiesRepo,
@@ -76,6 +80,7 @@ class ProfileScreen extends StatelessWidget {
   final int? userId;
   final ProfileRepo? profileRepo;
   final PostsRepo? postsRepo;
+  final ReelsRepo? reelsRepo;
   final ChatRepository? chatRepository;
   final ValueListenable<int>? refreshSignal;
 
@@ -141,6 +146,7 @@ class ProfileScreen extends StatelessWidget {
       ],
       child: _ProfileView(
         postsRepo: postsRepo,
+        reelsRepo: reelsRepo,
         chatRepository: chatRepository,
         refreshSignal: refreshSignal,
         storiesRepo: storiesRepo,
@@ -194,11 +200,13 @@ class ProfileScreen extends StatelessWidget {
 class _ProfileView extends StatefulWidget {
   const _ProfileView({
     this.postsRepo,
+    this.reelsRepo,
     this.chatRepository,
     this.refreshSignal,
     this.storiesRepo,
   });
 
+  final ReelsRepo? reelsRepo;
   final StoriesRepo? storiesRepo;
   final ValueListenable<int>? refreshSignal;
   final PostsRepo? postsRepo;
@@ -208,7 +216,7 @@ class _ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<_ProfileView> {
-  int _selectedTab = 0;
+  ProfileTab _selectedTab = ProfileTab.posts;
   int _savedSubTab = 0;
 
   /// Hotels is hidden behind [kShowSavedHotels]; Saved then shows Posts only.
@@ -248,8 +256,13 @@ class _ProfileViewState extends State<_ProfileView> {
     final requests = <Future<void>>[
       // Join an already-running profile request rather than superseding it.
       profile.loadProfile(),
-      if (_selectedTab == 0 && !locked) content.read<PostsCubit>().refresh(),
-      if (_selectedTab == 2 && _savedSub == 0 && profile.userId == null)
+      if (_selectedTab == ProfileTab.posts && !locked)
+        content.read<PostsCubit>().refresh(),
+      if (_selectedTab == ProfileTab.reels && !locked)
+        content.read<ReelsListCubit>().refresh(),
+      if (_selectedTab == ProfileTab.saved &&
+          _savedSub == 0 &&
+          profile.userId == null)
         content.read<SavedPostsCubit>().load(),
       // The shared Stories source: this profile's ring and Home's row.
       if (content.read<StoriesCubit?>() case final stories?) stories.refresh(),
@@ -601,6 +614,7 @@ class _ProfileViewState extends State<_ProfileView> {
                             key: ValueKey(authorId),
                             userId: authorId,
                             repo: widget.postsRepo,
+                            reelsRepo: widget.reelsRepo,
                             builder: (context) {
                               _contentContext = context;
                               return RefreshIndicator.noSpinner(
@@ -654,7 +668,9 @@ class _ProfileViewState extends State<_ProfileView> {
     final canOpenConnections =
         _block != null && context.read<FollowCubit?>() != null;
     final canViewSaved = context.read<ProfileCubit>().userId == null;
-    final selected = !canViewSaved && _selectedTab == 2 ? 0 : _selectedTab;
+    final selected = !canViewSaved && _selectedTab == ProfileTab.saved
+        ? ProfileTab.posts
+        : _selectedTab;
     final isOther =
         context.read<ProfileCubit>().userId != null && profile.isMe != true;
     // Private account I can't see: header and counts only (lists are 403).
@@ -662,7 +678,12 @@ class _ProfileViewState extends State<_ProfileView> {
     final connections = canOpenConnections && !locked;
     final inset = BottomNavScope.bottomInsetOf(context);
     final ownsInset =
-        !locked && (selected == 0 || (selected == 2 && _savedSub == 0));
+        !locked &&
+        switch (selected) {
+          ProfileTab.posts || ProfileTab.reels => true,
+          ProfileTab.about => false,
+          ProfileTab.saved => _savedSub == 0,
+        };
     return CustomScrollView(
       key: const PageStorageKey('profile-content'),
       // Native feel per platform (iOS bounces, Android clamps). Always
@@ -748,14 +769,13 @@ class _ProfileViewState extends State<_ProfileView> {
               SizedBox(height: AppSizes.h24),
               if (!locked) ...[
                 ProfileTabs(
-                  selectedIndex: selected,
+                  selected: selected,
                   showSaved: canViewSaved,
-                  onTabSelected: (index) =>
-                      setState(() => _selectedTab = index),
+                  onTabSelected: (tab) => setState(() => _selectedTab = tab),
                 ),
                 SizedBox(height: AppSizes.h8),
               ],
-              if (!locked && selected == 2 && kShowSavedHotels)
+              if (!locked && selected == ProfileTab.saved && kShowSavedHotels)
                 ProfileSavedSubTabs(
                   selectedIndex: _savedSubTab,
                   onTabSelected: (index) =>
@@ -766,14 +786,22 @@ class _ProfileViewState extends State<_ProfileView> {
         ),
         if (locked)
           const SliverToBoxAdapter(child: PrivateProfileLocked())
-        else if (selected == 1)
+        else if (selected == ProfileTab.about)
           _buildAboutTab(profile)
-        else if (selected == 2 && _savedSub == 0)
+        else if (selected == ProfileTab.reels)
+          ProfileReelsSliver(
+            showLoadingIndicators: !_refreshing,
+            bottomInset: inset,
+            owner:
+                context.read<ProfileCubit>().userId == null ||
+                profile.isMe == true,
+          )
+        else if (selected == ProfileTab.saved && _savedSub == 0)
           SavedPostsSliver(
             showLoadingIndicators: !_refreshing,
             bottomInset: inset,
           )
-        else if (selected == 0)
+        else if (selected == ProfileTab.posts)
           ProfilePostsSliver(
             showLoadingIndicators: !_refreshing,
             bottomInset: inset,

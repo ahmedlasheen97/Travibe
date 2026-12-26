@@ -34,6 +34,7 @@ class VerifiedFixturePresentation extends NotificationPresentationResolver {
           'fixture.message': NotificationKind.messageRequest,
           'fixture.mention': NotificationKind.mention,
           'fixture.reshare': NotificationKind.reshare,
+          'fixture.reel': NotificationKind.reel,
         },
       );
   @override

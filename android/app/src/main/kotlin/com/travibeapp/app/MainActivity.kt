@@ -16,9 +16,11 @@ import android.content.pm.ApplicationInfo
 import android.util.Log
 import android.net.Uri
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
@@ -27,6 +29,22 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // The app listens only while a large reel must stay on Wi-Fi.
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "travibe/network")
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+                    stopNetworkUpdates()
+                    val callback = object : ConnectivityManager.NetworkCallback() {
+                        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                            val metered = isMetered(capabilities)
+                            runOnUiThread { if (networkCallback === this) events.success(metered) }
+                        }
+                    }
+                    networkCallback = callback
+                    (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).registerDefaultNetworkCallback(callback)
+                }
+                override fun onCancel(arguments: Any?) = stopNetworkUpdates()
+            })
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "travibe/chat_media")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -36,6 +54,15 @@ class MainActivity : FlutterActivity() {
                         val capabilities = network?.let { connectivity.getNetworkCapabilities(it) }
                         result.success(if (network == null) false else capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
                     }
+                    "isMobileData" -> {
+                        val connectivity = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+                        val network = connectivity.activeNetwork?.let { connectivity.getNetworkCapabilities(it) }
+                        result.success(network != null && isMetered(network))
+                    }
+                    "prepareReelStorage" -> result.success(
+                        try { call.argument<String>("path")?.let { android.os.StatFs(it).availableBytes } }
+                        catch (_: IllegalArgumentException) { null }
+                    )
                     "microphoneStatus" -> result.success(microphoneStatus())
                     "requestMicrophone" -> {
                         val status = microphoneStatus()
@@ -122,6 +149,19 @@ class MainActivity : FlutterActivity() {
     private var pendingVideo: Pair<String, String>? = null
     // Android has no public API to detect a policy-fixed permission, so
     // "restricted" is reported on iOS only.
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+
+    /// The rule the system uses for uploads that require Wi-Fi: mobile data and
+    /// hotspots are metered.
+    private fun isMetered(network: NetworkCapabilities) =
+        !network.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+
+    private fun stopNetworkUpdates() {
+        val callback = networkCallback ?: return
+        networkCallback = null
+        (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).unregisterNetworkCallback(callback)
+    }
+
     private fun microphoneStatus(): String {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return "granted"
         val asked = getPreferences(0).getBoolean("chat_microphone_asked", false)
@@ -220,6 +260,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        stopNetworkUpdates()
         pendingShare?.error("interrupted", "Sharing was interrupted.", null)
         pendingShare = null
         pendingPermission?.error("interrupted", "Permission request interrupted.", null)

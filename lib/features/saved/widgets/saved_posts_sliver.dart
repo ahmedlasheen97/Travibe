@@ -220,6 +220,9 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
                 ],
                 likes: formatCount(value?.count ?? post.likesCount),
                 onOpen: () => PostScreen.open(context, post: post),
+                onImageTap: post.isReel
+                    ? (_) => PostScreen.open(context, post: post)
+                    : null,
                 onLikesCountTap: () => LikedBySheet.show(
                   context,
                   postId: target.postId,

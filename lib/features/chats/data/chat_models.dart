@@ -302,8 +302,10 @@ class ChatSharedPost {
           ? ChatParticipant(id: '', name: L10n.current.travibeMember)
           : ChatParticipant.fromJson(user),
       content: chatString(json['content']),
+      // A video's own link is a file or a playlist, never an image.
       imageUrl:
-          chatHttpsUri(first?['thumbnail_url']) ?? chatHttpsUri(first?['url']),
+          chatHttpsUri(first?['thumbnail_url']) ??
+          (first?['type'] == 'video' ? null : chatHttpsUri(first?['url'])),
       url: chatHttpsUri(json['url']),
       createdAt: chatDate(json['created_at']),
     );

@@ -18,6 +18,8 @@ import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
+import 'package:travibe/features/reels/screens/reel_pending_screen.dart';
+import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
 import 'package:travibe/features/stories/screens/story_viewer_screen.dart';
@@ -107,12 +109,24 @@ Future<void> openNotificationDestination(
     case NotificationTargetKind.post:
     case NotificationTargetKind.comment:
       acceptPostFollow(context, content);
-      screen = PostScreen(
-        post: content.post!,
-        comments: comments,
-        highlightCommentId: content.comment?.id,
-        highlightParentId: content.comment?.parentId,
-      );
+      if (content.post!.isReel && !content.post!.isPublished) {
+        await ReelPendingScreen.open(context, reel: content.post);
+        return;
+      }
+      screen = content.post!.isReel
+          ? ReelViewerScreen(
+              reel: content.post!,
+              comments: comments,
+              openComments: target.kind == NotificationTargetKind.comment,
+              highlightCommentId: content.comment?.id,
+              highlightParentId: content.comment?.parentId,
+            )
+          : PostScreen(
+              post: content.post!,
+              comments: comments,
+              highlightCommentId: content.comment?.id,
+              highlightParentId: content.comment?.parentId,
+            );
     case NotificationTargetKind.conversation:
       final conversation = content.conversation;
       // Unresolvable request: open the Requests tab instead of a dead end.

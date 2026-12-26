@@ -112,14 +112,14 @@ void main() {
         minTextAdapt: false,
         splitScreenMode: false,
       );
-      var selected = 0;
+      var selected = ProfileTab.posts;
       await tester.pumpWidget(
         MaterialApp(
           theme: darkTheme,
           home: Scaffold(
             body: StatefulBuilder(
               builder: (context, update) => ProfileTabs(
-                selectedIndex: selected,
+                selected: selected,
                 onTabSelected: (value) => update(() => selected = value),
               ),
             ),
@@ -133,12 +133,12 @@ void main() {
                 c.constraints?.maxWidth == 40 && c.constraints?.maxHeight == 2,
           )
           .toList();
-      expect(lines(), hasLength(3));
+      expect(lines(), hasLength(4));
       expect(lines().where((line) => line.color == Colors.white), hasLength(1));
       await tester.tap(find.text('About'));
       await tester.pump();
-      expect(selected, 1);
-      expect(lines()[1].color, Colors.white);
+      expect(selected, ProfileTab.about);
+      expect(lines()[2].color, Colors.white);
       expect(lines()[0].color, Colors.transparent);
       expect(tester.takeException(), isNull);
     },

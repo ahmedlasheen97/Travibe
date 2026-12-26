@@ -6,6 +6,7 @@ import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/notifications/data/notification_targets.dart';
 import 'package:travibe/features/notifications/screens/notification_navigation.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
+import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 /// Loads an authorized post (`GET posts/{id}` plus block/deleted checks).
@@ -57,6 +58,7 @@ Future<void> openSharedPost(
     return;
   }
   acceptPostFollow(context, content);
+  if (post.isReel) return ReelViewerScreen.open(context, reel: post);
   await Navigator.of(context).push<void>(
     MaterialPageRoute(
       settings: RouteSettings(name: 'post/$id'),

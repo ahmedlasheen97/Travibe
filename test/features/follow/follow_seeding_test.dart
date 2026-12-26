@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/core/models/cursor_pagination.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/cubit/posts_cubit.dart';
@@ -12,11 +13,14 @@ import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/posts_page_model.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/follow/data/follow_repo.dart';
+import 'package:travibe/features/reels/cubit/reels_list_cubit.dart';
+import 'package:travibe/features/reels/data/reels_repo.dart';
 import 'package:travibe/features/saved/cubit/saved_posts_cubit.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/search/cubit/search_cubit.dart';
 import 'package:travibe/features/search/data/users_page_model.dart';
 import '../../helpers/cursor_fixtures.dart';
+import '../reels/fixtures.dart' show meta;
 import '../saved/fixtures.dart' show SavedRepo;
 import '../search/search_fixtures.dart' show SearchFixture;
 import 'follow_cubit_test.dart' show FakeFollowRepo, user;
@@ -70,7 +74,26 @@ class GatedPosts extends PostsRepo {
   }
 }
 
-/// Saved, or a Search tab, answered by the test one page at a time.
+/// Reel pages, of the feed or a profile, answered by the test.
+class GatedReels extends ReelsRepo {
+  final open = <Completer<CursorPage<PostModel>>>[];
+  Future<CursorPage<PostModel>> _next() {
+    open.add(Completer());
+    return open.last.future;
+  }
+
+  @override
+  Future<CursorPage<PostModel>> feed({String? cursor, int perPage = 10}) =>
+      _next();
+  @override
+  Future<CursorPage<PostModel>> ofUser(
+    int userId, {
+    String? cursor,
+    int perPage = 18,
+  }) => _next();
+}
+
+/// Saved, a Search tab or a reel list, answered by the test one page at a time.
 class Listing {
   Listing(this.load, this.more, this.answer, this.close);
   final void Function() load, more;
@@ -114,6 +137,30 @@ class Listing {
         await cubit.close();
         await saves.close();
       },
+    );
+  }
+
+  factory Listing.reels(FollowCubit follows, {int? userId}) {
+    final repo = GatedReels();
+    final cubit = userId == null
+        ? ReelsListCubit.feed(repo: repo, follows: follows)
+        : ReelsListCubit.ofUser(userId, repo: repo, follows: follows);
+    var page = 0;
+    return Listing(
+      () => unawaited(cubit.load()),
+      () => unawaited(cubit.more()),
+      (users, {hasMore = false}) {
+        page++;
+        repo.open
+            .removeAt(0)
+            .complete(
+              CursorPage(
+                items: _posts(users, page, hasMore).posts,
+                pagination: meta(next: hasMore ? 'page-$page' : null),
+              ),
+            );
+      },
+      cubit.close,
     );
   }
 
@@ -388,6 +435,8 @@ void main() {
     'Saved': Listing.saved,
     'Search posts': (follows) => Listing.search(follows, people: false),
     'Search people': (follows) => Listing.search(follows, people: true),
+    'Reels tab': Listing.reels,
+    'Profile reels': (follows) => Listing.reels(follows, userId: 7),
   };
   for (final MapEntry(key: name, value: create) in listings.entries) {
     group('$name seeds by the same rules:', () {

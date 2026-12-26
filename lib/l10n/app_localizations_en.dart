@@ -223,14 +223,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get travibeNeedsCameraTakePhotosPosts =>
-      'Travibe needs your camera to take photos for your posts, stories and chats. You can turn it on in Settings.';
+      'Travibe needs your camera to take photos for your posts, stories and chats, and to record reels. You can turn it on in Settings.';
 
   @override
   String get allowMicrophoneAccess => 'Allow microphone access';
 
   @override
   String get travibeNeedsMicrophoneVoiceCallsVoice =>
-      'Travibe needs your microphone for voice calls and voice messages. You can turn it on in Settings.';
+      'Travibe needs your microphone for voice calls, voice messages and the sound of your reels. You can turn it on in Settings.';
 
   @override
   String get openSettingsTravibeChangePermission =>
@@ -3065,6 +3065,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'message_received': 'sent you a message',
       'user_mentioned': 'mentioned you',
       'story_reshared': 'reshared your story',
+      'reel_published': 'Your reel is live',
+      'reel_failed': 'Your reel couldn\'t be published',
       'other': 'New notification',
     });
     return '$_temp0';
@@ -3084,6 +3086,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'message_received': 'sent you a message',
       'user_mentioned': 'mentioned you',
       'story_reshared': 'reshared your story',
+      'reel_published': 'Your reel is live',
+      'reel_failed': 'Your reel couldn\'t be published',
       'other': 'New notification',
     });
     return '$_temp0';
@@ -4513,4 +4517,172 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get tabReels => 'Reels';
+
+  @override
+  String get reelNoun => 'Reel';
+
+  @override
+  String get newReel => 'New Reel';
+
+  @override
+  String get createReel => 'Create a reel';
+
+  @override
+  String get writeCaption => 'Write a caption...';
+
+  @override
+  String get shareNow => 'Share Now';
+
+  @override
+  String get noReelsYet => 'No reels yet';
+
+  @override
+  String get beFirstToShareReel => 'Be the first to share one.';
+
+  @override
+  String get reelsWillAppearHere => 'Reels will appear here.';
+
+  @override
+  String get unableLoadReelsTryAgain => 'Unable to load reels. Try again.';
+
+  @override
+  String get reelCouldNotPlay => 'This reel couldn\'t be played.';
+
+  @override
+  String get playbackSpeed => 'Speed';
+
+  @override
+  String get deleteReel => 'Delete reel';
+
+  @override
+  String get deleteThisReel => 'Delete this reel?';
+
+  @override
+  String get deletedReelCantBeRestored => 'A deleted reel can\'t be restored.';
+
+  @override
+  String get reelDeleted => 'Reel deleted';
+
+  @override
+  String get hideReel => 'Hide reel';
+
+  @override
+  String get reelHidden => 'Reel hidden';
+
+  @override
+  String get reelOptions => 'Reel options';
+
+  @override
+  String get openReel => 'Open reel';
+
+  @override
+  String get captionMore => 'more...';
+
+  @override
+  String reelTooLong(int seconds) {
+    return 'This video is too long. Reels can be up to $seconds seconds.';
+  }
+
+  @override
+  String reelTooLarge(String size) {
+    return 'This video is too large. Reels can be up to $size.';
+  }
+
+  @override
+  String get reelUnsupportedVideo =>
+      'This video can\'t be used. Choose an MP4, MOV or WebM video.';
+
+  @override
+  String get reelCameraUnavailable =>
+      'The camera isn\'t available. Choose a video from your gallery.';
+
+  @override
+  String get reelRecordingFailed => 'The recording failed. Try again.';
+
+  @override
+  String get startRecording => 'Start recording';
+
+  @override
+  String get switchCamera => 'Switch camera';
+
+  @override
+  String get chooseVideoFromGallery => 'Choose a video from the gallery';
+
+  @override
+  String get uploadingYourReel => 'Uploading your reel';
+
+  @override
+  String get reelProcessing =>
+      'Your reel is processing. It will be published when it\'s ready.';
+
+  @override
+  String get reelFailedShort => 'Failed';
+
+  @override
+  String get reelProcessingShort => 'Processing';
+
+  @override
+  String get reelPublished => 'Your reel is live';
+
+  @override
+  String get couldntPublishReel => 'Couldn\'t publish your reel';
+
+  @override
+  String get reelUploadInterrupted =>
+      'The upload was interrupted. Check your connection and retry.';
+
+  @override
+  String get reelVideoGone =>
+      'The video is no longer on this phone. Create the reel again.';
+
+  @override
+  String reelNotEnoughSpace(String size) {
+    return 'Not enough space on your phone. Free up $size and try again.';
+  }
+
+  @override
+  String get mobileData => 'Mobile data';
+
+  @override
+  String reelUseMobileData(String size) {
+    return 'This video is $size MB. Upload using mobile data?';
+  }
+
+  @override
+  String get uploadAction => 'Upload';
+
+  @override
+  String get waitForWifi => 'Wait for Wi-Fi';
+
+  @override
+  String get reelWaitingForWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get reelUploadPaused => 'Upload paused: waiting for Wi-Fi';
+
+  @override
+  String get continueOnMobileData => 'Continue on mobile data';
+
+  @override
+  String get reelUploadsChannel => 'Reel uploads';
+
+  @override
+  String get reelUploadsChannelDescription =>
+      'Tells you when an upload waits for Wi-Fi';
+
+  @override
+  String get couldntDeleteReel => 'Couldn\'t delete the reel. Try again.';
+
+  @override
+  String get reelProcessingFailed =>
+      'The video couldn\'t be processed. Try another one.';
+
+  @override
+  String get discardReel => 'Discard reel?';
+
+  @override
+  String get reelWontBePublished => 'This reel won\'t be published.';
 }
