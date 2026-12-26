@@ -4661,6 +4661,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reelWaitingForWifi => 'Waiting for Wi-Fi';
 
   @override
+  String get reelUploadPaused => 'Upload paused: waiting for Wi-Fi';
+
+  @override
+  String get continueOnMobileData => 'Continue on mobile data';
+
+  @override
+  String get reelUploadsChannel => 'Reel uploads';
+
+  @override
+  String get reelUploadsChannelDescription =>
+      'Tells you when an upload waits for Wi-Fi';
+
+  @override
   String get couldntDeleteReel => 'Couldn\'t delete the reel. Try again.';
 
   @override

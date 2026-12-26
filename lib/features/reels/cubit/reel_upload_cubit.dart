@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
@@ -8,6 +9,8 @@ import 'package:travibe/core/media/media_upload_model.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/reels/data/reel_files.dart';
 import 'package:travibe/features/reels/data/reel_job_store.dart';
+import 'package:travibe/features/reels/data/reel_network.dart';
+import 'package:travibe/features/reels/data/reel_notifications.dart';
 import 'package:travibe/features/reels/data/reel_transport.dart';
 import 'package:travibe/features/reels/data/reel_upload_job.dart';
 import 'package:travibe/features/reels/data/reels_repo.dart';
@@ -51,6 +54,9 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
     PreferencesManager? preferences,
     DateTime Function()? now,
     Future<void> Function(Duration)? wait,
+    Stream<bool> Function()? mobileData,
+    ReelNotifications? notifications,
+    bool Function()? inBackground,
   }) : _repo = repo ?? ReelsRepo(),
        _createTransport = transport ?? BackgroundReelTransport.new,
        _files = files ?? ReelFiles(),
@@ -58,6 +64,9 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
        _preferences = preferences ?? PreferencesManager(),
        _now = now ?? DateTime.now,
        _wait = wait ?? Future<void>.delayed,
+       _mobileData = mobileData ?? mobileDataChanges,
+       _notifications = notifications ?? LocalReelNotifications(),
+       _inBackground = inBackground ?? _appInBackground,
        super(ReelUploadState()) {
     _session = _preferences.sessionRevision;
     _preferences.addListener(_sessionChanged);
@@ -70,6 +79,15 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
   final PreferencesManager _preferences;
   final DateTime Function() _now;
   final Future<void> Function(Duration) _wait;
+  final Stream<bool> Function() _mobileData;
+  final ReelNotifications _notifications;
+  final bool Function() _inBackground;
+
+  static bool _appInBackground() => const {
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.detached,
+  }.contains(WidgetsBinding.instance.lifecycleState);
 
   final _jobs = <String, ReelUploadJob>{};
   final _status = <String, ReelJobStatus>{};
@@ -87,6 +105,13 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
   /// Jobs whose reel the server marked `failed`.
   final _rejected = <String>{};
   final _progress = <String, Map<int, double>>{};
+
+  /// Watched only while a job may not use mobile data. Null: not known yet.
+  StreamSubscription<bool>? _network;
+  bool? _onMobileData;
+
+  /// Jobs with a "paused" notification.
+  final _notified = <String>{};
   ReelTransport? _transportOrNull;
   late int _session;
   int _sequence = 0;
@@ -108,6 +133,7 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
     for (final job in saved) {
       _jobs.putIfAbsent(job.id, () => job);
     }
+    _watchNetwork();
     final names = {
       for (final job in _jobs.values)
         if (job.kept) job.draft.path,
@@ -128,21 +154,44 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
   }
 
   /// "Try again". A reel the server refused starts over as a new one.
-  /// [wifiOnly] applies to the parts that are not queued yet.
+  /// [wifiOnly] is the author's new answer, if they were asked.
   void retry(String id, {bool? wifiOnly}) {
     if (_status[id]?.canRetry != true) return;
-    if (wifiOnly != null) {
-      final job = _jobs[id]!;
-      _update(job.copyWith(draft: job.draft.copyWith(wifiOnly: wifiOnly)));
-    }
     _renewals.remove(id);
     if (_rejected.remove(id)) _update(_jobs[id]!.restarted());
-    unawaited(_run(id));
+    if (wifiOnly == null || wifiOnly == _jobs[id]!.draft.wifiOnly) {
+      unawaited(_run(id));
+    } else {
+      unawaited(_setWifiOnly(id, wifiOnly));
+    }
+  }
+
+  /// "Continue on mobile data": for the rest of this video.
+  Future<void> continueOnMobileData(String id) async {
+    if (_jobs[id]?.draft.wifiOnly == true) await _setWifiOnly(id, false);
+  }
+
+  /// Queues the unsent parts again with the new rule: the system does not
+  /// change it for parts it already has.
+  Future<void> _setWifiOnly(String id, bool wifiOnly) async {
+    final session = _session;
+    final job = _jobs[id]!;
+    _update(job.copyWith(draft: job.draft.copyWith(wifiOnly: wifiOnly)));
+    _hidePaused(id);
+    if (_status[id]?.phase == ReelJobPhase.uploading) _showUploading(id);
+    if (job.session?.mediaId case final mediaId?) {
+      await _transport.start();
+      await _transport.cancel(mediaId);
+      if (!_live(id, session)) return;
+      _progress.remove(id);
+    }
+    await _run(id);
   }
 
   /// The app is in the foreground again, or a notification arrived: continue
   /// what was interrupted and ask once what became of the finished uploads.
   void refresh() {
+    [..._notified].forEach(_hidePaused); // The app itself shows it now.
     for (final job in [..._jobs.values]) {
       final waiting = job.finalized && !_rejected.contains(job.id);
       if (waiting || _interrupted.contains(job.id)) unawaited(_run(job.id));
@@ -219,7 +268,11 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
       final name = await _files.keep(id, draft);
       if (!_live(id, session)) return _files.delete(name);
       _update(
-        _jobs[id]!.copyWith(draft: draft.copyWith(path: name), kept: true),
+        // Its answer about mobile data may have changed while copying.
+        _jobs[id]!.copyWith(
+          draft: _jobs[id]!.draft.copyWith(path: name),
+          kept: true,
+        ),
       );
     }
     final video = await _files.file(_jobs[id]!.draft.path);
@@ -334,6 +387,12 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
       if (_jobs[id]?.session?.mediaId != mediaId) {
         return _transport.cancel(mediaId);
       }
+      // Another answer about mobile data meanwhile: queue them again.
+      if (_jobs[id]!.draft.wifiOnly != job.draft.wifiOnly) {
+        await _transport.cancel(mediaId);
+        if (_live(id, session)) _again.add(id);
+        return;
+      }
     }
     _showUploading(id);
   }
@@ -344,6 +403,8 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
         .where((job) => job.session?.mediaId == event.mediaId)
         .firstOrNull;
     if (job == null || job.finalized) return;
+    // The system may send a part twice; the second one changes nothing.
+    if (job.doneParts.contains(event.part)) return;
     final id = job.id;
     switch (event.outcome) {
       case null:
@@ -510,11 +571,66 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
     return job;
   }
 
-  void _save() => unawaited(_store.write([..._jobs.values]));
+  void _save() {
+    unawaited(_store.write([..._jobs.values]));
+    _watchNetwork();
+  }
+
+  // ---------------- Wi-Fi ----------------
+
+  static bool _needsWifi(ReelUploadJob job) =>
+      job.draft.wifiOnly && !job.finalized && !job.allSent;
+
+  bool _isPaused(String id) => _onMobileData == true && _needsWifi(_jobs[id]!);
+
+  void _watchNetwork() {
+    final needed = !isClosed && _jobs.values.any(_needsWifi);
+    if (needed == (_network != null)) return;
+    if (needed) {
+      _network = _mobileData().listen(_networkChanged);
+      unawaited(_notifications.start(continueOnMobileData));
+    } else {
+      unawaited(_network!.cancel());
+      _network = null;
+      _onMobileData = null;
+    }
+  }
+
+  /// The system pauses and resumes the parts; this shows it, and restarts what
+  /// ended while there was no Wi-Fi.
+  void _networkChanged(bool onMobileData) {
+    if (isClosed || onMobileData == _onMobileData) return;
+    // Not for a video that already waited: its author knows.
+    final lostWifi = _onMobileData == false;
+    _onMobileData = onMobileData;
+    for (final job in _jobs.values.where(_needsWifi).toList()) {
+      final id = job.id;
+      final interrupted = _interrupted.contains(id);
+      if (!onMobileData) {
+        _hidePaused(id);
+        if (interrupted) {
+          unawaited(_run(id));
+          continue;
+        }
+      }
+      if (interrupted || _status[id]?.phase == ReelJobPhase.uploading) {
+        _showUploading(id);
+        if (onMobileData && lostWifi && _inBackground()) {
+          _notified.add(id);
+          unawaited(_notifications.showPaused(id));
+        }
+      }
+    }
+  }
+
+  void _hidePaused(String id) {
+    if (_notified.remove(id)) unawaited(_notifications.hidePaused(id));
+  }
 
   /// The job ended: published, or deleted.
   Future<void> _forget(String id, {PostModel? published, String? deleted}) {
     final job = _jobs.remove(id)!;
+    _hidePaused(id);
     _interrupted.remove(id);
     _broken.remove(id);
     _rejected.remove(id);
@@ -551,7 +667,10 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
   }
 
   void _fail(String id, _JobFailure failure) {
-    if (failure.interrupted) _interrupted.add(id);
+    if (failure.interrupted) {
+      _interrupted.add(id);
+      if (_isPaused(id)) return _showUploading(id);
+    }
     _show(
       id,
       ReelJobPhase.failed,
@@ -578,7 +697,7 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
       videoPath: _videoPaths[id],
       caption: job.draft.caption,
       size: job.draft.size,
-      wifiOnly: job.draft.wifiOnly,
+      paused: phase == ReelJobPhase.uploading && _isPaused(id),
     );
     _publishState();
   }
@@ -602,6 +721,7 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
     if (isClosed || _preferences.sessionRevision == _session) return;
     _session = _preferences.sessionRevision;
     final hadJobs = _jobs.isNotEmpty;
+    [..._notified].forEach(_hidePaused);
     for (final set in [_running, _again, _interrupted, _broken, _rejected]) {
       set.clear();
     }
@@ -628,6 +748,10 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
   Future<void> close() {
     _preferences.removeListener(_sessionChanged);
     _transportOrNull?.close();
+    if (_network case final network?) {
+      unawaited(network.cancel());
+      _notifications.stop();
+    }
     return super.close();
   }
 }

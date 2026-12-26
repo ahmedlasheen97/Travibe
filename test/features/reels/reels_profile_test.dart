@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,9 +8,11 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/media/media_upload_model.dart';
 import 'package:travibe/core/navigation/app_cubits.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
+import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/create_post/screens/create_post_screen.dart';
 import 'package:travibe/features/profile/screens/profile_screen.dart';
 import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
+import 'package:travibe/features/reels/data/reel_job_store.dart';
 import 'package:travibe/features/reels/data/reel_upload_job.dart';
 import 'package:travibe/features/reels/screens/reel_pending_screen.dart';
 import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
@@ -26,9 +29,11 @@ import 'fixtures.dart';
 class FixedUploads extends ReelUploadCubit {
   FixedUploads(FakeReelsRepo repo) : super(repo: repo);
   void show(List<ReelJobStatus> jobs) => emit(ReelUploadState(jobs: jobs));
-  final retried = <String>[];
+  final retried = <String>[], continued = <String>[];
   @override
   void retry(String id, {bool? wifiOnly}) => retried.add(id);
+  @override
+  Future<void> continueOnMobileData(String id) async => continued.add(id);
 }
 
 void main() {
@@ -112,7 +117,7 @@ void main() {
       addTearDown(uploads.close);
       uploads.show(const [
         ReelJobStatus(id: 'a', phase: ReelJobPhase.processing, reelId: '31'),
-        ReelJobStatus(id: 'c', phase: ReelJobPhase.uploading, wifiOnly: true),
+        ReelJobStatus(id: 'c', phase: ReelJobPhase.uploading, paused: true),
         ReelJobStatus(
           id: 'b',
           phase: ReelJobPhase.failed,
@@ -319,6 +324,19 @@ void main() {
           channel,
           (call) async => call.method == 'isMobileData' ? mobile : null,
         );
+        const network = EventChannel('travibe/network');
+        tester.binding.defaultBinaryMessenger.setMockStreamHandler(
+          network,
+          MockStreamHandler.inline(
+            onListen: (_, events) => events.success(mobile),
+          ),
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockStreamHandler(
+            network,
+            null,
+          ),
+        );
         addTearDown(
           () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
             channel,
@@ -334,6 +352,8 @@ void main() {
       // The file does not exist, so the job ends at once; only the choice
       // matters here.
       ReelJobStatus job() => AppCubits.current!.reelUploads.state.jobs.single;
+      Future<Object?> saved() async =>
+          (await const ReelJobStore().read()).single.draft.wifiOnly;
 
       testWidgets('over 100 MB: Upload uses it', (tester) async {
         await post(tester, size: 340 * mb);
@@ -341,7 +361,8 @@ void main() {
         expect(AppCubits.current!.reelUploads.state.jobs, isEmpty);
         await tester.tap(find.text('Upload'));
         await settle(tester);
-        expect(job().wifiOnly, isFalse);
+        expect(job().size, 340 * mb);
+        expect(await saved(), isFalse);
         await close(tester);
       });
 
@@ -349,17 +370,103 @@ void main() {
         await post(tester, size: 340 * mb);
         await tester.tap(find.text('Wait for Wi-Fi'));
         await settle(tester);
-        expect(job().wifiOnly, isTrue);
+        expect(await saved(), isTrue);
         await close(tester);
       });
 
       testWidgets('100 MB or Wi-Fi: no question', (tester) async {
         await post(tester, size: 100 * mb);
         expect(find.textContaining('Upload using'), findsNothing);
-        expect(job().wifiOnly, isFalse);
+        expect(await saved(), isFalse, reason: 'never pauses');
         await close(tester);
+      });
+
+      testWidgets('over 100 MB on Wi-Fi: no question, but it may pause', (
+        tester,
+      ) async {
         await post(tester, size: 340 * mb, mobile: false);
         expect(find.textContaining('Upload using'), findsNothing);
+        expect(await saved(), isTrue);
+        await close(tester);
+      });
+
+      for (final (locale, message, button) in const [
+        (
+          Locale('en'),
+          'Upload paused: waiting for Wi-Fi',
+          'Continue on mobile data',
+        ),
+        (
+          Locale('ar'),
+          'توقف الرفع مؤقتًا: في انتظار Wi-Fi',
+          'المتابعة ببيانات الهاتف',
+        ),
+      ]) {
+        testWidgets('the paused toast fits a narrow phone ($locale)', (
+          tester,
+        ) async {
+          var continued = 0;
+          await show(
+            tester,
+            Scaffold(
+              body: Center(
+                child: TravibeToastView(
+                  data: TravibeToastData.info(
+                    message,
+                    actionLabel: button,
+                    onAction: () {},
+                    actionBelow: true,
+                  ),
+                  onAction: () => continued++,
+                ),
+              ),
+            ),
+            locale: locale,
+            size: const Size(320, 640),
+          );
+          expect(tester.takeException(), isNull);
+          final text = tester.renderObject<RenderParagraph>(find.text(message));
+          expect(text.didExceedMaxLines, isFalse);
+          await tester.tap(find.text(button));
+          expect(continued, 1);
+          await close(tester);
+        });
+      }
+
+      test('only a paused upload offers to continue', () {
+        TravibeToastData toast({required bool paused}) => reelUploadToast(
+          ReelJobStatus(id: 'a', phase: ReelJobPhase.uploading, paused: paused),
+          onRetry: () {},
+          onContinue: () {},
+          onDiscard: () {},
+        );
+        expect(toast(paused: true).message, 'Upload paused: waiting for Wi-Fi');
+        expect(toast(paused: true).actionLabel, 'Continue on mobile data');
+        expect(toast(paused: false).actionLabel, isNull);
+      });
+
+      testWidgets('the paused reel offers it too', (tester) async {
+        final uploads = FixedUploads(repo);
+        addTearDown(uploads.close);
+        uploads.show(const [
+          ReelJobStatus(id: 'c', phase: ReelJobPhase.uploading, paused: true),
+        ]);
+        await show(
+          tester,
+          BlocProvider<ReelUploadCubit>.value(
+            value: uploads,
+            child: myProfile(),
+          ),
+        );
+        await tester.tap(find.text('Reels'));
+        await settle(tester);
+        final tile = find.byKey(const ValueKey('reel-job-c'));
+        await tester.ensureVisible(tile);
+        await tester.tap(tile);
+        await settle(tester);
+        expect(find.text('Upload paused: waiting for Wi-Fi'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('reel-continue-mobile')));
+        expect(uploads.continued, ['c']);
         await close(tester);
       });
 

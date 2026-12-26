@@ -121,7 +121,7 @@ class _ReelPendingScreenState extends State<ReelPendingScreen> {
     final caption = (job?.caption ?? widget.reel?.content ?? '').trim();
     final status = switch (job?.phase) {
       ReelJobPhase.uploading =>
-        job!.waitingForWifi ? l10n.reelWaitingForWifi : l10n.uploadingYourReel,
+        job!.paused ? l10n.reelUploadPaused : l10n.uploadingYourReel,
       _ when !failed => l10n.reelProcessing,
       _ =>
         job == null || job.message.isEmpty
@@ -196,6 +196,21 @@ class _ReelPendingScreenState extends State<ReelPendingScreen> {
                         fontSize: AppSizes.adaptiveFont(16),
                         height: 1.5,
                       ),
+                    ),
+                  ],
+                  if (job?.paused == true) ...[
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      key: const ValueKey('reel-continue-mobile'),
+                      onPressed: _busy
+                          ? null
+                          : () => _uploads!.continueOnMobileData(job!.id),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: DarkColors.primaryColor,
+                        foregroundColor: DarkColors.whiteColor,
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      child: Text(l10n.continueOnMobileData),
                     ),
                   ],
                   if (failed && job?.canRetry == true) ...[

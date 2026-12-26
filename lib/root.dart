@@ -33,6 +33,7 @@ import 'package:travibe/features/buddies/screens/buddies_screen.dart';
 import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
 import 'package:travibe/features/reels/data/reel_upload_job.dart';
 import 'package:travibe/features/reels/data/reel_transport.dart';
+import 'package:travibe/features/reels/data/reel_limits.dart';
 import 'package:travibe/features/reels/data/reels_repo.dart';
 import 'package:travibe/features/reels/screens/reel_camera_screen.dart';
 import 'package:travibe/features/reels/screens/reels_screen.dart';
@@ -686,6 +687,7 @@ class _RootState extends State<Root> {
         reelUploadToast(
           job,
           onRetry: () => retryReel(this.context, _reelUploads, job),
+          onContinue: () => _reelUploads.continueOnMobileData(job.id),
           onDiscard: () => _discardReel(job.id),
         ),
       );
@@ -726,7 +728,9 @@ class _RootState extends State<Root> {
       if (!mounted || draft == null) return;
       final wait = await askToWaitForWifi(context, draft.size);
       if (mounted) {
-        _reelUploads.enqueue(draft.copyWith(wifiOnly: wait ?? false));
+        _reelUploads.enqueue(
+          draft.copyWith(wifiOnly: wait ?? ReelLimits.wifiOnly(draft.size)),
+        );
       }
     } finally {
       _openingComposer = false;

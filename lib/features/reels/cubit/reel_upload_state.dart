@@ -14,7 +14,7 @@ class ReelJobStatus {
     this.videoPath,
     this.caption = '',
     this.size = 0,
-    this.wifiOnly = false,
+    this.paused = false,
   });
   final String id;
   final ReelJobPhase phase;
@@ -37,11 +37,9 @@ class ReelJobStatus {
 
   /// Of the video, in bytes.
   final int size;
-  final bool wifiOnly;
 
-  /// Nothing was sent yet, and mobile data may not be used.
-  bool get waitingForWifi =>
-      wifiOnly && phase == ReelJobPhase.uploading && progress == 0;
+  /// Uploading, but the phone is on mobile data and this video may not use it.
+  final bool paused;
 }
 
 class ReelUploadState {

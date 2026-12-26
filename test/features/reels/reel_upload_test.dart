@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -17,11 +18,17 @@ void main() {
   late File video;
   late ReelDraft draft;
   int? free;
+  late StreamController<bool> network;
+  late FakeReelNotifications notifications;
+  late bool background;
   final open = <ReelUploadCubit>[];
 
   setUp(() async {
     await signIn();
     free = null;
+    network = StreamController<bool>.broadcast(sync: true);
+    notifications = FakeReelNotifications();
+    background = false;
     repo = FakeReelsRepo()..statusAnswers = ['processing'];
     transport = FakeTransport();
     folder = Directory.systemTemp.createTempSync('reel');
@@ -52,6 +59,9 @@ void main() {
       files: testFiles(folder, free: () => free),
       now: now,
       wait: (_) async {},
+      mobileData: () => network.stream,
+      notifications: notifications,
+      inBackground: () => background,
     );
     open.add(cubit);
     return cubit;
@@ -339,6 +349,7 @@ void main() {
     await idle();
     expect(transport.wifiOnly, isTrue);
     expect(only(uploads).size, 10);
+    expect(only(uploads).phase, ReelJobPhase.failed);
     uploads.retry(only(uploads).id);
     await idle();
     expect(transport.wifiOnly, isTrue, reason: 'nothing was asked');
@@ -348,12 +359,146 @@ void main() {
     expect(transport.wifiOnly, isFalse);
   });
 
-  test('waiting for Wi-Fi ends with the first byte', () async {
-    final uploads = cubit()..enqueue(draft.copyWith(wifiOnly: true));
+  group('a large video leaves Wi-Fi', () {
+    /// Uploading on Wi-Fi, one of three parts sent.
+    Future<ReelUploadCubit> onWifi() async {
+      final uploads = cubit()..enqueue(draft.copyWith(wifiOnly: true));
+      await idle();
+      network.add(false);
+      transport.end(91, 0);
+      expect(transport.wifiOnly, isTrue);
+      expect(only(uploads).paused, isFalse);
+      return uploads;
+    }
+
+    test('pauses, and goes on when Wi-Fi is back', () async {
+      final uploads = await onWifi();
+      network.add(true);
+      expect(only(uploads).phase, ReelJobPhase.uploading);
+      expect(only(uploads).paused, isTrue);
+      expect(only(uploads).progress, closeTo(.4, .001));
+      expect(notifications.shown, isEmpty, reason: 'the app is on screen');
+      network.add(false);
+      expect(only(uploads).paused, isFalse);
+      transport
+        ..end(91, 1)
+        ..end(91, 2);
+      await idle();
+      expect(only(uploads).phase, ReelJobPhase.processing);
+      expect(transport.sent, hasLength(3), reason: 'the system held them');
+      expect(network.hasListener, isFalse);
+    });
+
+    test('Continue sends only the rest, on mobile data', () async {
+      final uploads = await onWifi();
+      network.add(true);
+      transport.sent.clear();
+      await uploads.continueOnMobileData(only(uploads).id);
+      expect(only(uploads).paused, isFalse);
+      expect(transport.wifiOnly, isFalse);
+      expect(transport.sent, [(91, 1), (91, 2)]);
+      expect(network.hasListener, isFalse, reason: 'never pauses again');
+      transport
+        ..end(91, 1)
+        ..end(91, 2);
+      await idle();
+      expect(only(uploads).phase, ReelJobPhase.processing);
+    });
+
+    test('Continue while the parts are being queued', () async {
+      final uploads = cubit()..enqueue(draft.copyWith(wifiOnly: true));
+      await uploads.continueOnMobileData(only(uploads).id);
+      await idle();
+      expect(transport.wifiOnly, isFalse);
+      expect(transport.queue, {(91, 0), (91, 1), (91, 2)});
+    });
+
+    test('in the background it notifies once, with the same button', () async {
+      final uploads = await onWifi();
+      final id = only(uploads).id;
+      background = true;
+      network
+        ..add(true)
+        ..add(true);
+      expect(notifications.shown, [id]);
+      notifications.onContinue!(id);
+      await idle();
+      expect(notifications.hidden, [id]);
+      expect(transport.wifiOnly, isFalse);
+    });
+
+    test('the notification goes when Wi-Fi or the app is back', () async {
+      final uploads = await onWifi();
+      final id = only(uploads).id;
+      background = true;
+      network
+        ..add(true)
+        ..add(false);
+      expect(notifications.hidden, [id]);
+      network.add(true);
+      expect(notifications.shown, [id, id]);
+      uploads.refresh();
+      expect(notifications.hidden, [id, id]);
+      expect(only(uploads).paused, isTrue);
+    });
+
+    test('no notification when it waited from the start', () async {
+      final uploads = cubit()..enqueue(draft.copyWith(wifiOnly: true));
+      background = true;
+      await idle();
+      network.add(true);
+      expect(only(uploads).paused, isTrue);
+      expect(notifications.shown, isEmpty);
+    });
+
+    test('a part that gave up meanwhile is sent again on Wi-Fi', () async {
+      final uploads = await onWifi();
+      network.add(true);
+      transport.end(91, 1, .failed);
+      expect(only(uploads).paused, isTrue, reason: 'not an error');
+      network.add(false);
+      await idle();
+      expect(only(uploads).phase, ReelJobPhase.uploading);
+      expect(transport.queue, {(91, 1), (91, 2)});
+    });
+
+    test('a failure reported before the network change shows paused', () async {
+      final uploads = await onWifi();
+      transport.end(91, 1, .failed);
+      expect(only(uploads).phase, ReelJobPhase.failed);
+      network.add(true);
+      expect(only(uploads).paused, isTrue);
+    });
+
+    test('it still pauses after a restart of the app', () async {
+      await onWifi();
+      await open.removeLast().close();
+      transport = FakeTransport()..queue.addAll({(91, 1), (91, 2)});
+      network = StreamController<bool>.broadcast(sync: true);
+      final uploads = cubit();
+      await uploads.restore();
+      await idle();
+      network.add(true);
+      expect(only(uploads).paused, isTrue);
+    });
+
+    test('signing out removes the notification', () async {
+      final uploads = await onWifi();
+      final id = only(uploads).id;
+      background = true;
+      network.add(true);
+      await PreferencesManager().clearSession();
+      await idle();
+      expect(notifications.hidden, [id]);
+      expect(network.hasListener, isFalse);
+    });
+  });
+
+  test('a small or agreed video ignores the network', () async {
+    final uploads = cubit()..enqueue(draft);
     await idle();
-    expect(only(uploads).waitingForWifi, isTrue);
-    transport.progress(91, 0, .5);
-    expect(only(uploads).waitingForWifi, isFalse);
+    expect(network.hasListener, isFalse);
+    expect(only(uploads).paused, isFalse);
   });
 
   test('a video that is gone cannot be retried', () async {

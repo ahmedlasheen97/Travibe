@@ -11,8 +11,10 @@ class ReelLimits {
 
   static const maxCaption = 2000;
 
-  /// Larger videos ask before they use mobile data.
+  /// Larger videos ask before they use mobile data, and pause when the phone
+  /// leaves Wi-Fi.
   static const mobileDataBytes = 100 * 1024 * 1024;
+  static bool wifiOnly(int size) => size > mobileDataBytes;
 
   /// Missing or invalid values keep the ones of [fallback].
   factory ReelLimits.fromMeta(

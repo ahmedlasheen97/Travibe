@@ -52,13 +52,19 @@ class BackgroundReelTransport implements ReelTransport {
   final _events = StreamController<ReelPartEvent>.broadcast();
   Future<void>? _started;
 
+  /// Canceled here: their late events must not count for the new tasks of the
+  /// same parts.
+  final _canceled = <String>{};
+
   @override
   Stream<ReelPartEvent> get events => _events.stream;
 
-  static String _taskId(int mediaId, int part) => 'reel-$mediaId-$part';
+  /// [stamp] keeps a part that is queued again apart from its canceled task.
+  static String _taskId(int mediaId, int part, int stamp) =>
+      'reel-$mediaId-$part-$stamp';
   static (int, int)? _parse(String taskId) {
     final ids = taskId.split('-');
-    if (ids.length != 3 || ids.first != 'reel') return null;
+    if (ids.length != 4 || ids.first != 'reel') return null;
     final mediaId = int.tryParse(ids[1]), part = int.tryParse(ids[2]);
     return mediaId == null || part == null ? null : (mediaId, part);
   }
@@ -86,6 +92,7 @@ class BackgroundReelTransport implements ReelTransport {
   }
 
   void _onProgress(TaskProgressUpdate update) {
+    if (_canceled.contains(update.task.taskId)) return;
     // Negative values are states, reported by [_onStatus].
     if (update.progress >= 0) _emit(update.task, progress: update.progress);
   }
@@ -102,23 +109,34 @@ class BackgroundReelTransport implements ReelTransport {
       // Also `canceled`: iOS does that when the user swipes the app away.
       _ => ReelPartOutcome.failed,
     };
-    if (outcome != null) _emit(update.task, outcome: outcome);
+    // A canceled part may still have arrived.
+    if (outcome == null ||
+        outcome != ReelPartOutcome.sent &&
+            _canceled.contains(update.task.taskId)) {
+      return;
+    }
+    _emit(update.task, outcome: outcome);
   }
 
   @override
   Future<Set<int>> active(int mediaId) async => {
-    for (final id in await FileDownloader().allTaskIds(group: _group))
-      if (_parse(id) case (final media, final part) when media == mediaId) part,
+    for (final id in await _tasks(mediaId)) _parse(id)!.$2,
   };
+
+  Future<List<String>> _tasks(int mediaId) async => [
+    for (final id in await FileDownloader().allTaskIds(group: _group))
+      if (_parse(id)?.$1 == mediaId && !_canceled.contains(id)) id,
+  ];
 
   @override
   Future<bool> send(ReelUploadJob job, File video, Iterable<int> parts) async {
     final session = job.session!;
     final (base, directory, filename) = await Task.split(file: video);
+    final stamp = DateTime.now().microsecondsSinceEpoch;
     UploadTask task(int part) {
       final start = part * session.partSize;
       return UploadTask(
-        taskId: _taskId(session.mediaId, part),
+        taskId: _taskId(session.mediaId, part, stamp),
         url: session.partUrls[part],
         baseDirectory: base,
         directory: directory,
@@ -134,6 +152,7 @@ class BackgroundReelTransport implements ReelTransport {
           'Content-Disposition': '',
         },
         updates: Updates.statusAndProgress,
+        // The system holds the part, or stops it, while there is no Wi-Fi.
         requiresWiFi: job.draft.wifiOnly,
         retries: 3,
       );
@@ -149,11 +168,10 @@ class BackgroundReelTransport implements ReelTransport {
 
   @override
   Future<void> cancel(int mediaId) async {
-    final parts = await active(mediaId);
-    if (parts.isEmpty) return;
-    await FileDownloader().cancelTasksWithIds([
-      for (final part in parts) _taskId(mediaId, part),
-    ]);
+    final tasks = await _tasks(mediaId);
+    if (tasks.isEmpty) return;
+    _canceled.addAll(tasks);
+    await FileDownloader().cancelTasksWithIds(tasks);
   }
 
   @override

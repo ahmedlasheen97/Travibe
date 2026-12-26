@@ -16,7 +16,7 @@ Future<bool> showDiscardReelDialog(BuildContext context) =>
     );
 
 /// Whether a video of [size] bytes must wait for Wi-Fi; null when there was
-/// nothing to ask. Asks only for a large one on mobile data, and closing the
+/// nothing to ask, see [ReelLimits.wifiOnly]. Asks only for a large one on mobile data, and closing the
 /// question waits, so nothing is spent.
 Future<bool?> askToWaitForWifi(BuildContext context, int size) async {
   if (size <= ReelLimits.mobileDataBytes || !await onMobileData()) return null;
@@ -44,6 +44,7 @@ Future<void> retryReel(
 TravibeToastData reelUploadToast(
   ReelJobStatus job, {
   required VoidCallback onRetry,
+  required VoidCallback onContinue,
   required VoidCallback onDiscard,
 }) => job.phase == ReelJobPhase.failed
     ? TravibeToastData.error(
@@ -53,9 +54,12 @@ TravibeToastData reelUploadToast(
         onClose: onDiscard,
       )
     : TravibeToastData.info(
-        job.waitingForWifi
-            ? L10n.current.reelWaitingForWifi
+        job.paused
+            ? L10n.current.reelUploadPaused
             : L10n.current.uploadingYourReel,
+        actionLabel: job.paused ? L10n.current.continueOnMobileData : null,
+        onAction: job.paused ? onContinue : null,
+        actionBelow: true,
         leading: UploadProgressRing(
           progress: job.progress,
           ringKey: const ValueKey('reel-upload-progress'),

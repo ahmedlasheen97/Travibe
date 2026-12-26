@@ -4668,6 +4668,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reelWaitingForWifi => 'في انتظار Wi-Fi';
 
   @override
+  String get reelUploadPaused => 'توقف الرفع مؤقتًا: في انتظار Wi-Fi';
+
+  @override
+  String get continueOnMobileData => 'المتابعة ببيانات الهاتف';
+
+  @override
+  String get reelUploadsChannel => 'رفع الريلز';
+
+  @override
+  String get reelUploadsChannelDescription =>
+      'يخبرك عندما ينتظر الرفع شبكة Wi-Fi';
+
+  @override
   String get couldntDeleteReel => 'تعذر حذف الريل. حاول مرة أخرى.';
 
   @override

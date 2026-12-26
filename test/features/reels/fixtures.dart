@@ -10,6 +10,7 @@ import 'package:travibe/core/models/cursor_pagination.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/reels/data/reel_files.dart';
 import 'package:travibe/features/reels/data/reel_limits.dart';
+import 'package:travibe/features/reels/data/reel_notifications.dart';
 import 'package:travibe/features/reels/data/reel_transport.dart';
 import 'package:travibe/features/reels/data/reel_upload_job.dart';
 import 'package:travibe/features/reels/data/reel_upload_session.dart';
@@ -154,6 +155,20 @@ class FakeTransport implements ReelTransport {
 
   @override
   void close() => unawaited(_events.close());
+}
+
+class FakeReelNotifications implements ReelNotifications {
+  final shown = <String>[], hidden = <String>[];
+  void Function(String jobId)? onContinue;
+  @override
+  Future<void> start(void Function(String jobId) onContinue) async =>
+      this.onContinue = onContinue;
+  @override
+  Future<void> showPaused(String jobId) async => shown.add(jobId);
+  @override
+  Future<void> hidePaused(String jobId) async => hidden.add(jobId);
+  @override
+  void stop() => onContinue = null;
 }
 
 /// [ReelFiles] in a test folder, with all the space it wants.

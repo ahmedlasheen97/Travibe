@@ -271,7 +271,7 @@ class _JobTile extends StatelessWidget {
     key: ValueKey('reel-job-${job.id}'),
     failed: job.phase == ReelJobPhase.failed,
     uploading: job.phase == ReelJobPhase.uploading ? job.progress : null,
-    waitingForWifi: job.waitingForWifi,
+    waitingForWifi: job.paused,
     videoPath: job.videoPath,
     onTap: () => ReelPendingScreen.open(context, jobId: job.id),
   );

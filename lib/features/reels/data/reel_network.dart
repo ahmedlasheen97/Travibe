@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 
-/// True when uploads would use mobile data; false on Wi-Fi, cable, offline or
-/// when the phone does not say.
+/// True when uploads would use mobile data (on Android any metered network, so
+/// a hotspot too); false on Wi-Fi, cable, offline or when the phone does not
+/// say.
 Future<bool> onMobileData() async {
   try {
     return await const MethodChannel(
@@ -14,3 +15,10 @@ Future<bool> onMobileData() async {
     return false;
   }
 }
+
+/// The same answer now and after every change of network. Silent while offline.
+Stream<bool> mobileDataChanges() => const EventChannel('travibe/network')
+    .receiveBroadcastStream()
+    .where((event) => event is bool)
+    .cast<bool>()
+    .handleError((_) {});

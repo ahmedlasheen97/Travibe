@@ -20,6 +20,7 @@ class TravibeToastData {
     this.onAction,
     this.onClose,
     this.leading,
+    this.actionBelow = false,
     this.duration = const Duration(seconds: 4),
   }) : assert((actionLabel == null) == (onAction == null));
 
@@ -36,11 +37,13 @@ class TravibeToastData {
     String? actionLabel,
     VoidCallback? onAction,
     Widget? leading,
+    bool actionBelow = false,
   }) : this(
          message: message,
          actionLabel: actionLabel,
          onAction: onAction,
          leading: leading,
+         actionBelow: actionBelow,
        );
 
   const TravibeToastData.error(
@@ -68,6 +71,9 @@ class TravibeToastData {
 
   /// Replaces the variant icon (e.g. an upload spinner).
   final Widget? leading;
+
+  /// Puts a long [actionLabel] under the message instead of beside it.
+  final bool actionBelow;
 
   /// Auto-hide delay for [TravibeToastController.show]. Sticky toasts ignore it.
   final Duration duration;
@@ -354,7 +360,8 @@ class TravibeToastView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final trailing = data.actionLabel != null || data.onClose != null;
+    final below = data.actionBelow && data.actionLabel != null;
+    final trailing = data.actionLabel != null && !below || data.onClose != null;
     final textStyle = TextStyle(
       fontFamily: 'Plus Jakarta Sans',
       fontFamilyFallback: appFontFallback,
@@ -364,6 +371,22 @@ class TravibeToastView extends StatelessWidget {
       color: DarkColors.whiteColor,
       decoration: TextDecoration.none,
     );
+    final message = Text(
+      data.message,
+      maxLines: below ? 3 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: textStyle,
+    );
+    final pill = data.actionLabel == null
+        ? null
+        : _Pill(
+            label: data.actionLabel!,
+            color: data.variant == TravibeToastVariant.error
+                ? DarkColors.toastErrorPill
+                : DarkColors.toastInfoPill,
+            style: textStyle,
+            onTap: onAction,
+          );
     return Semantics(
       container: true,
       child: Container(
@@ -398,24 +421,22 @@ class TravibeToastView extends StatelessWidget {
                 padding: EdgeInsets.symmetric(
                   vertical: AppSizes.adaptiveHeight(10),
                 ),
-                child: Text(
-                  data.message,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textStyle,
-                ),
+                child: below
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          message,
+                          SizedBox(height: AppSizes.adaptiveHeight(4)),
+                          FittedBox(fit: BoxFit.scaleDown, child: pill),
+                        ],
+                      )
+                    : message,
               ),
             ),
-            if (data.actionLabel != null) ...[
+            if (pill != null && !below) ...[
               SizedBox(width: AppSizes.adaptiveWidth(8)),
-              _Pill(
-                label: data.actionLabel!,
-                color: data.variant == TravibeToastVariant.error
-                    ? DarkColors.toastErrorPill
-                    : DarkColors.toastInfoPill,
-                style: textStyle,
-                onTap: onAction,
-              ),
+              pill,
             ],
             if (data.onClose != null)
               IconButton(
@@ -428,7 +449,7 @@ class TravibeToastView extends StatelessWidget {
                   color: DarkColors.whiteColor,
                 ),
               )
-            else if (data.actionLabel != null)
+            else if (pill != null && !below)
               SizedBox(width: AppSizes.adaptiveWidth(2)),
           ],
         ),

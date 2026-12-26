@@ -6,6 +6,7 @@ import 'dart:ui' show DartPluginRegistrant;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/core/notifications/local_notifications.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/l10n/l10n.dart';
 import 'call_models.dart';
@@ -51,12 +52,12 @@ class NoCallNotifications implements CallNotifications {
 }
 
 class AndroidCallNotifications implements CallNotifications {
-  AndroidCallNotifications({FlutterLocalNotificationsPlugin? plugin})
-    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
-  final FlutterLocalNotificationsPlugin _plugin;
+  AndroidCallNotifications({LocalNotifications? notifications})
+    : _notifications = notifications ?? LocalNotifications.instance;
+  final LocalNotifications _notifications;
+  FlutterLocalNotificationsPlugin get _plugin => _notifications.plugin;
 
   static const acceptAction = 'accept', declineAction = 'decline';
-  static const _icon = 'ic_call_notification';
   static const _ongoingId = 7411;
   static const _tag = 'incoming_call';
 
@@ -74,35 +75,24 @@ class AndroidCallNotifications implements CallNotifications {
           0x3fffffff |
       0x40000000;
 
-  Future<void> _initialize([
-    void Function(NotificationResponse response)? onTap,
-  ]) => _plugin.initialize(
-    settings: const InitializationSettings(
-      android: AndroidInitializationSettings(_icon),
-    ),
-    onDidReceiveNotificationResponse: onTap,
-    onDidReceiveBackgroundNotificationResponse: callNotificationAction,
-  );
+  Future<void> _initialize() =>
+      _notifications.initialize(background: callNotificationAction);
 
-  static CallNotificationTap? _tap(NotificationResponse? response) {
-    final id = response?.payload;
+  static CallNotificationTap? _tap(NotificationResponse response) {
+    final id = response.payload;
     return isCallId(id)
-        ? CallNotificationTap(id!, accept: response!.actionId == acceptAction)
+        ? CallNotificationTap(id!, accept: response.actionId == acceptAction)
         : null;
   }
 
   @override
   Future<void> start(void Function(CallNotificationTap tap) onTap) async {
     try {
-      await _initialize((response) {
+      await _initialize();
+      await _notifications.listen('calls', (response) {
         final tap = _tap(response);
         if (tap != null) onTap(tap);
       });
-      final launch = await _plugin.getNotificationAppLaunchDetails();
-      if (launch?.didNotificationLaunchApp == true) {
-        final tap = _tap(launch!.notificationResponse);
-        if (tap != null) onTap(tap);
-      }
     } catch (_) {
       // Calls still work in the app without system notifications.
     }

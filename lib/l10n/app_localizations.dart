@@ -7580,6 +7580,30 @@ abstract class AppLocalizations {
   /// **'Waiting for Wi-Fi'**
   String get reelWaitingForWifi;
 
+  /// No description provided for @reelUploadPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload paused: waiting for Wi-Fi'**
+  String get reelUploadPaused;
+
+  /// No description provided for @continueOnMobileData.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue on mobile data'**
+  String get continueOnMobileData;
+
+  /// No description provided for @reelUploadsChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reel uploads'**
+  String get reelUploadsChannel;
+
+  /// No description provided for @reelUploadsChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells you when an upload waits for Wi-Fi'**
+  String get reelUploadsChannelDescription;
+
   /// No description provided for @couldntDeleteReel.
   ///
   /// In en, this message translates to:

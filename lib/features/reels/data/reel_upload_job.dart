@@ -16,7 +16,7 @@ class ReelDraft {
   final String path, filename, contentType, caption, visibility;
   final int size;
 
-  /// The user chose "Wait for Wi-Fi".
+  /// A large video, unless its author agreed to mobile data.
   final bool wifiOnly;
 
   ReelDraft withCaption(String caption) => copyWith(caption: caption);
