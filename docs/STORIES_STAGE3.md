@@ -1,5 +1,9 @@
 # Stories Stage 3 — audience selection
 
+> **Superseded:** the audience choice was removed. New stories (and posts) are
+> always sent as `public`; a private account's content already reaches only its
+> accepted followers. `StoryAudience` remains for story reshares only.
+
 Updated 2026-10-21 after Stage 4B and the confirmed Public / Followers product
 change. This supersedes the original local-only audience choices and publication
 gate; real publishing is documented in `STORIES_STAGE4.md`.

@@ -41,7 +41,6 @@ void main() {
     cubit.enqueue(
       CreatePostRequest(
         content: 'Beach day',
-        visibility: PostVisibility.followers,
         images: [postImage('a'), postImage('b')],
       ),
     );
@@ -50,7 +49,7 @@ void main() {
     expect(repo.requests.single.toJson(), {
       'content': 'Beach day',
       'media_ids': [100, 101],
-      'visibility': 'followers',
+      'visibility': 'public',
     });
     expect(states.last, isA<PostUploadDone>());
     final progress = states

@@ -2,7 +2,6 @@ import 'dart:ui';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/models/public_user_model.dart';
-import 'package:travibe/features/stories/data/story_audience.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/data/story_elements.dart';
 
@@ -25,11 +24,6 @@ class StoryEditorCubit extends Cubit<StoryEditorDraft> {
       id = 'story-$prefix-${++_nextId}';
     } while (state.layers.any((layer) => layer.id == id));
     return id;
-  }
-
-  void setAudience(StoryAudience audience) {
-    if (isClosed || state.audience == audience) return;
-    emit(state.withAudience(audience));
   }
 
   void saveText(String text, {String? id}) {

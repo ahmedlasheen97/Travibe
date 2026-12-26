@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui';
 import 'package:travibe/core/media/image_content_type.dart';
-import 'package:travibe/features/stories/data/story_audience.dart';
 
 /// Local editing data only. This is deliberately not an API request model.
 class StorySourceImage {
@@ -127,7 +126,6 @@ class StoryEditorDraft {
     required this.image,
     List<StoryEditorLayer> layers = const [],
     List<StoryStroke> strokes = const [],
-    this.audience = StoryAudience.public,
     List<StoryMentionedUser> mentions = const [],
     this.allowReshare = true,
     this.accountIsPublic = false,
@@ -138,7 +136,6 @@ class StoryEditorDraft {
   final StorySourceImage image;
   final List<StoryEditorLayer> layers;
   final List<StoryStroke> strokes;
-  final StoryAudience audience;
 
   /// People picked with the @ tool (hidden mentions).
   final List<StoryMentionedUser> mentions;
@@ -150,10 +147,9 @@ class StoryEditorDraft {
   /// profile when the story is posted; false when unknown.
   final bool accountIsPublic;
 
-  /// The API only accepts `allow_mention_reshare: true` for a public story by
-  /// a public account (otherwise 422), so the toggle shows only then.
-  bool get canAllowMentionReshare =>
-      accountIsPublic && audience == StoryAudience.public;
+  /// Stories are always public, but the API only accepts
+  /// `allow_mention_reshare: true` from a public account (otherwise 422), so the toggle shows only then.
+  bool get canAllowMentionReshare => accountIsPublic;
 
   /// Whether `allow_mention_reshare: true` is sent.
   bool get sendsMentionReshare => allowReshare && canAllowMentionReshare;
@@ -165,7 +161,6 @@ class StoryEditorDraft {
   StoryEditorDraft _copy({
     List<StoryEditorLayer>? layers,
     List<StoryStroke>? strokes,
-    StoryAudience? audience,
     List<StoryMentionedUser>? mentions,
     bool? allowReshare,
     bool? accountIsPublic,
@@ -173,7 +168,6 @@ class StoryEditorDraft {
     image: image,
     layers: layers ?? this.layers,
     strokes: strokes ?? this.strokes,
-    audience: audience ?? this.audience,
     mentions: mentions ?? this.mentions,
     allowReshare: allowReshare ?? this.allowReshare,
     accountIsPublic: accountIsPublic ?? this.accountIsPublic,
@@ -184,9 +178,6 @@ class StoryEditorDraft {
 
   StoryEditorDraft withStrokes(List<StoryStroke> strokes) =>
       _copy(strokes: strokes);
-
-  StoryEditorDraft withAudience(StoryAudience audience) =>
-      _copy(audience: audience);
 
   StoryEditorDraft withMentions(List<StoryMentionedUser> mentions) =>
       _copy(mentions: mentions);

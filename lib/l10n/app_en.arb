@@ -615,9 +615,6 @@
   },
   "unableReadPublishedPostRefreshFeed": "Unable to read the published post. Please refresh your feed.",
   "unablePublishPostTryAgain": "Unable to publish your post. Please try again.",
-  "visibilityPublic": "Public",
-  "visibilityFollowers": "Followers",
-  "visibilityPrivate": "Private",
   "writeSomethingOrAddPhotoBefore": "Write something or add a photo before publishing.",
   "postsMustCharactersOrFewer": "Posts must be {maxContentLength} characters or fewer.",
   "@postsMustCharactersOrFewer": {
@@ -1662,8 +1659,6 @@
   "deletionCouldNotConfirmedRefreshStories": "Deletion could not be confirmed. Refresh Stories before retrying.",
   "unableReadStoryViewers": "Unable to read Story viewers.",
   "unableConfirmWhetherStoryPosted": "Unable to confirm whether the Story was posted.",
-  "anyoneCanSeeStory": "Anyone can see your story.",
-  "onlyPeopleWhoFollowCanSee": "Only people who follow you can see your story.",
   "circle": "Circle",
   "rectangle": "Rectangle",
   "unableOpenStoryRetry": "Unable to open this story. Please retry.",
@@ -1688,12 +1683,6 @@
     }
   },
   "brushColor": "Brush color",
-  "storyAudience": "Story audience: {label}",
-  "@storyAudience": {
-    "placeholders": {
-      "label": {}
-    }
-  },
   "storyReshared": "Story reshared",
   "replySent": "Reply sent",
   "deleteStory": "Delete story",
@@ -1721,7 +1710,6 @@
   "postAStory": "Post a Story",
   "takeAPhotoTitle": "Take a Photo",
   "chooseFromGallery": "Choose from Gallery",
-  "storyAudienceTitle": "Story audience",
   "unableDisplayPhoto": "Unable to display this photo.",
   "dropHereDelete": "Drop here to delete",
   "editText": "Edit text: {text}",

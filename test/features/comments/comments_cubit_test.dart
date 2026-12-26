@@ -319,4 +319,99 @@ void main() {
       },
     );
   }
+
+  group('optimistic delete', () {
+    List<int> ids([int? parent]) => [
+      for (final c in cubit.state.thread(parent).comments) c.id,
+    ];
+    // Newest first, two per page: [3, 2]. Comment 3 has two replies.
+    setUp(() async {
+      repo.cascade = true;
+      repo.items.addAll({
+        2: comment(2),
+        3: comment(3),
+        4: comment(4, parentId: 3),
+        5: comment(5, parentId: 3),
+      });
+      await cubit.load();
+      await cubit.synchronize();
+      counts.clear();
+      repo.writeGate = Completer<void>();
+    });
+
+    test('removes the comment and lowers the count before the reply', () async {
+      final delete = cubit.delete(comment(3));
+      expect(ids(), [2]);
+      expect(cubit.state.count, 1);
+      expect(counts, [1]);
+      repo.writeGate!.complete();
+      expect((await delete).confirmed, isTrue);
+      expect(ids(), [2]);
+      expect(cubit.state.count, 1);
+    });
+
+    for (final (id, name) in [(3, 'first'), (2, 'last')]) {
+      test('a failure puts the $name comment back in place', () async {
+        final delete = cubit.delete(comment(id));
+        expect(ids(), isNot(contains(id)));
+        repo.mutationError = ApiError(message: 'Offline');
+        repo.writeGate!.complete();
+        expect((await delete).error!.message, 'Offline');
+        expect(ids(), [3, 2]);
+        expect(cubit.state.count, 4);
+        expect(counts.last, 4);
+        expect(cubit.state.busy, isFalse);
+        expect(cubit.state.deleted, isEmpty);
+      });
+    }
+
+    test('a reply returns to its own thread', () async {
+      await cubit.load(parentId: 3);
+      final delete = cubit.delete(comment(5, parentId: 3));
+      expect(ids(3), [4]);
+      expect(ids(), [3, 2]);
+      expect(cubit.state.count, 3);
+      repo.mutationError = ApiError(message: 'Offline');
+      repo.writeGate!.complete();
+      await delete;
+      expect(ids(3), [5, 4]);
+      expect(cubit.state.count, 4);
+    });
+
+    test('a refresh during the request does not bring it back', () async {
+      final delete = cubit.delete(comment(3));
+      await cubit.load(force: true);
+      expect(ids(), [2]);
+      repo.mutationError = ApiError(message: 'Offline');
+      repo.writeGate!.complete();
+      await delete;
+      expect(ids(), [3, 2]);
+    });
+
+    test('a count read from before the delete is ignored, and read again '
+        'after a failure', () async {
+      repo.holdCounts = true;
+      final old = cubit.synchronize();
+      final delete = cubit.delete(comment(3));
+      repo.counts.single.complete(4);
+      await old;
+      expect(cubit.state.count, 1);
+      repo.mutationError = ApiError(message: 'Offline');
+      repo.writeGate!.complete();
+      await delete;
+      expect(repo.counts, hasLength(2));
+      repo.counts.last.complete(9);
+      await pumpEventQueue();
+      expect(cubit.state.count, 9);
+    });
+
+    test('a failure after the screen closed restores the feed count', () async {
+      final delete = cubit.delete(comment(3));
+      await cubit.close();
+      repo.mutationError = ApiError(message: 'Offline');
+      repo.writeGate!.complete();
+      await delete;
+      expect(counts, [1, 4]);
+    });
+  });
 }

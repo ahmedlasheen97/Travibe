@@ -18,7 +18,6 @@ import 'package:travibe/features/stories/widgets/story_canvas.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
-import 'package:travibe/features/stories/data/story_audience.dart';
 import 'fixtures.dart';
 import 'story_reshare_test.dart' show currentUser;
 
@@ -139,28 +138,11 @@ void main() {
       final eligible = draft().withAccountIsPublic(true);
       expect(eligible.canAllowMentionReshare, isTrue);
       expect(body(eligible)['allow_mention_reshare'], isTrue);
-      // Toggle off, private/unknown account, or followers-only: no key.
-      for (final d in [
-        eligible.withAllowReshare(false),
-        draft(),
-        eligible.withAudience(StoryAudience.followers),
-      ]) {
+      // Toggle off, or private/unknown account: no key.
+      for (final d in [eligible.withAllowReshare(false), draft()]) {
         expect(body(d).keys, isNot(contains('allow_mention_reshare')));
       }
       expect(draft().canAllowMentionReshare, isFalse);
-      expect(
-        eligible.withAudience(StoryAudience.followers).canAllowMentionReshare,
-        isFalse,
-      );
-      // Even if asked, a followers story never sends it (the API 422s).
-      expect(
-        CreateStoryRequest(
-          mediaId: 3,
-          draft: draft().withAudience(StoryAudience.followers),
-          allowMentionReshare: true,
-        ).toJson().keys,
-        isNot(contains('allow_mention_reshare')),
-      );
       for (final key in ['allow_reshare', 'reshare_of_story_id']) {
         expect(body(eligible).keys, isNot(contains(key)));
       }
@@ -337,7 +319,6 @@ void main() {
       WidgetTester tester, {
       MentionsRepo? search,
       bool? private = false,
-      StoryAudience audience = StoryAudience.public,
     }) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -349,7 +330,7 @@ void main() {
         addTearDown(user.close);
       }
       Widget editor = StoryEditorScreen(
-        draft: draft().withAudience(audience),
+        draft: draft(),
         mentionsRepo: search ?? FakeMentionsRepo(),
       );
       if (user != null) {
@@ -584,13 +565,12 @@ void main() {
       );
     });
 
-    for (final (name, private, audience) in [
-      ('a private account', true, StoryAudience.public),
-      ('unknown privacy', null, StoryAudience.public),
-      ('a followers story', false, StoryAudience.followers),
+    for (final (name, private) in [
+      ('a private account', true),
+      ('unknown privacy', null),
     ]) {
       testWidgets('no reshare toggle for $name', (tester) async {
-        await show(tester, private: private, audience: audience);
+        await show(tester, private: private);
         expect(current(tester).canAllowMentionReshare, isFalse);
         await tester.tap(find.byKey(const ValueKey('story-mention-tool')));
         await tester.pumpAndSettle();

@@ -103,7 +103,7 @@ void main() {
   }
 
   testWidgets(
-    'validates input, counts Unicode text and offers only supported audiences',
+    'validates input, counts Unicode text and has no audience control',
     (tester) async {
       await open(tester);
       expect(postButton(tester).onPressed, isNull);
@@ -113,13 +113,9 @@ void main() {
       await tester.pump();
       expect(find.text('6/2000'), findsOneWidget);
       expect(postButton(tester).onPressed, isNotNull);
-      await tester.tap(find.text('Public'));
-      await tester.pumpAndSettle();
-      expect(find.text('Mutuals'), findsNothing);
-      expect(find.byKey(const ValueKey('audience-followers')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('audience-private')));
-      await tester.pumpAndSettle();
-      expect(find.text('Private'), findsOneWidget);
+      for (final label in ['Public', 'Followers', 'Private']) {
+        expect(find.text(label), findsNothing);
+      }
       await tester.enterText(find.byType(TextField), 'x' * 2001);
       await tester.pump();
       expect(postButton(tester).onPressed, isNull);
@@ -133,17 +129,12 @@ void main() {
     picker.gallery = [postImage('a')];
     await open(tester);
     await tester.enterText(find.byType(TextField), '  My draft ');
-    await tester.tap(find.text('Public'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('audience-followers')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('add-gallery')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Post'));
     await tester.pumpAndSettle();
     expect(find.byType(CreatePostScreen), findsNothing);
     expect(result!.content, '  My draft ');
-    expect(result!.visibility, PostVisibility.followers);
     expect(result!.images.single.localId, 'a');
     // Nothing is sent from the composer itself.
     expect(repo.requests, isEmpty);

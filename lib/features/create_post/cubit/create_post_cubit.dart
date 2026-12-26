@@ -25,10 +25,6 @@ class CreatePostCubit extends Cubit<CreatePostState> {
     if (!isClosed) emit(state.copyWith(content: content));
   }
 
-  void setVisibility(PostVisibility visibility) {
-    if (!isClosed) emit(state.copyWith(visibility: visibility));
-  }
-
   void addImages(List<PostImage> picked, {int rejected = 0}) {
     if (isClosed) return;
     final accepted = picked.take(state.remainingImages.clamp(0, picked.length));

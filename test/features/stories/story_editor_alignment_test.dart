@@ -52,22 +52,18 @@ void main() {
   }
 
   testWidgets(
-    'reference header uses compact Public pill and 44px controls below safe area',
+    'header has 44px controls below the safe area and no audience pill',
     (tester) async {
       await show(tester);
       final back = tester.getRect(find.byKey(const ValueKey('story-back')));
-      final audience = tester.getRect(
-        find.byKey(const ValueKey('story-audience')),
-      );
       final post = tester.getRect(find.byKey(const ValueKey('story-post')));
       expect(back, const Rect.fromLTWH(16, 64, 44, 44));
-      expect(audience.size, const Size(140, 44));
-      expect(audience.top, 64);
       expect(post.size, const Size(80, 44));
       expect(post.right, 370);
-      expect(post.left - audience.right, 8);
-      expect(find.text('Public'), findsOneWidget);
-      expect(find.byIcon(Icons.language), findsOneWidget);
+      expect(post.top, 64);
+      expect(find.byKey(const ValueKey('story-audience')), findsNothing);
+      expect(find.text('Public'), findsNothing);
+      expect(find.byIcon(Icons.language), findsNothing);
       expect(find.byIcon(Icons.person_rounded), findsNothing);
       expect(tester.takeException(), isNull);
     },
@@ -141,31 +137,26 @@ void main() {
     },
   );
 
-  testWidgets(
-    'audience dismissal and disabled orange Post leave the local draft intact',
-    (tester) async {
-      await show(tester);
-      final before = tester.widget<StoryCanvas>(find.byType(StoryCanvas)).draft;
-      final post = tester.widget<FilledButton>(
-        find.byKey(const ValueKey('story-post')),
-      );
-      expect(post.onPressed, isNull);
-      expect(
-        post.style!.backgroundColor!.resolve({WidgetState.disabled}),
-        DarkColors.primaryColor,
-      );
-      await tester.tap(find.text('Public'));
-      await tester.pumpAndSettle();
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('story-post')));
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<StoryCanvas>(find.byType(StoryCanvas)).draft,
-        same(before),
-      );
-      expect(find.byType(StoryEditorScreen), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('disabled orange Post leaves the local draft intact', (
+    tester,
+  ) async {
+    await show(tester);
+    final before = tester.widget<StoryCanvas>(find.byType(StoryCanvas)).draft;
+    final post = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('story-post')),
+    );
+    expect(post.onPressed, isNull);
+    expect(
+      post.style!.backgroundColor!.resolve({WidgetState.disabled}),
+      DarkColors.primaryColor,
+    );
+    await tester.tap(find.byKey(const ValueKey('story-post')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<StoryCanvas>(find.byType(StoryCanvas)).draft,
+      same(before),
+    );
+    expect(find.byType(StoryEditorScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

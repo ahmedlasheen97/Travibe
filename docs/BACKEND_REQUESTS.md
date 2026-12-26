@@ -508,3 +508,26 @@ Figma splits Saved into Posts and Reels. **Ask.** `type=post|reel` on
 
 Same request as "Posts: always return the viewer's follow state for the post
 author" above; the Follow button on a reel needs it too.
+
+## Comments: let the post owner delete any comment on their post
+
+Today `DELETE /posts/{post}/comments/{comment}` is for the comment's author
+only: "anyone else gets a `403`". People expect to moderate their own posts.
+
+**Ask.**
+
+- The post's author may delete **any** comment or reply on that post, with the
+  same effects as today (its replies go with it, the counts drop).
+- `permissions.can_delete` is `true` for the comment's author **and** for the
+  post's author, everywhere a comment is returned.
+- `permissions.can_edit` and `POST .../restore` stay for the comment's author
+  only. An author must not be able to restore a comment the post's owner
+  removed.
+- Update the endpoint's description in the API docs.
+
+**Client today.** The ⋮ menu shows Delete only when `can_delete` is `true`, so
+post owners see it on their own comments only.
+
+**Client after.** Nothing changes in the app: Delete appears for post owners
+as soon as the server sends `can_delete: true`. Restore is offered only on the
+viewer's own comments.

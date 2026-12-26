@@ -1,19 +1,8 @@
-import 'package:travibe/l10n/l10n.dart';
-
-/// Story-specific choices with verified backend visibility values.
+/// Backend visibility values for a story reshare. New stories are always
+/// public; a private account's stories already reach its followers only.
 enum StoryAudience {
   public,
   followers;
-
-  String get label => switch (this) {
-    public => L10n.current.visibilityPublic,
-    followers => L10n.current.visibilityFollowers,
-  };
-
-  String get description => switch (this) {
-    public => L10n.current.anyoneCanSeeStory,
-    followers => L10n.current.onlyPeopleWhoFollowCanSee,
-  };
 
   String get visibility => switch (this) {
     public => 'public',

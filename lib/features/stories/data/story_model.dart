@@ -1,5 +1,4 @@
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
-import 'package:travibe/features/stories/data/story_audience.dart';
 import 'package:travibe/features/stories/data/story_elements.dart';
 
 int storyId(dynamic value) {
@@ -362,6 +361,9 @@ class CreateStoryRequest {
   /// check eligibility (public story, public account): otherwise the API
   /// returns 422, so the key is never sent as true then.
   final bool allowMentionReshare;
+
+  /// Every new story is public; there is no audience choice.
+  static const visibility = 'public';
   Map<String, dynamic> toJson() {
     storyId(mediaId);
     final mentionIds = includeMentions
@@ -369,12 +371,12 @@ class CreateStoryRequest {
         : const <int>[];
     return {
       'media_ids': [mediaId],
-      'visibility': draft.audience.visibility,
+      // A private account's stories already reach its followers only.
+      'visibility': visibility,
       'location_name': null,
       'elements': StoryElements.encode(draft.layers),
       if (mentionIds.isNotEmpty) 'mention_user_ids': mentionIds,
-      if (allowMentionReshare && draft.audience == StoryAudience.public)
-        'allow_mention_reshare': true,
+      if (allowMentionReshare) 'allow_mention_reshare': true,
     };
   }
 }
