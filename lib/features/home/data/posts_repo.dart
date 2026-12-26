@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:travibe/core/models/cursor_pagination.dart';
 import 'package:dio/dio.dart';
 import 'package:travibe/features/saved/data/saved_posts_page.dart';
@@ -15,30 +13,6 @@ import 'package:travibe/features/home/data/feed_page_cache.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 enum FeedType { explore, following }
-
-/// Debug builds only: which follow fields [source] sends for each distinct
-/// post author on a first page. Logs the author id and those flags only,
-/// never names or other personal data.
-// TODO(follow-flags): remove once the backend confirms `is_following` /
-// `follow_status` on every post author (docs/BACKEND_REQUESTS.md, "Posts:
-// always return the viewer's follow state for the post author").
-void _logAuthors(String source, Object? data) {
-  if (!kDebugMode || data is! List) return;
-  final seen = <Object?>{};
-  for (final post in data) {
-    if (post is! Map || post['user'] is! Map) continue;
-    final user = post['user'] as Map;
-    if (!seen.add(user['id'])) continue;
-    String field(String key) =>
-        user.containsKey(key) ? jsonEncode(user[key]) : 'missing';
-    debugPrint(
-      '[post-author] $source user_id=${field('id')} '
-      'is_following=${field('is_following')} '
-      'follow_status=${field('follow_status')} '
-      'follow_requested=${field('follow_requested')}',
-    );
-  }
-}
 
 class PostsRepo {
   PostsRepo({ApiService? apiService, FeedPageCache? feedCache})
@@ -87,12 +61,6 @@ class PostsRepo {
             message: L10n.current.serverReturnedInvalidAuthorPostsTry,
           );
         }
-      }
-      if (cursor == null) {
-        _logAuthors(
-          userId == null ? 'GET /posts' : 'GET /posts?user_id=',
-          response['data'],
-        );
       }
       return PostsPageModel.fromCursorJson(response);
     } on ApiError {
@@ -239,7 +207,6 @@ class PostsRepo {
       }
       final page = PostsPageModel.fromCursorJson(response);
       if (cursor == null) {
-        _logAuthors('GET /feed/${feed.name}', response['data']);
         unawaited(
           _feedCache.write(feed, response, sessionRevision: sessionRevision),
         );
