@@ -1,6 +1,7 @@
 import 'package:travibe/core/models/cursor_pagination.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/comments/data/comment_model.dart';
@@ -30,6 +31,10 @@ class CommentsCubit extends Cubit<CommentsState> {
   }
   final _session = PreferencesManager();
   final _cursors = <int?, CursorProgress>{};
+
+  /// The comment whose DELETE is in flight. It stays hidden even if a refresh
+  /// started meanwhile still returns it.
+  int? _deletingId;
   void _sessionChanged() {
     if (isClosed) return;
     for (final key in _generations.keys.toList()) {
@@ -40,6 +45,7 @@ class CommentsCubit extends Cubit<CommentsState> {
     _more.clear();
     ++_syncGeneration;
     _syncRequest = null;
+    _deletingId = null;
     emit(CommentsState(count: 0));
   }
 
@@ -115,7 +121,10 @@ class CommentsCubit extends Cubit<CommentsState> {
         threads: {
           for (final entry in (threads ?? state.threads).entries)
             entry.key: entry.value.copyWith(
-              comments: entry.value.comments.map(_withLikeState).toList(),
+              comments: [
+                for (final comment in entry.value.comments)
+                  if (comment.id != _deletingId) _withLikeState(comment),
+              ],
             ),
         },
         known: {
@@ -361,44 +370,69 @@ class CommentsCubit extends Cubit<CommentsState> {
     String? description,
   }) => _repo.report(comment.id, reason, description: description);
 
-  Future<CommentMutationResult> delete(CommentModel comment) {
+  /// Optimistic: the comment leaves the list and the count drops at once. A
+  /// failure puts it back where it was.
+  Future<CommentMutationResult> delete(CommentModel comment) async {
+    if (isClosed || state.busy) return const CommentMutationResult();
     if (isLikePending(comment.id)) {
-      return Future.value(
-        CommentMutationResult(
-          error: ApiError(message: L10n.current.waitLikeUpdateFinish),
-        ),
+      return CommentMutationResult(
+        error: ApiError(message: L10n.current.waitLikeUpdateFinish),
       );
     }
     final current = state.known[comment.id] ?? comment;
     if (!current.permissions.canDelete) {
-      return Future.value(
-        CommentMutationResult(
-          error: ApiError(message: L10n.current.cannotDeleteComment),
-        ),
+      return CommentMutationResult(
+        error: ApiError(message: L10n.current.cannotDeleteComment),
       );
     }
-    return _mutate(
+    final session = _session.sessionRevision;
+    final positions = <int?, (int, CommentModel)>{
+      for (final entry in state.threads.entries)
+        for (final (index, item) in entry.value.comments.indexed)
+          if (item.id == comment.id) entry.key: (index, item),
+    };
+    // A count read that began before the delete would undo the new count.
+    final interruptedSync = _syncRequest != null;
+    _syncGeneration++;
+    _syncRequest = null;
+    // The server removes the replies with it.
+    final removed = math.min(state.count, 1 + (current.repliesCount ?? 0));
+    _deletingId = comment.id;
+    _emit(count: state.count - removed, syncing: false);
+    if (removed > 0) onCountChanged?.call(state.count);
+
+    final result = await _mutate(
       () async {
         await _repo.delete(postId, comment.id);
         return null;
       },
       (_, _) {
         _likes.reset(_likeTarget(comment.id));
-        final threads = {
-          for (final e in state.threads.entries)
-            e.key: e.value.copyWith(
-              comments: e.value.comments
-                  .where((c) => c.id != comment.id)
-                  .toList(),
-            ),
-        };
-        _emit(
-          threads: threads,
-          deleted: {...state.deleted, comment.id: current},
-        );
+        _emit(deleted: {...state.deleted, comment.id: current});
+        _deletingId = null;
       },
       deleted: current,
     );
+    if (result.error == null || session != _session.sessionRevision) {
+      return result;
+    }
+    _deletingId = null;
+    final threads = {...state.threads};
+    for (final MapEntry(:key, value: (index, item)) in positions.entries) {
+      final thread = threads[key];
+      if (thread == null || thread.comments.any((c) => c.id == item.id)) {
+        continue;
+      }
+      final comments = [...thread.comments];
+      comments.insert(math.min(index, comments.length), item);
+      threads[key] = thread.copyWith(comments: comments);
+    }
+    final count = state.count + removed;
+    _emit(threads: threads, count: count);
+    // Also after the screen closed: the feed is still showing the count.
+    if (removed > 0) onCountChanged?.call(count);
+    if (interruptedSync) unawaited(synchronize());
+    return result;
   }
 
   Future<CommentMutationResult> restore(int id) {

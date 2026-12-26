@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -346,6 +348,74 @@ void main() {
         find.text("You've already reported this comment. We're reviewing it."),
         findsOneWidget,
       );
+    });
+  });
+
+  group('Delete', () {
+    Future<void> openMenu(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Comment options'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openConfirm(WidgetTester tester) async {
+      await openMenu(tester);
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete comment?'), findsOneWidget);
+    }
+
+    testWidgets('is hidden when the server does not allow it', (tester) async {
+      repo.items[1] = comment(1, canEdit: false, canDelete: false);
+      await show(tester);
+      await openMenu(tester);
+      expect(find.text('Report'), findsOneWidget);
+      expect(find.text('Delete'), findsNothing);
+    });
+
+    testWidgets('Cancel keeps the comment', (tester) async {
+      repo.items[1] = comment(1);
+      await show(tester);
+      await openConfirm(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hello'), findsOneWidget);
+      expect(repo.writes, isEmpty);
+    });
+
+    testWidgets('disappears at once, and a failure returns it with a toast', (
+      tester,
+    ) async {
+      repo.items[1] = comment(1);
+      await show(tester);
+      await openConfirm(tester);
+      repo.writeGate = Completer<void>();
+      await tester.tap(find.text('Delete').last);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(repo.writes, ['delete']);
+      expect(find.text('Hello'), findsNothing);
+      repo.mutationError = ApiError(message: 'No connection');
+      repo.writeGate!.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Hello'), findsOneWidget);
+      expect(find.text('No connection'), findsOneWidget);
+      expect(find.textContaining('Restore'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+    });
+
+    testWidgets("someone else's comment on my post has no Restore", (
+      tester,
+    ) async {
+      repo.items[1] = comment(1, canEdit: false);
+      await show(tester);
+      await openConfirm(tester);
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+      expect(repo.items, isEmpty);
+      expect(find.text('Hello'), findsNothing);
+      expect(find.textContaining('Restore'), findsNothing);
     });
   });
 

@@ -296,7 +296,9 @@ class _CommentsViewState extends State<_CommentsView>
     final cubit = context.read<CommentsCubit>();
     final result = await cubit.delete(comment);
     if (!mounted) return;
-    if (result.error != null) _error(result.error!);
+    if (result.error != null) {
+      TravibeToast.show(context, TravibeToastData.error(result.error!.message));
+    }
     if (result.confirmed) {
       if (_editing?.id == comment.id) {
         setState(() {
@@ -355,7 +357,8 @@ class _CommentsViewState extends State<_CommentsView>
   Widget _restoreControls(CommentsState state, int? parentId) => Wrap(
     children: [
       for (final comment in state.deleted.values.where(
-        (c) => c.parentId == parentId,
+        // Only its author may restore a comment.
+        (c) => c.parentId == parentId && _isMine(c),
       ))
         TextButton(
           onPressed: state.busy ? null : () => _restore(comment.id),
@@ -907,15 +910,20 @@ class _CommentsViewState extends State<_CommentsView>
     onReport: _canReport(comment) ? () => _report(comment) : null,
   );
 
-  /// Others' comments only. Without a known viewer id, `can_edit` (author
-  /// only) stands in for ownership.
-  bool _canReport(CommentModel comment) {
-    if (comment.deletedAt != null) return false;
+  /// Without both ids, `can_edit` (author only) stands in for ownership.
+  bool _isMine(CommentModel comment) {
     final author = normalizeUserId(comment.user?.id);
-    if (author == null) return false;
     final viewer = viewerUserId(context);
-    return viewer != null ? author != viewer : !comment.permissions.canEdit;
+    return author != null && viewer != null
+        ? author == viewer
+        : comment.permissions.canEdit;
   }
+
+  /// Others' comments only.
+  bool _canReport(CommentModel comment) =>
+      comment.deletedAt == null &&
+      normalizeUserId(comment.user?.id) != null &&
+      !_isMine(comment);
 
   Future<void> _report(CommentModel comment) => reportContentFlow(
     context,
