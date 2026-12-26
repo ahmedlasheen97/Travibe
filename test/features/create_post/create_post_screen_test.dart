@@ -336,6 +336,8 @@ void main() {
       final nav = tester.getRect(find.byType(BottomNavigationBar));
       await tester.tapAt(nav.center);
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('create-post')));
+      await tester.pumpAndSettle();
       expect(find.byType(CreatePostScreen), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'A new post');
       await tester.tap(find.byKey(const ValueKey('add-gallery')));
@@ -429,6 +431,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getRect(find.byType(BottomNavigationBar)).center);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('create-post')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('add-gallery')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Post'));
@@ -481,6 +485,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tapAt(tester.getRect(find.byType(BottomNavigationBar)).center);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('create-post')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Unsaved');
     await tester.pump();

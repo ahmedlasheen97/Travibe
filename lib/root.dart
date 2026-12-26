@@ -30,7 +30,13 @@ import 'package:flutter_svg/svg.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/widgets/liquid_glass_bottom_nav.dart';
 import 'package:travibe/features/buddies/screens/buddies_screen.dart';
-import 'package:travibe/features/explore/screens/explore_screen.dart';
+import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
+import 'package:travibe/features/reels/data/reel_upload_job.dart';
+import 'package:travibe/features/reels/data/reels_repo.dart';
+import 'package:travibe/features/reels/screens/reel_camera_screen.dart';
+import 'package:travibe/features/reels/screens/reels_screen.dart';
+import 'package:travibe/features/reels/widgets/create_options_sheet.dart';
+import 'package:travibe/features/reels/widgets/reel_upload_toast.dart';
 import 'package:travibe/features/home/screens/home_screen.dart';
 import 'package:travibe/features/profile/screens/profile_screen.dart';
 import 'package:travibe/features/profile/data/profile_repo.dart';
@@ -69,8 +75,14 @@ class Root extends StatefulWidget {
     this.sessionRevalidator,
     this.afterProfileSetup = false,
     this.homeReconnectMonitor,
+    this.reelsRepo,
+    this.createReel,
   });
   final CreatePostRepo? createPostRepo;
+  final ReelsRepo? reelsRepo;
+
+  /// Test seam for the record/pick → New Reel flow.
+  final Future<ReelDraft?> Function(BuildContext context)? createReel;
   final PostsRepo? postsRepo;
   final HomeAccountRepo? homeAccountRepo;
 
@@ -105,12 +117,19 @@ class _RootState extends State<Root> {
   StreamSubscription<BlockState>? _reverbBlocks;
   SessionRevalidator? _revalidator;
   AppLifecycleListener? _lifecycle;
+  late final AppLifecycleListener _reelLifecycle;
 
   @override
   void initState() {
     super.initState();
     // Own-user rows in sheets and pushed screens open this Profile tab.
     MyProfileTab.attach(this, _showMyProfile);
+    // Unfinished reels continue in the foreground, also after a restart.
+    _reelLifecycle = AppLifecycleListener(
+      onHide: _reelUploads.pause,
+      onShow: _reelUploads.resume,
+    );
+    unawaited(_reelUploads.restore());
     // Profiles (and other screens) pushed outside Root's subtree still get
     // these cubits through openUserProfile / ProfileScreen.open.
     AppCubits.attach(this, (
@@ -244,6 +263,12 @@ class _RootState extends State<Root> {
     repo: widget.storiesRepo,
     uploads: widget.mediaUploads,
   );
+  late final _reelUploads = ReelUploadCubit(
+    repo: widget.reelsRepo,
+    viewerId: () =>
+        mounted ? context.read<CurrentUserCubit?>()?.state.profile?.id : null,
+  );
+  final _reelsRefreshes = ValueNotifier<int>(0);
   final _publications = ValueNotifier<int>(0);
   final _homeRefreshes = ValueNotifier<int>(0);
 
@@ -275,6 +300,7 @@ class _RootState extends State<Root> {
     MyProfileTab.detach(this);
     AppCubits.detach(this);
     _lifecycle?.dispose();
+    _reelLifecycle.dispose();
     _revalidator?.dispose();
     _push?.detach(this);
     _deepLinks?.detach(this);
@@ -284,6 +310,8 @@ class _RootState extends State<Root> {
     unawaited(_reverbBlocks?.cancel() ?? Future.value());
     _postUploads.close();
     _storyUploads.close();
+    _reelUploads.close();
+    _reelsRefreshes.dispose();
     _storyLikes.close();
     _stories.close();
     _publications.dispose();
@@ -319,12 +347,17 @@ class _RootState extends State<Root> {
       storiesRepo: widget.storiesRepo,
       reconnectMonitor: widget.homeReconnectMonitor,
     ),
-    ExploreScreen(),
+    ReelsScreen(
+      repo: widget.reelsRepo,
+      refreshSignal: _reelsRefreshes,
+      onCreate: _createReel,
+    ),
     SizedBox(),
     BuddiesScreen(refreshSignal: _buddiesRefreshes, repo: widget.buddiesRepo),
     ProfileScreen(
       profileRepo: widget.profileRepo,
       postsRepo: widget.postsRepo,
+      reelsRepo: widget.reelsRepo,
       refreshSignal: _profileRefreshes,
       storiesRepo: widget.storiesRepo,
     ),
@@ -332,7 +365,7 @@ class _RootState extends State<Root> {
 
   final List<String> _outlineIcons = [
     'assets/images/home/home.svg',
-    'assets/images/home/Compas.svg',
+    'assets/images/home/reels.svg',
     '',
     'assets/images/home/profile-2user.svg',
     'assets/images/home/user.svg',
@@ -340,7 +373,7 @@ class _RootState extends State<Root> {
 
   final List<String> _filledIcons = [
     'assets/images/home/home2.svg',
-    'assets/images/home/Compas2.svg',
+    'assets/images/home/reels2.svg',
     '',
     'assets/images/home/profile-2user2.svg',
     'assets/images/home/user2.svg',
@@ -363,6 +396,7 @@ class _RootState extends State<Root> {
         BlocProvider.value(value: _buddiesFilters),
         BlocProvider.value(value: _postUploads),
         BlocProvider.value(value: _storyUploads),
+        BlocProvider.value(value: _reelUploads),
         BlocProvider.value(value: _stories),
         BlocProvider.value(value: _storyLikes),
       ],
@@ -374,6 +408,9 @@ class _RootState extends State<Root> {
           ),
           BlocListener<StoryUploadCubit, StoryUploadState>(
             listener: _onStoryUpload,
+          ),
+          BlocListener<ReelUploadCubit, ReelUploadState>(
+            listener: _onReelUpload,
           ),
         ],
         child: BottomNavScope(
@@ -390,6 +427,8 @@ class _RootState extends State<Root> {
               },
               child: Scaffold(
                 extendBody: true,
+                // The comments keyboard must not resize the reel behind it.
+                resizeToAvoidBottomInset: _currentIndex != 1,
                 body: Stack(
                   children: [
                     NotificationListener<ScrollNotification>(
@@ -451,6 +490,10 @@ class _RootState extends State<Root> {
                           _homeRefreshes.value++;
                           return;
                         }
+                        if (value == 1 && _currentIndex == 1) {
+                          _reelsRefreshes.value++;
+                          return;
+                        }
                         if (value == 3 && _currentIndex == 3) {
                           _buddiesRefreshes.value++;
                           return;
@@ -506,7 +549,7 @@ class _RootState extends State<Root> {
                               ),
                               label: [
                                 context.l10n.tabHome,
-                                context.l10n.tabExplore,
+                                context.l10n.tabReels,
                                 '',
                                 context.l10n.tabBuddies,
                                 context.l10n.tabProfile,
@@ -605,7 +648,76 @@ class _RootState extends State<Root> {
     }
   }
 
+  /// Sticky toasts shown for reels, by job.
+  final _reelToasts = <String>{};
+
+  int _reelsPublished = 0;
+
+  /// Uploading and failed reels keep a toast. Processing can take hours, so
+  /// it is announced once after the upload; My Reels shows it until the reel is live.
+  void _onReelUpload(BuildContext context, ReelUploadState state) {
+    final shown = <String>{};
+    for (final job in state.jobs) {
+      final key = 'reel-upload-${job.id}';
+      if (job.phase == ReelJobPhase.processing) {
+        if (_reelToasts.contains(key)) {
+          _toasts.show(TravibeToastData.info(context.l10n.reelProcessing));
+        }
+        continue;
+      }
+      shown.add(key);
+      _toasts.setSticky(
+        key,
+        reelUploadToast(
+          job,
+          onRetry: () => _reelUploads.retry(job.id),
+          onDiscard: () async {
+            if (await showDiscardReelDialog(this.context)) {
+              _reelUploads.discard(job.id);
+            }
+          },
+        ),
+      );
+    }
+    for (final key in _reelToasts.difference(shown)) {
+      _toasts.setSticky(key, null);
+    }
+    _reelToasts
+      ..clear()
+      ..addAll(shown);
+    if (state.publishedRevision > _reelsPublished) {
+      _activity.published(state.published!);
+      _toasts.show(TravibeToastData.success(context.l10n.reelPublished));
+    }
+    _reelsPublished = state.publishedRevision;
+  }
+
+  /// "+": Figma has no frame for choosing between the two.
   Future<void> _showCreateOptions() async {
+    final choice = await CreateOptionsSheet.show(context);
+    if (!mounted || choice == null) return;
+    await (choice == CreateOption.post ? _createPost() : _createReel());
+  }
+
+  Future<void> _createReel() async {
+    if (_openingComposer) return;
+    _openingComposer = true;
+    try {
+      final create = widget.createReel;
+      final draft = create != null
+          ? await create(context)
+          : await ReelCameraScreen.open(
+              context,
+              repo: widget.reelsRepo,
+              canRecord: _calls?.bannerVisible.value != true,
+            );
+      if (mounted && draft != null) _reelUploads.enqueue(draft);
+    } finally {
+      _openingComposer = false;
+    }
+  }
+
+  Future<void> _createPost() async {
     if (_openingComposer) return;
     _openingComposer = true;
     try {
