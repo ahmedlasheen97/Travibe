@@ -74,7 +74,11 @@ class NotificationTarget {
         (morph == NotificationTargetKind.story || item.targetType == null)) {
       return NotificationTarget(NotificationTargetKind.story, id);
     }
-    if (item.type == 'post_liked' &&
+    if (const {
+          'post_liked',
+          'reel_published',
+          'reel_failed',
+        }.contains(item.type) &&
         (morph == NotificationTargetKind.post || item.targetType == null)) {
       return NotificationTarget(NotificationTargetKind.post, id);
     }

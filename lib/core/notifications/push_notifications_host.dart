@@ -93,10 +93,12 @@ class PushNotificationsCoordinator {
     _hints = service.activities.listen((_) {
       refreshCount(invalidate: true);
       _recheckFollowRequests();
+      _onActivity?.call();
     });
     _realtime = notifications.invalidations.listen((session) {
       if (session == PreferencesManager().sessionRevision) {
         _recheckFollowRequests();
+        _onActivity?.call();
       }
     });
   }
@@ -106,6 +108,10 @@ class PushNotificationsCoordinator {
 
   /// Root's shared follow state while attached.
   FollowCubit? _follow;
+
+  /// Root's hook for any push or realtime notification. Neither says what it
+  /// is about, so the receiver asks the server.
+  void Function()? _onActivity;
 
   /// A push or realtime notification may be "follow request accepted". The
   /// push carries no trusted sender, so re-read the status of everyone I'm
@@ -150,11 +156,13 @@ class PushNotificationsCoordinator {
     BuildContext context, {
     FollowCubit? follow,
     IncomingRequestsCubit? incoming,
+    void Function()? onActivity,
   }) {
     if (identical(_owner, owner)) return;
     detachAll();
     _owner = owner;
     _follow = follow;
+    _onActivity = onActivity;
     _routeAnimation = ModalRoute.of(context)?.secondaryAnimation;
     _routeAnimation?.addStatusListener(_returned);
     refreshCount();
@@ -209,6 +217,7 @@ class PushNotificationsCoordinator {
     _routeAnimation = null;
     _owner = null;
     _follow = null;
+    _onActivity = null;
     _open = null;
     service.setNavigationHandler(null);
   }

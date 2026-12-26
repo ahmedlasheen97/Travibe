@@ -36,6 +36,10 @@ class MainActivity : FlutterActivity() {
                         val capabilities = network?.let { connectivity.getNetworkCapabilities(it) }
                         result.success(if (network == null) false else capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
                     }
+                    "prepareReelStorage" -> result.success(
+                        try { call.argument<String>("path")?.let { android.os.StatFs(it).availableBytes } }
+                        catch (_: IllegalArgumentException) { null }
+                    )
                     "microphoneStatus" -> result.success(microphoneStatus())
                     "requestMicrophone" -> {
                         val status = microphoneStatus()

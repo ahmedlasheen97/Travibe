@@ -57,7 +57,11 @@ void main() {
     await prefs.clear();
   });
 
-  Future<void> pumpRoot(WidgetTester tester, {FollowCubit? follow}) async {
+  Future<void> pumpRoot(
+    WidgetTester tester, {
+    FollowCubit? follow,
+    void Function()? onActivity,
+  }) async {
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(390, 844),
@@ -76,7 +80,12 @@ void main() {
     await service.updateAccount('1', expectedSession: prefs.sessionRevision);
     await service.start();
     await drainPush();
-    coordinator.attach(Object(), rootContext, follow: follow);
+    coordinator.attach(
+      Object(),
+      rootContext,
+      follow: follow,
+      onActivity: onActivity,
+    );
     await tester.pump();
   }
 
@@ -100,6 +109,25 @@ void main() {
     expect(find.text('Ahmed followed you'), findsNothing);
     expect(find.byType(NotificationsScreen), findsNothing);
     expect(repo.counts, greaterThan(before));
+  });
+
+  testWidgets('push and realtime notifications tell Root, until it detaches', (
+    tester,
+  ) async {
+    var calls = 0;
+    await pumpRoot(tester, onActivity: () => calls++);
+    client.messages.add(PushMessage(id: 'reel-1'));
+    await drainPush();
+    await tester.pump();
+    expect(calls, 1);
+    coordinator.notifications.invalidateFromRealtime();
+    await tester.pump();
+    expect(calls, 2);
+    coordinator.detachAll();
+    client.messages.add(PushMessage(id: 'reel-2'));
+    await drainPush();
+    await tester.pump();
+    expect(calls, 2);
   });
 
   testWidgets('tapping a system notification still opens the inbox', (

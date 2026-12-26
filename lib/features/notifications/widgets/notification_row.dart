@@ -37,10 +37,12 @@ class NotificationRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unread = showUnreadDot ?? !item.isRead;
-    final icon = NotificationPresentationResolver.icon(resolver.kind(item));
+    final kind = resolver.kind(item);
+    final icon = NotificationPresentationResolver.icon(kind);
     final preview = thumbnail ?? resolver.thumbnail(item);
     final actor = item.actor?.name ?? item.actor?.username;
-    final emphasis = actor;
+    // "Your reel is live" does not start with the viewer's own name.
+    final emphasis = kind == NotificationKind.reel ? null : actor;
     final remainder = resolver.description(item);
     final secondary = resolver.secondary(item);
     final avatarSize = AppSizes.adaptiveRadius(52),

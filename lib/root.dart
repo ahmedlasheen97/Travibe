@@ -32,6 +32,7 @@ import 'package:travibe/core/widgets/liquid_glass_bottom_nav.dart';
 import 'package:travibe/features/buddies/screens/buddies_screen.dart';
 import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
 import 'package:travibe/features/reels/data/reel_upload_job.dart';
+import 'package:travibe/features/reels/data/reel_transport.dart';
 import 'package:travibe/features/reels/data/reels_repo.dart';
 import 'package:travibe/features/reels/screens/reel_camera_screen.dart';
 import 'package:travibe/features/reels/screens/reels_screen.dart';
@@ -76,10 +77,12 @@ class Root extends StatefulWidget {
     this.afterProfileSetup = false,
     this.homeReconnectMonitor,
     this.reelsRepo,
+    this.reelTransport,
     this.createReel,
   });
   final CreatePostRepo? createPostRepo;
   final ReelsRepo? reelsRepo;
+  final ReelTransport Function()? reelTransport;
 
   /// Test seam for the record/pick → New Reel flow.
   final Future<ReelDraft?> Function(BuildContext context)? createReel;
@@ -124,11 +127,8 @@ class _RootState extends State<Root> {
     super.initState();
     // Own-user rows in sheets and pushed screens open this Profile tab.
     MyProfileTab.attach(this, _showMyProfile);
-    // Unfinished reels continue in the foreground, also after a restart.
-    _reelLifecycle = AppLifecycleListener(
-      onHide: _reelUploads.pause,
-      onShow: _reelUploads.resume,
-    );
+    // Unfinished reels continue after a restart, and when the app is back.
+    _reelLifecycle = AppLifecycleListener(onShow: _reelUploads.refresh);
     unawaited(_reelUploads.restore());
     // Profiles (and other screens) pushed outside Root's subtree still get
     // these cubits through openUserProfile / ProfileScreen.open.
@@ -144,6 +144,7 @@ class _RootState extends State<Root> {
       incoming: _incoming,
       stories: _stories,
       storyLikes: _storyLikes,
+      reelUploads: _reelUploads,
     ));
     if (widget.revalidateSession) {
       final revalidator = _revalidator =
@@ -222,7 +223,14 @@ class _RootState extends State<Root> {
     _push = next;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && identical(next, _push)) {
-        next?.attach(this, context, follow: _followCubit, incoming: _incoming);
+        next?.attach(
+          this,
+          context,
+          follow: _followCubit,
+          incoming: _incoming,
+          // It may be `reel_published` or `reel_failed`.
+          onActivity: _reelUploads.refresh,
+        );
         if (next != null && widget.afterProfileSetup) {
           unawaited(
             NotificationSoftAsk.maybeShow(
@@ -265,8 +273,7 @@ class _RootState extends State<Root> {
   );
   late final _reelUploads = ReelUploadCubit(
     repo: widget.reelsRepo,
-    viewerId: () =>
-        mounted ? context.read<CurrentUserCubit?>()?.state.profile?.id : null,
+    transport: widget.reelTransport,
   );
   final _reelsRefreshes = ValueNotifier<int>(0);
   final _publications = ValueNotifier<int>(0);
@@ -648,13 +655,21 @@ class _RootState extends State<Root> {
     }
   }
 
+  Future<void> _discardReel(String jobId) async {
+    if (!await showDiscardReelDialog(context)) return;
+    final error = await _reelUploads.discard(jobId);
+    if (mounted && error != null) {
+      _toasts.show(TravibeToastData.error(error.message));
+    }
+  }
+
   /// Sticky toasts shown for reels, by job.
   final _reelToasts = <String>{};
 
   int _reelsPublished = 0;
 
   /// Uploading and failed reels keep a toast. Processing can take hours, so
-  /// it is announced once after the upload; My Reels shows it until the reel is live.
+  /// it is announced once after the upload; My Reels shows it until then.
   void _onReelUpload(BuildContext context, ReelUploadState state) {
     final shown = <String>{};
     for (final job in state.jobs) {
@@ -671,11 +686,7 @@ class _RootState extends State<Root> {
         reelUploadToast(
           job,
           onRetry: () => _reelUploads.retry(job.id),
-          onDiscard: () async {
-            if (await showDiscardReelDialog(this.context)) {
-              _reelUploads.discard(job.id);
-            }
-          },
+          onDiscard: () => _discardReel(job.id),
         ),
       );
     }
@@ -685,6 +696,7 @@ class _RootState extends State<Root> {
     _reelToasts
       ..clear()
       ..addAll(shown);
+    state.deleted.forEach(_activity.postDeleted);
     if (state.publishedRevision > _reelsPublished) {
       _activity.published(state.published!);
       _toasts.show(TravibeToastData.success(context.l10n.reelPublished));

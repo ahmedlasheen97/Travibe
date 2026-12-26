@@ -11,10 +11,12 @@ import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/profile/widgets/profile_empty_state.dart';
 import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
 import 'package:travibe/features/reels/cubit/reels_list_cubit.dart';
+import 'package:travibe/features/reels/data/reels_repo.dart';
+import 'package:travibe/features/reels/screens/reel_pending_screen.dart';
 import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
+import 'package:travibe/features/reels/widgets/reel_file_video.dart';
 import 'package:travibe/features/reels/widgets/reel_page.dart';
 import 'package:travibe/features/reels/widgets/reel_pager.dart';
-import 'package:travibe/features/reels/widgets/reel_upload_toast.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 /// Figma "my Profile - reels": three columns, my unfinished reels first. The
@@ -44,6 +46,7 @@ class _ProfileReelsSliverState extends State<ProfileReelsSliver> {
     if (_reels.state.status == CursorListStatus.initial) {
       unawaited(_reels.load());
     }
+    if (widget.owner) context.read<ReelUploadCubit?>()?.refresh();
   }
 
   Widget _message(String text, VoidCallback retry) => Column(
@@ -65,7 +68,16 @@ class _ProfileReelsSliverState extends State<ProfileReelsSliver> {
         : const <ReelJobStatus>[];
     return BlocBuilder<ReelsListCubit, CursorListState<PostModel>>(
       builder: (context, state) {
-        final reels = visibleReels(context, state.items, dropHidden: false);
+        final uploading = {for (final job in jobs) ?job.reelId};
+        final reels = [
+          for (final reel in visibleReels(
+            context,
+            state.items,
+            dropHidden: false,
+          ))
+            // An upload of this phone has its own tile.
+            if (!uploading.contains(reel.id)) reel,
+        ];
         final loading =
             state.status == CursorListStatus.initial ||
             state.status == CursorListStatus.loading;
@@ -109,9 +121,21 @@ class _ProfileReelsSliverState extends State<ProfileReelsSliver> {
                   if (index < jobs.length) return _JobTile(job: jobs[index]);
                   final reel = reels[index - jobs.length];
                   if (index >= jobs.length + reels.length - 6) _loadMore();
+                  if (!reel.isPublished) {
+                    return _PendingTile(
+                      key: ValueKey('profile-reel-${reel.id}'),
+                      failed: reel.status == PostStatus.failed,
+                      onTap: () => ReelPendingScreen.open(
+                        context,
+                        reel: reel,
+                        repo: _reels.repo,
+                      ),
+                    );
+                  }
                   return _ReelTile(
                     key: ValueKey('profile-reel-${reel.id}'),
                     reel: reel,
+                    repo: _reels.repo,
                     onTap: () => ReelViewerScreen.open(
                       context,
                       reel: reel,
@@ -158,98 +182,158 @@ class _Tile extends StatelessWidget {
   );
 }
 
-class _ReelTile extends StatelessWidget {
-  const _ReelTile({super.key, required this.reel, required this.onTap});
+class _ReelTile extends StatefulWidget {
+  const _ReelTile({
+    super.key,
+    required this.reel,
+    required this.repo,
+    required this.onTap,
+  });
   final PostModel reel;
+  final ReelsRepo repo;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final thumbnail = reelThumbnail(reel);
-    return Semantics(
-      button: true,
-      label: context.l10n.openReel,
-      child: GestureDetector(
-        onTap: onTap,
-        child: _Tile(
-          child: thumbnail == null
-              ? const Icon(Icons.play_arrow_rounded, color: Colors.white54)
-              : LayoutBuilder(
-                  builder: (context, box) => Image(
-                    image: DisplaySizedImage.of(
-                      context,
-                      appNetworkImage(thumbnail),
-                      logicalWidth: box.maxWidth,
-                      logicalHeight: box.maxHeight,
-                    ),
-                    fit: BoxFit.cover,
-                    width: box.maxWidth,
-                    height: box.maxHeight,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.play_arrow_rounded,
-                      color: Colors.white54,
-                    ),
-                  ),
-                ),
-        ),
-      ),
-    );
-  }
+  State<_ReelTile> createState() => _ReelTileState();
 }
 
-/// A reel that is not live yet. A failed one retries, or is discarded when
-/// only a new video can help.
+class _ReelTileState extends State<_ReelTile> {
+  late String? _thumbnail = reelThumbnail(widget.reel);
+  bool _renewed = false;
+
+  @override
+  void didUpdateWidget(_ReelTile old) {
+    super.didUpdateWidget(old);
+    final next = reelThumbnail(widget.reel);
+    if (next == reelThumbnail(old.reel)) return;
+    _thumbnail = next;
+    _renewed = false;
+  }
+
+  /// Signed links expire after a few hours: ask for a new one, once.
+  Future<void> _renew() async {
+    if (_renewed) return;
+    _renewed = true;
+    try {
+      final reel = await widget.repo.reel(widget.reel.id);
+      if (mounted) setState(() => _thumbnail = reelThumbnail(reel));
+    } catch (_) {
+      // The play icon stays.
+    }
+  }
+
+  static const _placeholder = Icon(
+    Icons.play_arrow_rounded,
+    color: Colors.white54,
+  );
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: context.l10n.openReel,
+    child: GestureDetector(
+      onTap: widget.onTap,
+      child: _Tile(
+        child: switch (_thumbnail) {
+          null => _placeholder,
+          final thumbnail => LayoutBuilder(
+            builder: (context, box) => Image(
+              image: DisplaySizedImage.of(
+                context,
+                appNetworkImage(thumbnail),
+                logicalWidth: box.maxWidth,
+                logicalHeight: box.maxHeight,
+              ),
+              fit: BoxFit.cover,
+              width: box.maxWidth,
+              height: box.maxHeight,
+              errorBuilder: (_, _, _) {
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => unawaited(_renew()),
+                );
+                return _placeholder;
+              },
+            ),
+          ),
+        },
+      ),
+    ),
+  );
+}
+
+/// An upload of this phone, until its reel is live.
 class _JobTile extends StatelessWidget {
   const _JobTile({required this.job});
   final ReelJobStatus job;
 
-  Future<void> _tap(BuildContext context) async {
-    final uploads = context.read<ReelUploadCubit>();
-    if (job.canRetry) return uploads.retry(job.id);
-    if (await showDiscardReelDialog(context)) uploads.discard(job.id);
-  }
+  @override
+  Widget build(BuildContext context) => _PendingTile(
+    key: ValueKey('reel-job-${job.id}'),
+    failed: job.phase == ReelJobPhase.failed,
+    uploading: job.phase == ReelJobPhase.uploading ? job.progress : null,
+    videoPath: job.videoPath,
+    onTap: () => ReelPendingScreen.open(context, jobId: job.id),
+  );
+}
+
+class _PendingTile extends StatelessWidget {
+  const _PendingTile({
+    super.key,
+    required this.failed,
+    this.uploading,
+    this.videoPath,
+    required this.onTap,
+  });
+  final bool failed;
+
+  /// 0..1, null once everything is sent.
+  final double? uploading;
+  final String? videoPath;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final failed = job.phase == ReelJobPhase.failed;
-    final label = switch (job.phase) {
-      ReelJobPhase.uploading => context.l10n.uploadingYourReel,
-      ReelJobPhase.processing => context.l10n.reelProcessingShort,
-      ReelJobPhase.failed =>
-        job.canRetry ? context.l10n.commonRetry : context.l10n.commonDiscard,
-    };
-    return GestureDetector(
-      key: ValueKey('reel-job-${job.id}'),
-      onTap: failed ? () => unawaited(_tap(context)) : null,
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
       child: _Tile(
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (failed)
-                const Icon(Icons.error_outline, color: Colors.white70)
-              else
-                SizedBox.square(
-                  dimension: 24,
-                  child: UploadProgressRing(
-                    progress: job.phase == ReelJobPhase.uploading
-                        ? job.progress
-                        : 0,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (videoPath case final path?)
+              ReelFileVideo(key: ValueKey(path), path: path, play: false),
+            const ColoredBox(color: Colors.black45),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (failed)
+                    const Icon(Icons.error_outline, color: Colors.white)
+                  else
+                    SizedBox.square(
+                      dimension: 24,
+                      child: UploadProgressRing(progress: uploading ?? 0),
+                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    failed
+                        ? context.l10n.reelFailedShort
+                        : uploading != null
+                        ? context.l10n.uploadingYourReel
+                        : context.l10n.reelProcessingShort,
+                    textAlign: TextAlign.center,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
                   ),
-                ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,7 +8,10 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/media/media_upload_model.dart';
 import 'package:travibe/core/models/cursor_pagination.dart';
 import 'package:travibe/features/home/data/post_model.dart';
+import 'package:travibe/features/reels/data/reel_files.dart';
 import 'package:travibe/features/reels/data/reel_limits.dart';
+import 'package:travibe/features/reels/data/reel_transport.dart';
+import 'package:travibe/features/reels/data/reel_upload_job.dart';
 import 'package:travibe/features/reels/data/reel_upload_session.dart';
 import 'package:travibe/features/reels/data/reels_repo.dart';
 import 'package:travibe/features/reels/playback/reel_playback.dart';
@@ -62,6 +66,99 @@ Map<String, dynamic> reelJson(
 PostModel reel(int id, {int author = 7, String token = 'a'}) =>
     PostModel.fromJson(reelJson(id, author: author, token: token));
 
+/// A reel only its author sees: no links yet.
+Map<String, dynamic> pendingJson(
+  int id, {
+  String status = 'processing',
+  String content = 'Hi',
+}) {
+  final json = {...reelJson(id, content: content), 'status': status};
+  (json['media'] as List).first
+    ..['url'] = null
+    ..['status'] = status;
+  return json;
+}
+
+PostModel pending(int id, {String status = 'processing'}) =>
+    PostModel.fromJson(pendingJson(id, status: status));
+
+/// Stands in for the system's background uploads; the test ends each part.
+class FakeTransport implements ReelTransport {
+  final _events = StreamController<ReelPartEvent>.broadcast(sync: true);
+
+  /// Queued parts: (media, part).
+  final queue = <(int, int)>{};
+  final sent = <(int, int)>[];
+  int starts = 0;
+  bool accepts = true, stoppedAll = false;
+
+  /// Reported by [start], as if they ended while the app was closed.
+  List<ReelPartEvent> missed = [];
+
+  /// Ends each part as soon as it is queued.
+  ReelPartOutcome? Function(int mediaId, int part)? auto;
+
+  void end(int mediaId, int part, [ReelPartOutcome outcome = .sent]) {
+    queue.remove((mediaId, part));
+    _events.add(ReelPartEvent(mediaId, part, outcome: outcome));
+  }
+
+  void progress(int mediaId, int part, double value) =>
+      _events.add(ReelPartEvent(mediaId, part, progress: value));
+
+  @override
+  Stream<ReelPartEvent> get events => _events.stream;
+  @override
+  Future<void> start() async {
+    starts++;
+    for (final event in missed) {
+      _events.add(event);
+    }
+    missed = [];
+  }
+
+  @override
+  Future<Set<int>> active(int mediaId) async => {
+    for (final (media, part) in queue)
+      if (media == mediaId) part,
+  };
+  @override
+  Future<bool> send(ReelUploadJob job, File video, Iterable<int> parts) async {
+    if (!accepts) return false;
+    final mediaId = job.session!.mediaId;
+    for (final part in parts) {
+      sent.add((mediaId, part));
+      queue.add((mediaId, part));
+    }
+    scheduleMicrotask(() {
+      for (final part in parts) {
+        final outcome = auto?.call(mediaId, part);
+        if (outcome != null) end(mediaId, part, outcome);
+      }
+    });
+    return true;
+  }
+
+  @override
+  Future<void> cancel(int mediaId) async =>
+      queue.removeWhere((task) => task.$1 == mediaId);
+  @override
+  Future<void> cancelAll() async {
+    stoppedAll = true;
+    queue.clear();
+  }
+
+  @override
+  void close() => unawaited(_events.close());
+}
+
+/// [ReelFiles] in a test folder, with all the space it wants.
+ReelFiles testFiles(Directory folder, {int? Function()? free}) => ReelFiles(
+  folder: () async => '${folder.path}/reels',
+  freeSpace: (_) async => free?.call(),
+  copiesParts: true,
+);
+
 CursorPaginationMeta meta({String? next}) => CursorPaginationMeta(
   path: 'https://travibeapp.com/api/v1/feed/reels',
   perPage: 10,
@@ -107,6 +204,12 @@ class FakeReelsRepo extends ReelsRepo {
   Future<PostModel> reel(String postId) async {
     renewed.add(postId);
     if (renewError case final error?) throw error;
+    if (statusAnswers.isNotEmpty) {
+      return PostModel.fromJson(switch (_next(statusAnswers)) {
+        'published' => reelJson(int.parse(postId)),
+        final status => pendingJson(int.parse(postId), status: status),
+      });
+    }
     return PostModel.fromJson(reelJson(int.parse(postId), token: 'fresh'));
   }
 
@@ -119,6 +222,11 @@ class FakeReelsRepo extends ReelsRepo {
   DateTime expiresAt = DateTime.utc(2100);
   List<Object?> finalizeAnswers = [null];
   List<Object> mediaAnswers = [MediaStatus.ready];
+
+  /// `status` of each reel read; empty reads a published reel.
+  List<String> statusAnswers = [];
+  final deleted = <String>[];
+  Object? deleteError;
   List<Object?> createAnswers = [null];
   final finalized = <int>[];
   final created = <(int, String)>[];
@@ -153,15 +261,27 @@ class FakeReelsRepo extends ReelsRepo {
   @override
   Future<UploadMedia> media(int mediaId) async {
     final answer = _next(mediaAnswers);
+    if (answer is UploadMedia) return answer;
     if (answer is MediaStatus) return UploadMedia(id: mediaId, status: answer);
     throw answer;
   }
 
+  /// One reel per video, 500 for media 91 and up from there.
   @override
-  Future<PostModel> create({required int mediaId, String caption = ''}) async {
+  Future<PostModel> create({
+    required int mediaId,
+    String caption = '',
+    String visibility = 'public',
+  }) async {
     created.add((mediaId, caption));
     if (_next(createAnswers) case final error?) throw error;
-    return PostModel.fromJson(reelJson(500, content: caption));
+    return PostModel.fromJson(pendingJson(409 + mediaId, content: caption));
+  }
+
+  @override
+  Future<void> delete(String postId) async {
+    if (deleteError case final error?) throw error;
+    deleted.add(postId);
   }
 }
 

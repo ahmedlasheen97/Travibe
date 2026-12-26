@@ -109,6 +109,10 @@ class PostMediaModel {
   }
 }
 
+/// `PostResource.status`. Only the author ever sees a reel that is not
+/// [published].
+enum PostStatus { published, processing, failed }
+
 class PostModel {
   final String id;
   final String type;
@@ -117,6 +121,7 @@ class PostModel {
   final String? content;
   final List<PostMediaModel> media;
   final String visibility;
+  final PostStatus status;
   final int likesCount;
   final int commentsCount;
   final bool hasCommentCount;
@@ -138,6 +143,8 @@ class PostModel {
   /// A post whose only media is one video (`type: reel`).
   bool get isReel => type == 'reel' && media.isNotEmpty;
 
+  bool get isPublished => status == PostStatus.published;
+
   /// [url], or the documented `https://travibeapp.com/p/{id}` form when an
   /// older payload omits it.
   Uri get shareUri => url ?? Uri.https('travibeapp.com', '/p/$id');
@@ -150,6 +157,7 @@ class PostModel {
     this.content,
     required this.media,
     required this.visibility,
+    this.status = PostStatus.published,
     required this.likesCount,
     required this.commentsCount,
     this.hasCommentCount = true,
@@ -186,6 +194,8 @@ class PostModel {
                 .toList()
           : const [],
       visibility: json['visibility']?.toString() ?? '',
+      status:
+          PostStatus.values.asNameMap()[json['status']] ?? PostStatus.published,
       likesCount: parseInt(json['likes_count']),
       commentsCount: parseInt(json['comments_count']),
       hasCommentCount:
@@ -238,6 +248,7 @@ class PostModel {
       content: content,
       media: media,
       visibility: visibility,
+      status: status,
       likesCount: likesCount ?? this.likesCount,
       commentsCount: commentsCount ?? this.commentsCount,
       hasCommentCount: hasCommentCount ?? this.hasCommentCount,

@@ -21,7 +21,8 @@ class ReelsRepo {
   Future<CursorPage<PostModel>> feed({String? cursor, int perPage = 10}) =>
       _page('feed/reels', cursorQuery(cursor: cursor, perPage: perPage));
 
-  /// `GET /posts?user_id=&type=reel`: one profile's reels.
+  /// `GET /posts?user_id=&type=reel`: one profile's reels. My own list also
+  /// has the ones that are processing or failed.
   Future<CursorPage<PostModel>> ofUser(
     int userId, {
     String? cursor,
@@ -32,7 +33,7 @@ class ReelsRepo {
     ...cursorQuery(cursor: cursor, perPage: perPage),
   });
 
-  /// `GET /posts/{post}`: also renews the signed playback links.
+  /// `GET /posts/{post}`: its status, and new signed playback links.
   Future<PostModel> reel(String postId) => _guard(() async {
     final response = await _api.get('posts/$postId');
     final reel = _parse(response is Map ? response['data'] : null);
@@ -77,19 +78,32 @@ class ReelsRepo {
     ),
   );
 
-  /// `POST /reels`. The video must be `ready`.
-  Future<PostModel> create({required int mediaId, String caption = ''}) =>
-      _guard(() async {
-        final text = caption.trim();
-        final response = await _api.post('reels', {
-          'media_id': mediaId,
-          if (text.isNotEmpty) 'content': text,
-          'visibility': 'public',
-        });
-        final reel = _parse(response is Map ? response['data'] : null);
-        if (reel == null) throw const FormatException('Not a reel');
-        return reel;
-      });
+  /// `POST /reels`, right after [startUpload]: the server publishes the reel
+  /// when its video is ready. Sending it again returns the same reel.
+  Future<PostModel> create({
+    required int mediaId,
+    String caption = '',
+    String visibility = 'public',
+  }) => _guard(() async {
+    final text = caption.trim();
+    final response = await _api.post('reels', {
+      'media_id': mediaId,
+      if (text.isNotEmpty) 'content': text,
+      'visibility': visibility,
+    });
+    final reel = _parse(response is Map ? response['data'] : null);
+    if (reel == null) throw const FormatException('Not a reel');
+    return reel;
+  });
+
+  /// `DELETE /posts/{post}`; a reel that is already gone counts as deleted.
+  Future<void> delete(String postId) async {
+    try {
+      await _api.delete('posts/$postId');
+    } on ApiError catch (error) {
+      if (error.statusCode != 404) rethrow;
+    }
+  }
 
   Future<CursorPage<PostModel>> _page(
     String endpoint,
@@ -115,7 +129,10 @@ class ReelsRepo {
   static PostModel? _parse(Object? json) {
     if (json is! Map || json['id'] is! int) return null;
     final post = PostModel.fromJson(Map<String, dynamic>.from(json));
-    return post.isReel && reelVideoUri(post) != null ? post : null;
+    // A reel that is not published yet has no video link.
+    return post.isReel && (!post.isPublished || reelVideoUri(post) != null)
+        ? post
+        : null;
   }
 
   Future<T> _guard<T>(Future<T> Function() request) async {

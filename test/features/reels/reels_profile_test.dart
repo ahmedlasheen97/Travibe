@@ -9,6 +9,7 @@ import 'package:travibe/features/create_post/screens/create_post_screen.dart';
 import 'package:travibe/features/profile/screens/profile_screen.dart';
 import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
 import 'package:travibe/features/reels/data/reel_upload_job.dart';
+import 'package:travibe/features/reels/screens/reel_pending_screen.dart';
 import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
 import 'package:travibe/features/reels/screens/reels_screen.dart';
 import 'package:travibe/l10n/app_localizations.dart';
@@ -101,26 +102,92 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('my unfinished reels come first; a failed one retries', (
+  testWidgets(
+    'my unfinished reels come first; a failed one says why and retries',
+    (tester) async {
+      final uploads = FixedUploads(repo);
+      addTearDown(uploads.close);
+      uploads.show(const [
+        ReelJobStatus(id: 'a', phase: ReelJobPhase.processing, reelId: '31'),
+        ReelJobStatus(
+          id: 'b',
+          phase: ReelJobPhase.failed,
+          message: 'Too dark',
+          canRetry: true,
+          videoPath: '/reels/b.mp4',
+          caption: 'Hello',
+        ),
+      ]);
+      // Reel 31 is the upload above; 32 was sent from another phone.
+      repo.mine = [pending(31), pending(32), reel(22)];
+      await show(
+        tester,
+        BlocProvider<ReelUploadCubit>.value(value: uploads, child: myProfile()),
+      );
+      await tester.tap(find.text('Reels'));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('profile-reel-31')), findsNothing);
+      expect(find.byKey(const ValueKey('profile-reel-32')), findsOneWidget);
+      expect(find.text('Processing'), findsNWidgets(2));
+      expect(find.text('Failed'), findsOneWidget);
+
+      final failed = find.byKey(const ValueKey('reel-job-b'));
+      await tester.ensureVisible(failed);
+      await tester.tap(failed);
+      await settle(tester);
+      expect(find.byType(ReelPendingScreen), findsOneWidget);
+      expect(platform.playing, contains('/reels/b.mp4'));
+      expect(find.text('Too dark'), findsOneWidget);
+      expect(find.text('Hello'), findsOneWidget);
+      expect(find.byKey(const ValueKey('reel-like')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('reel-try-again')));
+      expect(uploads.retried, ['b']);
+
+      // Published meanwhile: the page closes by itself.
+      uploads.show(const []);
+      await settle(tester);
+      expect(find.byType(ReelPendingScreen), findsNothing);
+      await close(tester);
+    },
+  );
+
+  testWidgets('a reel processing on another phone can only be deleted', (
     tester,
   ) async {
-    final uploads = FixedUploads(repo);
-    addTearDown(uploads.close);
-    uploads.show(const [
-      ReelJobStatus(id: 'a', phase: ReelJobPhase.processing),
-      ReelJobStatus(id: 'b', phase: ReelJobPhase.failed, canRetry: true),
-    ]);
-    await show(
-      tester,
-      BlocProvider<ReelUploadCubit>.value(value: uploads, child: myProfile()),
-    );
+    repo.mine = [pending(32), reel(22)];
+    await show(tester, myProfile());
     await tester.tap(find.text('Reels'));
     await settle(tester);
-    expect(find.text('Processing'), findsOneWidget);
-    final failed = find.byKey(const ValueKey('reel-job-b'));
-    await tester.ensureVisible(failed);
-    await tester.tap(failed);
-    expect(uploads.retried, ['b']);
+    final tile = find.byKey(const ValueKey('profile-reel-32'));
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await settle(tester);
+    expect(find.byKey(const ValueKey('reel-try-again')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('reel-pending-delete')));
+    await settle(tester);
+    await tester.tap(find.text('Delete'));
+    await settle(tester);
+    expect(repo.deleted, ['32']);
+    expect(find.byType(ReelPendingScreen), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('swiping my reels skips the unpublished ones', (tester) async {
+    repo.mine = [reel(21), pending(32), reel(22)];
+    await show(tester, myProfile());
+    await tester.tap(find.text('Reels'));
+    await settle(tester);
+    final tile = find.byKey(const ValueKey('profile-reel-21'));
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await settle(tester);
+    await tester.fling(
+      find.byKey(const ValueKey('reel-pages')),
+      const Offset(0, -400),
+      2000,
+    );
+    await settle(tester);
+    expect(platform.playing, contains('/22/'));
     await close(tester);
   });
 

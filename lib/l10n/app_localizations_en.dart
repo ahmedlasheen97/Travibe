@@ -3065,6 +3065,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'message_received': 'sent you a message',
       'user_mentioned': 'mentioned you',
       'story_reshared': 'reshared your story',
+      'reel_published': 'Your reel is live',
+      'reel_failed': 'Your reel couldn\'t be published',
       'other': 'New notification',
     });
     return '$_temp0';
@@ -3084,6 +3086,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'message_received': 'sent you a message',
       'user_mentioned': 'mentioned you',
       'story_reshared': 'reshared your story',
+      'reel_published': 'Your reel is live',
+      'reel_failed': 'Your reel couldn\'t be published',
       'other': 'New notification',
     });
     return '$_temp0';
@@ -4615,6 +4619,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your reel is processing. It will be published when it\'s ready.';
 
   @override
+  String get reelFailedShort => 'Failed';
+
+  @override
   String get reelProcessingShort => 'Processing';
 
   @override
@@ -4632,8 +4639,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The video is no longer on this phone. Create the reel again.';
 
   @override
-  String get reelVideoExpired =>
-      'This upload has expired. Create the reel again.';
+  String reelNotEnoughSpace(String size) {
+    return 'Not enough space on your phone. Free up $size and try again.';
+  }
+
+  @override
+  String get couldntDeleteReel => 'Couldn\'t delete the reel. Try again.';
 
   @override
   String get reelProcessingFailed =>

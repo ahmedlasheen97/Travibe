@@ -17,6 +17,7 @@ import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
+import 'package:travibe/features/reels/screens/reel_pending_screen.dart';
 import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/features/stories/data/stories_repo.dart';
@@ -97,6 +98,10 @@ Future<void> openNotificationDestination(
       return;
     case NotificationTargetKind.post:
     case NotificationTargetKind.comment:
+      if (content.post!.isReel && !content.post!.isPublished) {
+        await ReelPendingScreen.open(context, reel: content.post);
+        return;
+      }
       screen = content.post!.isReel
           ? ReelViewerScreen(
               reel: content.post!,

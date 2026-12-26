@@ -166,6 +166,18 @@ private enum TravibeChatMedia {
   static func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "networkStatus": result(currentNetworkStatus())
+    // Free bytes for reel uploads; their folder stays out of iCloud backups.
+    case "prepareReelStorage":
+      guard let args = call.arguments as? [String: Any], let path = args["path"] as? String else {
+        result(nil); return
+      }
+      var folder = URL(fileURLWithPath: path, isDirectory: true)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try? folder.setResourceValues(values)
+      let free = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        .volumeAvailableCapacityForImportantUsage
+      result(free)
     case "microphoneStatus": result(microphoneStatus())
     case "requestMicrophone":
       guard microphoneStatus() == "notDetermined" else { result(microphoneStatus()); return }

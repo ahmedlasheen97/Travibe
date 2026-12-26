@@ -4889,13 +4889,13 @@ abstract class AppLocalizations {
   /// No description provided for @notificationText.
   ///
   /// In en, this message translates to:
-  /// **'{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}'**
+  /// **'{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} reel_published{Your reel is live} reel_failed{Your reel couldn\'t be published} other{New notification}}'**
   String notificationText(String type);
 
   /// No description provided for @notificationTextOthers.
   ///
   /// In en, this message translates to:
-  /// **'{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}'**
+  /// **'{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} reel_published{Your reel is live} reel_failed{Your reel couldn\'t be published} other{New notification}}'**
   String notificationTextOthers(String type);
 
   /// No description provided for @notificationWithOthers.
@@ -7508,6 +7508,12 @@ abstract class AppLocalizations {
   /// **'Your reel is processing. It will be published when it\'s ready.'**
   String get reelProcessing;
 
+  /// No description provided for @reelFailedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get reelFailedShort;
+
   /// No description provided for @reelProcessingShort.
   ///
   /// In en, this message translates to:
@@ -7538,11 +7544,17 @@ abstract class AppLocalizations {
   /// **'The video is no longer on this phone. Create the reel again.'**
   String get reelVideoGone;
 
-  /// No description provided for @reelVideoExpired.
+  /// No description provided for @reelNotEnoughSpace.
   ///
   /// In en, this message translates to:
-  /// **'This upload has expired. Create the reel again.'**
-  String get reelVideoExpired;
+  /// **'Not enough space on your phone. Free up {size} and try again.'**
+  String reelNotEnoughSpace(String size);
+
+  /// No description provided for @couldntDeleteReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the reel. Try again.'**
+  String get couldntDeleteReel;
 
   /// No description provided for @reelProcessingFailed.
   ///

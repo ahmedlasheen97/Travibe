@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/datasource/remotedata/api_service.dart';
 import 'package:travibe/features/chats/data/chat_models.dart';
+import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/reels/data/reel_limits.dart';
 import 'package:travibe/features/reels/data/reel_upload_job.dart';
 import 'package:travibe/features/reels/data/reel_upload_session.dart';
@@ -28,6 +29,8 @@ class Api extends ApiService {
     String endpoint, {
     Map<String, dynamic>? queryParameters,
   }) => _answer('GET', endpoint, queryParameters);
+  @override
+  Future<dynamic> delete(String endpoint) => _answer('DELETE', endpoint, null);
   @override
   Future<dynamic> post(String endpoint, Map<String, dynamic> data) =>
       _answer('POST', endpoint, data);
@@ -84,6 +87,34 @@ void main() {
         ).matches,
       );
       expect((api.calls.last.$3 as Map).containsKey('content'), isFalse);
+    });
+
+    test('my own list keeps reels that are not published yet', () async {
+      final broken = reelJson(3);
+      (broken['media'] as List).first['url'] = null;
+      api.response = cursorEnvelope(
+        data: [
+          pendingJson(1),
+          pendingJson(2, status: 'failed'),
+          broken,
+          reelJson(4),
+        ],
+      );
+      final items = (await repo.ofUser(7)).items;
+      expect(items.map((reel) => reel.id), ['1', '2', '4']);
+      expect(items.map((reel) => reel.status), [
+        PostStatus.processing,
+        PostStatus.failed,
+        PostStatus.published,
+      ]);
+    });
+
+    test('deleting a reel that is already gone succeeds', () async {
+      api.response = ApiError(message: 'gone', statusCode: 404);
+      await repo.delete('5');
+      expect(api.calls.single.$2, 'posts/5');
+      api.response = ApiError(message: 'no', statusCode: 403);
+      await expectLater(repo.delete('5'), throwsA(isA<ApiError>()));
     });
 
     test('limits: documented ones, until the server sends others', () async {
@@ -151,10 +182,15 @@ void main() {
                 expiresAt: DateTime.utc(2026, 12, 27),
               ),
             )
-            .withParts({1});
+            .copyWith(kept: true, reelId: '9', doneParts: {1}, replaces: {'8'});
     final copy = ReelUploadJob.tryParse(job.toJson())!;
     expect(copy.toJson(), job.toJson());
     expect(ReelUploadJob.tryParse({'id': 'a'}), isNull);
+    expect(
+      ReelUploadJob.tryParse(job.toJson()..remove('v')),
+      isNull,
+      reason: 'saved by a test build with the old flow',
+    );
   });
 
   test('a shared reel card never uses the playlist as its image', () {

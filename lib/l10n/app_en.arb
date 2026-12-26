@@ -1196,7 +1196,7 @@
   "savedTab": "Saved",
   "myProfile": "My Profile",
   "commonSettings": "Settings",
-  "notificationText": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}",
+  "notificationText": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} reel_published{Your reel is live} reel_failed{Your reel couldn't be published} other{New notification}}",
   "@notificationText": {
     "placeholders": {
       "type": {
@@ -1204,7 +1204,7 @@
       }
     }
   },
-  "notificationTextOthers": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} other{New notification}}",
+  "notificationTextOthers": "{type, select, post_liked{liked your post} story_liked{liked your story} comment_liked{liked your comment} post_commented{commented on your post} comment_replied{replied to your comment} user_followed{followed you} follow_requested{requested to follow you} follow_request_accepted{accepted your follow request} message_received{sent you a message} user_mentioned{mentioned you} story_reshared{reshared your story} reel_published{Your reel is live} reel_failed{Your reel couldn't be published} other{New notification}}",
   "@notificationTextOthers": {
     "placeholders": {
       "type": {
@@ -1833,12 +1833,21 @@
   "chooseVideoFromGallery": "Choose a video from the gallery",
   "uploadingYourReel": "Uploading your reel",
   "reelProcessing": "Your reel is processing. It will be published when it's ready.",
+  "reelFailedShort": "Failed",
   "reelProcessingShort": "Processing",
   "reelPublished": "Your reel is live",
   "couldntPublishReel": "Couldn't publish your reel",
   "reelUploadInterrupted": "The upload was interrupted. Check your connection and retry.",
   "reelVideoGone": "The video is no longer on this phone. Create the reel again.",
-  "reelVideoExpired": "This upload has expired. Create the reel again.",
+  "reelNotEnoughSpace": "Not enough space on your phone. Free up {size} and try again.",
+  "@reelNotEnoughSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "couldntDeleteReel": "Couldn't delete the reel. Try again.",
   "reelProcessingFailed": "The video couldn't be processed. Try another one.",
   "discardReel": "Discard reel?",
   "reelWontBePublished": "This reel won't be published."

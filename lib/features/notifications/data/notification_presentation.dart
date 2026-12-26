@@ -9,6 +9,9 @@ enum NotificationKind {
   messageRequest,
   mention,
   reshare,
+
+  /// About my own reel; the actor is the viewer.
+  reel,
   unknown,
 }
 
@@ -43,6 +46,8 @@ class NotificationPresentationResolver {
     'message_received': NotificationKind.messageRequest,
     'user_mentioned': NotificationKind.mention,
     'story_reshared': NotificationKind.reshare,
+    'reel_published': NotificationKind.reel,
+    'reel_failed': NotificationKind.reel,
   };
 
   /// Types whose sentence can end with the comment text.
@@ -104,6 +109,12 @@ class NotificationPresentationResolver {
   }
 
   String? secondary(InboxNotification item) {
+    if (item.type == 'reel_failed') {
+      final reason = item.data['error'];
+      return reason is String && reason.trim().isNotEmpty
+          ? reason.trim()
+          : null;
+    }
     if (item.type == 'user_followed' && item.mutualFollowers > 0) {
       final n = item.mutualFollowers;
       return L10n.current.mutualFollowers(n);
@@ -124,6 +135,7 @@ class NotificationPresentationResolver {
       'assets/images/notification/messagerequest.svg',
     NotificationKind.mention => 'assets/images/icons/mention.svg',
     NotificationKind.reshare => 'assets/images/icons/reshare.svg',
+    NotificationKind.reel => 'assets/images/icons/reel.svg',
     NotificationKind.unknown => null,
   };
 }

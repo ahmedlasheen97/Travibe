@@ -8,6 +8,7 @@ import 'package:travibe/features/comments/data/comments_repo.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/reels/cubit/reels_list_cubit.dart';
 import 'package:travibe/features/reels/data/reels_repo.dart';
+import 'package:travibe/features/reels/screens/reel_pending_screen.dart';
 import 'package:travibe/features/reels/widgets/reel_pager.dart';
 import 'package:travibe/features/reels/widgets/reel_top_bar.dart';
 
@@ -42,6 +43,9 @@ class ReelViewerScreen extends StatefulWidget {
     CommentsRepo? comments,
   }) {
     if (int.tryParse(reel.id) == null) return Future.value();
+    if (!reel.isPublished) {
+      return ReelPendingScreen.open(context, reel: reel, repo: list?.repo);
+    }
     final provide = captureAppCubits(context);
     return Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -97,7 +101,10 @@ class _ReelViewerScreenState extends State<ReelViewerScreen> {
 
   Widget _pager(BuildContext context, List<PostModel> all) {
     final list = widget.list;
-    final reels = visibleReels(context, all, dropHidden: list == null);
+    final reels = visibleReels(context, [
+      for (final reel in all)
+        if (reel.isPublished) reel,
+    ], dropHidden: list == null);
     if (reels.isEmpty) {
       _close();
       return const SizedBox.expand();

@@ -1,69 +1,31 @@
-import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/media/media_upload_model.dart';
 import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
 import 'package:travibe/features/reels/data/reel_job_store.dart';
-import 'package:travibe/features/reels/data/reel_part_uploader.dart';
+import 'package:travibe/features/reels/data/reel_transport.dart';
 import 'package:travibe/features/reels/data/reel_upload_job.dart';
 import 'fixtures.dart';
 
-/// Signed storage: keeps what each link received.
-class Storage implements HttpClientAdapter {
-  final received = <String, List<int>>{};
-  final requests = <RequestOptions>[];
-  int Function(String path, int attempt) status = (_, _) => 200;
-  Completer<void>? gate;
-  final _attempts = <String, int>{};
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? body,
-    Future<void>? cancelled,
-  ) async {
-    requests.add(options);
-    final path = options.uri.path;
-    final bytes = <int>[
-      if (body != null)
-        await for (final chunk in body) ...chunk,
-    ];
-    await gate?.future;
-    final code = status(
-      path,
-      _attempts.update(path, (n) => n + 1, ifAbsent: () => 1),
-    );
-    if (code == 0) {
-      throw DioException.connectionError(
-        requestOptions: options,
-        reason: 'offline',
-      );
-    }
-    if (code == 200) received[path] = bytes;
-    return ResponseBody.fromString('', code);
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
-
 void main() {
   late FakeReelsRepo repo;
-  late Storage storage;
+  late FakeTransport transport;
+  late Directory folder;
   late File video;
   late ReelDraft draft;
+  int? free;
   final open = <ReelUploadCubit>[];
 
   setUp(() async {
     await signIn();
-    repo = FakeReelsRepo();
-    storage = Storage();
-    video = File('${Directory.systemTemp.createTempSync('reel').path}/clip.mp4')
+    free = null;
+    repo = FakeReelsRepo()..statusAnswers = ['processing'];
+    transport = FakeTransport();
+    folder = Directory.systemTemp.createTempSync('reel');
+    video = File('${folder.path}/clip.mp4')
       ..writeAsBytesSync([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     draft = ReelDraft(
       path: video.path,
@@ -79,176 +41,319 @@ void main() {
     }
     open.clear();
     await PreferencesManager().clearSession();
-    if (video.parent.existsSync()) video.parent.deleteSync(recursive: true);
+    if (folder.existsSync()) folder.deleteSync(recursive: true);
   });
 
   ReelUploadCubit cubit({DateTime Function()? now}) {
+    final current = transport;
     final cubit = ReelUploadCubit(
       repo: repo,
-      uploader: ReelPartUploader(adapter: storage, wait: (_) async {}),
-      viewerId: () => '7',
+      transport: () => current,
+      files: testFiles(folder, free: () => free),
       now: now,
-      wait: (_) => Future<void>.delayed(const Duration(milliseconds: 1)),
+      wait: (_) async {},
     );
     open.add(cubit);
     return cubit;
   }
 
-  Future<ReelUploadState> until(
-    ReelUploadCubit cubit,
-    bool Function(ReelUploadState) test,
-  ) async => test(cubit.state)
-      ? cubit.state
-      : await cubit.stream.firstWhere(test).timeout(const Duration(seconds: 5));
-  Future<ReelUploadState> live(ReelUploadCubit cubit) =>
-      until(cubit, (state) => state.published != null);
-  Future<ReelJobStatus> failed(ReelUploadCubit cubit) async => (await until(
-    cubit,
-    (s) => s.jobs.any((job) => job.phase == ReelJobPhase.failed),
-  )).jobs.single;
+  Future<void> idle() => Future<void>.delayed(const Duration(milliseconds: 40));
+  List<String> stored() => [
+    if (Directory('${folder.path}/reels').existsSync())
+      for (final entry in Directory('${folder.path}/reels').listSync())
+        entry.path,
+  ];
+  ReelJobStatus only(ReelUploadCubit cubit) => cubit.state.jobs.single;
 
-  test('sends every part from disk, waits for processing, publishes', () async {
-    repo.mediaAnswers = [
-      MediaStatus.processing,
-      ApiError(message: 'offline', isConnectionError: true),
-      MediaStatus.processing,
-      MediaStatus.ready,
-    ];
-    final uploads = cubit();
-    final phases = <ReelJobPhase>{};
-    uploads.stream.listen((s) => phases.addAll(s.jobs.map((job) => job.phase)));
-    uploads.enqueue(draft);
-    final state = await live(uploads);
-    expect(storage.received, {
-      '/1/0': [1, 2, 3, 4],
-      '/1/1': [5, 6, 7, 8],
-      '/1/2': [9, 10],
-    });
-    expect(
-      storage.requests.every((r) => !r.headers.containsKey('Authorization')),
-      isTrue,
-      reason: 'the bearer token never reaches storage',
-    );
-    expect(repo.finalized, [91]);
-    expect(repo.created, [(91, 'Hi')]);
-    expect(phases, {ReelJobPhase.uploading, ReelJobPhase.processing});
-    expect(state.jobs, isEmpty);
+  /// Uploads everything; the reel is processing on the server.
+  Future<ReelUploadCubit> uploaded() async {
+    transport.auto = (_, _) => .sent;
+    final uploads = cubit()..enqueue(draft);
+    await idle();
+    expect(only(uploads).phase, ReelJobPhase.processing);
+    return uploads;
+  }
+
+  test(
+    'saves the reel before any part, then finalizes without polling',
+    () async {
+      final uploads = cubit()..enqueue(draft);
+      await idle();
+      expect(repo.created, [(91, 'Hi')]);
+      expect(transport.sent, [(91, 0), (91, 1), (91, 2)]);
+      expect(only(uploads).reelId, '500');
+      expect(video.existsSync(), isFalse, reason: 'moved to the app storage');
+      expect(File(only(uploads).videoPath!).readAsBytesSync(), hasLength(10));
+
+      transport.progress(91, 0, .5);
+      expect(only(uploads).progress, closeTo(.2, .001));
+      transport
+        ..end(91, 0)
+        ..end(91, 2);
+      await idle();
+      expect(only(uploads).progress, closeTo(.6, .001));
+      expect(repo.finalized, isEmpty);
+      transport.end(91, 1);
+      await idle();
+      expect(repo.finalized, [91]);
+      expect(only(uploads).phase, ReelJobPhase.processing);
+      expect(repo.renewed, isEmpty, reason: 'nothing asks for the status');
+      expect(stored(), hasLength(1), reason: 'kept until it is published');
+    },
+  );
+
+  test('a notification: published, so the local video goes', () async {
+    final uploads = await uploaded();
+    uploads.refresh();
+    await idle();
+    expect(only(uploads).phase, ReelJobPhase.processing);
+    repo.statusAnswers = ['published'];
+    uploads.refresh();
+    await idle();
+    expect(uploads.state.published!.id, '500');
+    expect(uploads.state.publishedRevision, 1);
+    expect(uploads.state.jobs, isEmpty);
+    expect(stored(), isEmpty);
     expect(await const ReelJobStore().read(), isEmpty);
-    expect(video.existsSync(), isFalse, reason: 'the temporary copy is gone');
   });
 
-  test('a dropped connection resumes with the missing part only', () async {
-    storage.status = (path, attempt) =>
-        path == '/1/1' && attempt <= 3 ? 0 : 200;
+  test(
+    'a notification: failed, with the reason; trying again replaces it',
+    () async {
+      final uploads = await uploaded();
+      repo
+        ..statusAnswers = ['failed']
+        ..mediaAnswers = [
+          const UploadMedia(
+            id: 91,
+            status: MediaStatus.failed,
+            error: 'Too dark',
+          ),
+        ];
+      uploads.refresh();
+      await idle();
+      expect(only(uploads).phase, ReelJobPhase.failed);
+      expect(only(uploads).message, 'Too dark');
+      expect(only(uploads).canRetry, isTrue);
+
+      // Opening the app again must not start it over by itself.
+      uploads.refresh();
+      await idle();
+      expect(repo.started, 1);
+
+      repo.statusAnswers = ['processing'];
+      uploads.retry(only(uploads).id);
+      await idle();
+      expect(repo.created, [(91, 'Hi'), (92, 'Hi')]);
+      expect(repo.deleted, ['500'], reason: 'the failed reel');
+      expect(uploads.state.deleted, {'500'});
+      expect(only(uploads).reelId, '501');
+      expect(only(uploads).phase, ReelJobPhase.processing);
+    },
+  );
+
+  test('a lost answer to POST /reels: sent again for the same video', () async {
+    repo.createAnswers = [ApiError(message: 'lost', isTimeout: true), null];
+    transport.auto = (_, _) => .sent;
     final uploads = cubit()..enqueue(draft);
-    final job = await failed(uploads);
-    expect(job.canRetry, isTrue);
-    storage.requests.clear();
-    uploads.retry(job.id);
-    await live(uploads);
-    expect(storage.requests.map((r) => r.uri.path), ['/1/1']);
+    await idle();
+    expect(only(uploads).phase, ReelJobPhase.failed);
+    expect(transport.sent, isEmpty);
+    uploads.refresh();
+    await idle();
     expect(repo.started, 1);
+    expect(repo.created, [(91, 'Hi'), (91, 'Hi')]);
+    expect(only(uploads).phase, ReelJobPhase.processing);
   });
 
-  test('continues after a restart of the app', () async {
-    storage.status = (path, _) => path == '/1/2' ? 0 : 200;
-    final first = cubit()..enqueue(draft);
-    await failed(first);
-    await first.close();
-    storage
-      ..status = ((_, _) => 200)
-      ..requests.clear();
-    final second = cubit();
-    await second.restore();
-    await live(second);
-    expect(storage.requests.map((r) => r.uri.path), ['/1/2']);
-    expect(repo.created, [(91, 'Hi')]);
-  });
-
-  test('expired links start a new upload', () async {
-    storage.status = (path, _) => path.startsWith('/1/') ? 403 : 200;
-    repo.mediaAnswers = [MediaStatus.pending, MediaStatus.ready];
+  test('a dropped connection resends the missing part only', () async {
+    transport.auto = (_, part) => part == 1 ? .failed : .sent;
     final uploads = cubit()..enqueue(draft);
-    await live(uploads);
+    await idle();
+    expect(only(uploads).phase, ReelJobPhase.failed);
+    transport
+      ..sent.clear()
+      ..auto = (_, _) => .sent;
+    uploads.refresh();
+    await idle();
+    expect(transport.sent, [(91, 1)]);
+    expect(repo.started, 1);
+    expect(repo.finalized, [91]);
+  });
+
+  test(
+    'after a restart: counts what ended meanwhile, resends the rest',
+    () async {
+      await (cubit()..enqueue(draft)).stream.firstWhere((_) => true);
+      await idle();
+      await open.last.close();
+
+      transport = FakeTransport()
+        ..queue.add((91, 1))
+        ..missed = [const ReelPartEvent(91, 0, outcome: .sent)];
+      final uploads = cubit();
+      await uploads.restore();
+      await idle();
+      expect(transport.sent, [(91, 2)], reason: '0 arrived, 1 is still queued');
+      expect(repo.created, hasLength(1));
+      transport
+        ..end(91, 1)
+        ..end(91, 2);
+      await idle();
+      expect(repo.finalized, [91]);
+      expect(only(uploads).videoPath, isNotNull);
+    },
+  );
+
+  test('expired links: a new upload, and the old reel is deleted', () async {
+    var now = DateTime.utc(2026, 12, 26, 10);
+    repo.expiresAt = DateTime.utc(2026, 12, 26, 16);
+    transport.auto = (_, part) => part == 0 ? .sent : .failed;
+    final uploads = cubit(now: () => now)..enqueue(draft);
+    await idle();
+    now = DateTime.utc(2026, 12, 26, 17);
+    repo.expiresAt = DateTime.utc(2026, 12, 26, 23);
+    transport.auto = (_, _) => .sent;
+    uploads.refresh();
+    await idle();
     expect(repo.started, 2);
-    expect(repo.created, [(92, 'Hi')]);
+    expect(transport.sent.where((task) => task.$1 == 92), hasLength(3));
+    expect(repo.deleted, ['500']);
+    expect(repo.finalized, [92]);
   });
 
-  test('finalize: 409 counts as done, a missing part is sent again', () async {
-    repo.finalizeAnswers = [
-      ApiError(message: 'missing', statusCode: 422),
-      ApiError(message: 'done', statusCode: 409),
-    ];
-    repo.mediaAnswers = [MediaStatus.pending, MediaStatus.ready];
+  test(
+    'refused links are renewed once, however many parts report it',
+    () async {
+      transport.auto = (media, _) => media == 91 ? .refused : .sent;
+      repo.mediaAnswers = [MediaStatus.pending];
+      cubit().enqueue(draft);
+      await idle();
+      expect(repo.started, 2);
+      expect(repo.finalized, [92]);
+    },
+  );
+
+  test('a storage that refuses every link does not loop', () async {
+    transport.auto = (_, _) => .refused;
+    repo.mediaAnswers = [MediaStatus.pending];
     final uploads = cubit()..enqueue(draft);
-    await live(uploads);
+    await idle();
+    expect(repo.started, 3);
+    expect(only(uploads).phase, ReelJobPhase.failed);
+  });
+
+  test('a refused link of an upload the server finalized is fine', () async {
+    transport.auto = (_, part) => part == 2 ? .refused : .sent;
+    repo.mediaAnswers = [MediaStatus.processing];
+    final uploads = cubit()..enqueue(draft);
+    await idle();
     expect(repo.started, 1);
-    expect(storage.requests, hasLength(6));
+    expect(repo.finalized, isEmpty);
+    expect(only(uploads).phase, ReelJobPhase.processing);
   });
 
-  test('a video the server cannot process cannot be retried', () async {
-    repo.mediaAnswers = [MediaStatus.failed];
+  group('finalize', () {
+    ApiError error(int code) => ApiError(message: '$code', statusCode: code);
+
+    test('409 counts as done', () async {
+      repo.finalizeAnswers = [error(409)];
+      await uploaded();
+      expect(repo.finalized, [91]);
+    });
+
+    test('503 is tried again', () async {
+      repo.finalizeAnswers = [error(503), null];
+      await uploaded();
+      expect(repo.finalized, [91, 91]);
+    });
+
+    test('422 with a missing part sends the parts again', () async {
+      repo
+        ..finalizeAnswers = [error(422), null]
+        ..mediaAnswers = [MediaStatus.pending];
+      await uploaded();
+      expect(transport.sent, hasLength(6));
+      expect(repo.started, 1);
+    });
+
+    test('404: the reel was deleted, so everything stops', () async {
+      repo.finalizeAnswers = [error(404)];
+      transport.auto = (_, _) => .sent;
+      final uploads = cubit()..enqueue(draft);
+      await idle();
+      expect(uploads.state.jobs, isEmpty);
+      expect(stored(), isEmpty);
+    });
+  });
+
+  test(
+    'not enough space: nothing starts, and the message says how much',
+    () async {
+      free = 0;
+      final uploads = cubit()..enqueue(draft);
+      await idle();
+      expect(repo.started, 0);
+      expect(only(uploads).message, contains('Not enough space'));
+      expect(only(uploads).message, contains('51 MB'));
+      expect(only(uploads).canRetry, isTrue);
+      free = 1 << 40;
+      uploads.retry(only(uploads).id);
+      await idle();
+      expect(transport.sent, hasLength(3));
+    },
+  );
+
+  test('a video that is gone cannot be retried', () async {
+    video.deleteSync();
     final uploads = cubit()..enqueue(draft);
-    final job = await failed(uploads);
-    expect(job.canRetry, isFalse);
-    expect(repo.created, isEmpty);
+    await idle();
+    expect(only(uploads).canRetry, isFalse);
+    expect(repo.started, 0);
   });
 
-  test('uploads turned off (503) can be retried', () async {
-    repo.createAnswers = [ApiError(message: 'Down', statusCode: 503), null];
+  test('the upload quota (429) waits for the user', () async {
+    repo.createAnswers = [ApiError(message: 'Slow down', statusCode: 429)];
     final uploads = cubit()..enqueue(draft);
-    final job = await failed(uploads);
-    expect(job.message, isNotEmpty);
-    uploads.retry(job.id);
-    await live(uploads);
-  });
-
-  test('a lost publish answer finds the reel instead of failing', () async {
-    repo.createAnswers = [ApiError(message: 'lost', isTimeout: true)];
-    repo.mine = [reel(9, author: 7)]; // its media id is 90
-    final uploads = cubit();
-    repo.started = -1; // so the first upload gets media id 90
-    uploads.enqueue(draft);
-    final state = await live(uploads);
-    expect(state.published!.id, '9');
+    await idle();
+    expect(only(uploads).message, 'Slow down');
+    uploads.refresh();
+    await idle();
     expect(repo.created, hasLength(1));
   });
 
-  test('discard stops the upload and forgets the video', () async {
-    storage.gate = Completer();
+  test('discard deletes the reel, the parts and the video', () async {
     final uploads = cubit()..enqueue(draft);
-    final state = await until(uploads, (s) => s.jobs.isNotEmpty);
-    uploads.discard(state.jobs.single.id);
-    storage.gate!.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 30));
+    await idle();
+    repo.deleteError = ApiError(message: 'offline', isConnectionError: true);
+    expect(await uploads.discard(only(uploads).id), isNotNull);
+    expect(uploads.state.jobs, hasLength(1), reason: 'still on the server');
+    repo.deleteError = null;
+    expect(await uploads.discard(only(uploads).id), isNull);
+    expect(repo.deleted, ['500']);
     expect(uploads.state.jobs, isEmpty);
-    expect(repo.finalized, isEmpty);
-    expect(video.existsSync(), isFalse);
+    expect(transport.queue, isEmpty);
+    expect(stored(), isEmpty);
   });
 
-  test('signing out drops every job and its links', () async {
-    storage.gate = Completer();
+  test('signing out stops the uploads and deletes the videos', () async {
     final uploads = cubit()..enqueue(draft);
-    await until(uploads, (s) => s.jobs.isNotEmpty);
+    await idle();
     await PreferencesManager().clearSession();
-    storage.gate!.complete();
-    await Future<void>.delayed(const Duration(milliseconds: 30));
+    await idle();
     expect(uploads.state.jobs, isEmpty);
-    expect(repo.created, isEmpty);
+    expect(transport.stoppedAll, isTrue);
+    expect(stored(), isEmpty);
     expect(await const ReelJobStore().read(), isEmpty);
   });
 
-  test('nothing is polled in the background', () async {
-    final uploads = cubit()
-      ..pause()
-      ..enqueue(draft);
-    await until(
-      uploads,
-      (s) => s.jobs.any((job) => job.phase == ReelJobPhase.processing),
-    );
-    await Future<void>.delayed(const Duration(milliseconds: 30));
-    expect(repo.created, isEmpty);
-    uploads.resume();
-    await live(uploads);
+  test('without uploads the background service is never started', () async {
+    final uploads = cubit();
+    await uploads.restore();
+    uploads.refresh();
+    await PreferencesManager().clearSession();
+    await idle();
+    expect(transport.starts, 0);
+    expect(transport.stoppedAll, isFalse);
   });
 }

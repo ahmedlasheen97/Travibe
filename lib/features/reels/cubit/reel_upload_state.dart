@@ -10,6 +10,9 @@ class ReelJobStatus {
     this.progress = 0,
     this.message = '',
     this.canRetry = false,
+    this.reelId,
+    this.videoPath,
+    this.caption = '',
   });
   final String id;
   final ReelJobPhase phase;
@@ -22,6 +25,13 @@ class ReelJobStatus {
 
   /// False when only a new video can help.
   final bool canRetry;
+
+  /// The saved reel, once the server knows it.
+  final String? reelId;
+
+  /// The video on this phone; null when it is gone.
+  final String? videoPath;
+  final String caption;
 }
 
 class ReelUploadState {
@@ -29,7 +39,9 @@ class ReelUploadState {
     Iterable<ReelJobStatus> jobs = const [],
     this.published,
     this.publishedRevision = 0,
-  }) : jobs = List.unmodifiable(jobs);
+    Set<String> deleted = const {},
+  }) : jobs = List.unmodifiable(jobs),
+       deleted = Set.unmodifiable(deleted);
 
   /// Oldest first.
   final List<ReelJobStatus> jobs;
@@ -37,4 +49,10 @@ class ReelUploadState {
   /// The last reel that went live; [publishedRevision] grows with each one.
   final PostModel? published;
   final int publishedRevision;
+
+  /// Reels deleted here: discarded, or replaced by a new try.
+  final Set<String> deleted;
+
+  ReelJobStatus? ofReel(String reelId) =>
+      jobs.where((job) => job.reelId == reelId).firstOrNull;
 }

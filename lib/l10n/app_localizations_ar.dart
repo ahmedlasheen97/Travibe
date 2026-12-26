@@ -3091,6 +3091,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'message_received': 'أرسل إليك رسالة',
       'user_mentioned': 'أشار إليك',
       'story_reshared': 'أعاد نشر قصتك',
+      'reel_published': 'تم نشر الريل',
+      'reel_failed': 'تعذر نشر الريل',
       'other': 'إشعار جديد',
     });
     return '$_temp0';
@@ -3110,6 +3112,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'message_received': 'أرسلوا إليك رسائل',
       'user_mentioned': 'أشاروا إليك',
       'story_reshared': 'أعادوا نشر قصتك',
+      'reel_published': 'تم نشر الريل',
+      'reel_failed': 'تعذر نشر الريل',
       'other': 'إشعار جديد',
     });
     return '$_temp0';
@@ -4622,6 +4626,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reelProcessing => 'تتم معالجة الريل. سيُنشر عندما يصبح جاهزًا.';
 
   @override
+  String get reelFailedShort => 'فشل النشر';
+
+  @override
   String get reelProcessingShort => 'قيد المعالجة';
 
   @override
@@ -4639,7 +4646,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يعد الفيديو موجودًا على هذا الهاتف. أنشئ الريل من جديد.';
 
   @override
-  String get reelVideoExpired => 'انتهت صلاحية هذا الرفع. أنشئ الريل من جديد.';
+  String reelNotEnoughSpace(String size) {
+    return 'لا توجد مساحة كافية على هاتفك. وفّر $size وحاول مرة أخرى.';
+  }
+
+  @override
+  String get couldntDeleteReel => 'تعذر حذف الريل. حاول مرة أخرى.';
 
   @override
   String get reelProcessingFailed => 'تعذرت معالجة الفيديو. جرّب فيديو آخر.';

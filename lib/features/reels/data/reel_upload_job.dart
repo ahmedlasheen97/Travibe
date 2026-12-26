@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:travibe/features/reels/data/reel_upload_session.dart';
 
 /// A checked video plus its caption, ready to upload.
@@ -8,76 +10,120 @@ class ReelDraft {
     required this.contentType,
     required this.size,
     this.caption = '',
+    this.visibility = 'public',
   });
-  final String path, filename, contentType, caption;
+  final String path, filename, contentType, caption, visibility;
   final int size;
 
-  ReelDraft withCaption(String caption) => ReelDraft(
-    path: path,
-    filename: filename,
-    contentType: contentType,
-    size: size,
-    caption: caption,
-  );
+  ReelDraft withCaption(String caption) => copyWith(caption: caption);
+
+  ReelDraft copyWith({String? path, String? caption, String? visibility}) =>
+      ReelDraft(
+        path: path ?? this.path,
+        filename: filename,
+        contentType: contentType,
+        size: size,
+        caption: caption ?? this.caption,
+        visibility: visibility ?? this.visibility,
+      );
 }
 
-enum ReelStage { uploading, processing }
-
-/// One reel on its way to being published. Saved after every step, so it
-/// continues where it stopped after the app restarts.
+/// One reel until it is published. Saved after every step, so it continues
+/// where it stopped after the app restarts.
 class ReelUploadJob {
   const ReelUploadJob({
     required this.id,
     required this.draft,
-    this.stage = ReelStage.uploading,
+    this.kept = false,
     this.session,
+    this.reelId,
     this.doneParts = const {},
+    this.finalized = false,
+    this.replaces = const {},
   });
   final String id;
+
+  /// Once [kept], its path is only a name inside `ReelFiles`' folder.
   final ReelDraft draft;
-  final ReelStage stage;
+  final bool kept;
   final ReelUploadSession? session;
+
+  /// The saved reel (`POST /reels`), still processing.
+  final String? reelId;
 
   /// Indexes of the parts storage confirmed.
   final Set<int> doneParts;
 
-  ReelUploadJob started(ReelUploadSession session) =>
-      ReelUploadJob(id: id, draft: draft, session: session);
+  /// The server has the whole video and publishes the reel by itself.
+  final bool finalized;
 
-  /// Forgets the upload; the next run asks for new links.
-  ReelUploadJob restarted() => ReelUploadJob(id: id, draft: draft);
+  /// Failed reels this upload replaces; deleted once the new one is saved.
+  final Set<String> replaces;
 
-  ReelUploadJob withParts(Set<int> parts) => ReelUploadJob(
+  bool get allSent =>
+      session != null && doneParts.length == session!.partUrls.length;
+
+  int lengthOf(int part) =>
+      math.min(session!.partSize, draft.size - part * session!.partSize);
+
+  ReelUploadJob copyWith({
+    ReelDraft? draft,
+    bool? kept,
+    String? reelId,
+    Set<int>? doneParts,
+    bool? finalized,
+    Set<String>? replaces,
+  }) => ReelUploadJob(
     id: id,
-    draft: draft,
+    draft: draft ?? this.draft,
+    kept: kept ?? this.kept,
     session: session,
-    doneParts: Set.unmodifiable(parts),
+    reelId: reelId ?? this.reelId,
+    doneParts: Set.unmodifiable(doneParts ?? this.doneParts),
+    finalized: finalized ?? this.finalized,
+    replaces: Set.unmodifiable(replaces ?? this.replaces),
   );
 
-  ReelUploadJob processing() => ReelUploadJob(
+  ReelUploadJob started(ReelUploadSession session) => ReelUploadJob(
     id: id,
     draft: draft,
+    kept: kept,
     session: session,
-    doneParts: doneParts,
-    stage: ReelStage.processing,
+    replaces: replaces,
+  );
+
+  /// Forgets the upload; the next run asks for new links and saves a new reel.
+  ReelUploadJob restarted() => ReelUploadJob(
+    id: id,
+    draft: draft,
+    kept: kept,
+    replaces: Set.unmodifiable({...replaces, ?reelId}),
   );
 
   Map<String, dynamic> toJson() => {
+    'v': _version,
     'id': id,
     'path': draft.path,
     'filename': draft.filename,
     'content_type': draft.contentType,
     'size': draft.size,
     'caption': draft.caption,
-    'stage': stage.name,
+    'visibility': draft.visibility,
+    'kept': kept,
     'session': session?.toJson(),
+    'reel_id': reelId,
     'done_parts': doneParts.toList(),
+    'finalized': finalized,
+    'replaces': replaces.toList(),
   };
+
+  static const _version = 2;
 
   /// Null for anything unreadable: an old job must never break the app.
   static ReelUploadJob? tryParse(Object? json) {
     try {
       final map = json as Map;
+      if (map['v'] != _version) return null;
       final size = map['size'] as int;
       return ReelUploadJob(
         id: map['id'] as String,
@@ -87,12 +133,16 @@ class ReelUploadJob {
           contentType: map['content_type'] as String,
           size: size,
           caption: map['caption'] as String,
+          visibility: map['visibility'] as String,
         ),
-        stage: ReelStage.values.byName(map['stage'] as String),
+        kept: map['kept'] as bool,
         session: map['session'] == null
             ? null
             : ReelUploadSession.fromJson(map['session'], size: size),
+        reelId: map['reel_id'] as String?,
         doneParts: {...(map['done_parts'] as List).cast<int>()},
+        finalized: map['finalized'] as bool,
+        replaces: {...(map['replaces'] as List).cast<String>()},
       );
     } catch (_) {
       return null;
