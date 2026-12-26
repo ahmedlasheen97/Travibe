@@ -18,7 +18,6 @@ import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import 'package:travibe/features/stories/cubit/stories_cubit.dart';
 import 'package:travibe/features/stories/cubit/story_editor_cubit.dart';
 import 'package:travibe/features/stories/cubit/story_publish_cubit.dart';
-import 'package:travibe/features/stories/data/story_audience.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/data/story_elements.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
@@ -217,17 +216,7 @@ void main() {
         () => CreateStoryRequest(mediaId: 0, draft: draft()).toJson(),
         throwsFormatException,
       );
-      adapter.handler = (_) async =>
-          response({'data': storyDetail(visibility: 'followers')}, status: 201);
-      final followers = await repo.create(
-        CreateStoryRequest(
-          mediaId: 19,
-          draft: draft().withAudience(StoryAudience.followers),
-        ),
-      );
-      expect(followers.visibility, 'followers');
-      expect((adapter.requests.last.data as Map)['visibility'], 'followers');
-      expect(adapter.requests, hasLength(2));
+      expect(adapter.requests, hasLength(1));
     },
   );
   test(
@@ -493,41 +482,7 @@ void main() {
     },
   );
   test(
-    'Followers publishes successfully without changing the selected audience',
-    () async {
-      final api = media.MediaApi()..statuses = ['processing', 'ready'];
-      final storage = media.StorageAdapter();
-      final uploads = MediaUploadService(
-        api: api,
-        storageAdapter: storage,
-        wait: (_) async {},
-      );
-      addTearDown(uploads.close);
-      final adapter = StoryAdapter()
-        ..handler = (_) async => response({
-          'data': storyDetail(visibility: 'followers'),
-        }, status: 201);
-      final cubit = StoryPublishCubit(
-        repo: repository(adapter),
-        uploads: uploads,
-      );
-      addTearDown(cubit.close);
-      final editor = StoryEditorCubit(draft())
-        ..setAudience(StoryAudience.followers);
-      addTearDown(editor.close);
-      editor.saveText('Followers only');
-      final selected = editor.state;
-      await cubit.publish(selected);
-      expect(cubit.state.status, StoryPublishStatus.success);
-      expect(cubit.state.story!.visibility, 'followers');
-      expect(editor.state, same(selected));
-      expect(editor.state.audience, StoryAudience.followers);
-      expect(adapter.requests.single.data['visibility'], 'followers');
-      expect(storage.requests, 1);
-    },
-  );
-  test(
-    'Followers rejection preserves draft and retries as Followers with the same ready media',
+    'a visibility rejection preserves the draft and retries with the same ready media',
     () async {
       final api = media.MediaApi()..statuses = ['ready'];
       final storage = media.StorageAdapter();
@@ -549,22 +504,20 @@ void main() {
         uploads: uploads,
       );
       addTearDown(cubit.close);
-      final editor = StoryEditorCubit(draft())
-        ..setAudience(StoryAudience.followers);
+      final editor = StoryEditorCubit(draft());
       addTearDown(editor.close);
       editor.saveText('Keep this');
       final selected = editor.state;
       await cubit.publish(selected);
       expect(cubit.state.error!.statusCode, 422);
       expect(editor.state, same(selected));
-      expect(editor.state.audience, StoryAudience.followers);
       adapter.handler = (_) async =>
-          response({'data': storyDetail(visibility: 'followers')}, status: 201);
+          response({'data': storyDetail()}, status: 201);
       await cubit.publish(editor.state);
       expect(cubit.state.status, StoryPublishStatus.success);
       expect(adapter.requests.map((r) => r.data['visibility']), [
-        'followers',
-        'followers',
+        'public',
+        'public',
       ]);
       expect(storage.requests, 1);
       expect(api.calls.where((c) => c == 'POST media/presign'), hasLength(1));
@@ -572,19 +525,19 @@ void main() {
     },
   );
   test(
-    'a mismatched successful visibility is never accepted as an audience fallback',
+    'a created story that is not public is never accepted as a success',
     () async {
-      final adapter = StoryAdapter();
+      final adapter = StoryAdapter()
+        ..handler = (_) async => response({
+          'data': storyDetail(visibility: 'followers'),
+        }, status: 201);
       await expectLater(
-        repository(adapter).create(
-          CreateStoryRequest(
-            mediaId: 19,
-            draft: draft().withAudience(StoryAudience.followers),
-          ),
-        ),
+        repository(
+          adapter,
+        ).create(CreateStoryRequest(mediaId: 19, draft: draft())),
         throwsA(isA<StoryCreationUncertain>()),
       );
-      expect(adapter.requests.single.data['visibility'], 'followers');
+      expect(adapter.requests.single.data['visibility'], 'public');
     },
   );
   group('ambiguous creation', () {
@@ -941,29 +894,4 @@ void main() {
       },
     );
   }
-  testWidgets(
-    'Followers enables Post and shows the supported audience descriptions',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: StoryEditorScreen(
-            draft: draft().withAudience(StoryAudience.followers),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<FilledButton>(find.byKey(const ValueKey('story-post')))
-            .onPressed,
-        isNotNull,
-      );
-      await tester.tap(find.byKey(const ValueKey('story-audience')));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Only people who follow you can see your story.'),
-        findsOneWidget,
-      );
-    },
-  );
 }

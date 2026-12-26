@@ -412,7 +412,7 @@ class StoriesRepo {
       if (response.statusCode != 201) throw StoryCreationUncertain();
       final result = StoryDetail.fromJson(storyObject(response.data)['data']);
       if (result.media.id != request.mediaId ||
-          result.visibility != request.draft.audience.visibility ||
+          result.visibility != CreateStoryRequest.visibility ||
           !result.isMine) {
         throw StoryCreationUncertain();
       }

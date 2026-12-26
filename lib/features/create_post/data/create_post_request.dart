@@ -2,26 +2,10 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/create_post/data/post_image.dart';
 import 'package:travibe/l10n/l10n.dart';
 
-enum PostVisibility {
-  public,
-  followers,
-  private;
-
-  String get label => switch (this) {
-    public => L10n.current.visibilityPublic,
-    followers => L10n.current.visibilityFollowers,
-    private => L10n.current.visibilityPrivate,
-  };
-}
-
 /// A composed post. It is also the draft handed to the background uploader,
 /// so it keeps the local photo bytes until they have been uploaded.
 class CreatePostRequest {
-  const CreatePostRequest({
-    required this.content,
-    this.visibility = PostVisibility.public,
-    this.images = const [],
-  });
+  const CreatePostRequest({required this.content, this.images = const []});
 
   /// `StorePostRequest.content` maxLength in docs/openapi.json.
   static const maxContentLength = 2000;
@@ -30,7 +14,6 @@ class CreatePostRequest {
   static const maxImages = 10;
 
   final String content;
-  final PostVisibility visibility;
   final List<PostImage> images;
 
   // Laravel counts Unicode code points, rather than UTF-16 code units.
@@ -48,11 +31,8 @@ class CreatePostRequest {
     return null;
   }
 
-  CreatePostRequest copyWith({List<PostImage>? images}) => CreatePostRequest(
-    content: content,
-    visibility: visibility,
-    images: images ?? this.images,
-  );
+  CreatePostRequest copyWith({List<PostImage>? images}) =>
+      CreatePostRequest(content: content, images: images ?? this.images);
 
   Map<String, dynamic> toJson() {
     final error = validationError;
@@ -65,7 +45,8 @@ class CreatePostRequest {
       if (text.isNotEmpty) 'content': text,
       if (images.isNotEmpty)
         'media_ids': [for (final image in images) image.mediaId!],
-      'visibility': visibility.name,
+      // A private account's posts already reach its followers only.
+      'visibility': 'public',
     };
   }
 }

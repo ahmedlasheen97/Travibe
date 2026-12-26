@@ -32,16 +32,11 @@ class Api extends ApiService {
 }
 
 void main() {
-  test('serializes only documented fields for every supported audience', () {
-    for (final visibility in PostVisibility.values) {
-      expect(
-        CreatePostRequest(
-          content: '  A trip\nNext stop  ',
-          visibility: visibility,
-        ).toJson(),
-        {'content': 'A trip\nNext stop', 'visibility': visibility.name},
-      );
-    }
+  test('serializes only documented fields and is always public', () {
+    expect(const CreatePostRequest(content: '  A trip\nNext stop  ').toJson(), {
+      'content': 'A trip\nNext stop',
+      'visibility': 'public',
+    });
   });
   test(
     'validates empty text and 2000 Unicode characters without splitting emojis',
@@ -62,14 +57,11 @@ void main() {
   );
   test('uses POST posts and parses the data envelope', () async {
     final api = Api();
-    final post = await CreatePostRepo(apiService: api).create(
-      const CreatePostRequest(
-        content: 'A trip',
-        visibility: PostVisibility.private,
-      ),
-    );
+    final post = await CreatePostRepo(
+      apiService: api,
+    ).create(const CreatePostRequest(content: 'A trip'));
     expect(api.endpoint, 'posts');
-    expect(api.body, {'content': 'A trip', 'visibility': 'private'});
+    expect(api.body, {'content': 'A trip', 'visibility': 'public'});
     expect(post.id, '42');
   });
   test('rejects invalid input before contacting the API', () async {
@@ -135,13 +127,12 @@ void main() {
     expect(
       CreatePostRequest(
         content: 'Trip',
-        visibility: PostVisibility.followers,
         images: [postImage('a', mediaId: 5)],
       ).toJson(),
       {
         'content': 'Trip',
         'media_ids': [5],
-        'visibility': 'followers',
+        'visibility': 'public',
       },
     );
   });

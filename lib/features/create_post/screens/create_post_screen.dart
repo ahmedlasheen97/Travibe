@@ -12,7 +12,6 @@ import 'package:travibe/features/create_post/data/create_post_request.dart';
 import 'package:travibe/features/create_post/data/post_image.dart';
 import 'package:travibe/features/create_post/data/post_image_picker.dart';
 import 'package:travibe/features/chats/widgets/chat_emoji_picker.dart';
-import 'package:travibe/features/create_post/widgets/audience_sheet.dart';
 import 'package:travibe/features/create_post/widgets/create_post_styles.dart';
 import 'package:travibe/features/create_post/widgets/discard_post_dialog.dart';
 import 'package:travibe/features/home/data/post_model.dart';
@@ -322,65 +321,6 @@ class _ComposerState extends State<_Composer> {
                                       ),
                                   ],
                                 ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            TextButton.icon(
-                              onPressed: () async {
-                                FocusScope.of(context).unfocus();
-                                final visibility = await showAudienceSheet(
-                                  context,
-                                  state.visibility,
-                                );
-                                if (mounted && visibility != null) {
-                                  cubit.setVisibility(visibility);
-                                }
-                              },
-                              style: TextButton.styleFrom(
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                minimumSize: const Size(0, 36),
-                                backgroundColor: createPostChip,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                shape: const StadiumBorder(),
-                              ),
-                              icon: state.visibility == PostVisibility.public
-                                  ? SvgPicture.asset(
-                                      'assets/images/icons/global.svg',
-                                      width: 20,
-                                      height: 20,
-                                      colorFilter: const ColorFilter.mode(
-                                        Colors.white,
-                                        BlendMode.srcIn,
-                                      ),
-                                    )
-                                  : Icon(
-                                      audienceIcon(state.visibility),
-                                      color: Colors.white,
-                                      size: 20,
-                                    ),
-                              label: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    state.visibility.label,
-                                    style: createPostTextStyle.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  // Iconsax arrow-left turned to point down.
-                                  RotatedBox(
-                                    quarterTurns: 3,
-                                    child: SvgPicture.asset(
-                                      'assets/images/home/arrow-left.svg',
-                                      width: 20,
-                                      height: 20,
-                                    ),
-                                  ),
-                                ],
                               ),
                             ),
                           ],

@@ -1640,15 +1640,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unablePublishPostTryAgain => 'تعذر نشر منشورك. حاول مرة أخرى.';
 
   @override
-  String get visibilityPublic => 'عام';
-
-  @override
-  String get visibilityFollowers => 'المتابعون';
-
-  @override
-  String get visibilityPrivate => 'خاص';
-
-  @override
   String get writeSomethingOrAddPhotoBefore =>
       'اكتب شيئًا أو أضف صورة قبل النشر.';
 
@@ -4288,12 +4279,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unableConfirmWhetherStoryPosted => 'تعذر التأكد من نشر القصة.';
 
   @override
-  String get anyoneCanSeeStory => 'يمكن لأي شخص مشاهدة قصتك.';
-
-  @override
-  String get onlyPeopleWhoFollowCanSee => 'يمكن لمتابعيك فقط مشاهدة قصتك.';
-
-  @override
   String get circle => 'دائرة';
 
   @override
@@ -4340,11 +4325,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brushColor => 'لون الفرشاة';
-
-  @override
-  String storyAudience(Object label) {
-    return 'جمهور القصة: $label';
-  }
 
   @override
   String get storyReshared => 'تمت إعادة نشر القصة';
@@ -4397,9 +4377,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chooseFromGallery => 'اختيار من المعرض';
-
-  @override
-  String get storyAudienceTitle => 'جمهور القصة';
 
   @override
   String get unableDisplayPhoto => 'تعذر عرض هذه الصورة.';

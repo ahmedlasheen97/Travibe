@@ -3,10 +3,13 @@ import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'dart:async';
 import 'package:travibe/features/chats/screens/chat_navigation.dart';
+import 'package:travibe/features/chats/widgets/chat_emoji_picker.dart';
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -152,7 +155,8 @@ class _CommentsView extends StatefulWidget {
   State<_CommentsView> createState() => _CommentsViewState();
 }
 
-class _CommentsViewState extends State<_CommentsView> {
+class _CommentsViewState extends State<_CommentsView>
+    with WidgetsBindingObserver {
   final _text = TextEditingController();
   CommentModel? _editing;
   CommentModel? _replying;
@@ -196,8 +200,59 @@ class _CommentsViewState extends State<_CommentsView> {
 
   int? get _parentId => _replying?.id ?? widget.parentId;
 
+  /// The emoji picker replaces the keyboard, as in the chat composer.
+  bool _emojiVisible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeMetrics() {
+    // The picker waits until the native keyboard is gone.
+    if (mounted && _emojiVisible) setState(() {});
+  }
+
+  void _toggleEmoji() {
+    if (_emojiVisible) {
+      _keyboard();
+      return;
+    }
+    setState(() => _emojiVisible = true);
+    _focus.requestFocus();
+    SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+  }
+
+  void _keyboard() {
+    setState(() => _emojiVisible = false);
+    _focus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          !_emojiVisible &&
+          _focus.hasFocus &&
+          ModalRoute.isCurrentOf(context) != false) {
+        SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+      }
+    });
+  }
+
+  void _insertEmoji(String emoji) {
+    if (!mounted || context.read<CommentsCubit>().state.busy) return;
+    _text.value = insertChatEmoji(_text.value, emoji);
+  }
+
+  bool get _showsPicker =>
+      _emojiVisible && View.of(context).viewInsets.bottom == 0;
+
+  /// Leaves room for the comments above it on small screens.
+  double get _pickerHeight =>
+      (MediaQuery.sizeOf(context).height * .3).clamp(90.0, 220.0);
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _text.dispose();
     _ownFocus?.dispose();
     _scroll.dispose();
@@ -216,6 +271,7 @@ class _CommentsViewState extends State<_CommentsView> {
         _text.clear();
         _editing = null;
         _mutationError = null;
+        _emojiVisible = false;
       });
     }
   }
@@ -240,7 +296,9 @@ class _CommentsViewState extends State<_CommentsView> {
     final cubit = context.read<CommentsCubit>();
     final result = await cubit.delete(comment);
     if (!mounted) return;
-    if (result.error != null) _error(result.error!);
+    if (result.error != null) {
+      TravibeToast.show(context, TravibeToastData.error(result.error!.message));
+    }
     if (result.confirmed) {
       if (_editing?.id == comment.id) {
         setState(() {
@@ -283,7 +341,7 @@ class _CommentsViewState extends State<_CommentsView> {
         cubit.state.thread(comment.id).status == CommentsStatus.initial) {
       cubit.load(parentId: comment.id);
     }
-    if (reply) _focus.requestFocus();
+    if (reply) _keyboard();
   }
 
   void _edit(CommentModel comment) {
@@ -293,13 +351,14 @@ class _CommentsViewState extends State<_CommentsView> {
       _mutationError = null;
       _text.text = comment.content ?? '';
     });
-    _focus.requestFocus();
+    _keyboard();
   }
 
   Widget _restoreControls(CommentsState state, int? parentId) => Wrap(
     children: [
       for (final comment in state.deleted.values.where(
-        (c) => c.parentId == parentId,
+        // Only its author may restore a comment.
+        (c) => c.parentId == parentId && _isMine(c),
       ))
         TextButton(
           onPressed: state.busy ? null : () => _restore(comment.id),
@@ -545,6 +604,7 @@ class _CommentsViewState extends State<_CommentsView> {
   Widget _composer(CommentsState state) {
     final unavailable =
         widget.commentsDisabled || state.deleted.containsKey(_parentId);
+    final canWrite = !unavailable || _editing != null;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -585,7 +645,7 @@ class _CommentsViewState extends State<_CommentsView> {
                 ),
               ],
             ),
-          if (unavailable && _editing == null)
+          if (!canWrite)
             Text(context.l10n.newCommentsUnavailable, style: commentTextStyle)
           else
             ClipRRect(
@@ -599,20 +659,42 @@ class _CommentsViewState extends State<_CommentsView> {
                     border: Border.all(color: const Color(0x66595959)),
                     borderRadius: BorderRadius.circular(50),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsetsDirectional.only(start: 8, end: 16),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.sentiment_satisfied_alt,
-                        size: 20,
-                        color: DarkColors.whiteColor,
+                      SizedBox(
+                        width: 36,
+                        height: 44,
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          tooltip: _emojiVisible
+                              ? context.l10n.showKeyboard
+                              : context.l10n.showEmojiPicker,
+                          onPressed: state.busy ? null : _toggleEmoji,
+                          icon: _emojiVisible
+                              ? const Icon(
+                                  Icons.keyboard_outlined,
+                                  size: 20,
+                                  color: DarkColors.whiteColor,
+                                )
+                              : SvgPicture.asset(
+                                  'assets/images/interactions/happyemoji.svg',
+                                  width: 20,
+                                  height: 20,
+                                ),
+                        ),
                       ),
-                      const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
                           controller: _text,
                           focusNode: _focus,
                           enabled: !state.busy,
+                          keyboardType: _emojiVisible
+                              ? TextInputType.none
+                              : TextInputType.multiline,
+                          onTap: () {
+                            if (_emojiVisible) _keyboard();
+                          },
                           minLines: 1,
                           maxLines: 4,
                           style: commentTextStyle.copyWith(
@@ -678,6 +760,8 @@ class _CommentsViewState extends State<_CommentsView> {
                 ),
               ),
             ),
+          if (canWrite && _showsPicker)
+            ChatEmojiPicker(height: _pickerHeight, onSelected: _insertEmoji),
         ],
       ),
     );
@@ -826,15 +910,20 @@ class _CommentsViewState extends State<_CommentsView> {
     onReport: _canReport(comment) ? () => _report(comment) : null,
   );
 
-  /// Others' comments only. Without a known viewer id, `can_edit` (author
-  /// only) stands in for ownership.
-  bool _canReport(CommentModel comment) {
-    if (comment.deletedAt != null) return false;
+  /// Without both ids, `can_edit` (author only) stands in for ownership.
+  bool _isMine(CommentModel comment) {
     final author = normalizeUserId(comment.user?.id);
-    if (author == null) return false;
     final viewer = viewerUserId(context);
-    return viewer != null ? author != viewer : !comment.permissions.canEdit;
+    return author != null && viewer != null
+        ? author == viewer
+        : comment.permissions.canEdit;
   }
+
+  /// Others' comments only.
+  bool _canReport(CommentModel comment) =>
+      comment.deletedAt == null &&
+      normalizeUserId(comment.user?.id) != null &&
+      !_isMine(comment);
 
   Future<void> _report(CommentModel comment) => reportContentFlow(
     context,

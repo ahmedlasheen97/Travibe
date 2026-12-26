@@ -1622,15 +1622,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to publish your post. Please try again.';
 
   @override
-  String get visibilityPublic => 'Public';
-
-  @override
-  String get visibilityFollowers => 'Followers';
-
-  @override
-  String get visibilityPrivate => 'Private';
-
-  @override
   String get writeSomethingOrAddPhotoBefore =>
       'Write something or add a photo before publishing.';
 
@@ -4284,13 +4275,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to confirm whether the Story was posted.';
 
   @override
-  String get anyoneCanSeeStory => 'Anyone can see your story.';
-
-  @override
-  String get onlyPeopleWhoFollowCanSee =>
-      'Only people who follow you can see your story.';
-
-  @override
   String get circle => 'Circle';
 
   @override
@@ -4337,11 +4321,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brushColor => 'Brush color';
-
-  @override
-  String storyAudience(Object label) {
-    return 'Story audience: $label';
-  }
 
   @override
   String get storyReshared => 'Story reshared';
@@ -4394,9 +4373,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseFromGallery => 'Choose from Gallery';
-
-  @override
-  String get storyAudienceTitle => 'Story audience';
 
   @override
   String get unableDisplayPhoto => 'Unable to display this photo.';
