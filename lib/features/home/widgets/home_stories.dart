@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/features/stories/widgets/story_ring.dart';
 import 'package:travibe/features/home/widgets/home_loading_skeleton.dart';
 import 'dart:math' as math;
@@ -68,6 +69,7 @@ class HomeStories extends StatelessWidget {
 
   static TextStyle get labelStyle => TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: AppSizes.adaptiveFont(12),
     color: Colors.white70,
   );

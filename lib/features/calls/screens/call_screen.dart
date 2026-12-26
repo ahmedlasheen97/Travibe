@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/constants/feature_flags.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -25,6 +26,7 @@ TextStyle _style(
   Color color = Colors.white,
 ]) => TextStyle(
   fontFamily: 'Plus Jakarta Sans',
+  fontFamilyFallback: appFontFallback,
   color: color,
   fontSize: AppSizes.adaptiveFont(size),
   fontWeight: weight,

@@ -146,6 +146,7 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
                           '@${user.username!.replaceFirst(RegExp(r"^@"), "")}',
+                          textDirection: TextDirection.ltr,
                           style: const TextStyle(color: Colors.white54),
                         ),
                       ),

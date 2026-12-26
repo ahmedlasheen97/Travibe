@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/l10n/l10n.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
@@ -19,6 +20,7 @@ import 'package:travibe/core/widgets/options_sheet.dart';
 
 const _text = TextStyle(
   fontFamily: 'Plus Jakarta Sans',
+  fontFamilyFallback: appFontFallback,
   fontSize: 14,
   color: DarkColors.whiteColor,
   decoration: TextDecoration.none,

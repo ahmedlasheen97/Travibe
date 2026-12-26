@@ -1168,7 +1168,7 @@
   "nextStory": "القصة التالية",
   "storyOptions": "خيارات القصة",
   "closeStory": "إغلاق القصة",
-  "resharedFrom": "{time} • أُعيد نشرها من @{handle}",
+  "resharedFrom": "{time} • أُعيد نشرها من \u200E@{handle}",
   "resharedFromOpenProfile": "أُعيد نشرها من {name}. فتح الملف الشخصي",
   "reshare": "إعادة النشر",
   "discardStory": "تجاهل القصة؟",

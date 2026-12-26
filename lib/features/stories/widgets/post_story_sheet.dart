@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
@@ -58,6 +59,7 @@ class PostStorySheet extends StatelessWidget {
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Plus Jakarta Sans',
+                  fontFamilyFallback: appFontFallback,
                   letterSpacing: 0,
                 ),
               ),
@@ -82,6 +84,7 @@ class PostStorySheet extends StatelessWidget {
                   minimumSize: const Size.fromHeight(48),
                   textStyle: const TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontSize: 18,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0,
@@ -117,6 +120,7 @@ class PostStorySheet extends StatelessWidget {
                   textStyle: const TextStyle(
                     fontSize: 18,
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0,
                   ),
@@ -146,6 +150,7 @@ class PostStorySheet extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white70,
                       fontFamily: 'Plus Jakarta Sans',
+                      fontFamilyFallback: appFontFallback,
                     ),
                     semanticsLabel: state.error,
                   ),

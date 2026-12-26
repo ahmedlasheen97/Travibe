@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/l10n/l10n.dart';
 
@@ -31,6 +32,7 @@ class HomeTabs extends StatelessWidget {
         style: DefaultTextStyle.of(context).style.merge(
           TextStyle(
             fontFamily: 'Plus Jakarta Sans',
+            fontFamilyFallback: appFontFallback,
             fontSize: AppSizes.adaptiveFont(15),
             fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
           ),
@@ -151,6 +153,7 @@ class HomeTabs extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontSize: AppSizes.adaptiveFont(15),
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                     color: selected ? Colors.white : Colors.white54,

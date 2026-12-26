@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
@@ -104,6 +105,7 @@ class OptionSheetTile extends StatelessWidget {
               label,
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 color: color ?? DarkColors.whiteColor,
                 fontSize: AppSizes.adaptiveFont(16),
                 height: 1.5,

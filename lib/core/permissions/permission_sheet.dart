@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/permissions/app_permission.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -91,6 +92,7 @@ class PermissionSheet extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: _font,
+                fontFamilyFallback: appFontFallback,
                 color: DarkColors.whiteColor,
                 fontSize: AppSizes.adaptiveFont(20),
                 fontWeight: FontWeight.w700,
@@ -102,6 +104,7 @@ class PermissionSheet extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: _font,
+                fontFamilyFallback: appFontFallback,
                 color: Colors.white70,
                 fontSize: AppSizes.adaptiveFont(14),
                 height: 1.45,

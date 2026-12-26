@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/swipe_down_dismiss.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'package:flutter/material.dart';
@@ -337,6 +338,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                     style: TextStyle(
                       color: Colors.red,
                       fontFamily: 'Plus Jakarta Sans',
+                      fontFamilyFallback: appFontFallback,
                     ),
                   ),
                   onTap: () => Navigator.pop(sheetContext, true),
@@ -563,6 +565,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontFamily: 'Plus Jakarta Sans',
+                                fontFamilyFallback: appFontFallback,
                                 color: Colors.white,
                               ),
                             ),
@@ -704,6 +707,8 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                                                   color: Colors.white,
                                                   fontFamily:
                                                       'Plus Jakarta Sans',
+                                                  fontFamilyFallback:
+                                                      appFontFallback,
                                                 ),
                                               ),
                                             ),
@@ -822,6 +827,8 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                                                   style: const TextStyle(
                                                     fontFamily:
                                                         'Plus Jakarta Sans',
+                                                    fontFamilyFallback:
+                                                        appFontFallback,
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w600,
                                                   ),
@@ -879,6 +886,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
 
   static const _timeStyle = TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     color: Colors.white70,
     fontSize: 12,
   );
@@ -937,6 +945,7 @@ class _ReshareButton extends StatelessWidget {
       shape: const StadiumBorder(),
       textStyle: const TextStyle(
         fontFamily: 'Plus Jakarta Sans',
+        fontFamilyFallback: appFontFallback,
         fontSize: 18,
         fontWeight: FontWeight.w500,
       ),

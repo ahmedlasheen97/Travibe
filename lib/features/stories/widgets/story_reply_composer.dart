@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/features/stories/widgets/story_glass.dart';
 import 'package:travibe/l10n/l10n.dart';
@@ -113,6 +114,7 @@ class _StoryReplyComposerState extends State<StoryReplyComposer>
             style: const TextStyle(
               color: Colors.white,
               fontFamily: 'Plus Jakarta Sans',
+              fontFamilyFallback: appFontFallback,
               fontSize: 14,
             ),
             readOnly: _sending,
@@ -132,6 +134,7 @@ class _StoryReplyComposerState extends State<StoryReplyComposer>
               hintStyle: const TextStyle(
                 color: Colors.white70,
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 fontSize: 14,
               ),
               counterText: '',

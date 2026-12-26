@@ -227,7 +227,10 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
                           ),
                           subtitle: user.handle.isEmpty
                               ? null
-                              : Text(user.handle),
+                              : Text(
+                                  user.handle,
+                                  textDirection: TextDirection.ltr,
+                                ),
                           trailing: _creatingId == user.id
                               ? const AppActivityIndicator()
                               : null,

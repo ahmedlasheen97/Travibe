@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 
 /// Standard action buttons only; compact controls and destructive actions keep
@@ -10,6 +11,7 @@ abstract final class ActionButtonStyle {
   );
   static const label = TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: fontSize,
     fontWeight: FontWeight.w600,
   );

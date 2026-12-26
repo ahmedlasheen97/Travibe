@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:travibe/core/utils/viewer_identity.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
@@ -491,6 +492,7 @@ class _PostCardState extends State<PostCard> {
         widget.text,
         style: TextStyle(
           fontFamily: 'Plus Jakarta Sans',
+          fontFamilyFallback: appFontFallback,
           color: Colors.white,
           fontSize: _font(16),
           height: 1.5,
@@ -504,6 +506,7 @@ class _PostCardState extends State<PostCard> {
         text: widget.text,
         style: TextStyle(
           fontFamily: 'Plus Jakarta Sans',
+          fontFamilyFallback: appFontFallback,
           color: Colors.white,
           fontSize: _font(14),
           height: 1.4,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/navigation/bottom_nav_visibility.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -356,6 +357,7 @@ class TravibeToastView extends StatelessWidget {
     final trailing = data.actionLabel != null || data.onClose != null;
     final textStyle = TextStyle(
       fontFamily: 'Plus Jakarta Sans',
+      fontFamilyFallback: appFontFallback,
       fontSize: AppSizes.adaptiveFont(16),
       height: 1.4,
       fontWeight: FontWeight.w400,

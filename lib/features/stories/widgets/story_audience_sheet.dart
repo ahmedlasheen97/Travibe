@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/features/stories/data/story_audience.dart';
@@ -28,6 +29,7 @@ Future<StoryAudience?> showStoryAudienceSheet(
             context.l10n.storyAudienceTitle,
             style: TextStyle(
               fontFamily: 'Plus Jakarta Sans',
+              fontFamilyFallback: appFontFallback,
               fontSize: 18,
               fontWeight: FontWeight.w600,
               letterSpacing: 0,
@@ -51,6 +53,7 @@ Future<StoryAudience?> showStoryAudienceSheet(
                   audience.label,
                   style: const TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: Colors.white,
@@ -61,6 +64,7 @@ Future<StoryAudience?> showStoryAudienceSheet(
                   audience.description,
                   style: const TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontSize: 12,
                     color: DarkColors.greyColor,
                   ),

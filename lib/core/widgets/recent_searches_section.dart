@@ -69,7 +69,10 @@ class RecentSearchesSection<T> extends StatelessWidget {
                   SizedBox(width: AppSizes.w12),
                   Expanded(
                     child: Text(
-                      labelOf(items[i]),
+                      // A leading "@" would jump to the other end in Arabic.
+                      labelOf(items[i]).startsWith('@')
+                          ? '\u200E${labelOf(items[i])}'
+                          : labelOf(items[i]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

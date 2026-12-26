@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
@@ -74,6 +75,7 @@ class _TermsAndPrivacyCheckboxState extends State<TermsAndPrivacyCheckbox> {
   Widget build(BuildContext context) {
     final style = TextStyle(
       fontFamily: 'Plus Jakarta Sans',
+      fontFamilyFallback: appFontFallback,
       color: Colors.white,
       fontSize: AppSizes.authCaptionFont,
       fontWeight: FontWeight.w500,

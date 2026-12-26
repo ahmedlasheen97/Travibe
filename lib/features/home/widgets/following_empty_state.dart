@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/custom_button.dart';
 import 'package:travibe/l10n/l10n.dart';
 
@@ -35,6 +36,7 @@ class FollowingEmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 decoration: TextDecoration.none,
                 color: Colors.white,
                 fontSize: 16,

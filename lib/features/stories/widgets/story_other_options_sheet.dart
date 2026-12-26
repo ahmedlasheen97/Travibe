@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/block/widgets/block_user_button.dart';
@@ -52,6 +53,7 @@ class StoryOtherOptionsSheet extends StatelessWidget {
               style: TextStyle(
                 color: Colors.white,
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
               ),
             ),
           ),
@@ -79,6 +81,7 @@ class StoryOtherOptionsSheet extends StatelessWidget {
               style: TextStyle(
                 color: Colors.red,
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
               ),
             ),
             enabled: blocks != null && state?.pending.contains(userId) != true,

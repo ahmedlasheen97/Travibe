@@ -2,6 +2,7 @@ import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/glass_surface.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 /// Shows the app-wide glass confirmation (Log Out look). Resolves to true only
@@ -75,6 +76,8 @@ class GlassConfirmDialog extends StatelessWidget {
   /// primary orange; Cancel white. Labels stay on one line.
   static const buttonFontSize = 18.0;
   static const _buttonText = TextStyle(
+    fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: buttonFontSize,
     fontWeight: FontWeight.w500,
   );

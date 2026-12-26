@@ -4372,7 +4372,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String resharedFrom(Object time, Object handle) {
-    return '$time • أُعيد نشرها من @$handle';
+    return '$time • أُعيد نشرها من ‎@$handle';
   }
 
   @override

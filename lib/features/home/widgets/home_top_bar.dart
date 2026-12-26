@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/features/chats/widgets/chat_reverb_host.dart';
 import 'package:travibe/features/chats/cubit/chat_unread_cubit.dart';
 import 'package:flutter_svg/svg.dart';
@@ -29,12 +30,14 @@ class HomeTopBar extends StatelessWidget {
 
   static TextStyle get greetingStyle => TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: AppSizes.adaptiveFont(18),
     color: Colors.white,
     fontWeight: FontWeight.w400,
   );
   static TextStyle get subtitleStyle => TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: AppSizes.adaptiveFont(14),
     color: const Color(0xFFBDBCBB),
     fontWeight: FontWeight.w400,

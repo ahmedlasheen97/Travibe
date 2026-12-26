@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/bottom_nav_style.dart';
@@ -11,8 +12,7 @@ ThemeData darkTheme = ThemeData(
   useMaterial3: true,
   brightness: Brightness.dark,
   fontFamily: 'Plus Jakarta Sans',
-  // Plus Jakarta Sans has no Arabic letters.
-  fontFamilyFallback: const ['Cairo'],
+  fontFamilyFallback: appFontFallback,
   colorScheme: ColorScheme.dark(
     primaryContainer: Color(0xFF0A0A0A),
     secondary: Color(0XFFC6C6C6),
@@ -48,6 +48,7 @@ ThemeData darkTheme = ThemeData(
     actionTextColor: DarkColors.primaryColor,
     contentTextStyle: TextStyle(
       fontFamily: 'Plus Jakarta Sans',
+      fontFamilyFallback: appFontFallback,
       color: Colors.white,
       fontSize: 14,
       fontWeight: FontWeight.w500,
@@ -65,6 +66,7 @@ ThemeData darkTheme = ThemeData(
     ),
     textStyle: TextStyle(
       fontFamily: 'Plus Jakarta Sans',
+      fontFamilyFallback: appFontFallback,
       color: Colors.white,
       fontSize: 14,
     ),
@@ -125,6 +127,7 @@ ThemeData darkTheme = ThemeData(
       foregroundColor: Color(0xFFFFFCFC),
       textStyle: TextStyle(
         fontFamily: 'Plus Jakarta Sans',
+        fontFamilyFallback: appFontFallback,
         fontSize: ActionButtonStyle.fontSize,
         fontWeight: FontWeight.w400,
       ),

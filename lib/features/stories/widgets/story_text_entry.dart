@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
@@ -146,6 +147,7 @@ class _StoryTextEntryState extends State<StoryTextEntry> {
                       foregroundColor: DarkColors.primaryColor,
                       textStyle: const TextStyle(
                         fontFamily: _font,
+                        fontFamilyFallback: appFontFallback,
                         fontSize: 18,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0,
@@ -176,6 +178,7 @@ class _StoryTextEntryState extends State<StoryTextEntry> {
                       fontSize: 24,
                       fontWeight: FontWeight.w600,
                       fontFamily: _font,
+                      fontFamilyFallback: appFontFallback,
                     ),
                     decoration: InputDecoration(
                       hintText: context.l10n.writeSomething,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/home/widgets/home_user_avatar.dart';
 import 'package:travibe/features/profile/data/profile_repo.dart';
@@ -90,6 +91,7 @@ class StoryMentionPopover extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.white,
                           fontFamily: 'Plus Jakarta Sans',
+                          fontFamilyFallback: appFontFallback,
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
@@ -100,6 +102,7 @@ class StoryMentionPopover extends StatelessWidget {
                         style: TextStyle(
                           color: Colors.white60,
                           fontFamily: 'Plus Jakarta Sans',
+                          fontFamilyFallback: appFontFallback,
                           fontSize: 12,
                         ),
                       ),

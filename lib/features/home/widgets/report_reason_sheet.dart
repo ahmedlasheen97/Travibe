@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/custom_button.dart';
@@ -71,6 +72,7 @@ class _ReportReasonSheetState extends State<ReportReasonSheet> {
                 context.l10n.whyReporting,
                 style: TextStyle(
                   fontFamily: 'Plus Jakarta Sans',
+                  fontFamilyFallback: appFontFallback,
                   color: DarkColors.whiteColor,
                   fontSize: AppSizes.sp18,
                   fontWeight: FontWeight.w600,
@@ -95,6 +97,7 @@ class _ReportReasonSheetState extends State<ReportReasonSheet> {
                             reason.label,
                             style: TextStyle(
                               fontFamily: 'Plus Jakarta Sans',
+                              fontFamilyFallback: appFontFallback,
                               color: DarkColors.whiteColor,
                               fontSize: AppSizes.sp14,
                             ),

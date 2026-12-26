@@ -80,7 +80,7 @@ class FollowRequestActions extends StatelessWidget {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: _pillShape,
                   ),
-                  child: Text('decline', style: label),
+                  child: Text(context.l10n.commonDecline, style: label),
                 )
               else
                 IconButton(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/features/chats/data/chat_models.dart';
@@ -199,6 +200,7 @@ class _CallCard extends StatelessWidget {
 
   TextStyle _style(FontWeight weight, Color color) => TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     color: color,
     fontSize: AppSizes.adaptiveFont(16),
     fontWeight: weight,

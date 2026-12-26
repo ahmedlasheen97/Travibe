@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 class CustomBottomNav extends StatelessWidget {
@@ -119,6 +120,7 @@ class _NavItem extends StatelessWidget {
               label,
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
                 color: selected ? Colors.white : const Color(0xFF9E9E9E),

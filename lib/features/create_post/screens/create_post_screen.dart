@@ -311,6 +311,7 @@ class _ComposerState extends State<_Composer> {
                                         true)
                                       Text(
                                         '@${state.author!.username}',
+                                        textDirection: TextDirection.ltr,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: createPostTextStyle.copyWith(

@@ -155,7 +155,11 @@ class _BlockedUserTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text(user.handle, style: const TextStyle(color: Colors.white54)),
+              Text(
+                user.handle,
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(color: Colors.white54),
+              ),
               if (user.isFollowing)
                 Text(
                   context.l10n.followStateFollowing,

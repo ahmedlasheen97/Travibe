@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/utils/formatters.dart';
@@ -46,6 +47,7 @@ class NotificationRow extends StatelessWidget {
         overlaySize = AppSizes.adaptiveRadius(20);
     final textStyle = TextStyle(
       fontFamily: 'Plus Jakarta Sans',
+      fontFamilyFallback: appFontFallback,
       color: Colors.white,
       fontSize: AppSizes.adaptiveFont(16),
       fontWeight: FontWeight.w400,

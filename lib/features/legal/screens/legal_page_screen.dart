@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/links/link_opener.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -145,6 +146,7 @@ class _LegalPageView extends StatelessWidget {
 
 TextStyle _bodyStyle() => TextStyle(
   fontFamily: 'Plus Jakarta Sans',
+  fontFamilyFallback: appFontFallback,
   color: DarkColors.greyColor,
   fontSize: AppSizes.legalBodyFont,
   height: 1.65,
@@ -175,6 +177,7 @@ class _Header extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 color: DarkColors.whiteColor,
                 fontSize: AppSizes.legalTitleFont,
                 fontWeight: FontWeight.w600,

@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/utils/viewer_identity.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'dart:math' as math;
@@ -49,6 +50,7 @@ class SuggestedUserCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 fontSize: 14,
                 height: 24 / 14,
                 color: Colors.white,
@@ -59,6 +61,7 @@ class SuggestedUserCard extends StatelessWidget {
           ),
           Text(
             user.handle,
+            textDirection: TextDirection.ltr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,

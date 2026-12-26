@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 
@@ -35,6 +36,7 @@ class ProfileHeaderInfo extends StatelessWidget {
             SizedBox(height: AppSizes.h2),
             Text(
               username,
+              textDirection: TextDirection.ltr,
               key: const ValueKey('profile-username'),
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -60,6 +62,7 @@ class ProfileHeaderInfo extends StatelessWidget {
                     color: DarkColors.whiteColor,
                     fontSize: AppSizes.sp16,
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontWeight: FontWeight.w400,
                     height: 1.4,
                   ),

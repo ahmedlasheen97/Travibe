@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/stories/cubit/story_upload_cubit.dart';
@@ -424,6 +425,8 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                                   ),
                                               textStyle: const TextStyle(
                                                 fontFamily: 'Plus Jakarta Sans',
+                                                fontFamilyFallback:
+                                                    appFontFallback,
                                                 fontSize: 18,
                                                 height: 24 / 18,
                                                 fontWeight: FontWeight.w500,
@@ -552,6 +555,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
               style: const TextStyle(
                 color: Colors.white,
                 fontFamily: 'Plus Jakarta Sans',
+                fontFamilyFallback: appFontFallback,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 letterSpacing: 0,
@@ -606,6 +610,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                 style: const TextStyle(
                   color: Colors.white,
                   fontFamily: 'Plus Jakarta Sans',
+                  fontFamilyFallback: appFontFallback,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   height: 1,
@@ -620,6 +625,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
 
   static const _drawLabel = TextStyle(
     fontFamily: 'Plus Jakarta Sans',
+    fontFamilyFallback: appFontFallback,
     fontSize: 16,
     fontWeight: FontWeight.w500,
     letterSpacing: 0,
@@ -772,6 +778,7 @@ class _StoryAudienceControl extends StatelessWidget {
                   style: TextStyle(
                     color: Colors.white,
                     fontFamily: 'Plus Jakarta Sans',
+                    fontFamilyFallback: appFontFallback,
                     fontSize: 18,
                     height: 24 / 18,
                     fontWeight: FontWeight.w500,

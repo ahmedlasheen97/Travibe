@@ -258,6 +258,7 @@ class FollowRequestTile extends StatelessWidget {
                       if (user.handle.isNotEmpty)
                         Text(
                           user.handle,
+                          textDirection: TextDirection.ltr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

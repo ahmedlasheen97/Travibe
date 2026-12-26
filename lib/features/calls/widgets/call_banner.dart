@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import '../cubit/call_cubit.dart';
@@ -105,6 +106,7 @@ class _Banner extends StatelessWidget {
     overflow: TextOverflow.ellipsis,
     style: TextStyle(
       fontFamily: 'Plus Jakarta Sans',
+      fontFamilyFallback: appFontFallback,
       color: Colors.white,
       fontSize: AppSizes.adaptiveFont(16),
       fontWeight: FontWeight.w500,

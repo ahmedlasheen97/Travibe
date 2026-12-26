@@ -1,3 +1,4 @@
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/widgets/directional_text.dart';
@@ -11,6 +12,7 @@ import 'package:travibe/l10n/l10n.dart';
 // Explicit styles prevent the app's legacy title decorations from leaking in.
 const commentTextStyle = TextStyle(
   fontFamily: 'Plus Jakarta Sans',
+  fontFamilyFallback: appFontFallback,
   fontSize: 14,
   height: 24 / 14,
   fontWeight: FontWeight.w400,

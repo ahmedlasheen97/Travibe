@@ -191,6 +191,7 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
         centerTitle: true,
         title: Text(
           title,
+          textDirection: title.startsWith('@') ? TextDirection.ltr : null,
           style: TextStyle(
             color: DarkColors.whiteColor,
             fontSize: AppSizes.sp18,

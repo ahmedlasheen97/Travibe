@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
 import 'package:travibe/l10n/l10n.dart';
@@ -167,6 +168,7 @@ class _YourStoryButtonState extends State<YourStoryButton> {
       textStyle: const WidgetStatePropertyAll(
         TextStyle(
           fontFamily: 'Plus Jakarta Sans',
+          fontFamilyFallback: appFontFallback,
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
