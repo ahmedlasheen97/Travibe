@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
+import 'package:travibe/features/chats/widgets/chat_send_button.dart';
 import 'package:travibe/features/comments/widgets/comment_row.dart';
 import 'package:travibe/features/comments/cubit/comments_cubit.dart';
 import 'package:travibe/features/comments/screens/comments_screen.dart';
@@ -56,6 +57,30 @@ void main() {
       );
     },
   );
+  testWidgets('spaces alone cannot be sent, as a comment or as an edit', (
+    tester,
+  ) async {
+    bool enabled() =>
+        tester.widget<ChatSendButton>(find.byType(ChatSendButton)).onPressed !=
+        null;
+    repo.items[1] = comment(1);
+    await show(tester);
+    await tester.enterText(find.byType(TextField), '   ');
+    await tester.pump();
+    expect(enabled(), isFalse);
+    await tester.enterText(find.byType(TextField), ' Hi ');
+    await tester.pump();
+    expect(enabled(), isTrue);
+    await tester.tap(find.byTooltip('Comment options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Save'), findsOneWidget);
+    expect(enabled(), isTrue);
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump();
+    expect(enabled(), isFalse);
+  });
   testWidgets(
     'inline replies share the Cubit and synchronize counts without navigation',
     (tester) async {
@@ -164,7 +189,10 @@ void main() {
       final input = tester.widget<TextField>(find.byType(TextField));
       expect(input.decoration!.filled, isFalse);
       expect(input.style!.color, Colors.white);
-      expect(find.byTooltip('Send'), findsNothing);
+      // The chat composer's own button, disabled until there is text.
+      final send = find.byType(ChatSendButton);
+      expect(tester.widget<ChatSendButton>(send).onPressed, isNull);
+      expect(tester.getSize(send), const Size(48, 48));
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
       expect(

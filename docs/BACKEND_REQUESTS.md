@@ -334,6 +334,13 @@ fallback don't change.
 > posts already on screen can't change by themselves. The original request
 > follows.
 
+**Open (docs only, low priority): mark the author as required on a post.**
+`follow_status` is required on `PublicUserResource`, but `PostResource.required`
+does not list `user`, so the contract allows a post without its author, and so
+without `follow_status`. If every response with posts always includes `user`,
+**ask:** add `user` to `PostResource.required`. If some response leaves it out,
+tell us which one.
+
 Post cards hide **Follow** when you already follow the author and offer
 **Unfollow** in the ⋮ menu instead. For that, the client has to know
 the relation for every post author.
@@ -440,7 +447,7 @@ and emails or pushes could prefer a real choice.
 **Client today.** The choice is remembered on the phone only. The app does not
 send `locale_chosen`, because the API does not document it.
 
-## Comments: let the post owner delete any comment on their post
+## Comments: let the post owner delete any comment on their post: done (2026-12-26)
 
 Today `DELETE /posts/{post}/comments/{comment}` is for the comment's author
 only: "anyone else gets a `403`". People expect to moderate their own posts.

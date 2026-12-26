@@ -11,6 +11,7 @@ import 'package:travibe/features/chats/screens/conversation_screen.dart';
 import 'package:travibe/features/chats/data/chat_repository.dart';
 import 'package:travibe/features/comments/data/comments_repo.dart';
 import 'package:travibe/features/profile/data/profile_repo.dart';
+import 'package:travibe/features/home/data/post_follow_reads.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/home/cubit/post_activity_cubit.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
@@ -47,6 +48,15 @@ Widget notificationRouteScope(BuildContext context, Widget child) {
             child: child,
           ),
   );
+}
+
+/// Shares the follow state a single loaded post carries, by the same rules as
+/// the feeds. Call it before the post opens, in the session that loaded it.
+void acceptPostFollow(BuildContext context, NotificationContent content) {
+  final follows = context.read<FollowCubit?>();
+  if ((content.post, content.postReadAt) case (final post?, final readAt?)) {
+    follows?.acceptReads(followReadsOf([post]), follows.cachedRead(readAt));
+  }
 }
 
 typedef NotificationDestinationOpener =
@@ -96,6 +106,7 @@ Future<void> openNotificationDestination(
       return;
     case NotificationTargetKind.post:
     case NotificationTargetKind.comment:
+      acceptPostFollow(context, content);
       screen = PostScreen(
         post: content.post!,
         comments: comments,

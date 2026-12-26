@@ -56,6 +56,7 @@ Future<void> openSharedPost(
     unavailable();
     return;
   }
+  acceptPostFollow(context, content);
   await Navigator.of(context).push<void>(
     MaterialPageRoute(
       settings: RouteSettings(name: 'post/$id'),

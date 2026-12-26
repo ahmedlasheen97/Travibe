@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/features/home/data/post_follow_reads.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/posts_page_model.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
@@ -181,17 +182,10 @@ class PostsCubit extends Cubit<PostsState> {
 
   void _acceptFollows(List<PostModel> posts, FollowRead? read) {
     if (read == null) return;
-    follows?.acceptReads({
-      for (final post in posts)
-        if (post.user.id.isNotEmpty)
-          if (post.user.followKnown)
-            post.user.id: (
-              following: post.user.isFollowing,
-              requested: post.user.followRequested,
-            )
-          else if (_followingTimeline)
-            post.user.id: (following: true, requested: false),
-    }, read);
+    follows?.acceptReads(
+      followReadsOf(posts, followingTimeline: _followingTimeline),
+      read,
+    );
   }
 
   void _acceptLikes(List<PostModel> posts, int revision) => _likes.accept({

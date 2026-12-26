@@ -12,12 +12,13 @@ Map<String, dynamic> commentJson(
   bool canEdit = true,
   bool canDelete = true,
   int replies = 0,
+  int author = 7,
 }) => {
   'id': id,
   'post_id': 10,
   'parent_id': parentId,
   'content': content,
-  'user': {'id': 7, 'name': 'Sara', 'avatar_url': null},
+  'user': {'id': author, 'name': 'Sara', 'avatar_url': null},
   'media': [],
   'created_at': '2026-10-13T12:00:00Z',
   'updated_at': null,
@@ -34,6 +35,7 @@ CommentModel comment(
   bool canEdit = true,
   bool canDelete = true,
   int replies = 0,
+  int author = 7,
 }) => CommentModel.fromJson(
   commentJson(
     id,
@@ -42,6 +44,7 @@ CommentModel comment(
     canEdit: canEdit,
     canDelete: canDelete,
     replies: replies,
+    author: author,
   ),
 );
 CommentsPage page(
@@ -103,6 +106,7 @@ class MemoryCommentsRepo extends CommentsRepo {
               content: c.content,
               canEdit: c.permissions.canEdit,
               canDelete: c.permissions.canDelete,
+              author: int.parse(c.user!.id),
               replies: items.values
                   .where((child) => child.parentId == c.id)
                   .length,

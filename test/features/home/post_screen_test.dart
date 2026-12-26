@@ -8,7 +8,9 @@ import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/more_options_button.dart';
 import 'package:travibe/core/widgets/post_card.dart';
+import 'package:travibe/features/chats/widgets/chat_send_button.dart';
 import 'package:travibe/features/comments/screens/comments_screen.dart';
+import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/cubit/hidden_posts_cubit.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/home/widgets/post_options_sheet.dart';
@@ -16,24 +18,30 @@ import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/likes/widgets/liked_by_sheet.dart';
+import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
 import '../../helpers/post_image_viewer_checks.dart';
 import '../comments/fixtures.dart';
 import '../likes/fixtures.dart';
 import '../likes/likers_fixtures.dart';
+import '../profile/fixtures.dart' as profile;
 
-PostModel post({int likes = 123, List<Map<String, dynamic>>? media}) =>
-    PostModel.fromJson({
-      'media': ?media,
-      'id': 10,
-      'user_id': 2,
-      'user': {'id': 2, 'name': 'Ahmed Adel'},
-      'content': 'Bali was everything I needed.',
-      'visibility': 'public',
-      'likes_count': likes,
-      'is_liked': true,
-      'comments_count': 2,
-      'is_saved': false,
-    });
+PostModel post({
+  int likes = 123,
+  int owner = 2,
+  String? followStatus,
+  List<Map<String, dynamic>>? media,
+}) => PostModel.fromJson({
+  'media': ?media,
+  'id': 10,
+  'user_id': owner,
+  'user': {'id': owner, 'name': 'Ahmed Adel', 'follow_status': ?followStatus},
+  'content': 'Bali was everything I needed.',
+  'visibility': 'public',
+  'likes_count': likes,
+  'is_liked': true,
+  'comments_count': 2,
+  'is_saved': false,
+});
 
 void main() {
   late MemoryCommentsRepo comments;
@@ -99,6 +107,95 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('the composer has the chat send button', (tester) async {
+    await show(tester, PostScreen(post: post(), comments: comments));
+    final send = find.byType(ChatSendButton);
+    expect(tester.widget<ChatSendButton>(send).onPressed, isNull);
+    await tester.enterText(find.byType(TextField), 'Nice');
+    await tester.pump();
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(comments.items.values.last.content, 'Nice');
+  });
+
+  testWidgets("the post's owner can delete someone else's comment", (
+    tester,
+  ) async {
+    final me = CurrentUserCubit(
+      profileRepo: profile.MemoryProfileRepo()..result = profile.profile(),
+    );
+    addTearDown(me.close);
+    await me.load();
+    // The viewer is 7: the owner of the post, not the author of the comment.
+    comments.items
+      ..clear()
+      ..[1] = comment(1, author: 8, canEdit: false, canDelete: true);
+    await show(
+      tester,
+      BlocProvider.value(
+        value: me,
+        child: PostScreen(post: post(owner: 7), comments: comments),
+      ),
+    );
+    await tester.tap(find.byTooltip('Comment options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsNothing);
+    expect(find.text('Report'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete').last);
+    await tester.pumpAndSettle();
+    expect(comments.writes, ['delete']);
+    expect(find.text('Hello'), findsNothing);
+  });
+
+  // How a post opened from Saved, Search, a notification or a link starts.
+  for (final (status, button) in const [
+    ('none', 'Follow'),
+    ('requested', 'Requested'),
+    ('following', null),
+  ]) {
+    testWidgets('the author\'s follow_status "$status" sets the button', (
+      tester,
+    ) async {
+      final follow = FollowCubit();
+      addTearDown(follow.close);
+      final me = CurrentUserCubit(
+        profileRepo: profile.MemoryProfileRepo()..result = profile.profile(),
+      );
+      addTearDown(me.close);
+      await me.load();
+      await show(
+        tester,
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: follow),
+            BlocProvider.value(value: me),
+          ],
+          child: PostScreen(
+            post: post(followStatus: status),
+            comments: comments,
+          ),
+        ),
+      );
+      for (final label in ['Follow', 'Requested']) {
+        expect(
+          find.text(label),
+          label == button ? findsOneWidget : findsNothing,
+        );
+      }
+      // A newer answer from any list updates the open post.
+      follow.acceptReads({
+        '2': (following: false, requested: status != 'requested'),
+      }, follow.startRead());
+      await tester.pumpAndSettle();
+      expect(
+        find.text(status == 'requested' ? 'Follow' : 'Requested'),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('like count opens "Liked by" and leaves the like alone', (
     tester,

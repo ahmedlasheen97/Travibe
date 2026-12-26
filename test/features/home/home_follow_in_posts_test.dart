@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
+import 'package:travibe/core/navigation/app_cubits.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/core/widgets/post_card.dart';
 import 'package:travibe/features/home/data/post_model.dart';
@@ -117,6 +118,12 @@ void main() {
     for (final id in ['11', '12', '13', '14']) {
       expect(inCard(id, find.byKey(const ValueKey('post-more'))), findsOne);
     }
+  });
+
+  testWidgets('Saved shares the follow state of Home', (tester) async {
+    await show(tester);
+    final shared = AppCubits.current!;
+    expect(shared.savedPosts.follows, same(shared.follow));
   });
 
   testWidgets('⋮ offers "Unfollow" only for authors I follow', (tester) async {

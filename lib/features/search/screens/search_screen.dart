@@ -40,7 +40,9 @@ class SearchScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final source = repo ?? SearchRepo();
     return BlocProvider<SearchCubit>(
-      create: (context) => SearchCubit(repo: source)..loadRecents(),
+      create: (context) =>
+          SearchCubit(repo: source, follows: context.read<FollowCubit?>())
+            ..loadRecents(),
       child: _SearchView(
         repo: source,
         onOpenProfile: onOpenProfile,
