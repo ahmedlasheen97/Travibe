@@ -124,7 +124,7 @@ Description/security conflicts are recorded under specification caveats.
 - Media uses presign → direct storage PUT with returned headers → finalize → poll.
   Images and audio: at most 20 MB.
 - Reels (2026-12-26): a reel is a post with `type: reel` and one HLS video.
-  POST `/reels/uploads` (`filename`, `content_type`, `size`; 100 MB, 90 s) returns
+  POST `/reels/uploads` (`filename`, `content_type`, `size`; 1 GB, 90 s) returns
   `media`, `part_size`, `part_urls`, `expires_at` (six hours). POST `/reels` right
   away (repeating it returns the same reel, `status: processing`), PUT each part's
   raw bytes to its link without the bearer token, then POST `/media/{media}/finalize`.

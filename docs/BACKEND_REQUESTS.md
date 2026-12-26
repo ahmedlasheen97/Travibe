@@ -444,27 +444,26 @@ send `locale_chosen`, because the API does not document it.
 
 The app uses `POST /reels/uploads`, `POST /reels`, `POST /media/{media}/finalize`,
 `GET /media/{media}`, `GET /feed/reels` and `GET /posts?user_id=&type=reel`.
-Requests 2, 3 and 10 are done; the others are missing today and their UI is
+Requests 1, 2, 3 and 10 are done; the others are missing today and their UI is
 hidden in the app. Listed by priority.
 
-### 1. Upload limits: send them, and raise the size limit
+### 1. Raise the size limit to 1 GB: done (2026-12-26)
 
-The limits are 100 MB and 90 seconds. Phone cameras pass 100 MB well before 90
-seconds (4K especially). Uploads are already resumable (signed parts) and Bunny
-transcodes every video, so only the 90-second limit really matters.
+`POST /reels/uploads` accepts videos up to 1 GB (1,073,741,824 bytes) and 90
+seconds. The app uses these limits, and asks before it sends more than 100 MB
+over mobile data.
 
-**Ask.**
+### 1a. Send the limits
 
-- Raise the reel size limit, for example to 1 GB.
-- Send the limits in `meta` of `GET /feed/reels`, which the app loads before
-  any upload starts:
+**Ask.** Send the limits in `meta` of `GET /feed/reels`, which the app loads
+before any upload starts:
 
 ```json
 "meta": { "limits": { "max_bytes": 1073741824, "max_duration_seconds": 90 } }
 ```
 
-**Client today.** Checks 100 MB and 90 s before uploading. It already reads
-`meta.limits`, so no app update is needed when the limit changes.
+**Client today.** Uses `meta.limits` when it is sent, else 1 GB and 90 s, so no
+app update is needed when a limit changes.
 
 ### 2. Publish a reel when its video becomes ready: done (2026-12-26)
 
