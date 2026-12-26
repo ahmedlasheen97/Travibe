@@ -64,12 +64,7 @@ class MemoryCreatePostRepo extends CreatePostRepo {
     request.toJson(); // Same validation as the real repo.
     if (gate != null) return gate!.future;
     if (error != null) throw error!;
-    return PostModel.fromJson(
-      postJson(
-        content: request.content.trim(),
-        visibility: request.visibility.name,
-      ),
-    );
+    return PostModel.fromJson(postJson(content: request.content.trim()));
   }
 }
 

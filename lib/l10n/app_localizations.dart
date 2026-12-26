@@ -2378,24 +2378,6 @@ abstract class AppLocalizations {
   /// **'Unable to publish your post. Please try again.'**
   String get unablePublishPostTryAgain;
 
-  /// No description provided for @visibilityPublic.
-  ///
-  /// In en, this message translates to:
-  /// **'Public'**
-  String get visibilityPublic;
-
-  /// No description provided for @visibilityFollowers.
-  ///
-  /// In en, this message translates to:
-  /// **'Followers'**
-  String get visibilityFollowers;
-
-  /// No description provided for @visibilityPrivate.
-  ///
-  /// In en, this message translates to:
-  /// **'Private'**
-  String get visibilityPrivate;
-
   /// No description provided for @writeSomethingOrAddPhotoBefore.
   ///
   /// In en, this message translates to:
@@ -6956,18 +6938,6 @@ abstract class AppLocalizations {
   /// **'Unable to confirm whether the Story was posted.'**
   String get unableConfirmWhetherStoryPosted;
 
-  /// No description provided for @anyoneCanSeeStory.
-  ///
-  /// In en, this message translates to:
-  /// **'Anyone can see your story.'**
-  String get anyoneCanSeeStory;
-
-  /// No description provided for @onlyPeopleWhoFollowCanSee.
-  ///
-  /// In en, this message translates to:
-  /// **'Only people who follow you can see your story.'**
-  String get onlyPeopleWhoFollowCanSee;
-
   /// No description provided for @circle.
   ///
   /// In en, this message translates to:
@@ -7051,12 +7021,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Brush color'**
   String get brushColor;
-
-  /// No description provided for @storyAudience.
-  ///
-  /// In en, this message translates to:
-  /// **'Story audience: {label}'**
-  String storyAudience(Object label);
 
   /// No description provided for @storyReshared.
   ///
@@ -7153,12 +7117,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from Gallery'**
   String get chooseFromGallery;
-
-  /// No description provided for @storyAudienceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Story audience'**
-  String get storyAudienceTitle;
 
   /// No description provided for @unableDisplayPhoto.
   ///

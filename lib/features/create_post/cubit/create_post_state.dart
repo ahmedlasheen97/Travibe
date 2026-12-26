@@ -3,7 +3,6 @@ part of 'create_post_cubit.dart';
 class CreatePostState {
   const CreatePostState({
     this.content = '',
-    this.visibility = PostVisibility.public,
     this.images = const [],
     this.notice,
     this.noticeId = 0,
@@ -12,7 +11,6 @@ class CreatePostState {
     this.authorError,
   });
   final String content;
-  final PostVisibility visibility;
   final List<PostImage> images;
 
   /// One-shot message (limit exceeded, unsupported photo). [noticeId] changes
@@ -23,18 +21,14 @@ class CreatePostState {
   final bool loadingAuthor;
   final String? authorError;
 
-  CreatePostRequest get request => CreatePostRequest(
-    content: content,
-    visibility: visibility,
-    images: images,
-  );
+  CreatePostRequest get request =>
+      CreatePostRequest(content: content, images: images);
   bool get canSubmit => request.validationError == null;
   bool get hasUnsavedContent => content.isNotEmpty || images.isNotEmpty;
   int get remainingImages => CreatePostRequest.maxImages - images.length;
 
   CreatePostState copyWith({
     String? content,
-    PostVisibility? visibility,
     List<PostImage>? images,
     String? notice,
     PostAuthorModel? author,
@@ -43,7 +37,6 @@ class CreatePostState {
     bool clearAuthorError = false,
   }) => CreatePostState(
     content: content ?? this.content,
-    visibility: visibility ?? this.visibility,
     images: images ?? this.images,
     notice: notice ?? this.notice,
     noticeId: notice != null ? noticeId + 1 : noticeId,

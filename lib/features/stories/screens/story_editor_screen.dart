@@ -14,14 +14,12 @@ import 'package:travibe/core/models/public_user_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
-import 'package:travibe/features/stories/data/story_audience.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/cubit/story_editor_cubit.dart';
 import 'package:travibe/features/stories/widgets/story_canvas.dart';
 import 'package:travibe/features/stories/widgets/discard_story_dialog.dart';
 import 'package:travibe/features/stories/widgets/story_image_exporter.dart';
 import 'package:travibe/features/stories/widgets/story_text_entry.dart';
-import 'package:travibe/features/stories/widgets/story_audience_sheet.dart';
 import 'package:travibe/features/stories/widgets/story_emoji_sheet.dart';
 import 'package:travibe/features/stories/widgets/story_mention_sheet.dart';
 import 'package:travibe/features/stories/data/mentions_repo.dart';
@@ -150,9 +148,8 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
 
   /// The text layer open in text mode; hidden on the canvas meanwhile.
   String? _editingLayerId;
-  bool _selectingAudience = false;
   bool _pickingSticker = false;
-  bool get _sheetOpen => _enteringText || _selectingAudience || _pickingSticker;
+  bool get _sheetOpen => _enteringText || _pickingSticker;
 
   // Drawing mode state. Brush width is in logical pixels at the canvas width.
   bool _drawing = false;
@@ -258,20 +255,6 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     }
   }
 
-  Future<void> _selectAudience() async {
-    if (_sheetOpen || _drawing || _publisher.state.busy) return;
-    _selectingAudience = true;
-    try {
-      final selected = await showStoryAudienceSheet(
-        context,
-        selected: _editor.state.audience,
-      );
-      if (mounted && selected != null) _editor.setAudience(selected);
-    } finally {
-      _selectingAudience = false;
-    }
-  }
-
   @override
   void dispose() {
     _publisher.close();
@@ -362,31 +345,6 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
-                                      // Normal size is 140x44. Scale down only when large
-                                      // accessibility text leaves less header space.
-                                      Flexible(
-                                        child:
-                                            BlocSelector<
-                                              StoryEditorCubit,
-                                              StoryEditorDraft,
-                                              StoryAudience
-                                            >(
-                                              bloc: _editor,
-                                              selector: (draft) =>
-                                                  draft.audience,
-                                              builder: (context, audience) =>
-                                                  FittedBox(
-                                                    fit: BoxFit.scaleDown,
-                                                    child:
-                                                        _StoryAudienceControl(
-                                                          audience: audience,
-                                                          onPressed:
-                                                              _selectAudience,
-                                                        ),
-                                                  ),
-                                            ),
-                                      ),
-                                      const SizedBox(width: 8),
                                       BlocBuilder<
                                         StoryEditorCubit,
                                         StoryEditorDraft
@@ -631,7 +589,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
     letterSpacing: 0,
   );
 
-  /// Replaces Back/audience/Post while drawing: Undo on the left, Done right.
+  /// Replaces Back/Post while drawing: Undo on the left, Done right.
   Widget _drawHeader() =>
       BlocSelector<StoryEditorCubit, StoryEditorDraft, bool>(
         bloc: _editor,
@@ -732,70 +690,6 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
           ),
         ),
       ],
-    ),
-  );
-}
-
-class _StoryAudienceControl extends StatelessWidget {
-  const _StoryAudienceControl({
-    required this.audience,
-    required this.onPressed,
-  });
-  final StoryAudience audience;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: const Color(0xFF2F2E2D),
-    borderRadius: BorderRadius.circular(28),
-    child: InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(28),
-      child: Semantics(
-        label: context.l10n.storyAudience(audience.label),
-        button: true,
-        excludeSemantics: true,
-        child: Container(
-          key: const ValueKey('story-audience'),
-          width: audience == StoryAudience.public ? 140 : 156,
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              Icon(
-                audience == StoryAudience.public
-                    ? Icons.language
-                    : Icons.people_outline,
-                color: Colors.white,
-                size: 24,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  audience.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontFamilyFallback: appFontFallback,
-                    fontSize: 18,
-                    height: 24 / 18,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: 0,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 4),
-              const Icon(
-                Icons.keyboard_arrow_down,
-                color: Colors.white,
-                size: 20,
-              ),
-            ],
-          ),
-        ),
-      ),
     ),
   );
 }
