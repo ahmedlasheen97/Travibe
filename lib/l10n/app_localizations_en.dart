@@ -146,6 +146,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get notified when someone follows you, likes your posts or sends you a message';
 
   @override
+  String get turnOnNotificationsCalls => 'Turn on notifications for calls';
+
+  @override
+  String get seeIncomingCallsReturnToCall =>
+      'See who is calling, and return to a call from the top of your screen. You can still call without them.';
+
+  @override
   String get commonTurnOn => 'Turn On';
 
   @override

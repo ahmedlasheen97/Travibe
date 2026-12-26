@@ -5,7 +5,16 @@ import 'package:travibe/features/calls/data/call_notifications.dart';
 import 'firebase_bootstrap.dart';
 import 'push_message.dart';
 
-enum PushPermission { unknown, notDetermined, denied, authorized, provisional }
+enum PushPermission {
+  unknown,
+  notDetermined,
+  denied,
+
+  /// Android: refused for good, so the system prompt no longer appears.
+  blocked,
+  authorized,
+  provisional,
+}
 
 abstract interface class MessagingClient {
   String get platform;
@@ -58,7 +67,7 @@ class FirebaseMessagingClient implements MessagingClient {
         AuthorizationStatus.authorized => PushPermission.authorized,
         AuthorizationStatus.provisional => PushPermission.provisional,
         AuthorizationStatus.denied => PushPermission.denied,
-        AuthorizationStatus.deniedPermanently => PushPermission.denied,
+        AuthorizationStatus.deniedPermanently => PushPermission.blocked,
         AuthorizationStatus.notDetermined => PushPermission.notDetermined,
       };
 

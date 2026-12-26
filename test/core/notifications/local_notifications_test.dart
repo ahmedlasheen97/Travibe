@@ -49,9 +49,11 @@ void main() {
       final shared = LocalNotifications();
       final calls = <String>[], reels = <String>[];
       final starts = [
-        () => AndroidCallNotifications(
-          notifications: shared,
-        ).start((tap) => calls.add('${tap.callId} ${tap.accept}')),
+        () => AndroidCallNotifications(notifications: shared).start(
+          (tap) => calls.add('${tap.callId} ${tap.accept}'),
+          onOpen: () {},
+          onHangUp: () {},
+        ),
         () => LocalReelNotifications(notifications: shared).start(reels.add),
       ];
       for (final start in callsFirst ? starts : starts.reversed) {
@@ -64,6 +66,44 @@ void main() {
       expect(reels, ['7-0']);
     });
   }
+
+  test('the ongoing call: shown, opened, hung up and hidden', () async {
+    const service = MethodChannel('travibe/ongoing_call');
+    final asked = <MethodCall>[], events = <String>[];
+    messenger.setMockMethodCallHandler(service, (request) async {
+      asked.add(request);
+      return request.method == 'takeOpen' ? true : null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(service, null));
+    final notifications = AndroidCallNotifications(
+      notifications: LocalNotifications(),
+    );
+    await notifications.start(
+      (_) => events.add('tap'),
+      onOpen: () => events.add('open'),
+      onHangUp: () => events.add('hangUp'),
+    );
+    // The tap that opened the app.
+    expect(events, ['open']);
+    for (final method in ['open', 'hangUp']) {
+      await messenger.handlePlatformMessage(
+        service.name,
+        service.codec.encodeMethodCall(MethodCall(method)),
+        (_) {},
+      );
+    }
+    expect(events, ['open', 'open', 'hangUp']);
+    await notifications.showOngoing('Sara Ahmed');
+    await notifications.hideOngoing();
+    expect(asked.map((call) => call.method), ['takeOpen', 'show', 'hide']);
+    expect(asked[1].arguments, {
+      'name': 'Sara Ahmed',
+      'body': 'Ongoing voice call',
+      'hangUp': 'End',
+      'channelName': 'Ongoing call',
+      'channelDescription': 'Shown while you are in a call.',
+    });
+  });
 
   test('the tap that opened the app counts once', () async {
     launch = {

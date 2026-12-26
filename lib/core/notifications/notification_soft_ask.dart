@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
@@ -10,7 +12,16 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 /// Moments that may lead to the notifications soft ask.
-enum NotificationPromptTrigger { afterSetup, firstChatMessage, firstFollow }
+enum NotificationPromptTrigger {
+  afterSetup,
+  firstChatMessage,
+  firstFollow,
+
+  /// Before the first call this user starts. Also asks after an earlier
+  /// refusal and ignores the cooldown, because a call in the background is
+  /// only reachable through its notification.
+  firstCall,
+}
 
 /// When the soft ask may appear: push is supported, the system has never
 /// asked, the trigger hasn't produced a soft ask yet, and the last soft ask is
@@ -33,13 +44,21 @@ class NotificationPromptPolicy {
   String _triggerKey(NotificationPromptTrigger trigger) =>
       '$keyPrefix${trigger.name}';
 
+  /// [canAskAgain]: the system prompt still appears after one refusal
+  /// (Android, not iOS).
   bool shouldAsk(
     NotificationPromptTrigger trigger, {
     required bool supported,
     required PushPermission permission,
+    bool canAskAgain = false,
   }) {
-    if (!supported || permission != PushPermission.notDetermined) return false;
+    final call = trigger == NotificationPromptTrigger.firstCall;
+    final askable =
+        permission == PushPermission.notDetermined ||
+        call && canAskAgain && permission == PushPermission.denied;
+    if (!supported || !askable) return false;
     if (_preferences.getBool(_triggerKey(trigger)) == true) return false;
+    if (call) return true;
     final last = DateTime.tryParse(_preferences.getString(_lastShownKey) ?? '');
     return last == null || _clock().difference(last) >= cooldown;
   }
@@ -79,6 +98,7 @@ abstract final class NotificationSoftAsk {
         trigger,
         supported: service.supported,
         permission: service.permission,
+        canAskAgain: !service.client.requiresApns,
       )) {
         return false;
       }
@@ -87,15 +107,26 @@ abstract final class NotificationSoftAsk {
       _deciding = false;
     }
     if (!context.mounted) return false;
+    final call = trigger == NotificationPromptTrigger.firstCall;
     final turnOn = await showPermissionSheet(
       context,
       sheetKey: const ValueKey('notification-soft-ask'),
       art: const _BellArt(),
-      title: context.l10n.turnOnNotifications,
-      message: context.l10n.getNotifiedWhenSomeoneFollowsLikes,
+      title: call
+          ? context.l10n.turnOnNotificationsCalls
+          : context.l10n.turnOnNotifications,
+      message: call
+          ? context.l10n.seeIncomingCallsReturnToCall
+          : context.l10n.getNotifiedWhenSomeoneFollowsLikes,
       confirmLabel: context.l10n.commonTurnOn,
     );
-    if (turnOn) await service.requestPermission();
+    if (turnOn && call) {
+      // Wait for the answer only: the call must not wait for the push token.
+      await service.client.requestPermission();
+      unawaited(service.refreshPermission());
+    } else if (turnOn) {
+      await service.requestPermission();
+    }
     return true;
   }
 }

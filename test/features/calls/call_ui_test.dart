@@ -337,6 +337,8 @@ void main() {
     late CallCubit cubit;
     late BlockCubit blocks;
     late bool micAllowed;
+    late int notificationAsks;
+    Object? askFailure;
     late Future<void> Function() cleanup;
     final host = GlobalKey<CallHostState>();
 
@@ -345,6 +347,8 @@ void main() {
       repo = FakeCallsRepo();
       notifications = FakeCallNotifications();
       micAllowed = true;
+      notificationAsks = 0;
+      askFailure = null;
       cubit = CallCubit(
         repo: repo,
         audio: FakeCallAudio.new,
@@ -365,6 +369,10 @@ void main() {
               navigatorKey: navigator,
               cubit: cubit,
               microphone: (_) async => micAllowed,
+              askNotifications: (_) async {
+                notificationAsks++;
+                if (askFailure != null) throw askFailure!;
+              },
               child: ScreenUtilInit(
                 designSize: const Size(390, 844),
                 builder: (_, _) => MaterialApp(
@@ -497,6 +505,7 @@ void main() {
       micAllowed = false;
       await host.currentState!.start(sara, '42');
       expect(repo.log, isEmpty);
+      expect(notificationAsks, 0);
       cubit.onServerCall(call(outgoing: false));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('call-accept')));
@@ -513,6 +522,93 @@ void main() {
       notifications.tap!(const CallNotificationTap(callId, accept: true));
       await settle(tester);
       expect(repo.log.take(2), ['show:$callId', 'accept:$callId']);
+    });
+
+    hostTest('asks for notifications before calling; the call goes on', (
+      tester,
+    ) async {
+      await pumpHost(tester);
+      askFailure = StateError('no permission');
+      unawaited(host.currentState!.start(sara, '42'));
+      await settle(tester);
+      expect(notificationAsks, 1);
+      expect(find.byType(CallScreen), findsOneWidget);
+      expect(notifications.ongoing, 'Sara Ahmed');
+    });
+
+    hostTest('answering never waits for the notifications question', (
+      tester,
+    ) async {
+      await pumpHost(tester);
+      cubit.onServerCall(call(outgoing: false));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('call-accept')));
+      await settle(tester);
+      expect(repo.count('accept'), 1);
+      expect(notificationAsks, 0);
+    });
+
+    hostTest('the ongoing notification opens the minimized call', (
+      tester,
+    ) async {
+      await pumpHost(tester);
+      unawaited(host.currentState!.start(sara, '42'));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Minimize call'));
+      await settle(tester);
+      expect(find.byType(CallScreen), findsNothing);
+      notifications.open!();
+      await settle(tester);
+      expect(find.byType(CallScreen), findsOneWidget);
+      // Already open: no second screen.
+      notifications.open!();
+      await settle(tester);
+      expect(find.byType(CallScreen), findsOneWidget);
+    });
+
+    hostTest('Hang up on the ongoing notification ends the call', (
+      tester,
+    ) async {
+      await pumpHost(tester);
+      unawaited(host.currentState!.start(sara, '42'));
+      await settle(tester);
+      notifications.hangUp!();
+      await settle(tester);
+      expect(repo.count('end'), 1);
+      expect(cubit.live, isFalse);
+      expect(notifications.ongoing, isNull);
+    });
+
+    hostTest('the incoming notification opens its minimized call', (
+      tester,
+    ) async {
+      await pumpHost(tester);
+      repo.server = call(outgoing: false);
+      cubit.onServerCall(call(outgoing: false));
+      await settle(tester);
+      await tester.tap(find.byTooltip('Minimize call'));
+      await settle(tester);
+      notifications.tap!(const CallNotificationTap(callId, accept: false));
+      await settle(tester);
+      expect(find.byType(CallScreen), findsOneWidget);
+      expect(repo.count('accept'), 0);
+    });
+
+    hostTest('a tap that restarts the app opens the call after Root', (
+      tester,
+    ) async {
+      await pumpHost(tester, root: false);
+      cubit.account(null);
+      await PreferencesManager().setString(CallCubit.activeCallKey, callId);
+      repo.server = call(status: 'active');
+      notifications.open!();
+      cubit.account('5');
+      await settle(tester);
+      expect(find.byType(CallScreen), findsNothing);
+      host.currentState!.attach('root', blocks);
+      await settle(tester);
+      expect(repo.count('token'), 1);
+      expect(find.byType(CallScreen), findsOneWidget);
     });
 
     hostTest('a call still ringing in the tray opens on resume', (

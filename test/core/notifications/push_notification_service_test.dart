@@ -41,8 +41,8 @@ void main() {
           AuthorizationStatus.authorized => PushPermission.authorized,
           AuthorizationStatus.provisional => PushPermission.provisional,
           AuthorizationStatus.notDetermined => PushPermission.notDetermined,
-          AuthorizationStatus.denied ||
-          AuthorizationStatus.deniedPermanently => PushPermission.denied,
+          AuthorizationStatus.denied => PushPermission.denied,
+          AuthorizationStatus.deniedPermanently => PushPermission.blocked,
         });
       }
     },
@@ -76,6 +76,7 @@ void main() {
   });
   for (final status in [
     PushPermission.denied,
+    PushPermission.blocked,
     PushPermission.notDetermined,
     PushPermission.unknown,
   ]) {

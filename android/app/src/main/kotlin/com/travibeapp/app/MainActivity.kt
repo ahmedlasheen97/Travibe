@@ -45,6 +45,27 @@ class MainActivity : FlutterActivity() {
                 }
                 override fun onCancel(arguments: Any?) = stopNetworkUpdates()
             })
+        val calls = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "travibe/ongoing_call")
+        callChannel = calls
+        openCall = openCall || intent?.action == OngoingCallService.ACTION_OPEN
+        OngoingCallService.onHangUp = hangUpCall
+        calls.setMethodCallHandler { call, result ->
+            when (call.method) {
+                // Whether a tap on the call notification opened the app.
+                "takeOpen" -> { result.success(openCall); openCall = false }
+                "show" -> {
+                    val service = Intent(this, OngoingCallService::class.java)
+                    for (key in listOf("name", "body", "hangUp", "channelName", "channelDescription")) {
+                        service.putExtra(key, call.argument<String>(key))
+                    }
+                    // Only from the foreground, as Android requires for the microphone.
+                    try { startService(service); result.success(null) }
+                    catch (_: Exception) { result.error("unavailable", "Unable to show the call.", null) }
+                }
+                "hide" -> { stopService(Intent(this, OngoingCallService::class.java)); result.success(null) }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "travibe/chat_media")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -142,6 +163,25 @@ class MainActivity : FlutterActivity() {
                         mapOf("type" to error.javaClass.name, "message" to error.message))
                 }
             }
+    }
+
+    private var callChannel: MethodChannel? = null
+    private var openCall = false
+    private val hangUpCall: () -> Unit = { callChannel?.invokeMethod("hangUp", null) }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == OngoingCallService.ACTION_OPEN) callChannel?.invokeMethod("open", null)
+    }
+
+    /** The call's audio ends with the engine, so its notification does too. */
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        callChannel = null
+        if (OngoingCallService.onHangUp === hangUpCall) {
+            OngoingCallService.onHangUp = null
+            stopService(Intent(this, OngoingCallService::class.java))
+        }
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     private var pendingPermission: MethodChannel.Result? = null

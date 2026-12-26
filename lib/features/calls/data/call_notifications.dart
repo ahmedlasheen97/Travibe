@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show DartPluginRegistrant;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
@@ -26,7 +27,12 @@ abstract interface class CallNotifications {
       Platform.isAndroid ? AndroidCallNotifications() : NoCallNotifications();
 
   /// Starts delivering taps, including the one that launched the app.
-  Future<void> start(void Function(CallNotificationTap tap) onTap);
+  /// [onOpen] and [onHangUp] come from the ongoing-call notification.
+  Future<void> start(
+    void Function(CallNotificationTap tap) onTap, {
+    required void Function() onOpen,
+    required void Function() onHangUp,
+  });
 
   /// Keeps the microphone alive in the background (foreground service).
   Future<void> showOngoing(String name);
@@ -40,7 +46,11 @@ abstract interface class CallNotifications {
 class NoCallNotifications implements CallNotifications {
   const NoCallNotifications();
   @override
-  Future<void> start(void Function(CallNotificationTap tap) onTap) async {}
+  Future<void> start(
+    void Function(CallNotificationTap tap) onTap, {
+    required void Function() onOpen,
+    required void Function() onHangUp,
+  }) async {}
   @override
   Future<void> showOngoing(String name) async {}
   @override
@@ -58,7 +68,9 @@ class AndroidCallNotifications implements CallNotifications {
   FlutterLocalNotificationsPlugin get _plugin => _notifications.plugin;
 
   static const acceptAction = 'accept', declineAction = 'decline';
-  static const _ongoingId = 7411;
+
+  /// `OngoingCallService`: the microphone service and its call notification.
+  static const _service = MethodChannel('travibe/ongoing_call');
   static const _tag = 'incoming_call';
 
   /// FLAG_INSISTENT: repeat the ringtone until the notification goes away.
@@ -86,7 +98,18 @@ class AndroidCallNotifications implements CallNotifications {
   }
 
   @override
-  Future<void> start(void Function(CallNotificationTap tap) onTap) async {
+  Future<void> start(
+    void Function(CallNotificationTap tap) onTap, {
+    required void Function() onOpen,
+    required void Function() onHangUp,
+  }) async {
+    _service.setMethodCallHandler((call) async {
+      if (call.method == 'open') onOpen();
+      if (call.method == 'hangUp') onHangUp();
+    });
+    try {
+      if (await _service.invokeMethod<bool>('takeOpen') == true) onOpen();
+    } catch (_) {}
     try {
       await _initialize();
       await _notifications.listen('calls', (response) {
@@ -169,26 +192,13 @@ class AndroidCallNotifications implements CallNotifications {
   Future<void> showOngoing(String name) async {
     try {
       final l10n = L10n.current;
-      await _android?.startForegroundService(
-        id: _ongoingId,
-        title: name,
-        body: l10n.callNotificationOngoing,
-        startType: AndroidServiceStartType.startNotSticky,
-        foregroundServiceTypes: {
-          AndroidServiceForegroundType.foregroundServiceTypeMicrophone,
-        },
-        notificationDetails: AndroidNotificationDetails(
-          'ongoing_call',
-          l10n.callChannelOngoing,
-          channelDescription: l10n.callChannelOngoingDescription,
-          importance: Importance.low,
-          priority: Priority.low,
-          category: AndroidNotificationCategory.call,
-          ongoing: true,
-          autoCancel: false,
-          color: DarkColors.primaryColor,
-        ),
-      );
+      await _service.invokeMethod<void>('show', {
+        'name': name,
+        'body': l10n.callNotificationOngoing,
+        'hangUp': l10n.end,
+        'channelName': l10n.callChannelOngoing,
+        'channelDescription': l10n.callChannelOngoingDescription,
+      });
     } catch (_) {
       // The call continues; it may stop when the app goes to the background.
     }
@@ -197,7 +207,7 @@ class AndroidCallNotifications implements CallNotifications {
   @override
   Future<void> hideOngoing() async {
     try {
-      await _android?.stopForegroundService();
+      await _service.invokeMethod<void>('hide');
     } catch (_) {}
   }
 }
