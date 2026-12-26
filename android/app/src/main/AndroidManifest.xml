@@ -6,7 +6,12 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Reels are recorded in the app; asked when the camera is first used. -->
     <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
+    <!-- Optional hardware. The camera plugin requires camera.any, and the camera
+         and microphone permissions imply the others, so say it for each. -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <!-- Chat voice messages, voice calls and reels; asked when first used. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Voice calls: earpiece/speaker routing, and the foreground service that
@@ -17,6 +22,9 @@
     <!-- Saving chat media to the gallery on Android 9 and below (MainActivity);
          Android 10+ uses MediaStore without a permission. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+    <!-- The app never asks for this. The manifest merger can add it without a
+         limit because of WRITE_EXTERNAL_STORAGE; Android 13+ ignores it. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <!-- Added by androidx.biometric via google_sign_in's Credential Manager.
          Google sign-in is disabled (kEnableSocialAuthentication) and the app
          never shows a biometric prompt. Revisit if social sign-in returns. -->
@@ -81,6 +89,11 @@
         <receiver
             android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"
             android:exported="false" />
+        <!-- background_downloader's data-sync job, used only for priority 0 tasks.
+             Reel uploads use WorkManager, so no data-sync declaration on Play. -->
+        <service
+            android:name="com.bbflight.background_downloader.UIDTJobService"
+            tools:node="remove" />
         <!-- Installs the system Photo Picker backport on Android 4.4-10 so the
              gallery never needs storage permission. -->
         <service
