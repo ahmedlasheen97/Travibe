@@ -57,6 +57,27 @@ class SecureStorageManager {
     return _enqueue(() => _storage.write(key: accessTokenKey, value: token));
   }
 
+  /// Pending reel uploads: their signed links let anyone upload.
+  static const reelJobsKey = 'reel_jobs';
+
+  Future<String?> readReelJobs() async {
+    if (_pending > 0) await _tail;
+    try {
+      return await _storage.read(key: reelJobsKey);
+    } catch (error) {
+      debugPrint('SecureStorageManager: read failed (${error.runtimeType})');
+      return null;
+    }
+  }
+
+  /// Null removes them. Runs in order with [clear], so nothing written before
+  /// a sign-out can survive it.
+  Future<bool> saveReelJobs(String? value) => _enqueue(
+    () => value == null
+        ? _storage.delete(key: reelJobsKey)
+        : _storage.write(key: reelJobsKey, value: value),
+  );
+
   /// Removes every secret, in memory and on disk.
   Future<bool> clear() {
     _accessToken = null;

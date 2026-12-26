@@ -72,6 +72,9 @@ class PostMediaModel {
   final int? width;
   final int? height;
 
+  /// Length of a reel's video; null for all other media.
+  final int? durationSeconds;
+
   const PostMediaModel({
     required this.id,
     required this.url,
@@ -79,9 +82,15 @@ class PostMediaModel {
     this.mimeType,
     this.width,
     this.height,
+    this.durationSeconds,
   });
 
-  bool get isVideo => mimeType?.startsWith('video/') ?? false;
+  /// A reel's video is served as an HLS playlist, not as a `video/` file.
+  bool get isVideo =>
+      mimeType != null &&
+      (mimeType!.startsWith('video/') || mimeType == hlsMimeType);
+
+  static const hlsMimeType = 'application/vnd.apple.mpegurl';
 
   /// What the feed should show: the thumbnail for videos, the image otherwise.
   String get displayUrl =>
@@ -95,6 +104,7 @@ class PostMediaModel {
       mimeType: json['mime_type']?.toString(),
       width: int.tryParse(json['width']?.toString() ?? ''),
       height: int.tryParse(json['height']?.toString() ?? ''),
+      durationSeconds: int.tryParse(json['duration_seconds']?.toString() ?? ''),
     );
   }
 }
@@ -124,6 +134,9 @@ class PostModel {
 
   /// Share link from `PostResource.url` (https only).
   final Uri? url;
+
+  /// A post whose only media is one video (`type: reel`).
+  bool get isReel => type == 'reel' && media.isNotEmpty;
 
   /// [url], or the documented `https://travibeapp.com/p/{id}` form when an
   /// older payload omits it.

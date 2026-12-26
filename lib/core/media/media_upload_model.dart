@@ -3,9 +3,12 @@
 enum MediaStatus { pending, processing, ready, failed }
 
 class UploadMedia {
-  const UploadMedia({required this.id, required this.status});
+  const UploadMedia({required this.id, required this.status, this.error});
   final int id;
   final MediaStatus status;
+
+  /// Why the media is [MediaStatus.failed], when the server says so.
+  final String? error;
 
   /// GET supports both OpenAPI's data envelope and the deployed media envelope.
   /// Reject ambiguous/malformed wrappers rather than falling through to another.
@@ -50,10 +53,12 @@ class UploadMedia {
         throw const FormatException('Invalid media string field');
       }
     }
+    // `url` is null for a reel's video until it is ready.
     for (final field in ['url', 'thumbnail_url']) {
       if (json.containsKey(field) &&
           json[field] is! String &&
-          !(field == 'thumbnail_url' && json[field] == null)) {
+          !(json[field] == null &&
+              (field == 'thumbnail_url' || expectedType == 'video'))) {
         throw const FormatException('Invalid media URL field');
       }
     }
@@ -76,7 +81,12 @@ class UploadMedia {
         .where((e) => e.name == json['status'])
         .firstOrNull;
     if (status == null) throw const FormatException('Invalid media status');
-    return UploadMedia(id: json['id'] as int, status: status);
+    final error = json['error'];
+    return UploadMedia(
+      id: json['id'] as int,
+      status: status,
+      error: error is String && error.trim().isNotEmpty ? error.trim() : null,
+    );
   }
 }
 
