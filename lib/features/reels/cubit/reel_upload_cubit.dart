@@ -29,6 +29,16 @@ class _JobFailure implements Exception {
   final bool canRetry, interrupted;
 }
 
+enum _Finalize {
+  done,
+
+  /// An earlier call, or the server itself, already ended the upload.
+  earlier,
+
+  /// A part did not arrive.
+  incomplete,
+}
+
 /// Saves each reel on the server first, then sends its video in the background
 /// and finalizes it; the server publishes it. The video stays on the phone
 /// until then: it is what the author watches, and what "Try again" sends.
@@ -228,13 +238,14 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
       if (!_live(id, session)) return;
       if (_jobs[id]!.finalized) return _check(id, session);
       if (!_jobs[id]!.allSent) return _send(id, video, session);
-      if (await _finalize(id, session)) {
-        if (!_live(id, session)) return;
+      final result = await _finalize(id, session);
+      if (!_live(id, session)) return;
+      if (result != _Finalize.incomplete) {
         _update(_jobs[id]!.copyWith(finalized: true));
         _show(id, ReelJobPhase.processing);
-        return;
+        // Decided earlier: its notification may have come and gone.
+        return result == _Finalize.earlier ? _check(id, session) : null;
       }
-      if (!_live(id, session)) return;
       // The server does not say which part is missing: send them all again.
       _progress.remove(id);
       _update(_jobs[id]!.copyWith(doneParts: const {}));
@@ -384,35 +395,34 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
     if (mediaId != null) await _transport.cancel(mediaId);
   }
 
-  /// True when the video is complete, false when a part did not arrive.
-  Future<bool> _finalize(String id, int session) async {
+  Future<_Finalize> _finalize(String id, int session) async {
     final mediaId = _jobs[id]!.session!.mediaId;
     for (var attempt = 1; ; attempt++) {
       try {
         await _repo.finalize(mediaId);
-        return true;
+        return _Finalize.done;
       } on ApiError catch (error) {
-        if (!_live(id, session)) return false;
+        if (!_live(id, session)) return _Finalize.incomplete;
         final code = error.statusCode;
         // 409: an earlier call, or the server itself, already did it.
-        if (code == 409) return true;
+        if (code == 409) return _Finalize.earlier;
         if (code == 404) {
           await _forget(id, deleted: _jobs[id]!.reelId);
-          return false;
+          return _Finalize.incomplete;
         }
         if (code == 422) {
           final media = await _repo.media(mediaId);
-          if (!_live(id, session)) return false;
+          if (!_live(id, session)) return _Finalize.incomplete;
           return switch (media.status) {
-            MediaStatus.pending => false,
+            MediaStatus.pending => _Finalize.incomplete,
             // Its reel failed too; [_check] reads the reason.
-            _ => true,
+            _ => _Finalize.earlier,
           };
         }
         if (code != null && code < 500) rethrow;
         if (attempt >= 3) rethrow;
         await _wait(Duration(seconds: attempt * 2));
-        if (!_live(id, session)) return false;
+        if (!_live(id, session)) return _Finalize.incomplete;
       }
     }
   }

@@ -260,6 +260,35 @@ void main() {
       repo.finalizeAnswers = [error(409)];
       await uploaded();
       expect(repo.finalized, [91]);
+      expect(repo.renewed, ['500'], reason: 'it may be decided already');
+    });
+
+    test('409 after the server published: done at once', () async {
+      repo
+        ..finalizeAnswers = [error(409)]
+        ..statusAnswers = ['published'];
+      transport.auto = (_, _) => .sent;
+      final uploads = cubit()..enqueue(draft);
+      await idle();
+      expect(uploads.state.published!.id, '500');
+      expect(stored(), isEmpty);
+    });
+
+    test('422 with a failed video shows the reason at once', () async {
+      repo
+        ..finalizeAnswers = [error(422)]
+        ..statusAnswers = ['failed']
+        ..mediaAnswers = [
+          const UploadMedia(
+            id: 91,
+            status: MediaStatus.failed,
+            error: 'Not a video',
+          ),
+        ];
+      transport.auto = (_, _) => .sent;
+      final uploads = cubit()..enqueue(draft);
+      await idle();
+      expect(only(uploads).message, 'Not a video');
     });
 
     test('503 is tried again', () async {
