@@ -20,6 +20,7 @@ manifests.
 | RECEIVE_BOOT_COMPLETED | WorkManager | Resume queued uploads after a restart | No |
 | VIBRATE | Notifications, vibration | Call and notification vibration | No |
 | WRITE_EXTERNAL_STORAGE (Android 9 and below) | App, camera | Save chat media | No |
+| READ_EXTERNAL_STORAGE (Android 12L and below) | App | Never requested; declared only to limit the copy implied by WRITE_EXTERNAL_STORAGE | No |
 | `c2dm.permission.RECEIVE`, `DYNAMIC_RECEIVER_NOT_EXPORTED` | Firebase, AndroidX | Internal | No |
 
 USE_BIOMETRIC and USE_FINGERPRINT are already removed. There is no full-screen intent, location, contacts, photo/video library or data-sync permission, so **no full-screen intent declaration**.

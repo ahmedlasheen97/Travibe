@@ -22,6 +22,9 @@
     <!-- Saving chat media to the gallery on Android 9 and below (MainActivity);
          Android 10+ uses MediaStore without a permission. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+    <!-- The app never asks for this. The manifest merger can add it without a
+         limit because of WRITE_EXTERNAL_STORAGE; Android 13+ ignores it. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <!-- Added by androidx.biometric via google_sign_in's Credential Manager.
          Google sign-in is disabled (kEnableSocialAuthentication) and the app
          never shows a biometric prompt. Revisit if social sign-in returns. -->
