@@ -42,6 +42,25 @@ void main() {
     expect(event.message.editedAt, DateTime.utc(2026, 11, 7, 10, 5));
     expect(event.key, isNull);
   });
+  test('conversation.updated carries the edited latest message', () {
+    final event =
+        ChatBroadcastEvent.parse('conversation.updated', {
+              'conversation_id': 42,
+              'last_message': {...messageEvent(), 'body': 'Edited fixture'},
+            })
+            as ChatConversationUpdated;
+    expect(event.conversationId, '42');
+    expect(event.lastMessage.id, '101');
+    expect(event.lastMessage.body, 'Edited fixture');
+    expect(event.key, isNull);
+    expect(
+      () => ChatBroadcastEvent.parse('conversation.updated', {
+        'conversation_id': 42,
+        'last_message': null,
+      }),
+      throwsFormatException,
+    );
+  });
   test('typing.updated uses exact documented boolean payload', () {
     final event =
         ChatBroadcastEvent.parse('typing.updated', {
