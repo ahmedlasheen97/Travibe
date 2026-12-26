@@ -16,18 +16,24 @@ import 'package:travibe/features/follow/data/follow_repo.dart';
 import 'package:travibe/root.dart';
 import 'home_experience_fixtures.dart';
 
-PostModel post(int id, int author, String name, {bool? following = false}) =>
-    PostModel.fromJson({
-      'id': id,
-      'user_id': author,
-      'user': {
-        'id': author,
-        'name': name,
-        // Null: the API left the flag out.
-        'is_following': ?following,
-      },
-      'content': 'Post $id by $name',
-    });
+PostModel post(
+  int id,
+  int author,
+  String name, {
+  bool? following = false,
+  String? status,
+}) => PostModel.fromJson({
+  'id': id,
+  'user_id': author,
+  'user': {
+    'id': author,
+    'name': name,
+    // Null: the API left the flag out.
+    'is_following': ?following,
+    'follow_status': ?status,
+  },
+  'content': 'Post $id by $name',
+});
 
 Finder cardFor(String id) =>
     find.byWidgetPredicate((w) => w is PostCard && w.postId == id);
@@ -369,6 +375,29 @@ void main() {
       await tester.pumpAndSettle();
       expect(people.statusChecks, isEmpty);
     });
+
+    for (final (status, label) in [('following', null), ('none', 'Follow')]) {
+      testWidgets('the feed sends follow_status "$status": no status check', (
+        tester,
+      ) async {
+        PostModel rawan(String status) =>
+            post(51, 6, 'Rawan', following: null, status: status);
+        posts.explorePosts = [rawan('requested')];
+        await showFeeds(tester);
+        expect(inCard('51', find.text('Requested')), findsOneWidget);
+        // Still pending on the server: nothing to ask either.
+        await pullToRefresh(tester);
+        expect(inCard('51', find.text('Requested')), findsOneWidget);
+        posts.explorePosts = [rawan(status)];
+        await pullToRefresh(tester);
+        expect(inCard('51', find.text('Requested')), findsNothing);
+        expect(
+          inCard('51', find.text('Follow')),
+          label == null ? findsNothing : findsOneWidget,
+        );
+        expect(people.statusChecks, isEmpty);
+      });
+    }
 
     testWidgets('accepted notification: following at once', (tester) async {
       final follows = await requestRawan(tester);

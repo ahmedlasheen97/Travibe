@@ -212,7 +212,10 @@ class CallHostState extends State<CallHost> with WidgetsBindingObserver {
       settings: const RouteSettings(name: 'voice-call'),
       builder: (_) => BlocProvider<CallCubit>.value(
         value: _cubit,
-        child: CallScreen(onAccept: () => unawaited(accept())),
+        child: CallScreen(
+          onAccept: () => unawaited(accept()),
+          onRated: _cubit.rate,
+        ),
       ),
     );
     _syncBanner();

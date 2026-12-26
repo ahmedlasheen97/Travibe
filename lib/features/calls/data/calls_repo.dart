@@ -27,6 +27,13 @@ class CallsRepo {
   Future<Call> end(String callId) async =>
       _call(await _api.post('calls/${_id(callId)}/end', const {}));
 
+  /// `POST /calls/{call}/rating`: once per person, after an answered call. A
+  /// call that can't be rated (any more) is a 409.
+  Future<void> rate(String callId, {required bool good}) => _api.post(
+    'calls/${_id(callId)}/rating',
+    {'rating': good ? 'good' : 'bad'},
+  );
+
   static String _id(String value) => isCallId(value)
       ? value
       : throw ApiError(message: L10n.current.callUnavailable);

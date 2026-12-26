@@ -91,6 +91,33 @@ void main() {
     expect(http.requests, isEmpty);
   });
 
+  test('rating sends good or bad for this session', () async {
+    http
+      ..status = 201
+      ..body = {
+        'data': {'call_id': callId, 'rating': 'good', 'created_at': null},
+      };
+    await repo.rate(callId, good: true);
+    await repo.rate(callId, good: false);
+    expect(http.requests.map((r) => '${r.method} ${r.path}').toSet(), {
+      'POST calls/$callId/rating',
+    });
+    expect(http.requests.map((r) => r.data), [
+      {'rating': 'good'},
+      {'rating': 'bad'},
+    ]);
+    expect(
+      http.requests.first.extra['sessionRevision'],
+      PreferencesManager().sessionRevision,
+    );
+    http.requests.clear();
+    await expectLater(
+      Future.sync(() => repo.rate('../user', good: true)),
+      throwsA(isA<ApiError>()),
+    );
+    expect(http.requests, isEmpty);
+  });
+
   test('429 carries Retry-After', () async {
     http
       ..status = 429
