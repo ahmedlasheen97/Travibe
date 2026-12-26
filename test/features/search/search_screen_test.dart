@@ -106,6 +106,38 @@ void main() {
     if (find.byType(SearchTabs).evaluate().isNotEmpty) await peopleTab(tester);
   }
 
+  testWidgets('both tabs update the shared follow state', (tester) async {
+    repo.postsHandler = (_, _) async => PostsPageModel(
+      posts: [
+        PostModel.fromJson({
+          ...searchPostJson(1),
+          'user': {'id': 9, 'name': 'Traveler', 'follow_status': 'following'},
+        }),
+      ],
+      currentPage: 1,
+      lastPage: 1,
+      total: 1,
+    );
+    repo.handler = (_, _) async => UsersPageModel(
+      users: [
+        PublicUserModel.fromJson({
+          'id': 8,
+          'name': 'Lina',
+          'is_following': false,
+          'follow_requested': true,
+        }),
+      ],
+      currentPage: 1,
+      lastPage: 1,
+      total: 1,
+    );
+    await show(tester);
+    await search(tester, 'traveler');
+    expect(follow.state.relationOf('9'), FollowRelation.following);
+    expect(follow.state.relationOf('8'), FollowRelation.requested);
+    expect(find.text('Requested'), findsOneWidget);
+  });
+
   testWidgets(
     'empty input uses Home cards and excludes self, blocked and duplicates',
     (tester) async {

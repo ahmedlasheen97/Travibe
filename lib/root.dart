@@ -226,6 +226,7 @@ class _RootState extends State<Root> {
   late final _saves = SavesCubit(repo: widget.postsRepo);
   late final _savedPosts = SavedPostsCubit(
     saves: _saves,
+    follows: _followCubit,
     blocks: _blockCubit,
     activity: _activity,
     likes: _likes,

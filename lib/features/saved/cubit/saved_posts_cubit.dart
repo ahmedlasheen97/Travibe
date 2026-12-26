@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
+import 'package:travibe/features/follow/cubit/follow_cubit.dart';
+import 'package:travibe/features/home/data/post_follow_reads.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
@@ -40,6 +42,7 @@ class SavedPostsCubit extends Cubit<SavedPostsState> {
     this.blocks,
     this.activity,
     this.likes,
+    this.follows,
   }) : repo = repo ?? saves.repo,
        super(SavedPostsState()) {
     _session = saves.session;
@@ -58,15 +61,22 @@ class SavedPostsCubit extends Cubit<SavedPostsState> {
   final BlockCubit? blocks;
   final PostActivityCubit? activity;
   final LikesCubit? likes;
-  ({int comments, int likes, int session}) _snapshot() => (
+
+  /// Shared follow state, seeded from the authors as Home's feeds do.
+  final FollowCubit? follows;
+  ({int comments, int likes, int session, FollowRead? follows}) _snapshot() => (
     comments: activity?.revision ?? 0,
     likes: likes?.revision ?? 0,
     session: activity?.state.session ?? 0,
+    follows: follows?.startRead(),
   );
   void _acceptInteractions(
     List<PostModel> posts,
-    ({int comments, int likes, int session}) snapshot,
+    ({int comments, int likes, int session, FollowRead? follows}) snapshot,
   ) {
+    if (snapshot.follows case final read?) {
+      follows?.acceptReads(followReadsOf(posts), read);
+    }
     activity?.accept(
       posts,
       requestRevision: snapshot.comments,

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/cubit/posts_cubit.dart';
 import 'package:travibe/features/home/data/feed_page_cache.dart';
@@ -11,7 +12,13 @@ import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/home/data/posts_page_model.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
 import 'package:travibe/features/follow/data/follow_repo.dart';
+import 'package:travibe/features/saved/cubit/saved_posts_cubit.dart';
+import 'package:travibe/features/saved/cubit/saves_cubit.dart';
+import 'package:travibe/features/search/cubit/search_cubit.dart';
+import 'package:travibe/features/search/data/users_page_model.dart';
 import '../../helpers/cursor_fixtures.dart';
+import '../saved/fixtures.dart' show SavedRepo;
+import '../search/search_fixtures.dart' show SearchFixture;
 import 'follow_cubit_test.dart' show FakeFollowRepo, user;
 
 /// Hand-advanced clock: every action and read gets a distinct time.
@@ -60,6 +67,91 @@ class GatedPosts extends PostsRepo {
     final request = Completer<PostsPageModel>();
     pages.add(request);
     return request.future;
+  }
+}
+
+/// Saved, or a Search tab, answered by the test one page at a time.
+class Listing {
+  Listing(this.load, this.more, this.answer, this.close);
+  final void Function() load, more;
+
+  /// Completes the oldest open request with users (id 7 unless given).
+  final void Function(List<Map<String, dynamic>> users, {bool hasMore}) answer;
+  final Future<void> Function() close;
+
+  static PostsPageModel _posts(
+    List<Map<String, dynamic>> users,
+    int page,
+    bool hasMore,
+  ) => PostsPageModel(
+    posts: [
+      for (final (i, user) in users.indexed)
+        PostModel.fromJson({
+          'id': page * 10 + i,
+          'user_id': 7,
+          'user': {'id': 7, 'name': 'Maya', ...user},
+          'content': 'Post',
+          'is_saved': true,
+        }),
+    ],
+    currentPage: page,
+    lastPage: hasMore ? page + 1 : page,
+    total: users.length,
+  );
+
+  factory Listing.saved(FollowCubit follows) {
+    final repo = SavedRepo()..holdReads = true;
+    final saves = SavesCubit(repo: repo);
+    final cubit = SavedPostsCubit(saves: saves, follows: follows);
+    return Listing(
+      () => unawaited(cubit.refresh()),
+      () => unawaited(cubit.loadMore()),
+      (users, {hasMore = false}) {
+        final read = repo.reads.firstWhere((read) => !read.result.isCompleted);
+        read.result.complete(_posts(users, read.page, hasMore));
+      },
+      () async {
+        await cubit.close();
+        await saves.close();
+      },
+    );
+  }
+
+  factory Listing.search(FollowCubit follows, {required bool people}) {
+    final open = <void Function(List<Map<String, dynamic>>, bool)>[];
+    final repo = SearchFixture()
+      ..postsHandler = (_, page) {
+        final result = Completer<PostsPageModel>();
+        open.add((users, more) => result.complete(_posts(users, page, more)));
+        return result.future;
+      }
+      ..handler = (_, page) {
+        final result = Completer<UsersPageModel>();
+        open.add(
+          (users, more) => result.complete(
+            UsersPageModel(
+              users: [
+                for (final user in users)
+                  PublicUserModel.fromJson({'id': 7, 'name': 'Maya', ...user}),
+              ],
+              currentPage: page,
+              lastPage: more ? page + 1 : page,
+              total: users.length,
+            ),
+          ),
+        );
+        return result.future;
+      };
+    final cubit = SearchCubit(repo: repo, follows: follows);
+    return Listing(
+      () {
+        cubit.onQueryChanged(people ? '@maya' : 'maya');
+        cubit.submit();
+      },
+      () => unawaited(people ? cubit.loadMorePeople() : cubit.loadMorePosts()),
+      (users, {hasMore = false}) => open.removeAt(0)(users, hasMore),
+      cubit.close,
+    );
   }
 }
 
@@ -291,6 +383,107 @@ void main() {
       },
     );
   });
+
+  final listings = <String, Listing Function(FollowCubit)>{
+    'Saved': Listing.saved,
+    'Search posts': (follows) => Listing.search(follows, people: false),
+    'Search people': (follows) => Listing.search(follows, people: true),
+  };
+  for (final MapEntry(key: name, value: create) in listings.entries) {
+    group('$name seeds by the same rules:', () {
+      late Listing list;
+      setUp(() {
+        list = create(cubit);
+        addTearDown(list.close);
+      });
+      const following = {'follow_status': 'following', 'is_following': true};
+      const none = {'follow_status': 'none', 'is_following': false};
+
+      test('the server flag replaces an old "Requested"', () async {
+        cubit.acceptReads({
+          '7': (following: false, requested: true),
+        }, cubit.startRead());
+        clock.tick();
+        list.load();
+        list.answer([following]);
+        await pumpEventQueue();
+        expect(cubit.state.relationOf('7'), FollowRelation.following);
+      });
+
+      test('a pending request is seeded', () async {
+        list.load();
+        list.answer([
+          {
+            'follow_status': 'requested',
+            'is_following': false,
+            'follow_requested': true,
+          },
+        ]);
+        await pumpEventQueue();
+        expect(cubit.state.relationOf('7'), FollowRelation.requested);
+      });
+
+      test('a missing flag changes nothing', () async {
+        list.load();
+        list.answer([{}]);
+        await pumpEventQueue();
+        expect(cubit.state.knows('7'), isFalse);
+        cubit.acceptReads({'7': yes}, cubit.startRead());
+        clock.tick();
+        list.load();
+        list.answer([{}]);
+        await pumpEventQueue();
+        expect(cubit.state.following['7'], isTrue);
+      });
+
+      test('my action during the request wins', () async {
+        list.load();
+        clock.tick();
+        final follow = cubit.toggle('7', currentlyFollowing: false);
+        repo.calls.single.result.complete(user('7', true));
+        await follow;
+        list.answer([none]);
+        await pumpEventQueue();
+        expect(cubit.state.following['7'], isTrue);
+      });
+
+      test('the next page follows the same rules', () async {
+        list.load();
+        list.answer([none], hasMore: true);
+        await pumpEventQueue();
+        clock.tick();
+        list.more();
+        list.answer([following], hasMore: true);
+        await pumpEventQueue();
+        expect(cubit.state.following['7'], isTrue);
+
+        clock.tick();
+        list.more(); // starts before my unfollow
+        clock.tick();
+        final unfollow = cubit.toggle('7', currentlyFollowing: true);
+        repo.calls.single.result.complete(user('7', false));
+        await unfollow;
+        list.answer([following]);
+        await pumpEventQueue();
+        expect(cubit.state.following['7'], isFalse);
+      });
+
+      test('logout clears it, and a late answer of the old account is '
+          'dropped', () async {
+        list.load();
+        list.answer([following]);
+        await pumpEventQueue();
+        expect(cubit.state.knows('7'), isTrue);
+        list.load();
+        await prefs.saveToken('account-b');
+        expect(cubit.state.following, isEmpty);
+        clock.tick();
+        list.answer([following]);
+        await pumpEventQueue();
+        expect(cubit.state.knows('7'), isFalse);
+      });
+    });
+  }
 
   test('a status check counts as a fresh read', () async {
     final before = cubit.startRead();
