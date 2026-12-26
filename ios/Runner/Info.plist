@@ -36,9 +36,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Travibe uses your camera to take photos for your posts, stories and chat messages.</string>
+	<string>Travibe uses your camera to take photos for your posts, stories and chat messages, and to record reels.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Travibe accesses your photos so you can choose pictures and videos for your posts, stories, profile picture and chat messages.</string>
+	<string>Travibe accesses your photos so you can choose pictures and videos for your posts, stories, reels, profile picture and chat messages.</string>
 
 	<key>CFBundleURLTypes</key>
 	<array>
@@ -98,6 +98,6 @@
 <key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Travibe saves photos and videos you choose from conversations to your photo library.</string>
 <key>NSMicrophoneUsageDescription</key>
-	<string>Travibe uses your microphone for voice calls and to record voice messages you send in chats.</string>
+	<string>Travibe uses your microphone for voice calls and to record voice messages and the sound of your reels.</string>
 </dict>
 </plist>

@@ -1,5 +1,5 @@
 /* Permission texts shown by iOS. */
-"NSCameraUsageDescription" = "Travibe uses your camera to take photos for your posts, stories and chat messages.";
-"NSPhotoLibraryUsageDescription" = "Travibe accesses your photos so you can choose pictures and videos for your posts, stories, profile picture and chat messages.";
+"NSCameraUsageDescription" = "Travibe uses your camera to take photos for your posts, stories and chat messages, and to record reels.";
+"NSPhotoLibraryUsageDescription" = "Travibe accesses your photos so you can choose pictures and videos for your posts, stories, reels, profile picture and chat messages.";
 "NSPhotoLibraryAddUsageDescription" = "Travibe saves photos and videos you choose from conversations to your photo library.";
-"NSMicrophoneUsageDescription" = "Travibe uses your microphone for voice calls and to record voice messages you send in chats.";
+"NSMicrophoneUsageDescription" = "Travibe uses your microphone for voice calls and to record voice messages and the sound of your reels.";

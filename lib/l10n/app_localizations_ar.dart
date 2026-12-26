@@ -217,14 +217,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get travibeNeedsCameraTakePhotosPosts =>
-      'يحتاج Travibe إلى الكاميرا لالتقاط صور لمنشوراتك وقصصك ومحادثاتك. يمكنك تفعيل ذلك من الإعدادات.';
+      'يحتاج Travibe إلى الكاميرا لالتقاط صور لمنشوراتك وقصصك ومحادثاتك ولتسجيل مقاطع الريلز. يمكنك تفعيل ذلك من الإعدادات.';
 
   @override
   String get allowMicrophoneAccess => 'السماح بالوصول إلى الميكروفون';
 
   @override
   String get travibeNeedsMicrophoneVoiceCallsVoice =>
-      'يحتاج Travibe إلى الميكروفون للمكالمات والرسائل الصوتية. يمكنك تفعيل ذلك من الإعدادات.';
+      'يحتاج Travibe إلى الميكروفون للمكالمات والرسائل الصوتية وصوت مقاطع الريلز. يمكنك تفعيل ذلك من الإعدادات.';
 
   @override
   String get openSettingsTravibeChangePermission =>

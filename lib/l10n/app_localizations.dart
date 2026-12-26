@@ -455,7 +455,7 @@ abstract class AppLocalizations {
   /// No description provided for @travibeNeedsCameraTakePhotosPosts.
   ///
   /// In en, this message translates to:
-  /// **'Travibe needs your camera to take photos for your posts, stories and chats. You can turn it on in Settings.'**
+  /// **'Travibe needs your camera to take photos for your posts, stories and chats, and to record reels. You can turn it on in Settings.'**
   String get travibeNeedsCameraTakePhotosPosts;
 
   /// No description provided for @allowMicrophoneAccess.
@@ -467,7 +467,7 @@ abstract class AppLocalizations {
   /// No description provided for @travibeNeedsMicrophoneVoiceCallsVoice.
   ///
   /// In en, this message translates to:
-  /// **'Travibe needs your microphone for voice calls and voice messages. You can turn it on in Settings.'**
+  /// **'Travibe needs your microphone for voice calls, voice messages and the sound of your reels. You can turn it on in Settings.'**
   String get travibeNeedsMicrophoneVoiceCallsVoice;
 
   /// No description provided for @openSettingsTravibeChangePermission.

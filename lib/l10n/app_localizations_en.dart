@@ -223,14 +223,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get travibeNeedsCameraTakePhotosPosts =>
-      'Travibe needs your camera to take photos for your posts, stories and chats. You can turn it on in Settings.';
+      'Travibe needs your camera to take photos for your posts, stories and chats, and to record reels. You can turn it on in Settings.';
 
   @override
   String get allowMicrophoneAccess => 'Allow microphone access';
 
   @override
   String get travibeNeedsMicrophoneVoiceCallsVoice =>
-      'Travibe needs your microphone for voice calls and voice messages. You can turn it on in Settings.';
+      'Travibe needs your microphone for voice calls, voice messages and the sound of your reels. You can turn it on in Settings.';
 
   @override
   String get openSettingsTravibeChangePermission =>
