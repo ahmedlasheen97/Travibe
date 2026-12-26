@@ -1289,6 +1289,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String reportThanks(String noun) {
     String _temp0 = intl.Intl.selectLogic(noun, {
+      'reel': 'هذا الريل',
       'story': 'هذه القصة',
       'comment': 'هذا التعليق',
       'other': 'هذا المحتوى',
@@ -1299,6 +1300,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String reportAlreadySent(String noun) {
     String _temp0 = intl.Intl.selectLogic(noun, {
+      'reel': 'هذا الريل',
       'story': 'هذه القصة',
       'comment': 'هذا التعليق',
       'other': 'هذا المحتوى',
@@ -1309,6 +1311,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String reportTargetGone(String noun) {
     String _temp0 = intl.Intl.selectLogic(noun, {
+      'reel': 'هذا الريل لم يعد متاحًا.',
       'story': 'هذه القصة لم تعد متاحة.',
       'comment': 'هذا التعليق لم يعد متاحًا.',
       'other': 'هذا المحتوى لم يعد متاحًا.',
@@ -1319,6 +1322,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String reportTargetClosed(String noun) {
     String _temp0 = intl.Intl.selectLogic(noun, {
+      'reel': 'هذا الريل',
       'story': 'هذه القصة',
       'comment': 'هذا التعليق',
       'other': 'هذا المحتوى',
@@ -4539,4 +4543,133 @@ class AppLocalizationsAr extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get tabReels => 'ريلز';
+
+  @override
+  String get reelNoun => 'ريل';
+
+  @override
+  String get newReel => 'ريل جديد';
+
+  @override
+  String get createReel => 'إنشاء ريل';
+
+  @override
+  String get writeCaption => 'اكتب وصفًا...';
+
+  @override
+  String get shareNow => 'مشاركة الآن';
+
+  @override
+  String get noReelsYet => 'لا توجد مقاطع ريلز بعد';
+
+  @override
+  String get beFirstToShareReel => 'كن أول من يشارك مقطعًا.';
+
+  @override
+  String get reelsWillAppearHere => 'ستظهر مقاطع الريلز هنا.';
+
+  @override
+  String get unableLoadReelsTryAgain =>
+      'تعذر تحميل مقاطع الريلز. حاول مرة أخرى.';
+
+  @override
+  String get reelCouldNotPlay => 'تعذر تشغيل هذا الريل.';
+
+  @override
+  String get playbackSpeed => 'السرعة';
+
+  @override
+  String get deleteReel => 'حذف الريل';
+
+  @override
+  String get deleteThisReel => 'حذف هذا الريل؟';
+
+  @override
+  String get deletedReelCantBeRestored => 'لا يمكن استعادة الريل بعد حذفه.';
+
+  @override
+  String get reelDeleted => 'تم حذف الريل';
+
+  @override
+  String get hideReel => 'إخفاء الريل';
+
+  @override
+  String get reelHidden => 'تم إخفاء الريل';
+
+  @override
+  String get reelOptions => 'خيارات الريل';
+
+  @override
+  String get openReel => 'فتح الريل';
+
+  @override
+  String get captionMore => 'المزيد...';
+
+  @override
+  String reelTooLong(int seconds) {
+    return 'هذا الفيديو طويل جدًا. الحد الأقصى للريل هو $seconds ثانية.';
+  }
+
+  @override
+  String reelTooLarge(String size) {
+    return 'حجم هذا الفيديو كبير جدًا. الحد الأقصى للريل هو $size.';
+  }
+
+  @override
+  String get reelUnsupportedVideo =>
+      'لا يمكن استخدام هذا الفيديو. اختر فيديو بصيغة MP4 أو MOV أو WebM.';
+
+  @override
+  String get reelCameraUnavailable =>
+      'الكاميرا غير متاحة. اختر فيديو من معرض الصور.';
+
+  @override
+  String get reelRecordingFailed => 'فشل التسجيل. حاول مرة أخرى.';
+
+  @override
+  String get startRecording => 'بدء التسجيل';
+
+  @override
+  String get switchCamera => 'تبديل الكاميرا';
+
+  @override
+  String get chooseVideoFromGallery => 'اختيار فيديو من معرض الصور';
+
+  @override
+  String get uploadingYourReel => 'جارٍ رفع الريل';
+
+  @override
+  String get reelProcessing => 'تتم معالجة الريل. سيُنشر عندما يصبح جاهزًا.';
+
+  @override
+  String get reelProcessingShort => 'قيد المعالجة';
+
+  @override
+  String get reelPublished => 'تم نشر الريل';
+
+  @override
+  String get couldntPublishReel => 'تعذر نشر الريل';
+
+  @override
+  String get reelUploadInterrupted =>
+      'توقف الرفع. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get reelVideoGone =>
+      'لم يعد الفيديو موجودًا على هذا الهاتف. أنشئ الريل من جديد.';
+
+  @override
+  String get reelVideoExpired => 'انتهت صلاحية هذا الرفع. أنشئ الريل من جديد.';
+
+  @override
+  String get reelProcessingFailed => 'تعذرت معالجة الفيديو. جرّب فيديو آخر.';
+
+  @override
+  String get discardReel => 'تجاهل الريل؟';
+
+  @override
+  String get reelWontBePublished => 'لن يُنشر هذا الريل.';
 }

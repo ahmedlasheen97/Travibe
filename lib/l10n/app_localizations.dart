@@ -7363,6 +7363,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{month, select, m1{January} m2{February} m3{March} m4{April} m5{May} m6{June} m7{July} m8{August} m9{September} m10{October} m11{November} m12{December} other{}}'**
   String monthName(String month);
+
+  /// No description provided for @tabReels.
+  ///
+  /// In en, this message translates to:
+  /// **'Reels'**
+  String get tabReels;
+
+  /// No description provided for @reelNoun.
+  ///
+  /// In en, this message translates to:
+  /// **'Reel'**
+  String get reelNoun;
+
+  /// No description provided for @newReel.
+  ///
+  /// In en, this message translates to:
+  /// **'New Reel'**
+  String get newReel;
+
+  /// No description provided for @createReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a reel'**
+  String get createReel;
+
+  /// No description provided for @writeCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a caption...'**
+  String get writeCaption;
+
+  /// No description provided for @shareNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Now'**
+  String get shareNow;
+
+  /// No description provided for @noReelsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reels yet'**
+  String get noReelsYet;
+
+  /// No description provided for @beFirstToShareReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first to share one.'**
+  String get beFirstToShareReel;
+
+  /// No description provided for @reelsWillAppearHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Reels will appear here.'**
+  String get reelsWillAppearHere;
+
+  /// No description provided for @unableLoadReelsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load reels. Try again.'**
+  String get unableLoadReelsTryAgain;
+
+  /// No description provided for @reelCouldNotPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'This reel couldn\'t be played.'**
+  String get reelCouldNotPlay;
+
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get playbackSpeed;
+
+  /// No description provided for @deleteReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reel'**
+  String get deleteReel;
+
+  /// No description provided for @deleteThisReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this reel?'**
+  String get deleteThisReel;
+
+  /// No description provided for @deletedReelCantBeRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'A deleted reel can\'t be restored.'**
+  String get deletedReelCantBeRestored;
+
+  /// No description provided for @reelDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reel deleted'**
+  String get reelDeleted;
+
+  /// No description provided for @hideReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide reel'**
+  String get hideReel;
+
+  /// No description provided for @reelHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Reel hidden'**
+  String get reelHidden;
+
+  /// No description provided for @reelOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Reel options'**
+  String get reelOptions;
+
+  /// No description provided for @openReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open reel'**
+  String get openReel;
+
+  /// No description provided for @captionMore.
+  ///
+  /// In en, this message translates to:
+  /// **'more...'**
+  String get captionMore;
+
+  /// No description provided for @reelTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is too long. Reels can be up to {seconds} seconds.'**
+  String reelTooLong(int seconds);
+
+  /// No description provided for @reelTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is too large. Reels can be up to {size}.'**
+  String reelTooLarge(String size);
+
+  /// No description provided for @reelUnsupportedVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'This video can\'t be used. Choose an MP4, MOV or WebM video.'**
+  String get reelUnsupportedVideo;
+
+  /// No description provided for @reelCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera isn\'t available. Choose a video from your gallery.'**
+  String get reelCameraUnavailable;
+
+  /// No description provided for @reelRecordingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording failed. Try again.'**
+  String get reelRecordingFailed;
+
+  /// No description provided for @startRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get startRecording;
+
+  /// No description provided for @switchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get switchCamera;
+
+  /// No description provided for @chooseVideoFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a video from the gallery'**
+  String get chooseVideoFromGallery;
+
+  /// No description provided for @uploadingYourReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading your reel'**
+  String get uploadingYourReel;
+
+  /// No description provided for @reelProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reel is processing. It will be published when it\'s ready.'**
+  String get reelProcessing;
+
+  /// No description provided for @reelProcessingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get reelProcessingShort;
+
+  /// No description provided for @reelPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reel is live'**
+  String get reelPublished;
+
+  /// No description provided for @couldntPublishReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t publish your reel'**
+  String get couldntPublishReel;
+
+  /// No description provided for @reelUploadInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The upload was interrupted. Check your connection and retry.'**
+  String get reelUploadInterrupted;
+
+  /// No description provided for @reelVideoGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The video is no longer on this phone. Create the reel again.'**
+  String get reelVideoGone;
+
+  /// No description provided for @reelVideoExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This upload has expired. Create the reel again.'**
+  String get reelVideoExpired;
+
+  /// No description provided for @reelProcessingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The video couldn\'t be processed. Try another one.'**
+  String get reelProcessingFailed;
+
+  /// No description provided for @discardReel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard reel?'**
+  String get discardReel;
+
+  /// No description provided for @reelWontBePublished.
+  ///
+  /// In en, this message translates to:
+  /// **'This reel won\'t be published.'**
+  String get reelWontBePublished;
 }
 
 class _AppLocalizationsDelegate
