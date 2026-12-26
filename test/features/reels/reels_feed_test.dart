@@ -1,0 +1,383 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/core/datasource/remotedata/api_error.dart';
+import 'package:travibe/core/theme/dark_theme.dart';
+import 'package:travibe/features/follow/cubit/follow_cubit.dart';
+import 'package:travibe/features/home/cubit/hidden_posts_cubit.dart';
+import 'package:travibe/features/home/cubit/post_activity_cubit.dart';
+import 'package:travibe/features/home/data/hidden_post_response.dart';
+import 'package:travibe/features/home/data/posts_repo.dart';
+import 'package:travibe/features/home/data/report_reason.dart';
+import 'package:travibe/features/likes/cubit/likes_cubit.dart';
+import 'package:travibe/features/likes/data/like_model.dart';
+import 'package:travibe/features/notifications/data/notification_targets.dart';
+import 'package:travibe/features/profile/cubit/current_user_cubit.dart';
+import 'package:travibe/features/profile/data/profile_model.dart';
+import 'package:travibe/features/reels/playback/reel_playback.dart';
+import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
+import 'package:travibe/features/reels/screens/reels_screen.dart';
+import 'package:travibe/features/shares/screens/open_shared_post.dart';
+import 'package:travibe/l10n/app_localizations.dart';
+import '../home/home_experience_fixtures.dart' as home;
+import 'fixtures.dart';
+
+class Viewer extends CurrentUserCubit {
+  Viewer(int id) {
+    emit(
+      CurrentUserState(
+        profile: ProfileModel.fromJson({'id': id, 'name': 'Me'}),
+      ),
+    );
+  }
+  @override
+  Future<void> load() async {}
+}
+
+class Posts extends PostsRepo {
+  final hiddenIds = <String>[], reports = <String>[];
+  @override
+  Future<HiddenPostResponse> setHidden(String postId, bool hidden) async {
+    if (hidden) hiddenIds.add(postId);
+    return HiddenPostResponse(isHidden: hidden, message: '');
+  }
+
+  @override
+  Future<void> reportPost(
+    String postId,
+    ReportReason reason, {
+    String? description,
+  }) async => reports.add(postId);
+}
+
+void main() {
+  late FakeVideoPlatform platform;
+  late FakeReelsRepo repo;
+  late Posts posts;
+  late home.PeopleRepo people;
+  late PostActivityCubit activity;
+
+  setUp(() async {
+    await signIn();
+    platform = FakeVideoPlatform.install();
+    repo = FakeReelsRepo(reels: [for (var i = 1; i <= 5; i++) reel(i)]);
+    posts = Posts();
+    people = home.PeopleRepo(home.AccountRepo());
+    activity = PostActivityCubit();
+  });
+  tearDown(PreferencesManager().clearSession);
+
+  Future<void> show(
+    WidgetTester tester,
+    Widget child, {
+    int viewer = 1,
+    Locale locale = const Locale('en'),
+    bool ticking = true,
+  }) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MultiBlocProvider(
+          providers: [
+            BlocProvider<CurrentUserCubit>(create: (_) => Viewer(viewer)),
+            BlocProvider(create: (_) => LikesCubit()),
+            BlocProvider(create: (_) => FollowCubit(repo: people)),
+            BlocProvider.value(value: activity),
+            BlocProvider(
+              create: (_) => HiddenPostsCubit(repo: posts, feeds: []),
+            ),
+          ],
+          child: MaterialApp(
+            theme: darkTheme,
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: TickerMode(
+              enabled: ticking,
+              child: Scaffold(body: child),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+  }
+
+  Future<void> swipe(WidgetTester tester, {bool up = true}) async {
+    await tester.fling(
+      find.byKey(const ValueKey('reel-pages')),
+      Offset(0, up ? -500 : 500),
+      2000,
+    );
+    await settle(tester);
+  }
+
+  String? playing() => platform.playing == null
+      ? null
+      : Uri.parse(platform.playing!).pathSegments.first;
+  Set<String> loaded() => {
+    for (final video in platform.alive) Uri.parse(video.uri).pathSegments.first,
+  };
+
+  testWidgets('one reel plays, its neighbours are loaded, others released', (
+    tester,
+  ) async {
+    await show(tester, ReelsScreen(repo: repo));
+    expect(playing(), '1');
+    expect(loaded(), {'1', '2'});
+    await swipe(tester);
+    expect(playing(), '2');
+    expect(loaded(), {'1', '2', '3'});
+    await swipe(tester);
+    expect(playing(), '3');
+    expect(loaded(), {'2', '3', '4'});
+    await swipe(tester, up: false);
+    expect(playing(), '2');
+    expect(platform.videos.every((video) => video.looping), isTrue);
+    expect(repo.renewed, isEmpty);
+    await close(tester);
+    expect(platform.alive, isEmpty);
+  });
+
+  testWidgets('pauses on a tap, off its tab, in the background', (
+    tester,
+  ) async {
+    final screen = ReelsScreen(key: GlobalKey(), repo: repo);
+    await show(tester, screen);
+    await tester.tapAt(const Offset(150, 300));
+    await settle(tester);
+    expect(playing(), isNull);
+    expect(find.byKey(const ValueKey('reel-paused')), findsOneWidget);
+    await tester.tapAt(const Offset(150, 300));
+    await settle(tester);
+    expect(playing(), '1');
+
+    await show(tester, screen, ticking: false);
+    expect(playing(), isNull);
+    await show(tester, screen);
+    expect(playing(), '1');
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await settle(tester);
+    expect(playing(), isNull);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settle(tester);
+    expect(playing(), '1');
+
+    // Covered by an opaque route.
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+    await settle(tester);
+    expect(playing(), isNull);
+    navigator.pop();
+    await settle(tester);
+    expect(playing(), '1');
+    await close(tester);
+  });
+
+  testWidgets('mute covers every reel', (tester) async {
+    await show(tester, ReelsScreen(repo: repo));
+    await tester.tap(find.byKey(const ValueKey('reel-mute')));
+    await settle(tester);
+    expect(ReelPlayback.muted.value, isTrue);
+    expect(platform.alive.every((video) => video.volume == 0), isTrue);
+    await swipe(tester);
+    expect(platform.alive.every((video) => video.volume == 0), isTrue);
+    await tester.tap(find.byKey(const ValueKey('reel-mute')));
+    await settle(tester);
+    expect(platform.alive.every((video) => video.volume == 1), isTrue);
+    await close(tester);
+  });
+
+  testWidgets('an expired link is renewed once, then offers Retry', (
+    tester,
+  ) async {
+    platform.failing = (uri) => uri.contains('token=a') && uri.contains('/1/');
+    await show(tester, ReelsScreen(repo: repo));
+    expect(repo.renewed, ['1']);
+    expect(platform.playing, contains('token=fresh'));
+
+    // It expires while playing, and the new link does not work either.
+    platform.failing = (uri) => uri.contains('/1/');
+    platform.fail(platform.alive.firstWhere((video) => video.playing));
+    await settle(tester);
+    expect(find.text("This reel couldn't be played."), findsOneWidget);
+    final renewals = repo.renewed.length;
+    expect(renewals, lessThanOrEqualTo(2));
+
+    platform.failing = (_) => false;
+    await tester.tap(find.text('Retry'));
+    await settle(tester);
+    expect(playing(), '1');
+    await close(tester);
+  });
+
+  testWidgets('loads the next page before the end', (tester) async {
+    repo.pages['next'] = [reel(6), reel(7)];
+    await show(tester, ReelsScreen(repo: repo));
+    expect(repo.feedCursors, [null]);
+    await swipe(tester);
+    await swipe(tester);
+    expect(repo.feedCursors, [null, 'next']);
+    await close(tester);
+  });
+
+  testWidgets('empty, failed and retried', (tester) async {
+    repo.pages[null] = [];
+    await show(tester, ReelsScreen(repo: repo));
+    expect(find.text('No reels yet'), findsOneWidget);
+    await close(tester);
+
+    repo
+      ..feedError = ApiError(message: 'Offline')
+      ..pages[null] = [reel(1)];
+    await show(tester, ReelsScreen(repo: repo));
+    expect(find.text('Offline'), findsOneWidget);
+    repo.feedError = null;
+    await tester.tap(find.text('Retry'));
+    await settle(tester);
+    expect(playing(), '1');
+    await close(tester);
+  });
+
+  testWidgets('author, caption, counts; Follow turns into nothing', (
+    tester,
+  ) async {
+    await show(tester, ReelsScreen(repo: repo));
+    expect(find.text('Ahmed Adel'), findsOneWidget);
+    expect(
+      find.text('1.2K').evaluate().length + find.text('1.2k').evaluate().length,
+      1,
+    );
+    await tester.tap(find.byKey(const ValueKey('reel-follow')));
+    await settle(tester);
+    expect(people.following, {'7'});
+    expect(find.byKey(const ValueKey('reel-follow')), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('likes are shared with the rest of the app', (tester) async {
+    await show(tester, ReelsScreen(repo: repo));
+    final likes = tester.element(find.byType(ReelsScreen)).read<LikesCubit>();
+    await tester.tap(find.byKey(const ValueKey('reel-like')));
+    await tester.pump();
+    expect(likes.value(const LikeTarget.post(1))?.isLiked, isTrue);
+    await settle(tester);
+    await close(tester);
+  });
+
+  testWidgets("others' menu: speed, hide with undo, report", (tester) async {
+    await show(tester, ReelsScreen(repo: repo));
+    Future<void> menu() async {
+      await tester.tap(find.byKey(const ValueKey('reel-more')));
+      await settle(tester);
+    }
+
+    await menu();
+    expect(playing(), '1', reason: 'keeps playing behind a sheet');
+    expect(find.text('Hide reel'), findsOneWidget);
+    expect(find.text('Delete reel'), findsNothing);
+    expect(find.text('Download'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('reel-speed-1.5')));
+    await settle(tester);
+    expect(platform.alive.firstWhere((v) => v.playing).speed, 1.5);
+
+    await tester.tap(find.text('Hide reel'));
+    await settle(tester);
+    expect(posts.hiddenIds, ['1']);
+    expect(playing(), '2');
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    expect(playing(), '2', reason: 'stays on the reel being watched');
+    await swipe(tester, up: false);
+    expect(playing(), '1');
+
+    await menu();
+    await tester.tap(find.text('Report'));
+    await settle(tester);
+    expect(find.text('Hide reel'), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('my reel: delete and commenting instead of hide and report', (
+    tester,
+  ) async {
+    await show(tester, ReelsScreen(repo: repo), viewer: 7);
+    expect(find.byKey(const ValueKey('reel-follow')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('reel-more')));
+    await settle(tester);
+    expect(find.text('Turn off commenting'), findsOneWidget);
+    expect(find.text('Report'), findsNothing);
+    await tester.tap(find.text('Delete reel'));
+    await settle(tester);
+    expect(find.text('Delete this reel?'), findsOneWidget);
+    expect(find.text("A deleted reel can't be restored."), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('a shared reel opens the viewer and closes when it is gone', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => openSharedPost(
+            context,
+            1,
+            load: (_) async => NotificationContent(
+              const NotificationTarget(NotificationTargetKind.post, 1),
+              post: reel(1),
+            ),
+          ),
+          child: const Text('Open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await settle(tester);
+    expect(find.byType(ReelViewerScreen), findsOneWidget);
+    expect(playing(), '1');
+    activity.postDeleted('1');
+    await settle(tester);
+    expect(find.byType(ReelViewerScreen), findsNothing);
+    expect(platform.alive, isEmpty);
+    await close(tester);
+  });
+
+  testWidgets('Arabic mirrors the rail and the author', (tester) async {
+    await show(
+      tester,
+      ReelsScreen(repo: repo, onCreate: () {}),
+      locale: const Locale('ar'),
+    );
+    expect(find.text('ريلز'), findsOneWidget);
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('reel-like'))).dx,
+      lessThan(60),
+    );
+    expect(tester.getCenter(find.text('Ahmed Adel')).dx, greaterThan(195));
+    await tester.tap(find.byKey(const ValueKey('reel-more')));
+    await settle(tester);
+    expect(find.text('إخفاء الريل'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+}
+
+/// Loading rings never settle, so pump a fixed time instead.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 24; i++) {
+    await tester.pump(const Duration(milliseconds: 60));
+  }
+}
+
+Future<void> close(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 10));
+}

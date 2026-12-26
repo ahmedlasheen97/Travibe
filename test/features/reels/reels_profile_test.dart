@@ -1,0 +1,247 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/core/media/media_upload_model.dart';
+import 'package:travibe/core/theme/dark_theme.dart';
+import 'package:travibe/features/create_post/screens/create_post_screen.dart';
+import 'package:travibe/features/profile/screens/profile_screen.dart';
+import 'package:travibe/features/reels/cubit/reel_upload_cubit.dart';
+import 'package:travibe/features/reels/data/reel_upload_job.dart';
+import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
+import 'package:travibe/features/reels/screens/reels_screen.dart';
+import 'package:travibe/l10n/app_localizations.dart';
+import 'package:travibe/root.dart';
+import '../create_post/create_post_screen_test.dart' show Feeds;
+import '../home/home_experience_fixtures.dart' as home;
+import '../profile/fixtures.dart' as profile;
+import 'fixtures.dart';
+
+/// Stays in one state, chosen by the test.
+class FixedUploads extends ReelUploadCubit {
+  FixedUploads(FakeReelsRepo repo) : super(repo: repo);
+  void show(List<ReelJobStatus> jobs) => emit(ReelUploadState(jobs: jobs));
+  final retried = <String>[];
+  @override
+  void retry(String id) => retried.add(id);
+}
+
+void main() {
+  late FakeReelsRepo repo;
+  late FakeVideoPlatform platform;
+  setUp(() async {
+    await signIn();
+    platform = FakeVideoPlatform.install();
+    repo = FakeReelsRepo(reels: [reel(1)])..mine = [reel(21), reel(22)];
+  });
+  tearDown(PreferencesManager().clearSession);
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 24; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  Future<void> show(
+    WidgetTester tester,
+    Widget child, {
+    Locale locale = const Locale('en'),
+    Size size = const Size(390, 844),
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (_, _) => MaterialApp(
+          theme: darkTheme,
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: child,
+        ),
+      ),
+    );
+    await settle(tester);
+  }
+
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+  }
+
+  ProfileScreen myProfile() => ProfileScreen(
+    profileRepo: profile.MemoryProfileRepo(),
+    postsRepo: profile.EmptyProfilePostsRepo(),
+    reelsRepo: repo,
+  );
+
+  testWidgets('Reels loads when opened and plays from the tapped reel', (
+    tester,
+  ) async {
+    await show(tester, myProfile());
+    expect(repo.userReads, isEmpty);
+    await tester.tap(find.text('Reels'));
+    await settle(tester);
+    expect(repo.userReads, hasLength(1));
+    final tile = find.byKey(const ValueKey('profile-reel-22'));
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await settle(tester);
+    expect(find.byType(ReelViewerScreen), findsOneWidget);
+    expect(platform.playing, contains('/22/'));
+    await tester.tap(find.byTooltip('Back'));
+    await settle(tester);
+    expect(platform.playing, isNull);
+    // Back on the grid, without a second request.
+    expect(tile, findsOneWidget);
+    expect(repo.userReads, hasLength(1));
+    await close(tester);
+  });
+
+  testWidgets('my unfinished reels come first; a failed one retries', (
+    tester,
+  ) async {
+    final uploads = FixedUploads(repo);
+    addTearDown(uploads.close);
+    uploads.show(const [
+      ReelJobStatus(id: 'a', phase: ReelJobPhase.processing),
+      ReelJobStatus(id: 'b', phase: ReelJobPhase.failed, canRetry: true),
+    ]);
+    await show(
+      tester,
+      BlocProvider<ReelUploadCubit>.value(value: uploads, child: myProfile()),
+    );
+    await tester.tap(find.text('Reels'));
+    await settle(tester);
+    expect(find.text('Processing'), findsOneWidget);
+    final failed = find.byKey(const ValueKey('reel-job-b'));
+    await tester.ensureVisible(failed);
+    await tester.tap(failed);
+    expect(uploads.retried, ['b']);
+    await close(tester);
+  });
+
+  testWidgets('no reels; Arabic tabs fit a narrow phone', (tester) async {
+    repo.mine = [];
+    await show(
+      tester,
+      myProfile(),
+      locale: const Locale('ar'),
+      size: const Size(320, 640),
+    );
+    await tester.tap(find.text('ريلز'));
+    await settle(tester);
+    expect(find.text('لا توجد مقاطع ريلز بعد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
+  group('Root', () {
+    Future<void> root(WidgetTester tester) {
+      final account = home.AccountRepo();
+
+      return show(
+        tester,
+        Root(
+          postsRepo: Feeds(),
+          homeAccountRepo: account,
+          followRepo: home.PeopleRepo(account),
+          reelsRepo: repo,
+          createReel: (_) async => ReelDraft(
+            path: '/nowhere/reel.mp4',
+            filename: 'reel.mp4',
+            contentType: 'video/mp4',
+            size: 10,
+          ),
+        ),
+      );
+    }
+
+    Future<void> plus(WidgetTester tester) async {
+      await tester.tapAt(
+        tester.getRect(find.byType(BottomNavigationBar)).center,
+      );
+      await settle(tester);
+    }
+
+    testWidgets('the Reels tab replaces Explore and keeps the bar', (
+      tester,
+    ) async {
+      repo.pages[null] = [reel(1), reel(2), reel(3)];
+      await root(tester);
+      expect(platform.videos, isEmpty, reason: 'nothing loads before the tab');
+      expect(find.text('Explore'), findsNothing);
+      await tester.tap(find.text('Reels'));
+      await settle(tester);
+      expect(platform.playing, contains('/1/'));
+      await tester.fling(
+        find.byKey(const ValueKey('reel-pages')),
+        const Offset(0, -400),
+        2000,
+      );
+      await settle(tester);
+      expect(platform.playing, contains('/2/'));
+      expect(find.text('Buddies').hitTestable(), findsOneWidget);
+
+      // A second tap returns to the first reel and reloads.
+      final reads = repo.feedCursors.length;
+      await tester.tap(find.text('Reels').last);
+      await settle(tester);
+      expect(platform.playing, contains('/1/'));
+      expect(repo.feedCursors.length, greaterThan(reads));
+
+      await tester.tap(find.text('Buddies'));
+      await settle(tester);
+      expect(platform.playing, isNull);
+      await close(tester);
+    });
+
+    testWidgets('+ offers a post or a reel', (tester) async {
+      await root(tester);
+      await plus(tester);
+      expect(find.byKey(const ValueKey('create-reel')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('create-post')));
+      await settle(tester);
+      expect(find.byType(CreatePostScreen), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('a reel whose video is gone can only be discarded', (
+      tester,
+    ) async {
+      repo.mediaAnswers = [MediaStatus.processing];
+      await root(tester);
+      await plus(tester);
+      await tester.tap(find.byKey(const ValueKey('create-reel')));
+      await settle(tester);
+      expect(
+        find.text(
+          'The video is no longer on this phone. Create the reel again.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Retry'), findsNothing);
+      await tester.tap(find.byTooltip('Dismiss'));
+      await settle(tester);
+      expect(find.text('Discard reel?'), findsOneWidget);
+      await tester.tap(find.text('Discard'));
+      await settle(tester);
+      expect(find.textContaining('no longer on this phone'), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('the camera icon on the tab starts a reel', (tester) async {
+      await root(tester);
+      await tester.tap(find.text('Reels'));
+      await settle(tester);
+      expect(find.byType(ReelsScreen), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('reels-create')));
+      await settle(tester);
+      expect(find.textContaining('no longer on this phone'), findsOneWidget);
+      await close(tester);
+    });
+  });
+}
