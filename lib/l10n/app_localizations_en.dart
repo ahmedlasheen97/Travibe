@@ -4689,4 +4689,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reelWontBePublished => 'This reel won\'t be published.';
+
+  @override
+  String get updateReady => 'Update ready';
+
+  @override
+  String get updateRestart => 'Restart';
 }

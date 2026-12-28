@@ -58,6 +58,8 @@ import 'package:travibe/core/navigation/my_profile_tab.dart';
 import 'package:travibe/features/onboarding/cubit/session_revalidator.dart';
 import 'package:travibe/features/profile/screens/session_exit.dart';
 import 'package:travibe/core/notifications/notification_soft_ask.dart';
+import 'package:travibe/core/updates/app_update_host.dart';
+import 'package:travibe/features/calls/cubit/call_cubit.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 class Root extends StatefulWidget {
@@ -464,6 +466,10 @@ class _RootState extends State<Root> {
                           ),
                         ),
                       ),
+                    ),
+                    AppUpdateHost(
+                      toasts: _toasts,
+                      calls: context.read<CallCubit?>(),
                     ),
                     TravibeToastHost(
                       controller: _toasts,

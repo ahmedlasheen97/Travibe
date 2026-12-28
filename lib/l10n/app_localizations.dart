@@ -7633,6 +7633,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This reel won\'t be published.'**
   String get reelWontBePublished;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ready'**
+  String get updateReady;
+
+  /// No description provided for @updateRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get updateRestart;
 }
 
 class _AppLocalizationsDelegate

@@ -4695,4 +4695,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reelWontBePublished => 'لن يُنشر هذا الريل.';
+
+  @override
+  String get updateReady => 'التحديث جاهز';
+
+  @override
+  String get updateRestart => 'إعادة التشغيل';
 }
