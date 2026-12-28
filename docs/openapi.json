@@ -11731,7 +11731,7 @@
         "\/settings": {
             "patch": {
                 "operationId": "settings.update",
-                "description": "Partial update of `locale` (en\/ar), `currency_code`, `show_active_status`,\n`show_in_travel_buddy`, `push_notifications_enabled` and `is_private`.\nSwitching `is_private` off approves every pending follow request, so the\nnew public account has no stuck requests. Email, password and account\ndeletion have dedicated endpoints.",
+                "description": "Partial update of `locale` (en\/ar), `currency_code`, `show_active_status`,\n`show_in_travel_buddy`, `push_notifications_enabled` and `is_private`.\nSending `locale` also sets `locale_chosen` to `true`, even when the value\nis the same, and nothing sets it back to `false`.\nSwitching `is_private` off approves every pending follow request, so the\nnew public account has no stuck requests. Email, password and account\ndeletion have dedicated endpoints.",
                 "summary": "Update Settings & Privacy preferences (Figma \"Settings and Privacy\")",
                 "tags": [
                     "Settings"
@@ -16351,6 +16351,7 @@
                 "properties": {
                     "locale": {
                         "type": "string",
+                        "description": "The app language the user picked: `en` or `ar`. Send it only when\nthe user picks a language, because it sets `locale_chosen`.",
                         "enum": [
                             "en",
                             "ar"
@@ -16466,6 +16467,10 @@
                     },
                     "locale": {
                         "type": "string"
+                    },
+                    "locale_chosen": {
+                        "type": "boolean",
+                        "description": "Whether the user picked `locale` in Settings. While `false`,\n`locale` is the device locale sent at registration or the\ndefault `en`."
                     },
                     "terms_accepted_at": {
                         "type": [
@@ -16654,6 +16659,7 @@
                     "email",
                     "email_verified_at",
                     "locale",
+                    "locale_chosen",
                     "terms_accepted_at",
                     "username",
                     "country_code",
