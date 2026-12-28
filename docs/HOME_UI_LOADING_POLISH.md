@@ -1,4 +1,32 @@
-# Home loading: floating page-top overlay
+# Loading indicators
+
+Updated 2026-12-28 (branch `loading-polish`). One look for the whole app; it
+replaces the colors, class names and per-screen spinners in older notes.
+
+| Use | Widget |
+| --- | --- |
+| Any spinner | `AppSpinner` (`core/widgets/app_loaders.dart`): white, radius 10; `large: true` is radius 15 for pages, media and refresh |
+| Pull to refresh | `AppRefreshIndicator`: a large `AppSpinner` that floats at the top, fills in with the pull and takes no space. `refreshing` also shows it for a tab re-tap; `topOffset` puts it below a header |
+| Conversation history (reversed list) | `ChatPullToRefresh`, same spinner |
+| Uploads with a percentage | `UploadProgressRing`; the chat attachment ring adds the X |
+| Skeletons | `SkeletonShimmer` and `SkeletonBone` (`core/widgets/skeleton.dart`); Home and `ReelSkeleton` |
+
+`test/core/widgets/app_loaders_test.dart` fails when a screen uses a raw
+Material or Cupertino spinner or `RefreshIndicator`.
+
+- **Home, temporary:** `kHomeRefreshPushesContent` in `home_screen.dart`. `true`
+  slides Home down and keeps the spinner in the gap; it refreshes at the trigger
+  distance, before the finger lifts. `false` floats it like every other screen.
+  Remove the constant and one version once a style is chosen.
+- **Reels:** `ReelSkeleton` for the first load and as the page after the last
+  reel while more can load; that page shows Retry when loading failed.
+- **Reel processing toast:** spins for at most 60 seconds, then only My Reels
+  shows it. It can be swiped away. It asks for the result at 10, 25, 45 and 60
+  seconds, for phones without push (`ReelUploadToasts`).
+- **Search:** a refresh keeps the results until the new ones arrive, and when it
+  fails.
+
+# Earlier: Home's floating page-top overlay
 
 Updated 2026-10-29. Initial loading, pull-to-refresh and Home icon re-tap share
 one floating orange CupertinoActivityIndicator at the **top of Home**, directly
