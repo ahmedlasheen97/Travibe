@@ -107,7 +107,8 @@ void main() {
   ) async {
     await pumpRoot(tester);
     final scrollable = await openBuddies(tester);
-    await tester.drag(scrollable, const Offset(0, -120));
+    // Within the 77px this page can scroll; the bar ignores the bounce past it.
+    await tester.drag(scrollable, const Offset(0, -60));
     await settleSlide(tester);
     expect(nav(tester).visible, isFalse);
     expect(tester.getRect(glass()).top, greaterThanOrEqualTo(_height));
@@ -119,7 +120,7 @@ void main() {
     expect(nav(tester).visible, isTrue);
     expect(tester.getRect(glass()).bottom, _height);
 
-    await tester.drag(scrollable, const Offset(0, -120));
+    await tester.drag(scrollable, const Offset(0, -60));
     await settleSlide(tester);
     expect(nav(tester).visible, isFalse);
     tester.state<ScrollableState>(scrollable).position.jumpTo(0);
@@ -158,15 +159,15 @@ void main() {
     // Theme height (AppSizes.h95) with >=64px controls above the 34px inset.
     expect(reserved, 64 + _inset);
     await openBuddies(tester);
-    final scroll = tester.widget<SingleChildScrollView>(
+    final scroll = tester.widget<SliverPadding>(
       find
           .descendant(
             of: find.byType(BuddiesScreen),
-            matching: find.byType(SingleChildScrollView),
+            matching: find.byType(SliverPadding),
           )
           .first,
     );
-    expect((scroll.padding! as EdgeInsets).bottom, 36 + reserved);
+    expect((scroll.padding as EdgeInsets).bottom, 36 + reserved);
     expect(tester.takeException(), isNull);
   });
 
