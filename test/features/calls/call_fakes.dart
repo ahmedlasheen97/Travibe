@@ -176,12 +176,21 @@ class FakeCallRinger implements CallRinger {
 
 class FakeCallNotifications implements CallNotifications {
   void Function(CallNotificationTap tap)? tap;
+  void Function()? open, hangUp;
   String? ongoing;
   final cancelled = <String>[];
   List<String> onScreen = [];
   @override
-  Future<void> start(void Function(CallNotificationTap tap) onTap) async =>
-      tap = onTap;
+  Future<void> start(
+    void Function(CallNotificationTap tap) onTap, {
+    required void Function() onOpen,
+    required void Function() onHangUp,
+  }) async {
+    tap = onTap;
+    open = onOpen;
+    hangUp = onHangUp;
+  }
+
   @override
   Future<void> showOngoing(String name) async => ongoing = name;
   @override

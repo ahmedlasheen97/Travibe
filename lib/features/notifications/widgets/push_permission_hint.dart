@@ -27,7 +27,7 @@ class PushPermissionHint extends StatelessWidget {
     return switch (push.permission) {
       PushPermission.notDetermined =>
         L10n.current.notificationsArentAllowedOnDeviceYet,
-      PushPermission.denied =>
+      PushPermission.denied || PushPermission.blocked =>
         L10n.current.notificationsBlockedOnDeviceAllowThem,
       PushPermission.unknown => null,
       PushPermission.authorized || PushPermission.provisional =>
@@ -45,7 +45,9 @@ class PushPermissionHint extends StatelessWidget {
       if (message == null) return const SizedBox.shrink();
       final enable = _undecided(push.permission);
       // Blocked: only device Settings can change it; resume re-reads it.
-      final blocked = push.permission == PushPermission.denied;
+      final blocked =
+          push.permission == PushPermission.denied ||
+          push.permission == PushPermission.blocked;
       final style = TextStyle(fontSize: AppSizes.sp12);
       return Padding(
         key: const ValueKey('push-permission-hint'),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/core/notifications/notification_soft_ask.dart';
 import 'package:travibe/core/notifications/push_notifications_host.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/chats/data/chat_reverb_service.dart';
@@ -23,6 +24,7 @@ class CallHost extends StatefulWidget {
     required this.child,
     this.cubit,
     this.microphone,
+    this.askNotifications,
   });
   final GlobalKey<NavigatorState> navigatorKey;
   final Widget child;
@@ -30,6 +32,10 @@ class CallHost extends StatefulWidget {
 
   /// Defaults to [ensureCallMicrophone].
   final CallMicrophoneCheck? microphone;
+
+  /// Runs before a call this user starts; defaults to the notifications soft
+  /// ask. Whatever the answer, the call goes on.
+  final Future<void> Function(BuildContext context)? askNotifications;
 
   @override
   State<CallHost> createState() => CallHostState();
@@ -47,7 +53,7 @@ class CallHostState extends State<CallHost> with WidgetsBindingObserver {
   Object? _push, _root;
   Route<void>? _route;
   String? _acceptWhenReady;
-  bool _started = false;
+  bool _started = false, _openWhenReady = false;
 
   /// The banner shows while a call is live and its screen is not.
   final bannerVisible = ValueNotifier(false);
@@ -103,13 +109,36 @@ class CallHostState extends State<CallHost> with WidgetsBindingObserver {
     _cubit.account(id);
     if (id == null || _started) return;
     _started = true;
-    unawaited(_cubit.notifications.start(_tapped));
+    unawaited(
+      _cubit.notifications.start(
+        _tapped,
+        onOpen: _openOngoing,
+        onHangUp: () => unawaited(_cubit.hangUp()),
+      ),
+    );
   }
 
   void _tapped(CallNotificationTap tap) {
     if (tap.accept) _acceptWhenReady = tap.callId;
+    // Already here, with its screen minimized.
+    if (_cubit.state case CallLive(:final callId) when callId == tap.callId) {
+      _openOngoing();
+    }
     unawaited(_cubit.incomingHint(tap.callId));
     _acceptIfReady();
+  }
+
+  /// The ongoing-call notification was tapped: straight to the call screen,
+  /// or as soon as the call and Root are both there.
+  void _openOngoing() {
+    _openWhenReady = true;
+    _openIfReady();
+  }
+
+  void _openIfReady() {
+    if (!_openWhenReady || _root == null || _cubit.state is! CallLive) return;
+    _openWhenReady = false;
+    unawaited(resume());
   }
 
   /// "Accept" on the notification, once the call and Root are both there.
@@ -187,6 +216,7 @@ class CallHostState extends State<CallHost> with WidgetsBindingObserver {
         if (_route == null) _cubit.dismiss();
     }
     _syncBanner();
+    _openIfReady();
     _acceptIfReady();
   }
 
@@ -247,6 +277,20 @@ class CallHostState extends State<CallHost> with WidgetsBindingObserver {
         await (widget.microphone ?? ensureCallMicrophone)(context);
   }
 
+  Future<void> _askNotifications() async {
+    final context = widget.navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    try {
+      await (widget.askNotifications?.call(context) ??
+          NotificationSoftAsk.maybeShow(
+            context,
+            NotificationPromptTrigger.firstCall,
+          ));
+    } catch (_) {
+      // Never in the way of the call.
+    }
+  }
+
   Future<void> accept() async {
     if (await _microphone()) await _cubit.accept();
   }
@@ -264,6 +308,7 @@ class CallHostState extends State<CallHost> with WidgetsBindingObserver {
   /// The chat's call button.
   Future<void> start(CallPerson peer, String conversationId) async {
     if (_cubit.live || !await _microphone()) return;
+    await _askNotifications();
     await _cubit.start(peer, conversationId);
   }
 

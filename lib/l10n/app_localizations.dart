@@ -326,6 +326,18 @@ abstract class AppLocalizations {
   /// **'Get notified when someone follows you, likes your posts or sends you a message'**
   String get getNotifiedWhenSomeoneFollowsLikes;
 
+  /// No description provided for @turnOnNotificationsCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications for calls'**
+  String get turnOnNotificationsCalls;
+
+  /// No description provided for @seeIncomingCallsReturnToCall.
+  ///
+  /// In en, this message translates to:
+  /// **'See who is calling, and return to a call from the top of your screen. You can still call without them.'**
+  String get seeIncomingCallsReturnToCall;
+
   /// No description provided for @commonTurnOn.
   ///
   /// In en, this message translates to:

@@ -143,6 +143,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'اعرف أولًا بأول عندما يتابعك أحد أو يُعجب بمنشوراتك أو يرسل إليك رسالة';
 
   @override
+  String get turnOnNotificationsCalls => 'تفعيل إشعارات المكالمات';
+
+  @override
+  String get seeIncomingCallsReturnToCall =>
+      'اعرف من يتصل بك، وارجع إلى المكالمة من أعلى الشاشة. يمكنك الاتصال حتى بدونها.';
+
+  @override
   String get commonTurnOn => 'تفعيل';
 
   @override

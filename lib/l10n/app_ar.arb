@@ -38,6 +38,8 @@
   "unableReadPaginatedResultsRetry": "تعذرت قراءة صفحات النتائج. حاول مرة أخرى.",
   "turnOnNotifications": "تفعيل الإشعارات",
   "getNotifiedWhenSomeoneFollowsLikes": "اعرف أولًا بأول عندما يتابعك أحد أو يُعجب بمنشوراتك أو يرسل إليك رسالة",
+  "turnOnNotificationsCalls": "تفعيل إشعارات المكالمات",
+  "seeIncomingCallsReturnToCall": "اعرف من يتصل بك، وارجع إلى المكالمة من أعلى الشاشة. يمكنك الاتصال حتى بدونها.",
   "commonTurnOn": "تفعيل",
   "unableRefreshNotifications": "تعذر تحديث الإشعارات.",
   "unableReceiveNotifications": "تعذر استلام الإشعارات.",

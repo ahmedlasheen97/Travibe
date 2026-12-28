@@ -79,10 +79,10 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- Voice calls (flutter_local_notifications): the ongoing-call service
-             and the Decline button of the incoming-call notification. -->
+        <!-- Voice calls: the ongoing-call service, and the Decline button of the
+             incoming-call notification (flutter_local_notifications). -->
         <service
-            android:name="com.dexterous.flutterlocalnotifications.ForegroundService"
+            android:name=".OngoingCallService"
             android:exported="false"
             android:stopWithTask="true"
             android:foregroundServiceType="microphone" />

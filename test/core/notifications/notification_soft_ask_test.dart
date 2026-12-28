@@ -125,6 +125,59 @@ void main() {
       return shown;
     }
 
+    group('first call', () {
+      const trigger = NotificationPromptTrigger.firstCall;
+
+      Future<bool> ask(WidgetTester tester, String button) async {
+        final context = await pump(tester);
+        final shown = NotificationSoftAsk.maybeShow(
+          context,
+          trigger,
+          push: push,
+          policy: policy(),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Turn on notifications for calls'), findsOneWidget);
+        await tester.tap(find.text(button));
+        await tester.pumpAndSettle();
+        return shown;
+      }
+
+      testWidgets('asks again after a refusal on Android, once', (
+        tester,
+      ) async {
+        client
+          ..status = PushPermission.denied
+          ..requiresApns = false;
+        // Another soft ask a moment ago does not matter.
+        await policy().recordShown(NotificationPromptTrigger.firstFollow);
+        expect(await ask(tester, 'Turn On'), isTrue);
+        expect(client.prompts, 1);
+        final context = tester.element(find.byType(Scaffold));
+        expect(await show(tester, context, trigger), isFalse);
+      });
+
+      testWidgets('Not Now skips the system prompt', (tester) async {
+        expect(await ask(tester, 'Not Now'), isTrue);
+        expect(client.prompts, 0);
+      });
+
+      for (final (name, status, ios) in [
+        ('blocked on Android', PushPermission.blocked, false),
+        ('refused on iOS', PushPermission.denied, true),
+        ('allowed', PushPermission.authorized, false),
+      ]) {
+        testWidgets('$name: no question', (tester) async {
+          client
+            ..status = status
+            ..requiresApns = ios;
+          final context = await pump(tester);
+          expect(await show(tester, context, trigger), isFalse);
+          expect(find.byType(BottomSheet), findsNothing);
+        });
+      }
+    });
+
     testWidgets('Turn On shows the system prompt', (tester) async {
       final context = await pump(tester);
       final shown = NotificationSoftAsk.maybeShow(

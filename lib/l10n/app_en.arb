@@ -38,6 +38,8 @@
   "unableReadPaginatedResultsRetry": "Unable to read paginated results. Please retry.",
   "turnOnNotifications": "Turn on notifications",
   "getNotifiedWhenSomeoneFollowsLikes": "Get notified when someone follows you, likes your posts or sends you a message",
+  "turnOnNotificationsCalls": "Turn on notifications for calls",
+  "seeIncomingCallsReturnToCall": "See who is calling, and return to a call from the top of your screen. You can still call without them.",
   "commonTurnOn": "Turn On",
   "unableRefreshNotifications": "Unable to refresh notifications.",
   "unableReceiveNotifications": "Unable to receive notifications.",

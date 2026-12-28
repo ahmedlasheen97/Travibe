@@ -9,6 +9,7 @@ and FCM only say "something changed". Code: `lib/features/calls/`.
 | `data/calls_repo.dart` | start, show, accept, token, end |
 | `data/call_audio_service.dart` | `CallAudio` interface and its LiveKit version |
 | `data/call_notifications.dart` | Android incoming and ongoing notifications, background push |
+| `android/.../OngoingCallService.kt` | Android microphone service and its CallStyle notification |
 | `data/call_ringer.dart` | In-app ringtone and ringback |
 | `cubit/call_cubit.dart` | The app's one call; sealed `CallState` |
 | `widgets/call_host.dart` | Feeds the cubit, opens the screen on the app navigator |
@@ -36,6 +37,20 @@ and FCM only say "something changed". Code: `lib/features/calls/`.
   normal FCM alert. PushKit and CallKit arrive together in Phase 2.
 - Android: Accept opens the app, because a microphone service may only start
   from the foreground. Decline runs in a background isolate.
+
+## Ongoing-call notification (Android)
+
+- `OngoingCallService` replaces the plugin's service, which has no CallStyle.
+  Android 12+ uses `CallStyle.forOngoingCall`; older versions get a coloured
+  notification with an "End" button.
+- Channel `ongoing_call_v2`: default importance (not under "Silent"), no sound.
+  A channel's importance can't be raised later, so `ongoing_call` is deleted.
+- Channel `travibe/ongoing_call`: `show`, `hide` and `takeOpen` from Dart;
+  `open` (tap, goes straight to the call screen) and `hangUp` from Android.
+- The first call this user starts asks for notifications (soft ask, then the
+  system prompt), also after one refusal. It asks once, and the call goes on
+  whatever the answer. It never delays answering. After a second refusal
+  Android shows no prompt, so nothing is asked.
 
 ## Not in Figma
 
