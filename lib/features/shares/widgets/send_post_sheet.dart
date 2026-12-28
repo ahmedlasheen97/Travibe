@@ -272,9 +272,7 @@ class _SendPostSheetState extends State<SendPostSheet> {
         ? SizedBox(
             height: 96,
             child: Center(
-              child: CircularProgressIndicator(
-                semanticsLabel: context.l10n.loadingPeople,
-              ),
+              child: AppSpinner(label: context.l10n.loadingPeople, large: true),
             ),
           )
         : users.isEmpty && state.error == null
@@ -529,10 +527,8 @@ class _SendPostSheetState extends State<SendPostSheet> {
     ),
   ];
 
-  Widget get _actionSpinner => Semantics(
-    label: context.l10n.openingShareAction,
-    child: const AppActivityIndicator(),
-  );
+  Widget get _actionSpinner =>
+      AppSpinner(label: context.l10n.openingShareAction);
 
   Widget _action(String label, Widget icon, VoidCallback? onPressed) =>
       SizedBox(

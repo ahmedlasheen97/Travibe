@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/sheet_handle.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
@@ -66,10 +67,7 @@ class StoryOtherOptionsSheet extends StatelessWidget {
           ListTile(
             key: const ValueKey('story-block-user'),
             leading: state?.pending.contains(userId) == true
-                ? const SizedBox.square(
-                    dimension: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const SizedBox.square(dimension: 24, child: AppSpinner())
                 : SvgPicture.asset(
                     'assets/images/interactions/user-remove.svg',
                     width: 24,

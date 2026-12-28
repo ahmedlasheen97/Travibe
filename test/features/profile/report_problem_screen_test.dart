@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -235,8 +236,8 @@ void main() {
       // Loader is white and the button can't be pressed twice.
       expect(
         tester
-            .widget<CircularProgressIndicator>(
-              find.byType(CircularProgressIndicator),
+            .widget<CupertinoActivityIndicator>(
+              find.byType(CupertinoActivityIndicator),
             )
             .color,
         Colors.white,

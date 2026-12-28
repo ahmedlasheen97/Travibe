@@ -394,16 +394,12 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                                             child: publishing.busy
                                                 ? SizedBox.square(
                                                     dimension: 20,
-                                                    child: Semantics(
+                                                    child: AppSpinner(
+                                                      key: const ValueKey(
+                                                        'story-post-progress',
+                                                      ),
                                                       label:
                                                           publishing.progress,
-                                                      liveRegion: true,
-                                                      child: const AppActivityIndicator(
-                                                        key: ValueKey(
-                                                          'story-post-progress',
-                                                        ),
-                                                        radius: 10,
-                                                      ),
                                                     ),
                                                   )
                                                 : Text(

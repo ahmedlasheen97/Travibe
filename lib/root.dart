@@ -39,6 +39,7 @@ import 'package:travibe/features/reels/screens/reel_camera_screen.dart';
 import 'package:travibe/features/reels/screens/reels_screen.dart';
 import 'package:travibe/features/reels/widgets/create_options_sheet.dart';
 import 'package:travibe/features/reels/widgets/reel_upload_toast.dart';
+import 'package:travibe/features/reels/widgets/reel_upload_toasts.dart';
 import 'package:travibe/features/home/screens/home_screen.dart';
 import 'package:travibe/features/profile/screens/profile_screen.dart';
 import 'package:travibe/features/profile/data/profile_repo.dart';
@@ -321,6 +322,7 @@ class _RootState extends State<Root> {
     unawaited(_reverbBlocks?.cancel() ?? Future.value());
     _postUploads.close();
     _storyUploads.close();
+    _reelToasts.dispose();
     _reelUploads.close();
     _reelsRefreshes.dispose();
     _storyLikes.close();
@@ -667,44 +669,21 @@ class _RootState extends State<Root> {
     }
   }
 
-  /// Sticky toasts shown for reels, by job.
-  final _reelToasts = <String>{};
+  late final _reelToasts = ReelUploadToasts(
+    toasts: _toasts,
+    onCheck: _reelUploads.check,
+    onRetry: (job) => retryReel(context, _reelUploads, job),
+    onContinue: (job) => _reelUploads.continueOnMobileData(job.id),
+    onDiscard: (job) => _discardReel(job.id),
+  );
 
   int _reelsPublished = 0;
 
-  /// Uploading and failed reels keep a toast. Processing can take hours, so
-  /// it is announced once after the upload; My Reels shows it until then.
   void _onReelUpload(BuildContext context, ReelUploadState state) {
-    final shown = <String>{};
-    for (final job in state.jobs) {
-      final key = 'reel-upload-${job.id}';
-      if (job.phase == ReelJobPhase.processing) {
-        if (_reelToasts.contains(key)) {
-          _toasts.show(TravibeToastData.info(context.l10n.reelProcessing));
-        }
-        continue;
-      }
-      shown.add(key);
-      _toasts.setSticky(
-        key,
-        reelUploadToast(
-          job,
-          onRetry: () => retryReel(this.context, _reelUploads, job),
-          onContinue: () => _reelUploads.continueOnMobileData(job.id),
-          onDiscard: () => _discardReel(job.id),
-        ),
-      );
-    }
-    for (final key in _reelToasts.difference(shown)) {
-      _toasts.setSticky(key, null);
-    }
-    _reelToasts
-      ..clear()
-      ..addAll(shown);
+    _reelToasts.update(state);
     state.deleted.forEach(_activity.postDeleted);
     if (state.publishedRevision > _reelsPublished) {
       _activity.published(state.published!);
-      _toasts.show(TravibeToastData.success(context.l10n.reelPublished));
     }
     _reelsPublished = state.publishedRevision;
   }

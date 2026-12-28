@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
@@ -113,7 +114,7 @@ class _ProfilePostsSliverState extends State<ProfilePostsSliver> {
           trailing: [
             if (loaded != null) ...[
               if (loaded.isLoadingMore && widget.showLoadingIndicators)
-                const Center(child: CircularProgressIndicator()),
+                const Center(child: AppSpinner()),
               if (loaded.paginationError != null)
                 _message(
                   loaded.paginationError!.message,

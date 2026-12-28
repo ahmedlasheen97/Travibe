@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/glass_surface.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/features/stories/widgets/post_story_sheet.dart';
@@ -109,10 +111,12 @@ void main() {
   Future<void> startRefresh(WidgetTester tester) async {
     unawaited(
       tester
-          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+          .widget<AppRefreshScrollView>(find.byType(AppRefreshScrollView))
           .onRefresh(),
     );
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
   }
 
   testWidgets(
@@ -203,9 +207,16 @@ void main() {
       final rect = tester.getRect(find.byType(CupertinoActivityIndicator));
       expect(rect.center.dx, 195);
       expect(rect.top, greaterThanOrEqualTo(32));
-      expect(rect.bottom, lessThanOrEqualTo(avatar.dy));
-      expect(tester.getTopLeft(find.byType(ProfileAvatar)), avatar);
-      expect(tester.getTopLeft(find.byType(ProfileStats)), stats);
+      expect(rect.bottom, lessThanOrEqualTo(avatar.dy + 60));
+      // Everything slid down together.
+      expect(
+        tester.getTopLeft(find.byType(ProfileAvatar)),
+        avatar.translate(0, 60),
+      );
+      expect(
+        tester.getTopLeft(find.byType(ProfileStats)),
+        stats.translate(0, 60),
+      );
       expect(tester.element(find.byType(PostCard).first), same(card));
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -245,19 +256,15 @@ void main() {
 
   for (final size in const [Size(390, 844), Size(430, 932)]) {
     testWidgets(
-      'no posts on $size: empty profile fits; bounces back on iOS only',
+      'no posts on $size: empty profile fits and bounces back',
       (tester) async {
         posts.authors[7] = [];
         await show(tester, size: size);
         expect(find.text('No posts yet'), findsOneWidget);
         expect(find.text('Create Post'), findsNothing);
-        final ios = defaultTargetPlatform == TargetPlatform.iOS;
         final position = profileScroll(tester);
-        expect(position.physics, isA<AlwaysScrollableScrollPhysics>());
-        expect(
-          position.physics.parent,
-          ios ? isA<BouncingScrollPhysics>() : isA<ClampingScrollPhysics>(),
-        );
+        expect(position.physics, isA<BouncingScrollPhysics>());
+        expect(position.physics.parent, isA<AlwaysScrollableScrollPhysics>());
         expect(position.maxScrollExtent, 0);
         final gesture = await tester.startGesture(
           tester.getCenter(find.byType(CustomScrollView)),
@@ -267,11 +274,11 @@ void main() {
         await tester.pump();
         await gesture.moveBy(const Offset(0, -200));
         await tester.pump(const Duration(milliseconds: 16));
-        // iOS rubber-bands past the content; Android stays clamped.
-        expect(position.pixels, ios ? greaterThan(0) : 0);
+        // Rubber-bands past the content.
+        expect(position.pixels, greaterThan(0));
         await gesture.up();
         await tester.pumpAndSettle();
-        // Either way it rests at the top: there is nothing to scroll to.
+        // It rests at the top: there is nothing to scroll to.
         expect(position.pixels, 0);
         // Centered in the space left below the tabs.
         final top = tester.getBottomLeft(find.byType(ProfileTabs)).dy;
@@ -312,7 +319,7 @@ void main() {
       for (var frame = 0; frame < 6; frame++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
-      final overlay = find.byKey(const ValueKey('profile-refresh-indicator'));
+      final overlay = find.byKey(appRefreshSpinnerKey);
       expect(overlay, findsOneWidget);
       expect(
         tester
@@ -346,12 +353,8 @@ void main() {
       expect(position.maxScrollExtent, greaterThan(0));
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
       await tester.pump(const Duration(milliseconds: 16));
-      if (defaultTargetPlatform == TargetPlatform.iOS) {
-        // Overscrolls past the end, then springs back.
-        expect(position.pixels, greaterThan(position.maxScrollExtent));
-      } else {
-        expect(position.pixels, position.maxScrollExtent);
-      }
+      // Overscrolls past the end, then springs back.
+      expect(position.pixels, greaterThan(position.maxScrollExtent));
       await tester.pumpAndSettle();
       expect(position.pixels, position.maxScrollExtent);
       expect(find.text('No posts yet'), findsOneWidget);
@@ -423,7 +426,7 @@ void main() {
       tester.widget<ProfileTabs>(find.byType(ProfileTabs)).selected,
       ProfileTab.about,
     );
-    expect(scroll.pixels, 90);
+    expect(scroll.pixels, 150); // 90 below the gap: nothing moved.
     expect(posts.authorReads, hasLength(1));
     profiles.reads.last.result.complete(profile());
     await tester.pumpAndSettle();
@@ -448,6 +451,7 @@ void main() {
       signal.value++;
       signal.value++;
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(profiles.reads, hasLength(2));
       expect(posts.reads, hasLength(2));
       expect(posts.authorReads, hasLength(1));
@@ -497,11 +501,9 @@ void main() {
     await tester.ensureVisible(find.text('Load more'));
     await tester.tap(find.text('Load more'));
     await tester.pump();
-    expect(
-      find.byKey(const ValueKey('profile-refresh-indicator')),
-      findsNothing,
-    );
-    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+    expect(find.byKey(appRefreshSpinnerKey), findsNothing);
+    // The small one below the posts.
+    expect(tester.widget<AppSpinner>(find.byType(AppSpinner)).large, isFalse);
     expect(posts.authorReads.last.page, 2);
     posts.authorReads.last.result.complete(
       authorPage(7, [101, 102], page: 2, last: 2),
@@ -828,6 +830,7 @@ void main() {
       nav().onTap!(4);
       nav().onTap!(4);
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(profiles.reads, hasLength(2));
       expect(posts.authorReads, hasLength(2));
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);

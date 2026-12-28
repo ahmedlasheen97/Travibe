@@ -114,12 +114,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (state.loading && !ready)
                   Padding(
                     padding: EdgeInsets.only(top: AppSizes.h8),
-                    child: Semantics(
-                      label: context.l10n.loadingSettings,
-                      child: AppActivityIndicator(
-                        radius: AppSizes.adaptiveRadius(10),
-                      ),
-                    ),
+                    child: AppSpinner(label: context.l10n.loadingSettings),
                   ),
                 if (state.error != null || !state.loading && !ready) ...[
                   Text(
@@ -640,10 +635,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SizedBox(
               width: AppSizes.w24,
               height: AppSizes.h24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                semanticsLabel: context.l10n.savingSetting,
-              ),
+              child: AppSpinner(label: context.l10n.savingSetting),
             ),
           if (value == null)
             Flexible(

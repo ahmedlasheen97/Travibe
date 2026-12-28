@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
 import 'package:travibe/l10n/l10n.dart';
 
@@ -33,10 +34,7 @@ class FollowPill extends StatelessWidget {
     child: pending
         ? SizedBox.square(
             dimension: 16,
-            child: CircularProgressIndicator(
-              semanticsLabel: context.l10n.updatingFollowStatus,
-              strokeWidth: 2,
-            ),
+            child: AppSpinner(label: context.l10n.updatingFollowStatus),
           )
         : Text(
             relation.label,

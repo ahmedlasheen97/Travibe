@@ -103,11 +103,12 @@ class _ChatRequestButtonState extends State<ChatRequestButton> {
                         ),
                         child: Center(
                           child: widget.loading
-                              ? Semantics(
-                                  label: context.l10n.inProgress(widget.label),
-                                  child: const SizedBox.square(
-                                    dimension: 20,
-                                    child: AppActivityIndicator(),
+                              ? SizedBox.square(
+                                  dimension: 20,
+                                  child: AppSpinner(
+                                    label: context.l10n.inProgress(
+                                      widget.label,
+                                    ),
                                   ),
                                 )
                               : Text(

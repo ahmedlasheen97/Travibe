@@ -1,4 +1,31 @@
-# Home loading: floating page-top overlay
+# Loading indicators
+
+Updated 2026-12-28 (branch `loading-polish`). One look for the whole app; it
+replaces the colors, class names and per-screen spinners in older notes.
+
+| Use | Widget |
+| --- | --- |
+| Any spinner | `AppSpinner` (`core/widgets/app_loaders.dart`): white, radius 10; `large: true` is radius 15 for pages, media and refresh |
+| Pull to refresh | `AppRefreshScrollView` (`core/widgets/app_refresh_scroll_view.dart`): the content slides down and a large `AppSpinner` fills in, then spins, in a 60px gap above it. It refreshes at 100px, before the finger lifts. `refreshing` opens the same gap for a tab re-tap, and `retap` scrolls to it |
+| Conversation history (reversed list) | `ChatPullToRefresh`, same gap |
+| Full-screen Reels | `FloatingRefreshIndicator`: the spinner floats, since a page can't slide |
+| Uploads with a percentage | `UploadProgressRing`; the chat attachment ring adds the X |
+| Skeletons | `SkeletonShimmer` and `SkeletonBone` (`core/widgets/skeleton.dart`); Home and `ReelSkeleton` |
+
+`test/core/widgets/app_loaders_test.dart` fails when a screen uses a raw
+Material or Cupertino spinner or refresh control.
+
+- **Lists bounce on Android too**, because a clamping list can't slide down.
+- A refresh while scrolled down doesn't move what is being read.
+- **Reels:** `ReelSkeleton` for the first load and as the page after the last
+  reel while more can load; that page shows Retry when loading failed.
+- **Reel processing toast:** spins for at most 60 seconds, then only My Reels
+  shows it. It can be swiped away. It asks for the result at 10, 25, 45 and 60
+  seconds, for phones without push (`ReelUploadToasts`).
+- **Search:** a refresh keeps the results until the new ones arrive, and when it
+  fails.
+
+# Earlier: Home's floating page-top overlay
 
 Updated 2026-10-29. Initial loading, pull-to-refresh and Home icon re-tap share
 one floating orange CupertinoActivityIndicator at the **top of Home**, directly

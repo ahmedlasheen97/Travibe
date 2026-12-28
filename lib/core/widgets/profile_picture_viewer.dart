@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/swipe_down_dismiss.dart';
@@ -70,12 +71,8 @@ class _ProfilePictureViewerState extends State<ProfilePictureViewer> {
                   image: appNetworkImage(widget.imageUrl),
                   key: const ValueKey('profile-picture-image'),
                   fit: BoxFit.contain,
-                  loadingBuilder: (_, child, progress) => progress == null
-                      ? child
-                      : const CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2.5,
-                        ),
+                  loadingBuilder: (_, child, progress) =>
+                      progress == null ? child : const AppSpinner(large: true),
                   errorBuilder: (_, _, _) => Icon(
                     Icons.person_rounded,
                     color: Colors.white54,

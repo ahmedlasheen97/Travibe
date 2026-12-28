@@ -179,7 +179,7 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
                 builder: (context, state) {
                   if (!_valid) return const SizedBox.shrink();
                   if (state.status == ChatDiscoveryStatus.loading) {
-                    return const Center(child: AppActivityIndicator());
+                    return const Center(child: AppSpinner(large: true));
                   }
                   if (state.status == ChatDiscoveryStatus.idle) {
                     return Center(
@@ -232,13 +232,12 @@ class _NewConversationScreenState extends State<NewConversationScreen> {
                                   textDirection: TextDirection.ltr,
                                 ),
                           trailing: _creatingId == user.id
-                              ? const AppActivityIndicator()
+                              ? const AppSpinner()
                               : null,
                           enabled: !_creating && _repo.capabilities.create,
                           onTap: () => _select(user),
                         ),
-                      if (state.loadingMore)
-                        const Center(child: AppActivityIndicator()),
+                      if (state.loadingMore) const Center(child: AppSpinner()),
                       if (state.hasMore && !state.loadingMore)
                         TextButton(
                           onPressed: _discovery.more,

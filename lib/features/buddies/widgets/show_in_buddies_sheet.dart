@@ -243,7 +243,7 @@ class _PrimaryButton extends StatelessWidget {
         shape: ActionButtonStyle.shape,
       ),
       child: busy
-          ? const AppActivityIndicator()
+          ? const AppSpinner()
           : Text(label, style: ActionButtonStyle.label),
     ),
   );

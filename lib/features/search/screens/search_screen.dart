@@ -1,3 +1,5 @@
+import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:flutter/material.dart';
@@ -154,42 +156,49 @@ class _SearchViewState extends State<_SearchView> {
   }
 
   Widget _buildIdle(SearchState state, SearchCubit cubit) {
-    return ListView(
+    return AppRefreshScrollView(
+      onRefresh: _suggestions.load,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.symmetric(horizontal: AppSizes.pw20),
-      children: [
-        if (state.recentSearches.isNotEmpty) ...[
-          RecentSearchesSection<RecentSearch>(
-            items: state.recentSearches,
-            labelOf: (recent) => recent.text,
-            onSelect: (recent) => _openRecent(recent, cubit),
-            onRemove: cubit.removeRecent,
-            onClearAll: cubit.clearRecents,
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.pw20),
+          sliver: SliverList.list(
+            children: [
+              if (state.recentSearches.isNotEmpty) ...[
+                RecentSearchesSection<RecentSearch>(
+                  items: state.recentSearches,
+                  labelOf: (recent) => recent.text,
+                  onSelect: (recent) => _openRecent(recent, cubit),
+                  onRemove: cubit.removeRecent,
+                  onClearAll: cubit.clearRecents,
+                ),
+                SizedBox(height: AppSizes.h24),
+              ],
+              FutureBuilder<String>(
+                future: _viewerId,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Center(child: AppSpinner(large: true));
+                  }
+                  if (snapshot.hasError || snapshot.data == null) {
+                    return ErrorRetryView(
+                      message: context.l10n.unableLoadAccountTryAgain,
+                      onRetry: () => setState(() {
+                        _viewerId = widget.repo.getCurrentUserId();
+                      }),
+                    );
+                  }
+                  return SuggestedUsersSection(
+                    compact: true,
+                    currentUserId: snapshot.data,
+                    cubit: _suggestions,
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+            ],
           ),
-          SizedBox(height: AppSizes.h24),
-        ],
-        FutureBuilder<String>(
-          future: _viewerId,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError || snapshot.data == null) {
-              return ErrorRetryView(
-                message: context.l10n.unableLoadAccountTryAgain,
-                onRetry: () => setState(() {
-                  _viewerId = widget.repo.getCurrentUserId();
-                }),
-              );
-            }
-            return SuggestedUsersSection(
-              compact: true,
-              currentUserId: snapshot.data,
-              cubit: _suggestions,
-            );
-          },
         ),
-        const SizedBox(height: 24),
       ],
     );
   }
@@ -248,60 +257,68 @@ class _SearchViewState extends State<_SearchView> {
                 }
                 return false;
               },
-              child: ListView.separated(
+              child: AppRefreshScrollView(
+                onRefresh: () => refreshSearch(context),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                itemCount:
-                    people.length +
-                    (state.isLoadingMore || state.paginationError.isNotEmpty
-                        ? 1
-                        : 0),
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  if (index >= people.length) {
-                    if (state.paginationError.isNotEmpty) {
-                      return ErrorRetryView(
-                        message: state.paginationError,
-                        onRetry: () => cubit.loadMorePeople(retry: true),
-                      );
-                    }
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  }
-                  final user = people[index];
-                  return FollowActionBuilder(
-                    key: ValueKey(user.id),
-                    userId: user.id,
-                    initialFollowing: user.isFollowing,
-                    initialRequested: user.followRequested,
-                    builder: (context, relation, pending, onToggle) =>
-                        PersonResultTile(
-                          user: user.copyWith(
-                            isFollowing: relation.isFollowing,
-                            followRequested: relation.isRequested,
-                          ),
-                          followsYou:
-                              context
-                                  .read<FollowCubit>()
-                                  .state
-                                  .followsYou[user.id] ??
-                              user.followsYou,
-                          onTap: int.tryParse(user.id) == null
-                              ? null
-                              : () {
-                                  cubit.recordPerson(user);
-                                  final open = widget.onOpenProfile;
-                                  if (open != null) return open(user.id);
-                                  openUserProfile(context, user.id);
-                                },
-                          isFollowingPending: pending,
-                          onFollowTap: onToggle,
-                        ),
-                  );
-                },
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    sliver: SliverList.separated(
+                      itemCount:
+                          people.length +
+                          (state.isLoadingMore ||
+                                  state.paginationError.isNotEmpty
+                              ? 1
+                              : 0),
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        if (index >= people.length) {
+                          if (state.paginationError.isNotEmpty) {
+                            return ErrorRetryView(
+                              message: state.paginationError,
+                              onRetry: () => cubit.loadMorePeople(retry: true),
+                            );
+                          }
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Center(child: AppSpinner()),
+                          );
+                        }
+                        final user = people[index];
+                        return FollowActionBuilder(
+                          key: ValueKey(user.id),
+                          userId: user.id,
+                          initialFollowing: user.isFollowing,
+                          initialRequested: user.followRequested,
+                          builder: (context, relation, pending, onToggle) =>
+                              PersonResultTile(
+                                user: user.copyWith(
+                                  isFollowing: relation.isFollowing,
+                                  followRequested: relation.isRequested,
+                                ),
+                                followsYou:
+                                    context
+                                        .read<FollowCubit>()
+                                        .state
+                                        .followsYou[user.id] ??
+                                    user.followsYou,
+                                onTap: int.tryParse(user.id) == null
+                                    ? null
+                                    : () {
+                                        cubit.recordPerson(user);
+                                        final open = widget.onOpenProfile;
+                                        if (open != null) return open(user.id);
+                                        openUserProfile(context, user.id);
+                                      },
+                                isFollowingPending: pending,
+                                onFollowTap: onToggle,
+                              ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             );
           },
@@ -309,7 +326,7 @@ class _SearchViewState extends State<_SearchView> {
 
       case SearchStatus.idle:
       case SearchStatus.loading:
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: AppSpinner(large: true));
     }
   }
 

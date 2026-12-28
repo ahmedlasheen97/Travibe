@@ -1,4 +1,5 @@
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/l10n/l10n.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
@@ -50,68 +51,62 @@ class BlockedAccountsScreen extends StatelessWidget {
                 final users = state.users
                     .where((u) => block.isBlocked(u.id, fallback: true))
                     .toList();
-                return AppRefreshIndicator(
-                  onRefresh: list.load,
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: (event) {
-                      if (event.metrics.extentAfter < 300) list.more();
-                      return false;
-                    },
-                    child: CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: Column(
-                            children: [
-                              if (state.error != null)
-                                ErrorRetryView(
-                                  message: state.error!.message,
-                                  onRetry: list.load,
-                                ),
-                              if (users.isEmpty)
-                                Padding(
-                                  padding: EdgeInsets.all(AppSizes.pw24),
-                                  child: Text(context.l10n.noBlockedAccounts),
-                                ),
-                            ],
+                return NotificationListener<ScrollNotification>(
+                  onNotification: (event) {
+                    if (event.metrics.extentAfter < 300) list.more();
+                    return false;
+                  },
+                  child: AppRefreshScrollView(
+                    onRefresh: list.load,
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Column(
+                          children: [
+                            if (state.error != null)
+                              ErrorRetryView(
+                                message: state.error!.message,
+                                onRetry: list.load,
+                              ),
+                            if (users.isEmpty)
+                              Padding(
+                                padding: EdgeInsets.all(AppSizes.pw24),
+                                child: Text(context.l10n.noBlockedAccounts),
+                              ),
+                          ],
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSizes.pw20,
+                        ),
+                        sliver: SliverList.builder(
+                          itemCount: users.length,
+                          itemBuilder: (context, index) => _BlockedUserTile(
+                            user: block.users[users[index].id] ?? users[index],
                           ),
                         ),
-                        SliverPadding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSizes.pw20,
-                          ),
-                          sliver: SliverList.builder(
-                            itemCount: users.length,
-                            itemBuilder: (context, index) => _BlockedUserTile(
-                              user:
-                                  block.users[users[index].id] ?? users[index],
-                            ),
-                          ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Column(
+                          children: [
+                            if (state.loadingMore)
+                              const Center(child: AppSpinner()),
+                            if (state.paginationError != null)
+                              ErrorRetryView(
+                                message: state.paginationError!.message,
+                                onRetry: () => list.more(retry: true),
+                              ),
+                            if (state.hasMore &&
+                                !state.loadingMore &&
+                                state.paginationError == null)
+                              TextButton(
+                                onPressed: list.more,
+                                child: Text(context.l10n.commonLoadMore),
+                              ),
+                          ],
                         ),
-                        SliverToBoxAdapter(
-                          child: Column(
-                            children: [
-                              if (state.loadingMore)
-                                const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                              if (state.paginationError != null)
-                                ErrorRetryView(
-                                  message: state.paginationError!.message,
-                                  onRetry: () => list.more(retry: true),
-                                ),
-                              if (state.hasMore &&
-                                  !state.loadingMore &&
-                                  state.paginationError == null)
-                                TextButton(
-                                  onPressed: list.more,
-                                  child: Text(context.l10n.commonLoadMore),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 );
               },

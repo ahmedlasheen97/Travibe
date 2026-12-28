@@ -38,7 +38,7 @@ routes (`AppRoutes.termsOfService`, `AppRoutes.privacyPolicy`).
 
 | Situation | UI |
 | --- | --- |
-| First load, nothing cached | White `AppActivityIndicator` |
+| First load, nothing cached | Large `AppSpinner` |
 | Loaded (fresh or cached) | Title, "Last updated: 25 November 2026", headings, paragraphs, "View on website" |
 | Fetch fails, cache shown | Red toast "Couldn't load. Check your connection." + Refresh |
 | Fetch fails, nothing cached | Same toast, plus "Couldn't load. Check your connection." and "Open in browser" |

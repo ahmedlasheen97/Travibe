@@ -1,74 +1,159 @@
 import 'package:flutter/cupertino.dart' hide RefreshCallback;
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
-/// Every loading indicator in the app is white. Circular and linear
-/// indicators get it from `darkTheme.progressIndicatorTheme`; Cupertino
-/// spinners and pull-to-refresh have no theme hook, so use these widgets.
+/// The color of every loading indicator in the app. Determinate rings and bars
+/// get it from `darkTheme.progressIndicatorTheme`.
 const Color appLoaderColor = DarkColors.whiteColor;
 
-/// [CupertinoActivityIndicator] that defaults to [appLoaderColor].
-class AppActivityIndicator extends StatelessWidget {
-  const AppActivityIndicator({
-    super.key,
-    this.radius = 10,
-    this.animating = true,
-    this.color,
-  }) : progress = null;
+/// The spinner of a page being refreshed, in every style.
+const appRefreshSpinnerKey = ValueKey('app-refresh-spinner');
 
-  /// Pull-to-refresh drag state (`CupertinoActivityIndicator.partiallyRevealed`).
-  const AppActivityIndicator.partiallyRevealed({
-    super.key,
-    this.radius = 10,
-    double this.progress = 1,
-    this.color,
-  }) : animating = false;
+/// The app's one spinner, in two sizes: small for buttons, rows and "load
+/// more", [large] for whole pages, media and pull-to-refresh.
+class AppSpinner extends StatelessWidget {
+  const AppSpinner({super.key, this.large = false, this.label, this.progress});
 
-  final double radius;
-  final bool animating;
+  static const double smallRadius = 10, largeRadius = 15;
 
-  /// Non-null for [AppActivityIndicator.partiallyRevealed].
+  final bool large;
+
+  /// For screen readers; "Loading" by default.
+  final String? label;
+
+  /// 0..1 while a pull reveals it; null spins.
   final double? progress;
-  final Color? color;
 
   @override
-  Widget build(BuildContext context) => switch (progress) {
-    final progress? => CupertinoActivityIndicator.partiallyRevealed(
-      radius: radius,
-      progress: progress,
-      color: color ?? appLoaderColor,
-    ),
-    null => CupertinoActivityIndicator(
-      radius: radius,
-      animating: animating,
-      color: color ?? appLoaderColor,
-    ),
-  };
+  Widget build(BuildContext context) {
+    final radius = large ? largeRadius : smallRadius;
+    return Semantics(
+      label: label ?? context.l10n.commonLoading,
+      liveRegion: progress == null,
+      excludeSemantics: true,
+      child: switch (progress) {
+        final progress? => CupertinoActivityIndicator.partiallyRevealed(
+          radius: radius,
+          progress: progress,
+          color: appLoaderColor,
+        ),
+        null => CupertinoActivityIndicator(
+          radius: radius,
+          animating: !MediaQuery.disableAnimationsOf(context),
+          color: appLoaderColor,
+        ),
+      },
+    );
+  }
 }
 
-/// [RefreshIndicator] with a white spinner.
-class AppRefreshIndicator extends StatelessWidget {
-  const AppRefreshIndicator({
+/// Pull-to-refresh for full-screen Reels, whose pages can't slide down like the
+/// lists in `AppRefreshScrollView`: a large [AppSpinner] that floats over the
+/// top of [child], fills in with the pull and spins until the refresh ends.
+class FloatingRefreshIndicator extends StatefulWidget {
+  const FloatingRefreshIndicator({
     super.key,
     required this.onRefresh,
     required this.child,
-    this.displacement = 40,
-    this.edgeOffset = 0,
-    this.notificationPredicate = defaultScrollNotificationPredicate,
+    this.refreshing,
+    this.topOffset = 0,
   });
 
   final RefreshCallback onRefresh;
   final Widget child;
-  final double displacement, edgeOffset;
-  final ScrollNotificationPredicate notificationPredicate;
+
+  /// Whether to spin, for screens that also refresh without a pull (their tab
+  /// tapped again). Null: spins while [onRefresh] runs.
+  final bool? refreshing;
+
+  /// Space above the spinner, for a header that [child] runs under.
+  final double topOffset;
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: onRefresh,
-    displacement: displacement,
-    edgeOffset: edgeOffset,
-    notificationPredicate: notificationPredicate,
-    color: appLoaderColor,
-    child: child,
-  );
+  State<FloatingRefreshIndicator> createState() =>
+      _FloatingRefreshIndicatorState();
+}
+
+class _FloatingRefreshIndicatorState extends State<FloatingRefreshIndicator> {
+  RefreshIndicatorStatus? _status;
+  double _pulled = 0, _progress = 0;
+  bool _running = false;
+
+  bool get _pulling =>
+      _status == RefreshIndicatorStatus.drag ||
+      _status == RefreshIndicatorStatus.armed;
+
+  Future<void> _refresh() async {
+    setState(() => _running = true);
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) setState(() => _running = false);
+    }
+  }
+
+  void _statusChanged(RefreshIndicatorStatus? status) => setState(() {
+    if (status == RefreshIndicatorStatus.drag) _pulled = _progress = 0;
+    _status = status;
+  });
+
+  /// Follows the distance [RefreshIndicator] measures but does not share.
+  bool _onScroll(ScrollNotification event) {
+    if (!_pulling || event.depth != 0) return false;
+    final delta = switch (event) {
+      ScrollUpdateNotification(:final scrollDelta?) => scrollDelta,
+      OverscrollNotification(:final overscroll) => overscroll,
+      _ => 0.0,
+    };
+    if (delta == 0) return false;
+    _pulled -= delta;
+    // A bouncing list refreshes once armed, a clamping one after the full
+    // distance (a quarter of the viewport).
+    final bouncing = event is ScrollUpdateNotification;
+    final progress = bouncing && _status == RefreshIndicatorStatus.armed
+        ? 1.0
+        : (_pulled /
+                  (event.metrics.viewportDimension *
+                      (bouncing ? 1 / 6 : 1 / 4)))
+              .clamp(0.0, 1.0);
+    if (progress != _progress) setState(() => _progress = progress);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final spinning =
+        (widget.refreshing ?? _running) ||
+        _status == RefreshIndicatorStatus.snap;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: RefreshIndicator.noSpinner(
+            onRefresh: _refresh,
+            onStatusChange: _statusChanged,
+            child: widget.child,
+          ),
+        ),
+        if (spinning || _pulling && _progress > 0)
+          Positioned(
+            top: widget.topOffset,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Center(
+                child: AppSpinner(
+                  key: appRefreshSpinnerKey,
+                  large: true,
+                  label: context.l10n.refreshing,
+                  progress: spinning ? null : _progress,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }

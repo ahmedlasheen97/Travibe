@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:travibe/core/constants/app_languages.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/features/onboarding/data/models/app_locale.dart';
 import 'package:travibe/features/onboarding/data/onboarding_repo.dart';
 import 'package:travibe/l10n/l10n.dart';
@@ -32,7 +32,7 @@ class LanguageButton extends StatelessWidget {
               future: request,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: TravibeLoadingIndicator());
+                  return const Center(child: AppSpinner(large: true));
                 }
                 if (snapshot.hasError || !snapshot.hasData) {
                   return ErrorRetryView(

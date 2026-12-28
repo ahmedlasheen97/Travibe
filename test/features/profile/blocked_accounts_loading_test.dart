@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/follow/cubit/follow_users_cubit.dart';
@@ -32,7 +33,7 @@ void main() {
       );
       await tester.pump();
       expect(find.byType(PeopleSkeleton), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(AppSpinner), findsNothing);
 
       repo.requests.last.result.complete(page(1, [7], last: 1));
       await tester.pumpAndSettle();

@@ -216,7 +216,7 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
       image: appNetworkImage(item.url.toString()),
       fit: BoxFit.contain,
       loadingBuilder: (_, child, progress) =>
-          progress == null ? child : const AppActivityIndicator(),
+          progress == null ? child : const AppSpinner(large: true),
       errorBuilder: (_, _, _) => Text(context.l10n.imageUnavailable),
     );
     if (item.heroTag != null) image = Hero(tag: item.heroTag!, child: image);
@@ -346,10 +346,7 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
                 ),
                 onPressed: _active && !_saving ? _save : null,
                 icon: _saving
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: AppActivityIndicator(),
-                      )
+                    ? const SizedBox.square(dimension: 18, child: AppSpinner())
                     : const Icon(Icons.download_rounded, color: Colors.white),
               ),
             ),

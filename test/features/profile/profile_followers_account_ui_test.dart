@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/constants/feature_flags.dart';
 import 'package:travibe/features/profile/widgets/profile_saved_sub_tabs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -353,12 +354,13 @@ void main() {
       await show(tester);
       people.hold = true;
       final element = tester.element(find.byType(FollowUserTile));
-      final refresh = tester.widget<RefreshIndicator>(
-        find.byType(RefreshIndicator),
+      final refresh = tester.widget<AppRefreshScrollView>(
+        find.byType(AppRefreshScrollView),
       );
       final first = refresh.onRefresh();
       final second = refresh.onRefresh();
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(people.reads, hasLength(2));
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expect(
@@ -387,7 +389,7 @@ void main() {
       await show(tester);
       people.hold = true;
       final request = tester
-          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+          .widget<AppRefreshScrollView>(find.byType(AppRefreshScrollView))
           .onRefresh();
       await tester.pump();
       people.reads.last.result.completeError(

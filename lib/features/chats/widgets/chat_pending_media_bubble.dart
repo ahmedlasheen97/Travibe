@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import '../data/chat_media_selection.dart';
@@ -196,15 +197,19 @@ class ChatPendingMediaBubble extends StatelessWidget {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        SizedBox.square(
-          dimension: 44,
-          child: CircularProgressIndicator(
-            value: progress?.clamp(0.0, 1.0),
-            strokeWidth: 3,
-            backgroundColor: Colors.white24,
-            semanticsLabel: L10n.current.uploadingAttachment,
-          ),
-        ),
+        // Before the first percentage, the empty ring keeps the X readable.
+        if (progress ?? (onCancel == null ? null : 0.0) case final value?)
+          SizedBox.square(
+            dimension: 44,
+            child: CircularProgressIndicator(
+              value: value.clamp(0.0, 1.0),
+              strokeWidth: 3,
+              backgroundColor: Colors.white24,
+              semanticsLabel: L10n.current.uploadingAttachment,
+            ),
+          )
+        else
+          AppSpinner(label: L10n.current.uploadingAttachment),
         if (onCancel != null)
           IconButton(
             tooltip: L10n.current.cancelUpload,

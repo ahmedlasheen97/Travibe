@@ -1,11 +1,10 @@
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import '../data/chat_broadcast_event.dart';
 import '../data/chat_history_cache.dart';
 import '../widgets/chat_reverb_host.dart';
 import '../widgets/chat_network_banner.dart';
-import '../widgets/chat_pull_to_refresh.dart';
 import '../widgets/chat_empty_illustration.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'chat_navigation.dart';
 import 'dart:async';
@@ -572,15 +571,9 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                           }
                           return false;
                         },
-                        child: CustomScrollView(
-                          physics: const BouncingScrollPhysics(
-                            parent: AlwaysScrollableScrollPhysics(),
-                          ),
+                        child: AppRefreshScrollView(
+                          onRefresh: _refresh,
                           slivers: [
-                            CupertinoSliverRefreshControl(
-                              onRefresh: _refresh,
-                              builder: chatRefreshIndicatorBuilder,
-                            ),
                             SliverList.list(
                               children: [
                                 if (state.loading &&
@@ -630,9 +623,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                                 if (state.loadingMore && state.items.isNotEmpty)
                                   const Padding(
                                     padding: EdgeInsets.all(16),
-                                    child: Center(
-                                      child: AppActivityIndicator(),
-                                    ),
+                                    child: Center(child: AppSpinner()),
                                   ),
                               ],
                             ),

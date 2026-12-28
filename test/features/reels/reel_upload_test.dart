@@ -112,6 +112,24 @@ void main() {
     },
   );
 
+  test('asking about one reel leaves the others alone', () async {
+    final uploads = await uploaded();
+    transport.auto = null;
+    final id = only(uploads).id;
+    uploads.check(id);
+    await idle();
+    expect(repo.renewed, ['500']);
+    uploads.check('unknown');
+    video.writeAsBytesSync([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    uploads.enqueue(draft);
+    await idle();
+    final sent = transport.sent.length;
+    uploads.check(uploads.state.jobs.last.id); // Still uploading.
+    await idle();
+    expect(repo.renewed, ['500']);
+    expect(transport.sent, hasLength(sent));
+  });
+
   test('a notification: published, so the local video goes', () async {
     final uploads = await uploaded();
     uploads.refresh();

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -243,7 +244,7 @@ void main() {
       feed.groups = [];
       unawaited(
         tester
-            .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+            .widget<AppRefreshScrollView>(find.byType(AppRefreshScrollView))
             .onRefresh(),
       );
       await tester.pumpAndSettle();

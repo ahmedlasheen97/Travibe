@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/cubit/cursor_list_cubit.dart';
 import 'package:travibe/core/navigation/bottom_nav_visibility.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/data/post_model.dart';
@@ -14,6 +13,7 @@ import 'package:travibe/features/likes/data/likes_repo.dart';
 import 'package:travibe/features/reels/cubit/reels_list_cubit.dart';
 import 'package:travibe/features/reels/data/reels_repo.dart';
 import 'package:travibe/features/reels/widgets/reel_pager.dart';
+import 'package:travibe/features/reels/widgets/reel_skeleton.dart';
 import 'package:travibe/features/reels/widgets/reel_top_bar.dart';
 import 'package:travibe/l10n/l10n.dart';
 
@@ -97,6 +97,10 @@ class _ReelsScreenState extends State<ReelsScreen> {
         toFirst: widget.refreshSignal,
         onNearEnd: () => unawaited(_reels.more()),
         onRefresh: _refresh,
+        refreshing: state.refreshing,
+        hasMore: state.hasMore,
+        moreError: state.paginationError?.message,
+        onRetryMore: () => unawaited(_reels.more(retry: true)),
       );
     }
     // Everything loaded so far was hidden: look further.
@@ -133,6 +137,6 @@ class _ReelsScreenState extends State<ReelsScreen> {
         ),
       );
     }
-    return const Center(child: TravibeLoadingIndicator());
+    return const ReelSkeleton();
   }
 }

@@ -29,10 +29,9 @@ import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/navigation/app_cubits.dart';
-import 'package:travibe/core/widgets/platform_scroll_physics.dart';
 import 'package:travibe/core/navigation/bottom_nav_visibility.dart';
 import 'package:travibe/features/profile/screens/edit_profile_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -582,81 +581,52 @@ class _ProfileViewState extends State<_ProfileView> {
       body: SafeArea(
         // Inside Root the content runs under the hideable bottom bar.
         bottom: BottomNavScope.bottomInsetOf(context) == 0,
-        child: Stack(
+        child: Column(
           children: [
-            Column(
-              children: [
-                if (context.read<ProfileCubit>().userId == null) ...[
-                  SizedBox(height: AppSizes.h8),
-                  const ProfileTopBar(),
-                ],
-                Expanded(
-                  child: TopGlowEdgeFade(
-                    child: BlocBuilder<ProfileCubit, ProfileState>(
-                      builder: (context, state) {
-                        _contentContext = null;
-                        final id = context
-                            .read<ProfileCubit>()
-                            .userId
-                            ?.toString();
-                        if (state is ProfileUnavailable ||
-                            (id != null && _block?.state.blocked[id] == true)) {
-                          return _unavailable();
-                        }
-                        if (state is ProfileLoaded) {
-                          final authorId =
-                              context.read<ProfileCubit>().userId ??
-                              int.tryParse(state.profile.id);
-                          if (authorId == null || authorId < 1) {
-                            return _unavailable();
-                          }
-                          return ProfilePostsScope(
-                            key: ValueKey(authorId),
-                            userId: authorId,
-                            repo: widget.postsRepo,
-                            reelsRepo: widget.reelsRepo,
-                            builder: (context) {
-                              _contentContext = context;
-                              return RefreshIndicator.noSpinner(
-                                onRefresh: () => _refresh(context),
-                                child: _buildContent(state),
-                              );
-                            },
-                          );
-                        }
-                        if (state is ProfileFailure) {
-                          return ErrorRetryView(
-                            message: state.errorMessage,
-                            onRetry: () =>
-                                context.read<ProfileCubit>().loadProfile(),
-                          );
-                        }
-                        return const ProfileShimmer();
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (_refreshing)
-              Positioned(
-                // Header is 8px + 44px. This uses its existing lower clearance
-                // and the avatar's 20px gap; it reserves no layout height.
-                top: context.read<ProfileCubit>().userId == null
-                    ? AppSizes.h8 + AppSizes.h44 + AppSizes.h20 - AppSizes.w30
-                    : 0,
-                left: 0,
-                right: 0,
-                child: IgnorePointer(
-                  child: Center(
-                    child: TravibeLoadingIndicator(
-                      key: const ValueKey('profile-refresh-indicator'),
-                      size: AppSizes.w30,
-                      semanticsLabel: context.l10n.refreshingProfile,
-                    ),
-                  ),
+            if (context.read<ProfileCubit>().userId == null) ...[
+              SizedBox(height: AppSizes.h8),
+              const ProfileTopBar(),
+            ],
+            Expanded(
+              child: TopGlowEdgeFade(
+                child: BlocBuilder<ProfileCubit, ProfileState>(
+                  builder: (context, state) {
+                    _contentContext = null;
+                    final id = context.read<ProfileCubit>().userId?.toString();
+                    if (state is ProfileUnavailable ||
+                        (id != null && _block?.state.blocked[id] == true)) {
+                      return _unavailable();
+                    }
+                    if (state is ProfileLoaded) {
+                      final authorId =
+                          context.read<ProfileCubit>().userId ??
+                          int.tryParse(state.profile.id);
+                      if (authorId == null || authorId < 1) {
+                        return _unavailable();
+                      }
+                      return ProfilePostsScope(
+                        key: ValueKey(authorId),
+                        userId: authorId,
+                        repo: widget.postsRepo,
+                        reelsRepo: widget.reelsRepo,
+                        builder: (context) {
+                          _contentContext = context;
+                          return _buildContent(state);
+                        },
+                      );
+                    }
+                    if (state is ProfileFailure) {
+                      return ErrorRetryView(
+                        message: state.errorMessage,
+                        onRetry: () =>
+                            context.read<ProfileCubit>().loadProfile(),
+                      );
+                    }
+                    return const ProfileShimmer();
+                  },
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -684,11 +654,15 @@ class _ProfileViewState extends State<_ProfileView> {
           ProfileTab.about => false,
           ProfileTab.saved => _savedSub == 0,
         };
-    return CustomScrollView(
+    return AppRefreshScrollView(
+      onRefresh: () async {
+        final content = _contentContext;
+        if (content != null && content.mounted) await _refresh(content);
+      },
+      refreshing: _refreshing,
+      label: context.l10n.refreshingProfile,
+      retap: widget.refreshSignal,
       key: const PageStorageKey('profile-content'),
-      // Native feel per platform (iOS bounces, Android clamps). Always
-      // scrollable keeps the top overscroll that drives RefreshIndicator.
-      physics: platformRefreshPhysics(context),
       slivers: [
         SliverToBoxAdapter(
           child: Column(

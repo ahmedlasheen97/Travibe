@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/constants/feature_flags.dart';
@@ -151,7 +152,7 @@ class _SavedPostsSliverState extends State<SavedPostsSliver> {
           trailing: [
             if (state.status == SavedPostsStatus.loaded) ...[
               if (state.loadingMore && widget.showLoadingIndicators)
-                const Center(child: CircularProgressIndicator()),
+                const Center(child: AppSpinner()),
               if (state.paginationError != null)
                 _message(
                   state.paginationError!.message,

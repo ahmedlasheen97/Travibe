@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -91,11 +92,7 @@ class PostStorySheet extends StatelessWidget {
                   ),
                 ),
                 icon: state.busy && state.capturing
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const SizedBox(width: 24, height: 24, child: AppSpinner())
                     : SvgPicture.asset(
                         'assets/images/interactions/camera.svg',
                         width: 24,
@@ -126,11 +123,7 @@ class PostStorySheet extends StatelessWidget {
                   ),
                 ),
                 icon: state.busy && !state.capturing
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const SizedBox(width: 20, height: 20, child: AppSpinner())
                     : SvgPicture.asset(
                         'assets/images/interactions/gallery.svg',
                         width: 24,

@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/features/reels/widgets/reel_skeleton.dart';
+import 'package:travibe/features/reels/cubit/reels_list_cubit.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
@@ -238,6 +243,169 @@ void main() {
     await swipe(tester);
     expect(repo.feedCursors, [null, 'next']);
     await close(tester);
+  });
+
+  testWidgets('pulling down or tapping the tab again spins below the title', (
+    tester,
+  ) async {
+    final refresh = ValueNotifier(0);
+    addTearDown(refresh.dispose);
+    await show(tester, ReelsScreen(repo: repo, refreshSignal: refresh));
+    final spinner = find.byKey(appRefreshSpinnerKey);
+    for (final start in [
+      () => tester.drag(
+        find.byKey(const ValueKey('reel-pages')),
+        const Offset(0, 500),
+      ),
+      () async => refresh.value++,
+    ]) {
+      final reads = repo.feedCursors.length;
+      repo.feedGate = Completer();
+      await start();
+      await settle(tester);
+      expect(repo.feedCursors, hasLength(reads + 1));
+      expect(tester.widget<AppSpinner>(spinner).large, isTrue);
+      expect(
+        tester.getTopLeft(spinner).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('Reels')).dy),
+      );
+      repo.feedGate!.complete();
+      repo.feedGate = null;
+      await settle(tester);
+      expect(spinner, findsNothing);
+    }
+    await close(tester);
+  });
+
+  group('loading', () {
+    final skeleton = find.byType(ReelSkeleton);
+    String page(int index) => 'page$index';
+
+    for (final (language, detailsLeft) in [('en', true), ('ar', false)]) {
+      testWidgets('starts with a reel-shaped skeleton ($language)', (
+        tester,
+      ) async {
+        repo.feedGate = Completer();
+        await show(tester, ReelsScreen(repo: repo), locale: Locale(language));
+        expect(skeleton, findsOneWidget);
+        expect(find.byType(AppSpinner), findsNothing);
+        final details = tester.getCenter(
+          find.byKey(const ValueKey('reel-skeleton-details')),
+        );
+        final actions = tester.getCenter(
+          find.byKey(const ValueKey('reel-skeleton-actions')),
+        );
+        expect(details.dx < actions.dx, detailsLeft);
+        expect(tester.takeException(), isNull);
+        repo.feedGate!.complete();
+        await settle(tester);
+        expect(skeleton, findsNothing);
+        expect(playing(), '1');
+        await close(tester);
+      });
+    }
+
+    /// Two reels, then a second page that waits for [FakeReelsRepo.feedGate].
+    Future<void> toTheEnd(WidgetTester tester) async {
+      repo.pages[null] = [reel(1), reel(2)];
+      repo.pages[page(2)] = [reel(3), reel(4)];
+      repo.gateOnlyMore = true;
+      repo.feedGate = Completer();
+      await show(tester, ReelsScreen(repo: repo));
+      await swipe(tester);
+      expect(playing(), '2');
+      await swipe(tester);
+      expect(skeleton, findsOneWidget);
+      expect(playing(), isNull);
+    }
+
+    testWidgets('the next reel replaces the skeleton and plays', (
+      tester,
+    ) async {
+      await toTheEnd(tester);
+      repo.feedGate!.complete();
+      await settle(tester);
+      expect(skeleton, findsNothing);
+      expect(playing(), '3');
+      expect(find.byKey(const ValueKey('reel-3')), findsOneWidget);
+      await swipe(tester, up: false);
+      expect(playing(), '2');
+      await close(tester);
+    });
+
+    testWidgets('swiping back from the skeleton plays the last reel', (
+      tester,
+    ) async {
+      await toTheEnd(tester);
+      await swipe(tester, up: false);
+      expect(playing(), '2');
+      repo.feedGate!.complete();
+      await settle(tester);
+      expect(playing(), '2');
+      await close(tester);
+    });
+
+    testWidgets('a failure offers Retry in its place', (tester) async {
+      await toTheEnd(tester);
+      repo.feedGate!.completeError(ApiError(message: 'Offline'));
+      await settle(tester);
+      expect(find.text('Offline'), findsOneWidget);
+      final reads = repo.feedCursors.length;
+      repo.feedGate = null;
+      await tester.tap(find.text('Retry'));
+      await settle(tester);
+      expect(repo.feedCursors, hasLength(reads + 1));
+      expect(playing(), '3');
+      await close(tester);
+    });
+
+    testWidgets('no more reels: back to the last one', (tester) async {
+      await toTheEnd(tester);
+      repo.pages[page(2)] = [];
+      repo.feedGate!.complete();
+      await settle(tester);
+      expect(skeleton, findsNothing);
+      expect(find.byKey(const ValueKey('reel-2')), findsOneWidget);
+      expect(playing(), '2');
+      await close(tester);
+    });
+
+    testWidgets('refreshing from the skeleton starts at the first reel', (
+      tester,
+    ) async {
+      final refresh = ValueNotifier(0);
+      addTearDown(refresh.dispose);
+      repo.pages[null] = [reel(1), reel(2)];
+      repo.pages[page(2)] = [reel(3)];
+      repo.gateOnlyMore = true;
+      repo.feedGate = Completer();
+      await show(tester, ReelsScreen(repo: repo, refreshSignal: refresh));
+      await swipe(tester);
+      await swipe(tester);
+      refresh.value++;
+      await settle(tester);
+      expect(playing(), '1');
+      repo.feedGate!.complete();
+      await settle(tester);
+      expect(playing(), '1');
+      await close(tester);
+    });
+
+    testWidgets('a profile reel shows it too', (tester) async {
+      repo.pages[null] = [reel(1)];
+      repo.pages[page(2)] = [reel(2)];
+      final list = ReelsListCubit.feed(repo: repo);
+      addTearDown(list.close);
+      await list.load();
+      repo.feedGate = Completer();
+      await show(tester, ReelViewerScreen(reel: reel(1), list: list));
+      await swipe(tester);
+      expect(skeleton, findsOneWidget);
+      repo.feedGate!.complete();
+      await settle(tester);
+      expect(playing(), '2');
+      await close(tester);
+    });
   });
 
   testWidgets('empty, failed and retried', (tester) async {

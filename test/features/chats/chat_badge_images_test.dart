@@ -539,7 +539,7 @@ void main() {
   }
   for (final reduced in [false, true]) {
     testWidgets(
-      'pending image shows muted Sending… label (no spinner) and retry; reduced=$reduced',
+      'pending image shows muted Sending… label, spinner and retry; reduced=$reduced',
       (tester) async {
         final item = ChatMediaSelection(
           png,
@@ -565,7 +565,7 @@ void main() {
         );
         await tester.pumpWidget(screen(true));
         await tester.pump();
-        expect(find.byType(CupertinoActivityIndicator), findsNothing);
+        expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
         expect(find.byType(LinearProgressIndicator), findsNothing);
         expect(find.text('Sending…'), findsOneWidget);
         expect(find.text('Failed to send. Tap to retry.'), findsNothing);

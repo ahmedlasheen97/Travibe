@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/features/profilesetup/data/reference_item.dart';
 import 'package:travibe/l10n/l10n.dart';
@@ -19,7 +20,7 @@ class CatalogStatusView extends StatelessWidget {
   Widget build(BuildContext context) => switch (catalog.status) {
     CatalogStatus.loading => const Padding(
       padding: EdgeInsets.all(24),
-      child: Center(child: CircularProgressIndicator()),
+      child: Center(child: AppSpinner(large: true)),
     ),
     CatalogStatus.failure => const SizedBox.shrink(),
     CatalogStatus.loaded when catalog.items.isEmpty => ErrorRetryView(

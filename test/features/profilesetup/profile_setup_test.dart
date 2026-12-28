@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/features/profile/data/profile_model.dart';
 import 'package:travibe/core/widgets/travibe_choice_chip.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
@@ -513,7 +514,7 @@ void main() {
         ),
       );
       await show(const ReferenceCatalog());
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(AppSpinner), findsOneWidget);
       await show(const ReferenceCatalog(status: CatalogStatus.loaded));
       expect(find.text('No options are available right now.'), findsOneWidget);
       await tester.tap(find.text('Retry'));
@@ -572,7 +573,7 @@ void main() {
     for (final item in languages) {
       expect(find.text(item.nameEn), findsOneWidget);
     }
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppSpinner), findsOneWidget);
     expect(find.text('Photography'), findsNothing);
     await tester.tap(find.text('Korean'));
     await tester.pump();

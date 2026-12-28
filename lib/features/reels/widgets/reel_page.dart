@@ -12,7 +12,7 @@ import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/core/widgets/home_post_caption.dart';
 import 'package:travibe/core/widgets/tap_target_region.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
@@ -228,7 +228,7 @@ class ReelVideo extends StatelessWidget {
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
           if (player?.status != ReelPlayerStatus.failed)
-            const Center(child: TravibeLoadingIndicator(size: 40)),
+            const Center(child: AppSpinner(large: true)),
         ],
       );
     }
@@ -247,7 +247,7 @@ class ReelVideo extends StatelessWidget {
             ),
           ),
           if (value.isBuffering && value.isPlaying)
-            const Center(child: TravibeLoadingIndicator(size: 40)),
+            const Center(child: AppSpinner(large: true)),
         ],
       ),
       child: VideoPlayer(controller),

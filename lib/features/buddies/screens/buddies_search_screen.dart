@@ -1,7 +1,7 @@
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/recent_searches_section.dart';
-import '../widgets/buddies_loading_overlay.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import '../widgets/buddies_traveler_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
@@ -212,276 +212,285 @@ class _SearchViewState extends State<_SearchView> {
             ),
             body: SafeArea(
               top: false,
-              child: BuddiesLoadingOverlay(
-                loading: state.loading && state.refreshing && items.isNotEmpty,
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        AppSizes.pw20,
-                        AppSizes.ph8,
-                        AppSizes.pw20,
-                        AppSizes.ph16,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSizes.pw20,
+                      AppSizes.ph8,
+                      AppSizes.pw20,
+                      AppSizes.ph16,
+                    ),
+                    child: TextField(
+                      controller: _text,
+                      cursorColor: Colors.white,
+                      onChanged: (text) {
+                        _pendingRecent = null;
+                        cities.setText(text);
+                      },
+                      onSubmitted: (_) {
+                        FocusScope.of(context).unfocus();
+                      },
+                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                      textInputAction: TextInputAction.search,
+                      maxLength: 120,
+                      inputFormatters: [LengthLimitingTextInputFormatter(120)],
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 24 / 14,
+                        color: Colors.white,
+                        letterSpacing: 0,
                       ),
-                      child: TextField(
-                        controller: _text,
-                        cursorColor: Colors.white,
-                        onChanged: (text) {
-                          _pendingRecent = null;
-                          cities.setText(text);
-                        },
-                        onSubmitted: (_) {
-                          FocusScope.of(context).unfocus();
-                        },
-                        onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                        textInputAction: TextInputAction.search,
-                        maxLength: 120,
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(120),
-                        ],
-                        style: const TextStyle(
+                      decoration: InputDecoration(
+                        hintText: context.l10n.searchByDestination,
+                        hintStyle: const TextStyle(
+                          color: Color(0xFFBDBCBB),
                           fontSize: 14,
-                          height: 24 / 14,
-                          color: Colors.white,
-                          letterSpacing: 0,
                         ),
-                        decoration: InputDecoration(
-                          hintText: context.l10n.searchByDestination,
-                          hintStyle: const TextStyle(
+                        hintFadeDuration: Duration.zero,
+                        counterText: '',
+                        filled: true,
+                        fillColor: const Color(0x801F1F1F),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: SvgPicture.asset(
+                            'assets/images/interactions/search-normal.svg',
+                            width: 20,
+                            height: 20,
+                          ),
+                        ),
+                        suffixIcon: city.text.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: context.l10n.clearSearch,
+                                onPressed: () {
+                                  _pendingRecent = null;
+                                  _text.clear();
+                                  cities.clear();
+                                },
+                                icon: const Icon(
+                                  Icons.close,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(32),
+                          borderSide: const BorderSide(
+                            color: Color(0x66595959),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(32),
+                          borderSide: const BorderSide(
                             color: Color(0xFFBDBCBB),
-                            fontSize: 14,
-                          ),
-                          hintFadeDuration: Duration.zero,
-                          counterText: '',
-                          filled: true,
-                          fillColor: const Color(0x801F1F1F),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                          prefixIcon: Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: SvgPicture.asset(
-                              'assets/images/interactions/search-normal.svg',
-                              width: 20,
-                              height: 20,
-                            ),
-                          ),
-                          suffixIcon: city.text.isEmpty
-                              ? null
-                              : IconButton(
-                                  tooltip: context.l10n.clearSearch,
-                                  onPressed: () {
-                                    _pendingRecent = null;
-                                    _text.clear();
-                                    cities.clear();
-                                  },
-                                  icon: const Icon(
-                                    Icons.close,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(32),
-                            borderSide: const BorderSide(
-                              color: Color(0x66595959),
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(32),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFBDBCBB),
-                            ),
                           ),
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Wrap(
-                          spacing: 16,
-                          runSpacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            BuddiesFilterButton(
-                              count: cubit.state.filters.activeCount,
-                              onPressed: () => _filters(cubit),
-                            ),
-                          ],
-                        ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Wrap(
+                        spacing: 16,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          BuddiesFilterButton(
+                            count: cubit.state.filters.activeCount,
+                            onPressed: () => _filters(cubit),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: RefreshIndicator.noSpinner(
-                        onRefresh: cubit.refresh,
-                        child: ListView(
-                          key: ValueKey(state.query),
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          physics: const AlwaysScrollableScrollPhysics(),
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: AppRefreshScrollView(
+                      onRefresh: cubit.refresh,
+                      refreshing:
+                          state.loading && state.refreshing && items.isNotEmpty,
+                      label: context.l10n.loadingBuddies,
+                      key: ValueKey(state.query),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      slivers: [
+                        SliverPadding(
                           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                          children: [
-                            if (showRecents)
-                              Padding(
-                                padding: EdgeInsets.only(bottom: AppSizes.ph16),
-                                child: RecentSearchesSection<RecentDestination>(
-                                  items: recents.state,
-                                  labelOf: (recent) => recent.destination,
-                                  onSelect: (recent) =>
-                                      _openRecent(recent, cities),
-                                  onRemove: recents.remove,
-                                  onClearAll: recents.clear,
-                                ),
-                              ),
-                            if (city.loading ||
-                                city.debouncing ||
-                                city.resolving ||
-                                city.error != null ||
-                                city.searched ||
-                                city.selected != null)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: CityAutocompleteResults(
-                                  state: city,
-                                  onSelect: cities.select,
-                                  onRetry: cities.retry,
-                                ),
-                              ),
-                            if (!showRecents &&
-                                city.text.trim().runes.length < 2 &&
-                                city.selected == null)
-                              Padding(
-                                padding: EdgeInsets.all(24),
-                                child: Text(
-                                  context.l10n.typeAtLeast2CharactersChoose,
-                                ),
-                              ),
-                            if (!state.loading &&
-                                state.page != null &&
-                                state.error == null &&
-                                items.isEmpty)
-                              Padding(
-                                padding: EdgeInsets.all(24),
-                                child: Text(
-                                  context.l10n.noBuddiesFoundInCityYet,
-                                ),
-                              ),
-                            if (state.loading &&
-                                items.isEmpty &&
-                                (state.page == null || state.refreshing))
-                              const BuddiesGridSkeleton(),
-                            for (var i = 0; i < items.length; i += 2)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    for (
-                                      var column = 0;
-                                      column < 2;
-                                      column++
-                                    ) ...[
-                                      if (column > 0) const SizedBox(width: 16),
-                                      Expanded(
-                                        child: i + column >= items.length
-                                            ? const SizedBox()
-                                            : Builder(
-                                                builder: (_) {
-                                                  final item =
-                                                      items[i + column];
-                                                  final location =
-                                                      [
-                                                            item.city,
-                                                            item.countryCode,
-                                                          ]
-                                                          .whereType<String>()
-                                                          .where(
-                                                            (value) => value
-                                                                .isNotEmpty,
-                                                          )
-                                                          .join(', ');
-                                                  return BuddiesTravelerCard(
-                                                    key: ValueKey(item.id),
-                                                    onTap: () => _openTraveler(
-                                                      item.id.toString(),
-                                                    ),
-                                                    traveler: BuddiesTraveler(
-                                                      id: item.id.toString(),
-                                                      name: item.name,
-                                                      photoUrl: item.avatarUrl,
-                                                      destination:
-                                                          location.isEmpty
-                                                          ? null
-                                                          : location,
-                                                      interests: item.interests
-                                                          .map(
-                                                            (interest) =>
-                                                                interest.name,
-                                                          )
-                                                          .toList(),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            if (state.loading &&
-                                state.page != null &&
-                                !state.refreshing &&
-                                items.isNotEmpty)
-                              const BuddiesGridSkeleton(rows: 1),
-                            if (state.recentError != null)
-                              Text(
-                                context
-                                    .l10n
-                                    .resultsAvailableButRecentDestinationCould,
-                              ),
-                            if (state.error != null) ...[
-                              Text(state.error!.message),
-                              if (state.query != null)
-                                TextButton(
-                                  onPressed: state.loading
-                                      ? null
-                                      : () {
-                                          if (state.page == null ||
-                                              state.refreshing) {
-                                            cubit.refresh();
-                                          } else {
-                                            cubit.loadMore();
-                                          }
-                                        },
-                                  style: TextButton.styleFrom(
-                                    textStyle: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge!
-                                        .copyWith(
-                                          fontSize: 14,
-                                          height: 24 / 14,
-                                          letterSpacing: 0,
-                                          decoration: TextDecoration.none,
-                                        ),
+                          sliver: SliverList.list(
+                            children: [
+                              if (showRecents)
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: AppSizes.ph16,
                                   ),
-                                  child: Text(context.l10n.commonRetry),
+                                  child:
+                                      RecentSearchesSection<RecentDestination>(
+                                        items: recents.state,
+                                        labelOf: (recent) => recent.destination,
+                                        onSelect: (recent) =>
+                                            _openRecent(recent, cities),
+                                        onRemove: recents.remove,
+                                        onClearAll: recents.clear,
+                                      ),
                                 ),
-                            ] else if (!state.loading &&
-                                state.page?.next != null)
-                              TextButton(
-                                onPressed: cubit.loadMore,
-                                child: Text(context.l10n.commonLoadMore),
-                              ),
-                          ],
+                              if (city.loading ||
+                                  city.debouncing ||
+                                  city.resolving ||
+                                  city.error != null ||
+                                  city.searched ||
+                                  city.selected != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: CityAutocompleteResults(
+                                    state: city,
+                                    onSelect: cities.select,
+                                    onRetry: cities.retry,
+                                  ),
+                                ),
+                              if (!showRecents &&
+                                  city.text.trim().runes.length < 2 &&
+                                  city.selected == null)
+                                Padding(
+                                  padding: EdgeInsets.all(24),
+                                  child: Text(
+                                    context.l10n.typeAtLeast2CharactersChoose,
+                                  ),
+                                ),
+                              if (!state.loading &&
+                                  state.page != null &&
+                                  state.error == null &&
+                                  items.isEmpty)
+                                Padding(
+                                  padding: EdgeInsets.all(24),
+                                  child: Text(
+                                    context.l10n.noBuddiesFoundInCityYet,
+                                  ),
+                                ),
+                              if (state.loading &&
+                                  items.isEmpty &&
+                                  (state.page == null || state.refreshing))
+                                const BuddiesGridSkeleton(),
+                              for (var i = 0; i < items.length; i += 2)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      for (
+                                        var column = 0;
+                                        column < 2;
+                                        column++
+                                      ) ...[
+                                        if (column > 0)
+                                          const SizedBox(width: 16),
+                                        Expanded(
+                                          child: i + column >= items.length
+                                              ? const SizedBox()
+                                              : Builder(
+                                                  builder: (_) {
+                                                    final item =
+                                                        items[i + column];
+                                                    final location =
+                                                        [
+                                                              item.city,
+                                                              item.countryCode,
+                                                            ]
+                                                            .whereType<String>()
+                                                            .where(
+                                                              (value) => value
+                                                                  .isNotEmpty,
+                                                            )
+                                                            .join(', ');
+                                                    return BuddiesTravelerCard(
+                                                      key: ValueKey(item.id),
+                                                      onTap: () =>
+                                                          _openTraveler(
+                                                            item.id.toString(),
+                                                          ),
+                                                      traveler: BuddiesTraveler(
+                                                        id: item.id.toString(),
+                                                        name: item.name,
+                                                        photoUrl:
+                                                            item.avatarUrl,
+                                                        destination:
+                                                            location.isEmpty
+                                                            ? null
+                                                            : location,
+                                                        interests: item
+                                                            .interests
+                                                            .map(
+                                                              (interest) =>
+                                                                  interest.name,
+                                                            )
+                                                            .toList(),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              if (state.loading &&
+                                  state.page != null &&
+                                  !state.refreshing &&
+                                  items.isNotEmpty)
+                                const BuddiesGridSkeleton(rows: 1),
+                              if (state.recentError != null)
+                                Text(
+                                  context
+                                      .l10n
+                                      .resultsAvailableButRecentDestinationCould,
+                                ),
+                              if (state.error != null) ...[
+                                Text(state.error!.message),
+                                if (state.query != null)
+                                  TextButton(
+                                    onPressed: state.loading
+                                        ? null
+                                        : () {
+                                            if (state.page == null ||
+                                                state.refreshing) {
+                                              cubit.refresh();
+                                            } else {
+                                              cubit.loadMore();
+                                            }
+                                          },
+                                    style: TextButton.styleFrom(
+                                      textStyle: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge!
+                                          .copyWith(
+                                            fontSize: 14,
+                                            height: 24 / 14,
+                                            letterSpacing: 0,
+                                            decoration: TextDecoration.none,
+                                          ),
+                                    ),
+                                    child: Text(context.l10n.commonRetry),
+                                  ),
+                              ] else if (!state.loading &&
+                                  state.page?.next != null)
+                                TextButton(
+                                  onPressed: cubit.loadMore,
+                                  child: Text(context.l10n.commonLoadMore),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           );

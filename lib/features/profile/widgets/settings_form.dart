@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -140,15 +141,9 @@ class SettingsActionButton extends StatelessWidget {
         shape: ActionButtonStyle.shape,
       ),
       child: loading
-          ? Semantics(
-              label: loadingLabel ?? label,
-              child: const SizedBox.square(
-                dimension: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
-              ),
+          ? SizedBox.square(
+              dimension: 22,
+              child: AppSpinner(label: loadingLabel ?? label),
             )
           : Text(label, style: ActionButtonStyle.label),
     ),

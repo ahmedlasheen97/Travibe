@@ -1,8 +1,8 @@
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/datasource/remotedata/dio_client.dart';
 import 'package:travibe/root.dart';
 import 'package:travibe/features/buddies/widgets/buddies_traveler_skeleton.dart';
 import 'package:travibe/features/buddies/screens/buddies_filters_screen.dart';
-import 'package:travibe/core/theme/dark_colors.dart';
 import '../home/home_experience_fixtures.dart' as feeds;
 import 'buddies_filters_test.dart' as filters;
 import 'dart:async';
@@ -415,118 +415,112 @@ void main() {
       expect(await repo.load('en'), isEmpty);
     },
   );
-  testWidgets(
-    'one floating initial and retap loader, no layout shifts on refresh',
-    (tester) async {
-      final backend = home.FakeApi(Completer<dynamic>());
-      final signal = ValueNotifier(0);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: darkTheme,
-          home: BuddiesScreen(
-            repo: BuddiesRepo(apiService: backend),
-            refreshSignal: signal,
-          ),
+  testWidgets('a retap opens the gap above the same cards', (tester) async {
+    final backend = home.FakeApi(Completer<dynamic>());
+    final signal = ValueNotifier(0);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: darkTheme,
+        home: BuddiesScreen(
+          repo: BuddiesRepo(apiService: backend),
+          refreshSignal: signal,
         ),
-      );
-      await tester.pump();
-      // First load: card skeletons, no floating loader.
-      expect(find.byType(BuddiesSectionSkeleton), findsNWidgets(2));
-      expect(find.byType(CupertinoActivityIndicator), findsNothing);
-      (backend.result as Completer<dynamic>).complete(
-        home.home(city: true, users: [home.buddy()]),
-      );
-      await tester.pumpAndSettle();
-      final card = find.byType(BuddiesTravelerCard).first;
-      final element = tester.element(card);
-      final rect = tester.getRect(card);
-      backend.result = Completer<dynamic>();
-      signal.value++;
-      signal.value++;
-      await tester.pump();
-      await tester.pump();
-      expect(backend.calls, 2);
-      // Refresh over existing cards keeps them and floats one loader.
-      expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
-      final loader = tester.getRect(find.byType(CupertinoActivityIndicator));
-      expect(loader.top, 0);
-      expect(loader.center.dx, 400);
-      expect(find.byType(BuddiesSectionSkeleton), findsNothing);
-      expect(tester.element(card), same(element));
-      expect(tester.getRect(card), rect);
-      expect(find.byType(RefreshProgressIndicator), findsNothing);
-      (backend.result as Completer<dynamic>).completeError(
-        ApiError(message: 'Offline'),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byType(CupertinoActivityIndicator), findsNothing);
-      expect(tester.element(card), same(element));
-      await tester.pumpWidget(const SizedBox());
-      signal.dispose();
-    },
-  );
-  testWidgets(
-    'pull refresh shares a SafeArea overlay and preserves scroll and cards',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      tester.view.padding = const FakeViewPadding(top: 44);
-      tester.view.viewPadding = const FakeViewPadding(top: 44);
-      addTearDown(tester.view.resetPadding);
-      addTearDown(tester.view.resetViewPadding);
-      final backend = home.FakeApi(
-        home.home(
-          city: true,
-          users: [for (var id = 1; id <= 8; id++) home.buddy(id: id)],
-        ),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: darkTheme,
-          home: BuddiesScreen(repo: BuddiesRepo(apiService: backend)),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final scroll = tester.state<ScrollableState>(
-        find.byType(Scrollable).first,
-      );
-      expect(scroll.position.maxScrollExtent, greaterThan(0));
-      scroll.position.jumpTo(scroll.position.maxScrollExtent / 2);
-      await tester.pump();
-      final offset = scroll.position.pixels;
-      final element = tester.element(find.byType(BuddiesTravelerCard).first);
-      backend.result = Completer<dynamic>();
-      final refresh = tester
-          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
-          .onRefresh();
-      await tester.pump();
-      await tester.pump();
-      final spinner = find.byType(CupertinoActivityIndicator);
-      expect(spinner, findsOneWidget);
-      expect(tester.getTopLeft(spinner).dy, 44);
-      expect(
-        tester.widget<CupertinoActivityIndicator>(spinner).color,
-        DarkColors.whiteColor,
-      );
-      expect(tester.widget<CupertinoActivityIndicator>(spinner).radius, 15);
-      expect(
-        tester.element(find.byType(BuddiesTravelerCard).first),
-        same(element),
-      );
-      expect(scroll.position.pixels, offset);
-      expect(find.byType(RefreshProgressIndicator), findsNothing);
-      (backend.result as Completer<dynamic>).complete(
-        home.home(users: [for (var id = 1; id <= 8; id++) home.buddy(id: id)]),
-      );
-      await refresh;
-      await tester.pumpAndSettle();
-      expect(spinner, findsNothing);
-      expect(scroll.position.pixels, offset);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+      ),
+    );
+    await tester.pump();
+    // First load: card skeletons, no floating loader.
+    expect(find.byType(BuddiesSectionSkeleton), findsNWidgets(2));
+    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+    (backend.result as Completer<dynamic>).complete(
+      home.home(city: true, users: [home.buddy()]),
+    );
+    await tester.pumpAndSettle();
+    final card = find.byType(BuddiesTravelerCard).first;
+    final element = tester.element(card);
+    final rect = tester.getRect(card);
+    backend.result = Completer<dynamic>();
+    signal.value++;
+    signal.value++;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(backend.calls, 2);
+    // Refresh over existing cards keeps them and slides them down.
+    expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
+    final loader = tester.getRect(find.byType(CupertinoActivityIndicator));
+    expect(loader.top, 15);
+    expect(loader.center.dx, 400);
+    expect(find.byType(BuddiesSectionSkeleton), findsNothing);
+    expect(tester.element(card), same(element));
+    expect(tester.getRect(card), rect.translate(0, 60));
+    expect(find.byType(RefreshProgressIndicator), findsNothing);
+    (backend.result as Completer<dynamic>).completeError(
+      ApiError(message: 'Offline'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+    expect(tester.element(card), same(element));
+    await tester.pumpWidget(const SizedBox());
+    signal.dispose();
+  });
+  testWidgets('a refresh while scrolled down does not move the cards', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.padding = const FakeViewPadding(top: 44);
+    tester.view.viewPadding = const FakeViewPadding(top: 44);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    final backend = home.FakeApi(
+      home.home(
+        city: true,
+        users: [for (var id = 1; id <= 8; id++) home.buddy(id: id)],
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: darkTheme,
+        home: BuddiesScreen(repo: BuddiesRepo(apiService: backend)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(scroll.position.maxScrollExtent, greaterThan(0));
+    scroll.position.jumpTo(scroll.position.maxScrollExtent / 2);
+    await tester.pump();
+    final offset = scroll.position.pixels;
+    final element = tester.element(find.byType(BuddiesTravelerCard).first);
+    final top = tester.getTopLeft(find.byType(BuddiesTravelerCard).first);
+    backend.result = Completer<dynamic>();
+    final refresh = tester
+        .widget<AppRefreshScrollView>(find.byType(AppRefreshScrollView))
+        .onRefresh();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    final spinner = find.byType(CupertinoActivityIndicator);
+    expect(
+      tester.getTopLeft(find.byType(BuddiesTravelerCard).first),
+      within(distance: .01, from: top),
+    );
+    expect(
+      tester.element(find.byType(BuddiesTravelerCard).first),
+      same(element),
+    );
+    expect(scroll.position.pixels, closeTo(offset + 60, .01));
+    expect(find.byType(RefreshProgressIndicator), findsNothing);
+    (backend.result as Completer<dynamic>).complete(
+      home.home(users: [for (var id = 1; id <= 8; id++) home.buddy(id: id)]),
+    );
+    await refresh;
+    await tester.pumpAndSettle();
+    expect(spinner, findsNothing);
+    expect(scroll.position.pixels, closeTo(offset, .01));
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'Buddies navbar retap refreshes once; returning to cached Buddies does not refresh',
     (tester) async {

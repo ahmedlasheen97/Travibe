@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/swipe_down_dismiss.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
@@ -520,7 +521,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                       onError: () => _viewer.imageFailed(state.request),
                     ),
                     if (!state.imageReady)
-                      const Center(child: CircularProgressIndicator()),
+                      const Center(child: AppSpinner(large: true)),
                   ],
                   Positioned.fill(
                     child: Listener(
@@ -552,7 +553,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                     ),
                   ),
                   if (state.status == StoryViewerStatus.loading)
-                    const Center(child: CircularProgressIndicator()),
+                    const Center(child: AppSpinner(large: true)),
                   if (state.status == StoryViewerStatus.failure)
                     Center(
                       child: Padding(
@@ -745,9 +746,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                                       ? const SizedBox(
                                           width: 20,
                                           height: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                          ),
+                                          child: AppSpinner(),
                                         )
                                       : const Icon(
                                           Icons.more_vert,
@@ -951,13 +950,7 @@ class _ReshareButton extends StatelessWidget {
       ),
     ),
     icon: busy
-        ? const SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: Colors.white,
-            ),
-          )
+        ? const SizedBox.square(dimension: 20, child: AppSpinner())
         : const Icon(Icons.repeat_rounded, size: 22),
     label: Text(context.l10n.reshare),
   );

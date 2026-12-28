@@ -164,10 +164,7 @@ class GlassConfirmDialog extends StatelessWidget {
                             padding: _buttonPadding,
                           ),
                           child: loading
-                              ? Semantics(
-                                  label: loadingLabel ?? confirmLabel,
-                                  child: const AppActivityIndicator(radius: 11),
-                                )
+                              ? AppSpinner(label: loadingLabel ?? confirmLabel)
                               : _oneLine(confirmLabel),
                         ),
                       ),

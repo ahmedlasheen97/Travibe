@@ -326,7 +326,7 @@ class _ConversationDetailsScreenState extends State<ConversationDetailsScreen> {
                             if (state.loading)
                               const Padding(
                                 padding: EdgeInsets.all(16),
-                                child: AppActivityIndicator(),
+                                child: AppSpinner(),
                               )
                             else if (state.continuation != null)
                               TextButton(

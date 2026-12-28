@@ -5,6 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
@@ -186,6 +188,105 @@ void main() {
       );
     },
   );
+  Future<void> pull(WidgetTester tester) async {
+    await tester.fling(
+      find
+          .descendant(
+            of: find.byType(AppRefreshScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  final topSpinner = find.byKey(appRefreshSpinnerKey);
+
+  testWidgets('pulling the people down keeps them until the answer', (
+    tester,
+  ) async {
+    await show(tester);
+    await search(tester, 'sarah');
+    var answer = Completer<UsersPageModel>();
+    repo.handler = (_, _) => answer.future;
+    await pull(tester);
+    expect(repo.queries, ['sarah:1', 'sarah:1']);
+    expect(topSpinner, findsOneWidget);
+    expect(find.text('Sarah Travels'), findsOneWidget);
+    answer.completeError(ApiError(message: 'Offline'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(topSpinner, findsNothing);
+    expect(find.text('Sarah Travels'), findsOneWidget);
+    expect(find.text('Offline'), findsOneWidget);
+
+    answer = Completer()
+      ..complete(
+        UsersPageModel(
+          users: [suggested('3', name: 'Sarah Two')],
+          currentPage: 1,
+          lastPage: 1,
+          total: 1,
+        ),
+      );
+    await pull(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Sarah Travels'), findsNothing);
+    expect(find.text('Sarah Two'), findsOneWidget);
+  });
+
+  testWidgets('a new search while refreshing drops the old answer', (
+    tester,
+  ) async {
+    await show(tester);
+    await search(tester, 'sarah');
+    final old = Completer<UsersPageModel>();
+    repo.handler = (query, _) =>
+        query == 'sarah' ? old.future : Future.value(usersPage(empty: true));
+    await pull(tester);
+    await search(tester, 'nobody');
+    old.complete(usersPage());
+    await tester.pumpAndSettle();
+    expect(find.text('No people found for “nobody”'), findsOneWidget);
+  });
+
+  testWidgets('pulling the posts down keeps them until the answer', (
+    tester,
+  ) async {
+    repo.postsHandler = (_, _) async => postsPage([1]);
+    await show(tester);
+    await tester.enterText(find.byType(TextField), 'bali');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    final answer = Completer<PostsPageModel>();
+    repo.postsHandler = (_, _) => answer.future;
+    await pull(tester);
+    expect(repo.postQueries, ['posts:bali:1', 'posts:bali:1']);
+    expect(topSpinner, findsOneWidget);
+    expect(find.byType(PostCard), findsOneWidget);
+    expect(find.byType(ProfilePostSkeleton), findsNothing);
+    answer.completeError(ApiError(message: 'Offline'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(PostCard), findsOneWidget);
+    expect(find.text('Offline'), findsOneWidget);
+  });
+
+  testWidgets('pulling the empty search down reloads the suggestions', (
+    tester,
+  ) async {
+    people.suggestions = [suggested('2')];
+    await show(tester);
+    people.suggestions = [suggested('2'), suggested('4', name: 'New Person')];
+    await pull(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('New Person'), findsOneWidget);
+    expect(topSpinner, findsNothing);
+  });
+
   testWidgets('no results displays the searched query', (tester) async {
     repo.handler = (_, _) async => usersPage(empty: true);
     await show(tester);
@@ -202,7 +303,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '@sarah');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppSpinner), findsOneWidget);
     pending.completeError(ApiError(message: 'Search unavailable'));
     await tester.pumpAndSettle();
     expect(find.text('Search unavailable'), findsOneWidget);

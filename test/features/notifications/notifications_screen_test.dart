@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/cursor_pagination.dart';
@@ -81,7 +82,7 @@ void main() {
     (tester) async {
       repo.gate = Completer();
       await tester.pumpWidget(app(NotificationsScreen(repo: repo)));
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(AppSpinner), findsOneWidget);
       repo.gate!.complete(page([]));
       await tester.pumpAndSettle();
       expect(find.text('No notifications yet.'), findsOneWidget);

@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
@@ -221,7 +222,7 @@ void main() {
             .onPressed,
         isNull,
       );
-      expect(find.byType(CircularProgressIndicator), findsNWidgets(2));
+      expect(find.byType(AppSpinner), findsNWidgets(2));
       final pending = tester.widget<TextButton>(
         find.descendant(of: getSheet(), matching: find.byType(TextButton)),
       );

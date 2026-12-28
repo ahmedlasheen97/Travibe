@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
@@ -326,8 +327,8 @@ void main() {
     }
 
     Future<void> pullToRefresh(WidgetTester tester) async {
-      final refresh = tester.widget<RefreshIndicator>(
-        find.byType(RefreshIndicator),
+      final refresh = tester.widget<AppRefreshScrollView>(
+        find.byType(AppRefreshScrollView),
       );
       await refresh.onRefresh();
       await tester.pumpAndSettle();

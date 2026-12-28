@@ -21,6 +21,7 @@ class TravibeToastData {
     this.onClose,
     this.leading,
     this.actionBelow = false,
+    this.onSwipe,
     this.duration = const Duration(seconds: 4),
   }) : assert((actionLabel == null) == (onAction == null));
 
@@ -38,12 +39,14 @@ class TravibeToastData {
     VoidCallback? onAction,
     Widget? leading,
     bool actionBelow = false,
+    VoidCallback? onSwipe,
   }) : this(
          message: message,
          actionLabel: actionLabel,
          onAction: onAction,
          leading: leading,
          actionBelow: actionBelow,
+         onSwipe: onSwipe,
        );
 
   const TravibeToastData.error(
@@ -75,6 +78,9 @@ class TravibeToastData {
   /// Puts a long [actionLabel] under the message instead of beside it.
   final bool actionBelow;
 
+  /// Lets Root's toast be swiped away: left, right or down.
+  final VoidCallback? onSwipe;
+
   /// Auto-hide delay for [TravibeToastController.show]. Sticky toasts ignore it.
   final Duration duration;
 
@@ -82,7 +88,8 @@ class TravibeToastData {
       message == other.message &&
       variant == other.variant &&
       actionLabel == other.actionLabel &&
-      (onClose == null) == (other.onClose == null);
+      (onClose == null) == (other.onClose == null) &&
+      (onSwipe == null) == (other.onSwipe == null);
 }
 
 @immutable
@@ -316,19 +323,50 @@ class _TravibeToastHostState extends State<TravibeToastHost> {
                 : Duration.zero,
             child: entry == null || data == null
                 ? const SizedBox.shrink()
-                : TravibeToastView(
+                : _Swipeable(
                     key: ValueKey('travibe-toast-${entry.id}'),
-                    data: data,
-                    onAction: data.onAction == null
+                    onSwipe: data.onSwipe == null
                         ? null
-                        : () => _run(entry, data.onAction),
-                    onClose: data.onClose == null
-                        ? null
-                        : () => _run(entry, data.onClose),
+                        : () => _run(entry, data.onSwipe),
+                    child: TravibeToastView(
+                      data: data,
+                      onAction: data.onAction == null
+                          ? null
+                          : () => _run(entry, data.onAction),
+                      onClose: data.onClose == null
+                          ? null
+                          : () => _run(entry, data.onClose),
+                    ),
                   ),
           ),
         );
       },
+    );
+  }
+}
+
+class _Swipeable extends StatelessWidget {
+  const _Swipeable({super.key, required this.onSwipe, required this.child});
+  final VoidCallback? onSwipe;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final onSwipe = this.onSwipe;
+    if (onSwipe == null) return child;
+    Widget swipe(DismissDirection direction, Widget child) => Dismissible(
+      key: ValueKey(direction),
+      direction: direction,
+      resizeDuration: null,
+      onDismissed: (_) => onSwipe(),
+      child: child,
+    );
+    return Semantics(
+      onDismiss: onSwipe,
+      child: swipe(
+        DismissDirection.horizontal,
+        swipe(DismissDirection.down, child),
+      ),
     );
   }
 }

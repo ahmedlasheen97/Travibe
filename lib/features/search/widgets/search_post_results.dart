@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,6 +27,13 @@ import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/search/cubit/search_cubit.dart';
 import 'package:travibe/features/shares/widgets/send_post_sheet.dart';
 import 'package:travibe/l10n/l10n.dart';
+
+/// Pull-to-refresh of either tab's results; a failure keeps them.
+Future<void> refreshSearch(BuildContext context) async {
+  final error = await context.read<SearchCubit>().refresh();
+  if (error == null || !context.mounted) return;
+  TravibeToast.show(context, TravibeToastData.error(error));
+}
 
 /// Search's Posts tab: matching posts as shared [PostCard]s, paged on scroll.
 /// Likes, saves, comment counts, hides, blocks and deletes come from Root's
@@ -116,35 +124,42 @@ class _SearchPostResultsState extends State<SearchPostResults> {
         }
         return false;
       },
-      child: ListView.builder(
+      child: AppRefreshScrollView(
+        onRefresh: () => refreshSearch(context),
         key: const ValueKey('search-posts-list'),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.fromLTRB(
-          AppSizes.pw20,
-          AppSizes.ph8,
-          AppSizes.pw20,
-          AppSizes.ph24,
-        ),
-        itemCount: posts.length + (footer ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index >= posts.length) {
-            if (state.postsPaginationError.isNotEmpty) {
-              return ErrorRetryView(
-                message: state.postsPaginationError,
-                onRetry: () => cubit.loadMorePosts(retry: true),
-              );
-            }
-            return const ProfilePostSkeleton(
-              key: ValueKey('search-posts-loading-more'),
-            );
-          }
-          final post = posts[index];
-          return Padding(
-            key: ValueKey('search-post-${post.id}'),
-            padding: const EdgeInsets.only(bottom: 16),
-            child: _postCard(post, saves, activity),
-          );
-        },
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppSizes.pw20,
+              AppSizes.ph8,
+              AppSizes.pw20,
+              AppSizes.ph24,
+            ),
+            sliver: SliverList.builder(
+              itemCount: posts.length + (footer ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index >= posts.length) {
+                  if (state.postsPaginationError.isNotEmpty) {
+                    return ErrorRetryView(
+                      message: state.postsPaginationError,
+                      onRetry: () => cubit.loadMorePosts(retry: true),
+                    );
+                  }
+                  return const ProfilePostSkeleton(
+                    key: ValueKey('search-posts-loading-more'),
+                  );
+                }
+                final post = posts[index];
+                return Padding(
+                  key: ValueKey('search-post-${post.id}'),
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _postCard(post, saves, activity),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

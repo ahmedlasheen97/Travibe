@@ -82,8 +82,8 @@ class CityAutocompleteResults extends StatelessWidget {
                     width: 18,
                     height: 18,
                     child: currentCityStyle
-                        ? const AppActivityIndicator(radius: 9)
-                        : const CircularProgressIndicator(strokeWidth: 2),
+                        ? const AppSpinner()
+                        : const AppSpinner(),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
