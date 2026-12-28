@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
+import 'package:travibe/core/widgets/tap_target_region.dart';
 import 'package:travibe/features/chats/widgets/chat_send_button.dart';
 import 'package:travibe/features/comments/screens/comments_screen.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
@@ -17,6 +18,7 @@ import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
+import 'package:travibe/features/likes/widgets/liked_by_sheet.dart';
 import 'package:travibe/features/notifications/data/notification_model.dart';
 import 'package:travibe/features/notifications/data/notification_targets.dart';
 import 'package:travibe/features/notifications/screens/notification_navigation.dart';
@@ -29,6 +31,8 @@ import 'package:travibe/features/shares/screens/open_shared_post.dart';
 import 'package:travibe/l10n/app_localizations.dart';
 import '../comments/fixtures.dart' show comment, MemoryCommentsRepo;
 import '../home/home_experience_fixtures.dart' as home;
+import '../likes/fixtures.dart' show PendingLikesRepo;
+import '../likes/likers_fixtures.dart';
 import '../notifications/notification_targets_flow_test.dart' show notice;
 import 'fixtures.dart';
 
@@ -64,6 +68,7 @@ void main() {
   late FakeVideoPlatform platform;
   late FakeReelsRepo repo;
   late Posts posts;
+  late PendingLikesRepo likeWrites;
   late home.PeopleRepo people;
   late PostActivityCubit activity;
 
@@ -72,6 +77,7 @@ void main() {
     platform = FakeVideoPlatform.install();
     repo = FakeReelsRepo(reels: [for (var i = 1; i <= 5; i++) reel(i)]);
     posts = Posts();
+    likeWrites = PendingLikesRepo();
     people = home.PeopleRepo(home.AccountRepo());
     activity = PostActivityCubit();
   });
@@ -93,7 +99,7 @@ void main() {
         builder: (_, _) => MultiBlocProvider(
           providers: [
             BlocProvider<CurrentUserCubit>(create: (_) => Viewer(viewer)),
-            BlocProvider(create: (_) => LikesCubit()),
+            BlocProvider(create: (_) => LikesCubit(repo: likeWrites)),
             BlocProvider(create: (_) => FollowCubit(repo: people)),
             BlocProvider.value(value: activity),
             BlocProvider(
@@ -302,6 +308,132 @@ void main() {
     await close(tester);
   });
 
+  group('double tap', () {
+    const middle = Offset(150, 300);
+    final heart = find.byKey(const ValueKey('reel-heart'));
+    Future<void> taps(WidgetTester tester, int count) async {
+      for (var i = 0; i < count; i++) {
+        await tester.tapAt(middle);
+        await tester.pump(const Duration(milliseconds: 80));
+      }
+    }
+
+    LikeValue? like(WidgetTester tester) => tester
+        .element(find.byType(ReelsScreen))
+        .read<LikesCubit>()
+        .value(const LikeTarget.post(1));
+
+    testWidgets('likes with a heart, never unlikes, never pauses', (
+      tester,
+    ) async {
+      await show(tester, ReelsScreen(repo: repo));
+      await taps(tester, 2);
+      expect(heart, findsOneWidget);
+      expect(tester.getCenter(heart).dx, 195);
+      expect(likeWrites.writes.single.liked, isTrue);
+      expect(like(tester)!.isLiked, isTrue);
+      await settle(tester);
+      expect(heart, findsNothing);
+      expect(playing(), '1');
+
+      // While the like is still being saved, and after.
+      await taps(tester, 2);
+      expect(heart, findsOneWidget);
+      await settle(tester);
+      likeWrites.writes.single.result.complete(
+        const LikeValue(isLiked: true, count: 1201),
+      );
+      await settle(tester);
+      await taps(tester, 2);
+      expect(heart, findsOneWidget);
+      await settle(tester);
+      expect(likeWrites.writes, hasLength(1));
+      expect(like(tester)!.isLiked, isTrue);
+      expect(playing(), '1');
+      expect(find.byKey(const ValueKey('reel-paused')), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('a third quick tap does not pause; a later one does', (
+      tester,
+    ) async {
+      await show(tester, ReelsScreen(repo: repo));
+      await taps(tester, 3);
+      await settle(tester);
+      expect(playing(), '1');
+      expect(likeWrites.writes, hasLength(1));
+      await taps(tester, 1);
+      await settle(tester);
+      expect(playing(), isNull);
+      // A paused reel can be liked without starting it.
+      await taps(tester, 2);
+      await settle(tester);
+      expect(playing(), isNull);
+      await close(tester);
+    });
+  });
+
+  for (final (language, title, follow) in [
+    ('en', 'Liked by', 'Follow'),
+    ('ar', 'أعجب به', 'متابعة'),
+  ]) {
+    testWidgets('the like count opens who liked, the heart does not '
+        '($language)', (tester) async {
+      await PreferencesManager().saveLanguage(language);
+      addTearDown(() => PreferencesManager().saveLanguage('en'));
+      final likers = LikersRepo([
+        [liker(21), liker(22, following: true)],
+      ]);
+      await show(
+        tester,
+        ReelsScreen(repo: repo, likers: likers),
+        locale: Locale(language),
+      );
+      final heart = find.byKey(const ValueKey('reel-like'));
+      final count = find.byKey(const ValueKey('reel-likes-count'));
+      expect(tester.getCenter(count).dx, tester.getCenter(heart).dx);
+      expect(
+        tester.getTopLeft(count).dy,
+        closeTo(tester.getBottomLeft(heart).dy, .01),
+      );
+
+      // 44×44, down into the empty space above the comments icon.
+      final corner = tester.getTopLeft(count);
+      final region = tester.renderObject<RenderTapTargetRegion>(
+        find.byType(TapTargetRegion).first,
+      );
+      expect(region.tapArea!.width, greaterThanOrEqualTo(44));
+      expect(region.tapArea!.height, greaterThanOrEqualTo(44));
+      await tester.tapAt(corner + const Offset(2, 43));
+      await settle(tester);
+      expect(find.byType(LikedBySheet), findsOneWidget);
+      expect(find.byType(CommentsScreen), findsNothing);
+      expect(find.text(title), findsOneWidget);
+      expect(likers.requests.single.target, const LikeTarget.post(1));
+      expect(likeWrites.writes, isEmpty);
+      // The reel keeps playing behind the sheet.
+      expect(playing(), '1');
+      final button = find.descendant(
+        of: find.byKey(const ValueKey('liker-21')),
+        matching: find.text(follow),
+      );
+      expect(button, findsOneWidget);
+      await tester.tap(button);
+      await settle(tester);
+      expect(people.following, {'21'});
+      expect(tester.takeException(), isNull);
+
+      await tester.tapAt(const Offset(195, 60));
+      await settle(tester);
+      expect(find.byType(LikedBySheet), findsNothing);
+      await tester.tap(heart);
+      await settle(tester);
+      expect(find.byType(LikedBySheet), findsNothing);
+      expect(likeWrites.writes, hasLength(1));
+      await close(tester);
+    });
+  }
+
   testWidgets("others' menu: speed, hide with undo, report", (tester) async {
     await show(tester, ReelsScreen(repo: repo));
     Future<void> menu() async {
@@ -463,12 +595,12 @@ void main() {
   });
 
   testWidgets('Arabic mirrors the rail and the author', (tester) async {
-    await show(
-      tester,
-      ReelsScreen(repo: repo, onCreate: () {}),
-      locale: const Locale('ar'),
+    await show(tester, ReelsScreen(repo: repo), locale: const Locale('ar'));
+    expect(tester.getCenter(find.text('ريلز')).dx, closeTo(195, .5));
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('reel-mute'))).dx,
+      lessThan(60),
     );
-    expect(find.text('ريلز'), findsOneWidget);
     expect(
       tester.getCenter(find.byKey(const ValueKey('reel-like'))).dx,
       lessThan(60),

@@ -90,6 +90,12 @@ class PostMediaModel {
       mimeType != null &&
       (mimeType!.startsWith('video/') || mimeType == hlsMimeType);
 
+  /// Width / height, or null when the server did not send the size.
+  double? get aspectRatio {
+    final w = width ?? 0, h = height ?? 0;
+    return w > 0 && h > 0 ? w / h : null;
+  }
+
   static const hlsMimeType = 'application/vnd.apple.mpegurl';
 
   /// What the feed should show: the thumbnail for videos, the image otherwise.

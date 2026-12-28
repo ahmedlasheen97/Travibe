@@ -4535,9 +4535,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newReel => 'New Reel';
 
   @override
-  String get createReel => 'Create a reel';
-
-  @override
   String get writeCaption => 'Write a caption...';
 
   @override

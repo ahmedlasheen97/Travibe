@@ -7352,12 +7352,6 @@ abstract class AppLocalizations {
   /// **'New Reel'**
   String get newReel;
 
-  /// No description provided for @createReel.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a reel'**
-  String get createReel;
-
   /// No description provided for @writeCaption.
   ///
   /// In en, this message translates to:

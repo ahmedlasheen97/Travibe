@@ -10,21 +10,22 @@ import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/data/post_model.dart';
+import 'package:travibe/features/likes/data/likes_repo.dart';
 import 'package:travibe/features/reels/cubit/reels_list_cubit.dart';
 import 'package:travibe/features/reels/data/reels_repo.dart';
 import 'package:travibe/features/reels/widgets/reel_pager.dart';
 import 'package:travibe/features/reels/widgets/reel_top_bar.dart';
 import 'package:travibe/l10n/l10n.dart';
 
-/// The Reels tab. Figma's "Following" list waits for its endpoint
+/// The Reels tab. Figma's "For You" and "Following" wait for an endpoint
 /// (docs/BACKEND_REQUESTS.md).
 class ReelsScreen extends StatefulWidget {
-  const ReelsScreen({super.key, this.repo, this.refreshSignal, this.onCreate});
+  const ReelsScreen({super.key, this.repo, this.likers, this.refreshSignal});
   final ReelsRepo? repo;
+  final LikesRepo? likers;
 
   /// The tab was tapped again: back to the first reel, and reload.
   final ValueListenable<int>? refreshSignal;
-  final VoidCallback? onCreate;
 
   @override
   State<ReelsScreen> createState() => _ReelsScreenState();
@@ -79,17 +80,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
           ),
           Align(
             alignment: Alignment.topCenter,
-            child: ReelTopBar(
-              title: context.l10n.tabReels,
-              leading: widget.onCreate == null
-                  ? null
-                  : ReelGlassButton(
-                      key: const ValueKey('reels-create'),
-                      icon: 'icons/camera.svg',
-                      tooltip: context.l10n.createReel,
-                      onTap: widget.onCreate,
-                    ),
-            ),
+            child: ReelTopBar(title: context.l10n.tabReels),
           ),
         ],
       ),
@@ -102,6 +93,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
       return ReelPager(
         reels: reels,
         repo: _reels.repo,
+        likers: widget.likers,
         toFirst: widget.refreshSignal,
         onNearEnd: () => unawaited(_reels.more()),
         onRefresh: _refresh,

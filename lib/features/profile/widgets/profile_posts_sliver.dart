@@ -175,6 +175,7 @@ class _ProfilePostsSliverState extends State<ProfilePostsSliver> {
       image: media.length == 1 ? media.first : null,
       images: media.length > 1 ? media : null,
       videoUrls: [for (final m in post.media) m.isVideo ? m.url : null],
+      imageRatios: [for (final m in post.media) m.aspectRatio],
       likes: formatCount(post.likesCount),
       onOpen: () => PostScreen.open(context, post: post),
       onLikesCountTap: () => LikedBySheet.show(

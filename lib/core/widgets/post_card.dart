@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:travibe/core/utils/viewer_identity.dart';
@@ -16,6 +18,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/action_icon_button.dart';
 import 'package:travibe/core/widgets/display_sized_image.dart';
 import 'package:travibe/core/widgets/image_retry_signal.dart';
+import 'package:travibe/core/widgets/tap_target_region.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
 import 'package:travibe/features/home/widgets/post_image_viewer.dart';
 import 'package:travibe/l10n/l10n.dart';
@@ -64,6 +67,13 @@ class PostCard extends StatefulWidget {
   /// Per item of [image]/[images], in order: the video's URL when that item
   /// is a video (the image is then its thumbnail), otherwise null.
   final List<String?>? videoUrls;
+
+  /// Per item of [image]/[images], in order: its width / height, or null when
+  /// unknown (then read from the loaded image).
+  final List<double?>? imageRatios;
+
+  /// Images keep their shape between these two and are cropped outside them.
+  static const minImageRatio = 4 / 5, maxImageRatio = 16 / 9;
   final String likes;
   final String comments;
   final bool showFollowButton;
@@ -99,6 +109,7 @@ class PostCard extends StatefulWidget {
     this.image,
     this.images,
     this.videoUrls,
+    this.imageRatios,
     required this.likes,
     required this.comments,
     this.showFollowButton = false,
@@ -126,6 +137,7 @@ class PostCard extends StatefulWidget {
 
 class _PostCardState extends State<PostCard> {
   int _imageIndex = 0;
+  final _likesCountKey = GlobalKey();
 
   /// Keeps a tap on [control] inside it, even while it is disabled (null
   /// handler, pending), so it never falls through to [PostCard.onOpen].
@@ -222,7 +234,7 @@ class _PostCardState extends State<PostCard> {
   @override
   Widget build(BuildContext context) {
     final detail = widget.detailPresentation;
-    final card = Container(
+    Widget card = Container(
       padding: detail ? EdgeInsets.zero : EdgeInsets.all(_w(16)),
       decoration: detail
           ? null
@@ -263,6 +275,13 @@ class _PostCardState extends State<PostCard> {
         ],
       ),
     );
+    if (widget.onLikesCountTap != null) {
+      card = TapTargetRegion(
+        target: _likesCountKey,
+        area: _likesCountArea,
+        child: card,
+      );
+    }
     final onOpen = widget.onOpen;
     if (onOpen == null) return card;
     // Buttons inside win the gesture arena; everything else opens the post.
@@ -572,77 +591,109 @@ class _PostCardState extends State<PostCard> {
         logicalHeight: height,
       );
 
-  Widget _buildSingleImage() {
-    final height = _h(220);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(_r(16)),
-      // Decoded at display size (perf) and retried on reconnect (main).
-      child: LayoutBuilder(
-        builder: (context, constraints) => _tappableImage(
-          0,
-          RetryingPostImage(
-            image: _sized(widget.image!, constraints.maxWidth, height),
-            height: height,
-            width: double.infinity,
-            errorBuilder: (_) => _imageError(height),
-          ),
-        ),
+  /// Shapes read from loaded images whose size the server did not send, so a
+  /// card has the right height the next time it is built.
+  static final _readRatios = <String, double>{};
+
+  double? _ratioOf(int index) {
+    final ratios = widget.imageRatios;
+    return (ratios != null && index < ratios.length ? ratios[index] : null) ??
+        _readRatios[_imageUrls[index]];
+  }
+
+  static double _shown(double ratio) =>
+      ratio.clamp(PostCard.minImageRatio, PostCard.maxImageRatio);
+
+  /// The height of the image area; [fallback] until the shape is known. The
+  /// first image decides for a whole carousel, so swiping never moves the card.
+  double _imageHeight(double width, double fallback) {
+    final ratio = _ratioOf(0);
+    return ratio == null || !width.isFinite ? fallback : width / _shown(ratio);
+  }
+
+  Widget _image(int index, double width, double height) {
+    final url = _imageUrls[index];
+    final ratio = _ratioOf(index);
+    // Another shape than its carousel: whole, not cropped to the first one's.
+    final whole =
+        index > 0 &&
+        ratio != null &&
+        (_shown(ratio) * height / width - 1).abs() > .02;
+    return _tappableImage(
+      index,
+      RetryingPostImage(
+        image: _sized(url, width, height),
+        height: height,
+        width: double.infinity,
+        fit: whole ? BoxFit.contain : BoxFit.cover,
+        onRatio: ratio != null
+            ? null
+            : (value) {
+                if (_readRatios.length >= 500) {
+                  _readRatios.remove(_readRatios.keys.first);
+                }
+                _readRatios[url] = value;
+                if (mounted) setState(() {});
+              },
+        errorBuilder: (_) => _imageError(height),
       ),
     );
   }
 
-  Widget _buildCarousel() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(_r(16)),
-      child: SizedBox(
-        height: _h(260),
-        child: Stack(
-          children: [
-            LayoutBuilder(
-              builder: (context, constraints) => PageView.builder(
+  Widget _buildSingleImage() => ClipRRect(
+    borderRadius: BorderRadius.circular(_r(16)),
+    // Decoded at display size (perf) and retried on reconnect (main).
+    child: LayoutBuilder(
+      builder: (context, constraints) => _image(
+        0,
+        constraints.maxWidth,
+        _imageHeight(constraints.maxWidth, _h(220)),
+      ),
+    ),
+  );
+
+  Widget _buildCarousel() => ClipRRect(
+    borderRadius: BorderRadius.circular(_r(16)),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = _imageHeight(width, _h(260));
+        return SizedBox(
+          height: height,
+          child: Stack(
+            children: [
+              PageView.builder(
                 itemCount: widget.images!.length,
                 onPageChanged: (i) => setState(() => _imageIndex = i),
-                itemBuilder: (context, i) => _tappableImage(
-                  i,
-                  RetryingPostImage(
-                    image: _sized(
-                      widget.images![i],
-                      constraints.maxWidth,
-                      _h(260),
-                    ),
-                    height: _h(260),
-                    width: double.infinity,
-                    errorBuilder: (_) => _imageError(_h(260)),
-                  ),
-                ),
+                itemBuilder: (context, i) => _image(i, width, height),
               ),
-            ),
-            Positioned(
-              bottom: 10,
-              left: 0,
-              right: 0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  widget.images!.length,
-                  (i) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    width: i == _imageIndex ? 16 : 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: i == _imageIndex ? Colors.white : Colors.white38,
-                      borderRadius: BorderRadius.circular(3),
+              Positioned(
+                bottom: 10,
+                left: 0,
+                right: 0,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    widget.images!.length,
+                    (i) => AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: i == _imageIndex ? 16 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: i == _imageIndex ? Colors.white : Colors.white38,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+            ],
+          ),
+        );
+      },
+    ),
+  );
 
   Widget _imageError(double height) {
     return Container(
@@ -699,7 +750,7 @@ class _PostCardState extends State<PostCard> {
           child: ActionIconButton(
             key: const ValueKey('post-save'),
             responsive: widget.responsive,
-            bordered: false,
+            bordered: bordered,
             iconPath: widget.isSaved
                 ? 'assets/images/interactions/archive 2.svg'
                 : 'assets/images/interactions/archive.svg',
@@ -743,6 +794,26 @@ class _PostCardState extends State<PostCard> {
 /// Like control split in two inside one pill the size of [ActionIconButton]:
 /// heart toggles the like, count opens "Liked by".
 extension on _PostCardState {
+  /// ActionIconButton's icon-to-count gap, shared by the two tap areas.
+  double get _halfLikeGap =>
+      (widget.responsive ? AppSizes.adaptiveWidth(6) : 6) / 2;
+
+  /// At least [minTapTarget] square: first the empty gap after the heart, then
+  /// the space towards the comments button.
+  Rect _likesCountArea(Rect count) {
+    final missing = math.max(0.0, minTapTarget - count.width);
+    final heartSide = math.min(missing, _halfLikeGap);
+    final otherSide = missing - heartSide;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final height = math.max(minTapTarget, count.height);
+    return Rect.fromLTRB(
+      count.left - (rtl ? otherSide : heartSide),
+      count.center.dy - height / 2,
+      count.right + (rtl ? heartSide : otherSide),
+      count.center.dy + height / 2,
+    );
+  }
+
   Widget _buildLikeAction() {
     final responsive = widget.responsive;
     final radius = BorderRadius.circular(
@@ -751,8 +822,7 @@ extension on _PostCardState {
     final iconSize = responsive ? AppSizes.adaptiveRadius(18) : 18.0;
     final horizontal = responsive ? AppSizes.adaptiveWidth(8) : AppSizes.pw8;
     final vertical = responsive ? AppSizes.adaptiveHeight(6) : AppSizes.ph6;
-    // ActionIconButton's icon-to-count gap, shared by the two tap areas.
-    final halfGap = (responsive ? AppSizes.adaptiveWidth(6) : 6) / 2;
+    final halfGap = _halfLikeGap;
     final heart = Semantics(
       button: true,
       label: widget.isLiked ? context.l10n.unlikePost : context.l10n.likePost,
@@ -819,7 +889,7 @@ extension on _PostCardState {
                 key: const ValueKey('post-likes-count'),
                 borderRadius: radius,
                 onTap: widget.onLikesCountTap,
-                child: ExcludeSemantics(child: count),
+                child: ExcludeSemantics(key: _likesCountKey, child: count),
               ),
             ),
         ],
@@ -837,7 +907,7 @@ ImageProvider _imageProvider(String path) {
   return AssetImage(path);
 }
 
-/// A cover-fit post image that keeps the dark placeholder on failure and
+/// A post image that keeps the dark placeholder on failure and
 /// re-requests when [ImageRetrySignal] fires (reconnect / Refresh).
 class RetryingPostImage extends StatefulWidget {
   const RetryingPostImage({
@@ -846,9 +916,15 @@ class RetryingPostImage extends StatefulWidget {
     required this.errorBuilder,
     this.height,
     this.width,
+    this.fit = BoxFit.cover,
+    this.onRatio,
     this.signal,
   });
   final ImageProvider image;
+  final BoxFit fit;
+
+  /// Called after the frame in which the image's width / height is known.
+  final ValueChanged<double>? onRatio;
   final WidgetBuilder errorBuilder;
   final double? height, width;
   final ImageRetrySignal? signal;
@@ -869,6 +945,35 @@ class _RetryingPostImageState extends State<RetryingPostImage> {
 
   bool get _capped => _failures >= maxAutoAttempts;
 
+  ImageStream? _stream;
+  late final _sizeListener = ImageStreamListener((info, _) {
+    final ratio = info.image.width / info.image.height;
+    info.dispose();
+    _stopReadingSize();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onRatio?.call(ratio);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }, onError: (_, _) {});
+
+  void _readSize() {
+    _stopReadingSize();
+    if (widget.onRatio == null) return;
+    _stream = widget.image.resolve(createLocalImageConfiguration(context));
+    _stream!.addListener(_sizeListener);
+  }
+
+  void _stopReadingSize() {
+    _stream?.removeListener(_sizeListener);
+    _stream = null;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _readSize();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -882,6 +987,7 @@ class _RetryingPostImageState extends State<RetryingPostImage> {
       _failed = false;
       _failures = 0;
       _signal.reportResolved(this);
+      _readSize();
     }
   }
 
@@ -894,11 +1000,14 @@ class _RetryingPostImageState extends State<RetryingPostImage> {
     }
     _failed = false;
     await widget.image.evict();
-    if (mounted) setState(() => _attempt++);
+    if (!mounted) return;
+    setState(() => _attempt++);
+    _readSize();
   }
 
   @override
   void dispose() {
+    _stopReadingSize();
     _signal.removeListener(_retry);
     _signal.reportResolved(this);
     super.dispose();
@@ -910,7 +1019,7 @@ class _RetryingPostImageState extends State<RetryingPostImage> {
     image: widget.image,
     height: widget.height,
     width: widget.width,
-    fit: BoxFit.cover,
+    fit: widget.fit,
     frameBuilder: (context, child, frame, _) {
       if (frame != null) {
         _failures = 0;

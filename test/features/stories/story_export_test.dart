@@ -75,18 +75,18 @@ void main() {
   }
 
   testWidgets(
-    'export retains the centered cover crop rather than letterboxing',
+    'a portrait photo keeps its centered cover crop, without bands',
     (tester) async {
       final bytes = (await tester.runAsync(() async {
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder);
         canvas.drawColor(Colors.red, BlendMode.src);
         canvas.drawRect(
-          const Rect.fromLTWH(150, 0, 100, 100),
+          const Rect.fromLTWH(50, 0, 300, 500),
           Paint()..color = Colors.blue,
         );
         final picture = recorder.endRecording();
-        final image = await picture.toImage(400, 100);
+        final image = await picture.toImage(400, 500);
         try {
           final data = (await image.toByteData(
             format: ui.ImageByteFormat.png,
@@ -106,7 +106,7 @@ void main() {
             path: '/local/crop.png',
             name: 'crop.png',
             width: 400,
-            height: 100,
+            height: 500,
             bytes: bytes,
           ),
         ),

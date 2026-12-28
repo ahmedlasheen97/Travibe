@@ -86,11 +86,14 @@ returns 422 for `true` on any other story.
 ## Export and upload (see also "Background upload")
 
 - **Every** Story uploads a JPEG at quality 85 (`widgets/story_image_exporter.dart`),
-  never a PNG and never the raw original. The exporter crops to the editor
-  view (the `BoxFit.cover` area the user saw), fits the result within
-  1080×1920 and never upscales.
-- Without drawings or emojis, nothing is drawn: the photo is only cropped and
-  compressed. With them, strokes and emojis are baked in using the editor's
+  never a PNG and never the raw original. It has the shape of the editor
+  view, fits within 1080×1920 and never upscales. A portrait photo is cropped
+  to it (`BoxFit.cover`, as the user saw). A landscape or square photo is whole,
+  over a blurred copy of itself (`widgets/story_photo.dart`, shared by the
+  editor, the exporter and the viewer).
+- The viewer also fits a story that is wider than this phone's frame, so a wide
+  photo keeps its sides on a narrower phone.
+- Without drawings or emojis, only the photo is drawn and compressed. With them, strokes and emojis are baked in using the editor's
   geometry. Text and mentions are never flattened; they stay elements.
 - Threads: the engine decodes the photo already downsampled (on the IO
   thread), the raster thread renders, and `encodeStoryJpeg` runs in a

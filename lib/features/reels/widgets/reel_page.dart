@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,6 +11,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/core/widgets/home_post_caption.dart';
+import 'package:travibe/core/widgets/tap_target_region.dart';
 import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
@@ -19,7 +24,7 @@ import 'package:travibe/l10n/l10n.dart';
 import 'package:video_player/video_player.dart';
 
 /// Figma "Others Reels" / "My Reel": the video, its author and caption, and
-/// the action rail. A tap pauses or resumes.
+/// the action rail. A tap pauses or resumes; a double tap likes.
 class ReelPage extends StatelessWidget {
   const ReelPage({
     super.key,
@@ -29,6 +34,8 @@ class ReelPage extends StatelessWidget {
     required this.own,
     this.savePending = false,
     required this.onLike,
+    required this.onDoubleTapLike,
+    required this.onLikesCount,
     required this.onComments,
     required this.onShare,
     required this.onSave,
@@ -39,6 +46,12 @@ class ReelPage extends StatelessWidget {
   final LikeValue like;
   final bool own, savePending;
   final VoidCallback onLike, onComments, onShare, onSave, onOptions;
+
+  /// Only ever likes, never unlikes.
+  final VoidCallback onDoubleTapLike;
+
+  /// The like count: who liked it.
+  final VoidCallback onLikesCount;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -55,10 +68,9 @@ class ReelPage extends StatelessWidget {
             label: playback.paused
                 ? context.l10n.playVideo
                 : context.l10n.pauseVideo,
-            child: GestureDetector(
-              key: const ValueKey('reel-video'),
-              behavior: HitTestBehavior.opaque,
+            child: _VideoTaps(
               onTap: playback.togglePaused,
+              onDoubleTap: onDoubleTapLike,
               child: ReelVideo(player: player, thumbnail: reelThumbnail(reel)),
             ),
           ),
@@ -96,6 +108,97 @@ class ReelPage extends StatelessWidget {
         ],
       );
     },
+  );
+}
+
+/// Tap and double tap on the video, with the heart a double tap shows.
+class _VideoTaps extends StatefulWidget {
+  const _VideoTaps({
+    required this.onTap,
+    required this.onDoubleTap,
+    required this.child,
+  });
+  final VoidCallback onTap, onDoubleTap;
+  final Widget child;
+
+  @override
+  State<_VideoTaps> createState() => _VideoTapsState();
+}
+
+class _VideoTapsState extends State<_VideoTaps>
+    with SingleTickerProviderStateMixin {
+  late final _heart = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+  late final _scale = TweenSequence([
+    TweenSequenceItem(
+      tween: Tween(
+        begin: .3,
+        end: 1.15,
+      ).chain(CurveTween(curve: Curves.easeOut)),
+      weight: 20,
+    ),
+    TweenSequenceItem(tween: Tween(begin: 1.15, end: 1.0), weight: 12),
+    TweenSequenceItem(tween: ConstantTween(1.0), weight: 68),
+  ]).animate(_heart);
+  late final _opacity = TweenSequence([
+    TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 10),
+    TweenSequenceItem(tween: ConstantTween(1.0), weight: 60),
+    TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 30),
+  ]).animate(_heart);
+
+  @override
+  void dispose() {
+    _heart.dispose();
+    super.dispose();
+  }
+
+  void _tap() {
+    // The third of a few quick taps is another like, not a pause. A single tap
+    // is reported kDoubleTapTimeout after it happened.
+    final since = _heart.isAnimating ? _heart.lastElapsedDuration : null;
+    if (since != null && since < kDoubleTapTimeout * 2) return _like();
+    widget.onTap();
+  }
+
+  void _like() {
+    unawaited(_heart.forward(from: 0));
+    widget.onDoubleTap();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      GestureDetector(
+        key: const ValueKey('reel-video'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _tap,
+        onDoubleTap: _like,
+        child: widget.child,
+      ),
+      IgnorePointer(
+        child: Center(
+          child: AnimatedBuilder(
+            animation: _heart,
+            builder: (context, heart) => _heart.isAnimating
+                ? Opacity(
+                    opacity: _opacity.value,
+                    child: Transform.scale(scale: _scale.value, child: heart),
+                  )
+                : const SizedBox.shrink(),
+            child: SvgPicture.asset(
+              'assets/images/interactions/heart.svg',
+              key: const ValueKey('reel-heart'),
+              width: 110,
+              height: 110,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ),
+      ),
+    ],
   );
 }
 
@@ -172,19 +275,36 @@ const _shadows = [
   Shadow(offset: Offset(0, 2), blurRadius: 4, color: Color(0x52000000)),
 ];
 
-class _Rail extends StatelessWidget {
+class _Rail extends StatefulWidget {
   const _Rail({required this.page});
   final ReelPage page;
 
   @override
+  State<_Rail> createState() => _RailState();
+}
+
+class _RailState extends State<_Rail> {
+  final _likesCountKey = GlobalKey();
+
+  /// Down into the empty space above the comments icon.
+  static Rect _likesCountArea(Rect count) => Rect.fromLTWH(
+    count.left,
+    count.top,
+    math.max(minTapTarget, count.width),
+    math.max(minTapTarget, count.height),
+  );
+
+  @override
   Widget build(BuildContext context) {
+    final page = widget.page;
     final l10n = context.l10n;
     final reel = page.reel;
-    return Column(
+    final rail = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         _RailButton(
-          key: const ValueKey('reel-like'),
+          countKey: _likesCountKey,
+          buttonKey: const ValueKey('reel-like'),
           icon: page.like.isLiked
               ? 'interactions/heart.svg'
               : 'interactions/heart2.svg',
@@ -193,6 +313,7 @@ class _Rail extends StatelessWidget {
           toggled: page.like.isLiked,
           count: page.like.count,
           onTap: page.like.pending ? null : page.onLike,
+          onCountTap: page.onLikesCount,
         ),
         _RailButton(
           key: const ValueKey('reel-comments'),
@@ -223,20 +344,35 @@ class _Rail extends StatelessWidget {
         ),
       ],
     );
+    return TapTargetRegion(
+      target: _likesCountKey,
+      area: _likesCountArea,
+      child: rail,
+    );
   }
 }
 
-/// 24px icon in a 48px-wide tap area, with an optional count below.
+/// 24px icon in a 48px-wide tap area, with an optional count below. The count
+/// belongs to the button unless [onCountTap] gives it its own action.
 class _RailButton extends StatelessWidget {
   const _RailButton({
     super.key,
+    this.buttonKey,
+    this.countKey,
     this.icon,
     this.tinted = true,
     required this.label,
     this.toggled,
     this.count,
     required this.onTap,
+    this.onCountTap,
   });
+
+  /// Key of the button without a count that has its own action.
+  final Key? buttonKey;
+
+  /// Key of the count's tap area, with [onCountTap].
+  final Key? countKey;
 
   /// Under `assets/images/`; null draws ⋮.
   final String? icon;
@@ -244,10 +380,46 @@ class _RailButton extends StatelessWidget {
   final String label;
   final bool? toggled;
   final int? count;
-  final VoidCallback? onTap;
+  final VoidCallback? onTap, onCountTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    final space = AppSizes.adaptiveHeight(8);
+    final onCountTap = this.onCountTap;
+    if (onCountTap == null || count == null) {
+      return _button(EdgeInsets.symmetric(vertical: space), [
+        _icon,
+        if (count != null) _count,
+      ]);
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _button(EdgeInsets.only(top: space), [_icon]),
+        Semantics(
+          button: true,
+          label: context.l10n.viewLikes,
+          value: formatCount(count!),
+          child: InkResponse(
+            key: const ValueKey('reel-likes-count'),
+            onTap: onCountTap,
+            radius: 28,
+            child: SizedBox(
+              key: countKey,
+              width: 48,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: space),
+                child: ExcludeSemantics(child: _count),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _button(EdgeInsets padding, List<Widget> children) => Semantics(
+    key: buttonKey,
     button: true,
     enabled: onTap != null,
     toggled: toggled,
@@ -258,44 +430,37 @@ class _RailButton extends StatelessWidget {
       child: SizedBox(
         width: 48,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSizes.adaptiveHeight(8)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon case final icon?)
-                SvgPicture.asset(
-                  'assets/images/$icon',
-                  width: 24,
-                  height: 24,
-                  colorFilter: tinted
-                      ? const ColorFilter.mode(Colors.white, BlendMode.srcIn)
-                      : null,
-                )
-              else
-                const Icon(
-                  Icons.more_vert,
-                  color: Colors.white,
-                  shadows: _shadows,
-                ),
-              if (count case final count?)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      formatCount(count),
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: AppSizes.adaptiveFont(14),
-                        fontWeight: FontWeight.w500,
-                        height: 24 / 14,
-                        shadows: _shadows,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          padding: padding,
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
+      ),
+    ),
+  );
+
+  Widget get _icon => switch (icon) {
+    final icon? => SvgPicture.asset(
+      'assets/images/$icon',
+      width: 24,
+      height: 24,
+      colorFilter: tinted
+          ? const ColorFilter.mode(Colors.white, BlendMode.srcIn)
+          : null,
+    ),
+    null => const Icon(Icons.more_vert, color: Colors.white, shadows: _shadows),
+  };
+
+  Widget get _count => Padding(
+    padding: const EdgeInsets.only(top: 2),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        formatCount(count!),
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: AppSizes.adaptiveFont(14),
+          fontWeight: FontWeight.w500,
+          height: 24 / 14,
+          shadows: _shadows,
         ),
       ),
     ),

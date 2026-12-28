@@ -467,7 +467,7 @@ void main() {
         tester
             .widget<Image>(find.byKey(const ValueKey('story-viewer-photo')))
             .fit,
-        BoxFit.cover,
+        BoxFit.contain,
       );
       expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
       expect(repo.calls, [1, 1]);

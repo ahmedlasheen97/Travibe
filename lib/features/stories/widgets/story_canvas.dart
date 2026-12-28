@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/widgets/story_drawing.dart';
 import 'package:travibe/features/stories/widgets/story_layer_geometry.dart';
+import 'package:travibe/features/stories/widgets/story_photo.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 export 'package:travibe/features/stories/widgets/story_layer_geometry.dart';
@@ -293,10 +294,9 @@ class _GestureCanvasState extends State<_GestureCanvas> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.memory(
-                  widget.draft.image.bytes,
-                  key: const ValueKey('story-background'),
-                  fit: BoxFit.cover,
+                StoryPhoto(
+                  image: MemoryImage(widget.draft.image.bytes),
+                  photoKey: const ValueKey('story-background'),
                   gaplessPlayback: true,
                   frameBuilder: (context, child, frame, synchronous) {
                     _photoReady = synchronous || frame != null;
