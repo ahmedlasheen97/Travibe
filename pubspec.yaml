@@ -75,6 +75,7 @@ dependencies:
   livekit_client: ^2.16.0
   camera: ^0.12.2
   background_downloader: 9.5.9
+  in_app_update: ^5.0.0
 
 dev_dependencies:
   flutter_test:

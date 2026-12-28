@@ -1255,5 +1255,7 @@
   "couldntDeleteReel": "تعذر حذف الريل. حاول مرة أخرى.",
   "reelProcessingFailed": "تعذرت معالجة الفيديو. جرّب فيديو آخر.",
   "discardReel": "تجاهل الريل؟",
-  "reelWontBePublished": "لن يُنشر هذا الريل."
+  "reelWontBePublished": "لن يُنشر هذا الريل.",
+  "updateReady": "التحديث جاهز",
+  "updateRestart": "إعادة التشغيل"
 }

@@ -1867,5 +1867,7 @@
   "couldntDeleteReel": "Couldn't delete the reel. Try again.",
   "reelProcessingFailed": "The video couldn't be processed. Try another one.",
   "discardReel": "Discard reel?",
-  "reelWontBePublished": "This reel won't be published."
+  "reelWontBePublished": "This reel won't be published.",
+  "updateReady": "Update ready",
+  "updateRestart": "Restart"
 }
