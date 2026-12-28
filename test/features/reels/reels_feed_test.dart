@@ -17,6 +17,7 @@ import 'package:travibe/features/home/data/report_reason.dart';
 import 'package:travibe/features/home/screens/post_screen.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
+import 'package:travibe/features/likes/widgets/liked_by_sheet.dart';
 import 'package:travibe/features/notifications/data/notification_model.dart';
 import 'package:travibe/features/notifications/data/notification_targets.dart';
 import 'package:travibe/features/notifications/screens/notification_navigation.dart';
@@ -30,6 +31,7 @@ import 'package:travibe/l10n/app_localizations.dart';
 import '../comments/fixtures.dart' show comment, MemoryCommentsRepo;
 import '../home/home_experience_fixtures.dart' as home;
 import '../likes/fixtures.dart' show PendingLikesRepo;
+import '../likes/likers_fixtures.dart';
 import '../notifications/notification_targets_flow_test.dart' show notice;
 import 'fixtures.dart';
 
@@ -369,6 +371,59 @@ void main() {
       await close(tester);
     });
   });
+
+  for (final (language, title, follow) in [
+    ('en', 'Liked by', 'Follow'),
+    ('ar', 'أعجب به', 'متابعة'),
+  ]) {
+    testWidgets('the like count opens who liked, the heart does not '
+        '($language)', (tester) async {
+      await PreferencesManager().saveLanguage(language);
+      addTearDown(() => PreferencesManager().saveLanguage('en'));
+      final likers = LikersRepo([
+        [liker(21), liker(22, following: true)],
+      ]);
+      await show(
+        tester,
+        ReelsScreen(repo: repo, likers: likers),
+        locale: Locale(language),
+      );
+      final heart = find.byKey(const ValueKey('reel-like'));
+      final count = find.byKey(const ValueKey('reel-likes-count'));
+      expect(tester.getCenter(count).dx, tester.getCenter(heart).dx);
+      expect(
+        tester.getTopLeft(count).dy,
+        closeTo(tester.getBottomLeft(heart).dy, .01),
+      );
+
+      await tester.tap(count);
+      await settle(tester);
+      expect(find.byType(LikedBySheet), findsOneWidget);
+      expect(find.text(title), findsOneWidget);
+      expect(likers.requests.single.target, const LikeTarget.post(1));
+      expect(likeWrites.writes, isEmpty);
+      // The reel keeps playing behind the sheet.
+      expect(playing(), '1');
+      final button = find.descendant(
+        of: find.byKey(const ValueKey('liker-21')),
+        matching: find.text(follow),
+      );
+      expect(button, findsOneWidget);
+      await tester.tap(button);
+      await settle(tester);
+      expect(people.following, {'21'});
+      expect(tester.takeException(), isNull);
+
+      await tester.tapAt(const Offset(195, 60));
+      await settle(tester);
+      expect(find.byType(LikedBySheet), findsNothing);
+      await tester.tap(heart);
+      await settle(tester);
+      expect(find.byType(LikedBySheet), findsNothing);
+      expect(likeWrites.writes, hasLength(1));
+      await close(tester);
+    });
+  }
 
   testWidgets("others' menu: speed, hide with undo, report", (tester) async {
     await show(tester, ReelsScreen(repo: repo));

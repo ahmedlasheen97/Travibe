@@ -33,6 +33,7 @@ class ReelPage extends StatelessWidget {
     this.savePending = false,
     required this.onLike,
     required this.onDoubleTapLike,
+    required this.onLikesCount,
     required this.onComments,
     required this.onShare,
     required this.onSave,
@@ -46,6 +47,9 @@ class ReelPage extends StatelessWidget {
 
   /// Only ever likes, never unlikes.
   final VoidCallback onDoubleTapLike;
+
+  /// The like count: who liked it.
+  final VoidCallback onLikesCount;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -281,7 +285,7 @@ class _Rail extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _RailButton(
-          key: const ValueKey('reel-like'),
+          buttonKey: const ValueKey('reel-like'),
           icon: page.like.isLiked
               ? 'interactions/heart.svg'
               : 'interactions/heart2.svg',
@@ -290,6 +294,7 @@ class _Rail extends StatelessWidget {
           toggled: page.like.isLiked,
           count: page.like.count,
           onTap: page.like.pending ? null : page.onLike,
+          onCountTap: page.onLikesCount,
         ),
         _RailButton(
           key: const ValueKey('reel-comments'),
@@ -323,17 +328,23 @@ class _Rail extends StatelessWidget {
   }
 }
 
-/// 24px icon in a 48px-wide tap area, with an optional count below.
+/// 24px icon in a 48px-wide tap area, with an optional count below. The count
+/// belongs to the button unless [onCountTap] gives it its own action.
 class _RailButton extends StatelessWidget {
   const _RailButton({
     super.key,
+    this.buttonKey,
     this.icon,
     this.tinted = true,
     required this.label,
     this.toggled,
     this.count,
     required this.onTap,
+    this.onCountTap,
   });
+
+  /// Key of the button without a count that has its own action.
+  final Key? buttonKey;
 
   /// Under `assets/images/`; null draws ⋮.
   final String? icon;
@@ -341,10 +352,45 @@ class _RailButton extends StatelessWidget {
   final String label;
   final bool? toggled;
   final int? count;
-  final VoidCallback? onTap;
+  final VoidCallback? onTap, onCountTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    final space = AppSizes.adaptiveHeight(8);
+    final onCountTap = this.onCountTap;
+    if (onCountTap == null || count == null) {
+      return _button(EdgeInsets.symmetric(vertical: space), [
+        _icon,
+        if (count != null) _count,
+      ]);
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _button(EdgeInsets.only(top: space), [_icon]),
+        Semantics(
+          button: true,
+          label: context.l10n.viewLikes,
+          value: formatCount(count!),
+          child: InkResponse(
+            key: const ValueKey('reel-likes-count'),
+            onTap: onCountTap,
+            radius: 28,
+            child: SizedBox(
+              width: 48,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: space),
+                child: ExcludeSemantics(child: _count),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _button(EdgeInsets padding, List<Widget> children) => Semantics(
+    key: buttonKey,
     button: true,
     enabled: onTap != null,
     toggled: toggled,
@@ -355,44 +401,37 @@ class _RailButton extends StatelessWidget {
       child: SizedBox(
         width: 48,
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSizes.adaptiveHeight(8)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon case final icon?)
-                SvgPicture.asset(
-                  'assets/images/$icon',
-                  width: 24,
-                  height: 24,
-                  colorFilter: tinted
-                      ? const ColorFilter.mode(Colors.white, BlendMode.srcIn)
-                      : null,
-                )
-              else
-                const Icon(
-                  Icons.more_vert,
-                  color: Colors.white,
-                  shadows: _shadows,
-                ),
-              if (count case final count?)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      formatCount(count),
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: AppSizes.adaptiveFont(14),
-                        fontWeight: FontWeight.w500,
-                        height: 24 / 14,
-                        shadows: _shadows,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          padding: padding,
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
+      ),
+    ),
+  );
+
+  Widget get _icon => switch (icon) {
+    final icon? => SvgPicture.asset(
+      'assets/images/$icon',
+      width: 24,
+      height: 24,
+      colorFilter: tinted
+          ? const ColorFilter.mode(Colors.white, BlendMode.srcIn)
+          : null,
+    ),
+    null => const Icon(Icons.more_vert, color: Colors.white, shadows: _shadows),
+  };
+
+  Widget get _count => Padding(
+    padding: const EdgeInsets.only(top: 2),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        formatCount(count!),
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: AppSizes.adaptiveFont(14),
+          fontWeight: FontWeight.w500,
+          height: 24 / 14,
+          shadows: _shadows,
         ),
       ),
     ),

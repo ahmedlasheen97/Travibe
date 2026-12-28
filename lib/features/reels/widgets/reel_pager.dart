@@ -14,6 +14,8 @@ import 'package:travibe/features/home/cubit/posts_cubit.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'package:travibe/features/likes/data/like_model.dart';
+import 'package:travibe/features/likes/data/likes_repo.dart';
+import 'package:travibe/features/likes/widgets/liked_by_sheet.dart';
 import 'package:travibe/features/reels/data/reels_repo.dart';
 import 'package:travibe/features/reels/playback/reel_playback.dart';
 import 'package:travibe/features/reels/widgets/reel_actions.dart';
@@ -57,6 +59,7 @@ class ReelPager extends StatefulWidget {
     this.onRefresh,
     this.toFirst,
     this.comments,
+    this.likers,
     this.openComments = false,
     this.highlightCommentId,
     this.highlightParentId,
@@ -70,6 +73,7 @@ class ReelPager extends StatefulWidget {
   /// Fires when the list should return to its first reel.
   final Listenable? toFirst;
   final CommentsRepo? comments;
+  final LikesRepo? likers;
 
   /// Opens the comments of the first shown reel (a notification about one).
   final bool openComments;
@@ -242,6 +246,15 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
     ),
   );
 
+  Future<void> _likedBy(PostModel reel, int count) => _once(
+    () => LikedBySheet.show(
+      context,
+      postId: int.parse(reel.id),
+      count: count,
+      repo: widget.likers,
+    ),
+  );
+
   Future<void> _share(PostModel reel) =>
       _once(() => SendPostSheet.show(context, post: reel));
 
@@ -276,6 +289,7 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
           own: isOwnReel(context, reel),
           onLike: () => _like(reel, like),
           onDoubleTapLike: () => _likeOnly(reel, like),
+          onLikesCount: () => _likedBy(reel, like.count),
           onComments: () => _comments(reel),
           onShare: () => _share(reel),
           onSave: () => _save(reel),
