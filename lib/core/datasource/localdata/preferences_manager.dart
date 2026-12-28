@@ -55,6 +55,9 @@ class PreferencesManager extends ChangeNotifier {
   /// asking, so that value alone is not a choice.
   static const languageChosenKey = 'language_chosen';
 
+  /// True while a language picked on this phone still has to reach the account.
+  static const languagePickPendingKey = 'language_pick_pending';
+
   /// The language in use, chosen or from the phone, for [activeLanguage].
   static const activeLanguageKey = 'active_language';
 
@@ -92,10 +95,18 @@ class PreferencesManager extends ChangeNotifier {
     await _secure.init();
     await _migrateLegacyToken();
     _setSession(_secure.accessToken);
-    language.value = _languageChosen
+    language.value = languageChosen
         ? effectiveAppLanguage(_preferences.getString(_languageKey))
         : phoneAppLanguage();
     await _saveActiveLanguage();
+    // Once, on upgrade: older versions did not record whether the signed-in
+    // account knows about the pick.
+    if (_preferences.getBool(languagePickPendingKey) == null) {
+      await _preferences.setBool(
+        languagePickPendingKey,
+        languageChosen && hasSession,
+      );
+    }
     currency.value = _preferences.getString(_currencyKey);
     storyStyle.value = StoryStyle.parse(_preferences.getString(storyStyleKey));
   }
@@ -135,24 +146,34 @@ class PreferencesManager extends ChangeNotifier {
     return _secure.accessToken;
   }
 
-  bool get _languageChosen =>
+  bool get languagePickPending =>
+      _preferences.getBool(languagePickPendingKey) == true;
+
+  Future<void> languagePickSent() =>
+      _preferences.setBool(languagePickPendingKey, false);
+
+  /// Whether the language was picked, here or on the account, and so no longer
+  /// follows the phone.
+  bool get languageChosen =>
       _preferences.getBool(languageChosenKey) == true ||
       _preferences.getString(_languageKey) == 'ar';
 
   /// Saves the user's own choice; the phone language no longer applies.
-  Future<void> saveLanguage(String code) async {
+  /// [pending] when the account does not know about this pick yet.
+  Future<void> saveLanguage(String code, {bool pending = false}) async {
     code = effectiveAppLanguage(code);
     language.value = code;
     await Future.wait([
       _preferences.setString(_languageKey, code),
       _preferences.setBool(languageChosenKey, true),
+      _preferences.setBool(languagePickPendingKey, pending),
       _saveActiveLanguage(),
     ]);
   }
 
   /// The phone language changed while the app is running.
   void phoneLanguageChanged() {
-    if (_languageChosen) return;
+    if (languageChosen) return;
     language.value = phoneAppLanguage();
     unawaited(_saveActiveLanguage());
   }
@@ -177,8 +198,8 @@ class PreferencesManager extends ChangeNotifier {
     return currency.value ?? 'EGP';
   }
 
-  /// Apply only a confirmed current account's currency. The app language is
-  /// never taken from the account: this phone decides it.
+  /// Apply only a confirmed current account's currency. `CurrentUserCubit`
+  /// handles the account's language.
   Future<void> saveUserPresentation({
     required String? currency,
     required int expectedSession,
@@ -240,6 +261,7 @@ class PreferencesManager extends ChangeNotifier {
       for (final key in _preferences.getKeys())
         if (key != _languageKey &&
             key != languageChosenKey &&
+            key != languagePickPendingKey &&
             key != onboardingCompletedKey &&
             key != firstRunKey &&
             key != pushDeviceRecordsKey &&
@@ -270,7 +292,9 @@ class PreferencesManager extends ChangeNotifier {
   /// [sessionRevision] bumps before returning, so every listener resets now.
   /// The secure-storage delete runs in the background, queued so a login
   /// that follows still writes its token after it.
+  /// An unsent language pick is dropped, so the next account never gets it.
   void _endSession() {
+    unawaited(languagePickSent());
     unawaited(_secure.clear());
     _setSession(null);
   }

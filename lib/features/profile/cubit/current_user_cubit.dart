@@ -92,21 +92,32 @@ class CurrentUserCubit extends Cubit<CurrentUserState> {
     }
   }
 
-  /// This phone decides the language; tell the account when it differs. Silent:
-  /// a failure is retried by the next profile load.
+  /// Sends a language picked on this phone before sign-in, otherwise applies the
+  /// one picked on the account. The phone's own language is never sent: any
+  /// `locale` in PATCH settings marks it as the user's pick for good. Silent: a
+  /// failure is retried by the next profile load.
   Future<void> _syncLocale(
     ProfileModel profile,
     int generation,
     int session,
   ) async {
+    if (!kArabicEnabled || !profile.hasSettings) return;
     final language = _preferences.getLanguage();
-    if (!kArabicEnabled || !profile.hasSettings || profile.locale == language) {
+    if (!_preferences.languagePickPending) {
+      if (profile.localeChosen == true &&
+          (profile.locale != language || !_preferences.languageChosen)) {
+        await _preferences.saveLanguage(profile.locale!);
+      }
       return;
     }
     try {
       final saved = await _settings.update(
         SettingsUpdate({'locale': language}),
       );
+      if (session == _preferences.sessionRevision &&
+          language == _preferences.getLanguage()) {
+        await _preferences.languagePickSent();
+      }
       final current = state.profile;
       if (!_current(generation, session) ||
           state.saving != null ||

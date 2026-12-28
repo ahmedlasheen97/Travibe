@@ -17,6 +17,7 @@ class ProfileModel {
     this.username,
     this.email,
     this.locale,
+    this.localeChosen,
     this.currencyCode,
     this.showActiveStatus,
     this.showInTravelBuddy,
@@ -57,6 +58,10 @@ class ProfileModel {
   final String? username;
   final String? email;
   final String? locale;
+
+  /// Whether the user picked [locale]; false when it came from a device or the
+  /// default, null when the response does not say.
+  final bool? localeChosen;
   final String? currencyCode;
   final bool? showActiveStatus, showInTravelBuddy, pushNotificationsEnabled;
   final bool settingsIncluded;
@@ -132,6 +137,7 @@ class ProfileModel {
       username: username,
       email: email,
       locale: source.locale,
+      localeChosen: source.localeChosen,
       currencyCode: source.currencyCode,
       showActiveStatus: source.showActiveStatus,
       showInTravelBuddy: source.showInTravelBuddy,
@@ -181,6 +187,7 @@ class ProfileModel {
     username: username,
     email: email,
     locale: locale,
+    localeChosen: localeChosen,
     currencyCode: currencyCode,
     showActiveStatus: showActiveStatus,
     showInTravelBuddy: showInTravelBuddy,
@@ -223,6 +230,7 @@ class ProfileModel {
       username: username,
       email: email,
       locale: locale,
+      localeChosen: localeChosen,
       currencyCode: currencyCode,
       showActiveStatus: showActiveStatus,
       showInTravelBuddy: showInTravelBuddy,
@@ -274,6 +282,7 @@ class ProfileModel {
       username: _string(data['username']),
       email: _string(data['email']),
       locale: _string(data['locale']),
+      localeChosen: _flag(data['locale_chosen']),
       currencyCode: _string(data['currency_code']),
       showActiveStatus: _flag(data['show_active_status']),
       showInTravelBuddy: _flag(data['show_in_travel_buddy']),
