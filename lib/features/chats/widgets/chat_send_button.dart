@@ -11,10 +11,12 @@ class ChatSendButton extends StatelessWidget {
     required this.onPressed,
     this.loading = false,
     this.tooltip,
+    this.icon = 'assets/images/interactions/send.svg',
   });
   final VoidCallback? onPressed;
   final bool loading;
   final String? tooltip;
+  final String icon;
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: 48,
@@ -32,11 +34,7 @@ class ChatSendButton extends StatelessWidget {
                 animating: !MediaQuery.disableAnimationsOf(context),
               ),
             )
-          : SvgPicture.asset(
-              'assets/images/interactions/send.svg',
-              width: 20,
-              height: 20,
-            ),
+          : SvgPicture.asset(icon, width: 20, height: 20),
     ),
   );
 }

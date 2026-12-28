@@ -60,9 +60,7 @@ void main() {
   testWidgets('spaces alone cannot be sent, as a comment or as an edit', (
     tester,
   ) async {
-    bool enabled() =>
-        tester.widget<ChatSendButton>(find.byType(ChatSendButton)).onPressed !=
-        null;
+    bool enabled() => find.byType(ChatSendButton).evaluate().isNotEmpty;
     repo.items[1] = comment(1);
     await show(tester);
     await tester.enterText(find.byType(TextField), '   ');
@@ -189,10 +187,18 @@ void main() {
       final input = tester.widget<TextField>(find.byType(TextField));
       expect(input.decoration!.filled, isFalse);
       expect(input.style!.color, Colors.white);
-      // The chat composer's own button, disabled until there is text.
+      // The send button takes no space until there is text.
       final send = find.byType(ChatSendButton);
-      expect(tester.widget<ChatSendButton>(send).onPressed, isNull);
+      expect(send, findsNothing);
+      final empty = tester.getSize(find.byType(TextField)).width;
+      await tester.enterText(find.byType(TextField), 'Hi');
+      await tester.pump();
       expect(tester.getSize(send), const Size(48, 48));
+      expect(tester.getSize(find.byType(TextField)).width, empty - 56);
+      await tester.enterText(find.byType(TextField), ' \n ');
+      await tester.pump();
+      expect(send, findsNothing);
+      expect(tester.getSize(find.byType(TextField)).width, empty);
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
       expect(

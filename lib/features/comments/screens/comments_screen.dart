@@ -739,16 +739,22 @@ class _CommentsViewState extends State<_CommentsView>
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                // Only there while there is something to send.
                 ValueListenableBuilder<TextEditingValue>(
                   valueListenable: _text,
-                  builder: (context, value, _) => ChatSendButton(
-                    tooltip: _editing == null
-                        ? context.l10n.commonSend
-                        : context.l10n.commonSave,
-                    loading: state.busy,
-                    onPressed: value.text.trim().isEmpty ? null : _submit,
-                  ),
+                  builder: (context, value, _) => value.text.trim().isEmpty
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 8),
+                          child: ChatSendButton(
+                            icon: 'assets/images/home/send-2.svg',
+                            tooltip: _editing == null
+                                ? context.l10n.commonSend
+                                : context.l10n.commonSave,
+                            loading: state.busy,
+                            onPressed: _submit,
+                          ),
+                        ),
                 ),
               ],
             ),

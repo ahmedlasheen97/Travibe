@@ -6,7 +6,6 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/core/widgets/tap_target_region.dart';
-import 'package:travibe/features/chats/widgets/chat_send_button.dart';
 import 'package:travibe/features/comments/screens/comments_screen.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/cubit/hidden_posts_cubit.dart';
@@ -580,12 +579,11 @@ void main() {
         expect(find.byType(PostScreen), findsNothing);
         expect(follow.state.relationOf('7'), FollowRelation.following);
         expect(find.byKey(const ValueKey('reel-follow')), findsNothing);
-        // The comments of a reel are written with the chat's send button.
         final comments = name == 'a comment notification';
         expect(
           find.descendant(
             of: find.byType(CommentsScreen),
-            matching: find.byType(ChatSendButton),
+            matching: find.byType(TextField),
           ),
           comments ? findsOneWidget : findsNothing,
         );

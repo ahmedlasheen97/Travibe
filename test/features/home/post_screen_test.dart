@@ -108,15 +108,20 @@ void main() {
     );
   });
 
-  testWidgets('the composer has the chat send button', (tester) async {
+  testWidgets('the send button is there only with text', (tester) async {
     await show(tester, PostScreen(post: post(), comments: comments));
     final send = find.byType(ChatSendButton);
-    expect(tester.widget<ChatSendButton>(send).onPressed, isNull);
+    expect(send, findsNothing);
     await tester.enterText(find.byType(TextField), 'Nice');
     await tester.pump();
+    expect(
+      tester.widget<ChatSendButton>(send).icon,
+      endsWith('home/send-2.svg'),
+    );
     await tester.tap(send);
     await tester.pumpAndSettle();
     expect(comments.items.values.last.content, 'Nice');
+    expect(send, findsNothing);
   });
 
   testWidgets("the post's owner can delete someone else's comment", (

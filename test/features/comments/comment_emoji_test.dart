@@ -120,9 +120,7 @@ void main() {
   testWidgets('an emoji alone can be sent; the button and the field bring the '
       'keyboard back', (tester) async {
     await show(tester);
-    bool canSend() =>
-        tester.widget<ChatSendButton>(find.byType(ChatSendButton)).onPressed !=
-        null;
+    bool canSend() => find.byType(ChatSendButton).evaluate().isNotEmpty;
     expect(canSend(), isFalse);
     await tester.tap(find.byTooltip('Show emoji picker'));
     await tester.pumpAndSettle();
