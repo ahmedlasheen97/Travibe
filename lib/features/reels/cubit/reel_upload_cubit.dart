@@ -198,6 +198,13 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
     }
   }
 
+  /// Asks once what became of one finished upload.
+  void check(String id) {
+    if (_jobs[id]?.finalized == true && !_rejected.contains(id)) {
+      unawaited(_run(id));
+    }
+  }
+
   /// Deletes the reel here and on the server. Returns why it could not.
   Future<ApiError?> discard(String id) async {
     final job = _jobs[id];
@@ -493,7 +500,7 @@ class ReelUploadCubit extends Cubit<ReelUploadState> {
     }
   }
 
-  /// What became of a complete upload. Asked once per [refresh], never polled.
+  /// What became of a complete upload. Asked once per [refresh] or [check].
   Future<void> _check(String id, int session) async {
     final job = _jobs[id]!;
     final video = await _files.file(job.draft.path);
