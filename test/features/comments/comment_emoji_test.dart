@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
-import 'package:travibe/features/chats/widgets/chat_send_button.dart';
 import 'package:travibe/features/chats/widgets/chat_emoji_picker.dart';
 import 'package:travibe/features/comments/cubit/comments_cubit.dart';
 import 'package:travibe/features/comments/screens/comments_screen.dart';
@@ -120,7 +119,8 @@ void main() {
   testWidgets('an emoji alone can be sent; the button and the field bring the '
       'keyboard back', (tester) async {
     await show(tester);
-    bool canSend() => find.byType(ChatSendButton).evaluate().isNotEmpty;
+    bool canSend() =>
+        find.byKey(const ValueKey('comment-send')).evaluate().isNotEmpty;
     expect(canSend(), isFalse);
     await tester.tap(find.byTooltip('Show emoji picker'));
     await tester.pumpAndSettle();

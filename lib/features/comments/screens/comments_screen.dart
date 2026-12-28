@@ -4,7 +4,6 @@ import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'dart:async';
 import 'package:travibe/features/chats/screens/chat_navigation.dart';
 import 'package:travibe/features/chats/widgets/chat_emoji_picker.dart';
-import 'package:travibe/features/chats/widgets/chat_send_button.dart';
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -649,114 +648,87 @@ class _CommentsViewState extends State<_CommentsView>
           if (!canWrite)
             Text(context.l10n.newCommentsUnavailable, style: commentTextStyle)
           else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: ClipRRect(
+            ClipRRect(
+              borderRadius: BorderRadius.circular(50),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  decoration: BoxDecoration(
+                    color: const Color(0x801F1F1F),
+                    border: Border.all(color: const Color(0x66595959)),
                     borderRadius: BorderRadius.circular(50),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                      child: Container(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        decoration: BoxDecoration(
-                          color: const Color(0x801F1F1F),
-                          border: Border.all(color: const Color(0x66595959)),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        padding: const EdgeInsetsDirectional.only(
-                          start: 8,
-                          end: 16,
-                        ),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: 36,
-                              height: 44,
-                              child: IconButton(
-                                padding: EdgeInsets.zero,
-                                tooltip: _emojiVisible
-                                    ? context.l10n.showKeyboard
-                                    : context.l10n.showEmojiPicker,
-                                onPressed: state.busy ? null : _toggleEmoji,
-                                icon: _emojiVisible
-                                    ? const Icon(
-                                        Icons.keyboard_outlined,
-                                        size: 20,
-                                        color: DarkColors.whiteColor,
-                                      )
-                                    : SvgPicture.asset(
-                                        'assets/images/interactions/happyemoji.svg',
-                                        width: 20,
-                                        height: 20,
-                                      ),
-                              ),
-                            ),
-                            Expanded(
-                              child: TextField(
-                                controller: _text,
-                                focusNode: _focus,
-                                enabled: !state.busy,
-                                keyboardType: _emojiVisible
-                                    ? TextInputType.none
-                                    : TextInputType.multiline,
-                                onTap: () {
-                                  if (_emojiVisible) _keyboard();
-                                },
-                                minLines: 1,
-                                maxLines: 4,
-                                style: commentTextStyle.copyWith(
-                                  fontWeight: FontWeight.w500,
+                  ),
+                  padding: const EdgeInsetsDirectional.only(start: 8),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 36,
+                        height: 44,
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          tooltip: _emojiVisible
+                              ? context.l10n.showKeyboard
+                              : context.l10n.showEmojiPicker,
+                          onPressed: state.busy ? null : _toggleEmoji,
+                          icon: _emojiVisible
+                              ? const Icon(
+                                  Icons.keyboard_outlined,
+                                  size: 20,
+                                  color: DarkColors.whiteColor,
+                                )
+                              : SvgPicture.asset(
+                                  'assets/images/interactions/happyemoji.svg',
+                                  width: 20,
+                                  height: 20,
                                 ),
-                                cursorColor: DarkColors.whiteColor,
-                                textCapitalization:
-                                    TextCapitalization.sentences,
-                                decoration: InputDecoration(
-                                  hintText: _editing != null
-                                      ? context.l10n.editComment
-                                      : _parentId == null
-                                      ? context.l10n.addAComment
-                                      : context.l10n.addAReply,
-                                  hintStyle: commentTextStyle.copyWith(
-                                    color: DarkColors.greyColor,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  filled: false,
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    vertical: 11,
-                                  ),
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  disabledBorder: InputBorder.none,
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
                       ),
-                    ),
-                  ),
-                ),
-                // Only there while there is something to send.
-                ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: _text,
-                  builder: (context, value, _) => value.text.trim().isEmpty
-                      ? const SizedBox.shrink()
-                      : Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 8),
-                          child: ChatSendButton(
-                            icon: 'assets/images/home/send-2.svg',
-                            tooltip: _editing == null
-                                ? context.l10n.commonSend
-                                : context.l10n.commonSave,
-                            loading: state.busy,
-                            onPressed: _submit,
+                      Expanded(
+                        child: TextField(
+                          controller: _text,
+                          focusNode: _focus,
+                          enabled: !state.busy,
+                          keyboardType: _emojiVisible
+                              ? TextInputType.none
+                              : TextInputType.multiline,
+                          onTap: () {
+                            if (_emojiVisible) _keyboard();
+                          },
+                          minLines: 1,
+                          maxLines: 4,
+                          style: commentTextStyle.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                          cursorColor: DarkColors.whiteColor,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: InputDecoration(
+                            hintText: _editing != null
+                                ? context.l10n.editComment
+                                : _parentId == null
+                                ? context.l10n.addAComment
+                                : context.l10n.addAReply,
+                            hintStyle: commentTextStyle.copyWith(
+                              color: DarkColors.greyColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            filled: false,
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 11,
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
                           ),
                         ),
+                      ),
+                      _sendAction(state),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
           if (canWrite && _showsPicker)
             ChatEmojiPicker(height: _pickerHeight, onSelected: _insertEmoji),
@@ -764,6 +736,42 @@ class _CommentsViewState extends State<_CommentsView>
       ),
     );
   }
+
+  /// Inside the field, only while there is something to send.
+  Widget _sendAction(CommentsState state) =>
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _text,
+        builder: (context, value, _) => value.text.trim().isEmpty
+            ? const SizedBox(width: 16)
+            : Padding(
+                padding: const EdgeInsetsDirectional.only(start: 4, end: 4),
+                child: SizedBox.square(
+                  dimension: 44,
+                  child: IconButton(
+                    key: const ValueKey('comment-send'),
+                    padding: EdgeInsets.zero,
+                    tooltip: _editing == null
+                        ? context.l10n.commonSend
+                        : context.l10n.commonSave,
+                    onPressed: state.busy ? null : _submit,
+                    icon: state.busy
+                        ? SizedBox.square(
+                            dimension: 18,
+                            child: AppActivityIndicator(
+                              animating: !MediaQuery.disableAnimationsOf(
+                                context,
+                              ),
+                            ),
+                          )
+                        : SvgPicture.asset(
+                            'assets/images/home/send-2.svg',
+                            width: 20,
+                            height: 20,
+                          ),
+                  ),
+                ),
+              ),
+      );
 
   Widget _thread(CommentsState state) {
     final cubit = context.read<CommentsCubit>();

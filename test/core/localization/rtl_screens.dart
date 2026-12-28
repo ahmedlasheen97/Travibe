@@ -273,6 +273,18 @@ void rtlScreenTests(Size size, {bool goldens = false}) {
     );
     expectArabic(tester, CommentsScreen, ['Sara', 'Hello']);
     expect(find.text('رد'), findsNWidgets(2));
+    // Emoji on the right of the text, Send on the left, inside one field.
+    await tester.enterText(find.byType(TextField), 'أهلًا');
+    await tester.pumpAndSettle();
+    final field = tester.getRect(find.byType(TextField));
+    expect(
+      tester.getRect(find.byKey(const ValueKey('comment-send'))).right,
+      lessThanOrEqualTo(field.left),
+    );
+    expect(
+      tester.getRect(find.byTooltip('إظهار الرموز التعبيرية')).left,
+      greaterThanOrEqualTo(field.right),
+    );
     await close(tester);
   });
 

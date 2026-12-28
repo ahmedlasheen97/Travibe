@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
-import 'package:travibe/features/chats/widgets/chat_send_button.dart';
 import 'package:travibe/features/comments/widgets/comment_row.dart';
 import 'package:travibe/features/comments/cubit/comments_cubit.dart';
 import 'package:travibe/features/comments/screens/comments_screen.dart';
@@ -60,7 +59,8 @@ void main() {
   testWidgets('spaces alone cannot be sent, as a comment or as an edit', (
     tester,
   ) async {
-    bool enabled() => find.byType(ChatSendButton).evaluate().isNotEmpty;
+    bool enabled() =>
+        find.byKey(const ValueKey('comment-send')).evaluate().isNotEmpty;
     repo.items[1] = comment(1);
     await show(tester);
     await tester.enterText(find.byType(TextField), '   ');
@@ -187,14 +187,14 @@ void main() {
       final input = tester.widget<TextField>(find.byType(TextField));
       expect(input.decoration!.filled, isFalse);
       expect(input.style!.color, Colors.white);
-      // The send button takes no space until there is text.
-      final send = find.byType(ChatSendButton);
+      // The send icon takes no space until there is text.
+      final send = find.byKey(const ValueKey('comment-send'));
       expect(send, findsNothing);
       final empty = tester.getSize(find.byType(TextField)).width;
       await tester.enterText(find.byType(TextField), 'Hi');
       await tester.pump();
-      expect(tester.getSize(send), const Size(48, 48));
-      expect(tester.getSize(find.byType(TextField)).width, empty - 56);
+      expect(tester.getSize(send), const Size(44, 44));
+      expect(tester.getSize(find.byType(TextField)).width, empty - 36);
       await tester.enterText(find.byType(TextField), ' \n ');
       await tester.pump();
       expect(send, findsNothing);
