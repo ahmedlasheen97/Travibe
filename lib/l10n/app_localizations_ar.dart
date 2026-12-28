@@ -1469,7 +1469,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabExplore => 'استكشاف';
 
   @override
-  String get tabBuddies => 'رفقاء السفر';
+  String get tabBuddies => 'الرفقاء';
 
   @override
   String get tabProfile => 'الحساب';
@@ -2171,7 +2171,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'اكتشف المسافرين وابدأ في بناء مجتمع سفرك';
 
   @override
-  String get discoverTravelersInBuddies => 'اكتشف المسافرين في رفقاء السفر.';
+  String get discoverTravelersInBuddies => 'اكتشف المسافرين في الرفقاء.';
 
   @override
   String get cancelFollowRequest => 'إلغاء طلب المتابعة؟';
@@ -2280,11 +2280,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get citySavedRetryTurningOnBuddies =>
-      'تم حفظ مدينتك. حاول تشغيل رفقاء السفر مرة أخرى.';
+      'تم حفظ مدينتك. حاول تشغيل ميزة الرفقاء مرة أخرى.';
 
   @override
   String get unableTurnOnBuddiesTryAgain =>
-      'تعذر تشغيل رفقاء السفر. حاول مرة أخرى.';
+      'تعذر تشغيل ميزة الرفقاء. حاول مرة أخرى.';
 
   @override
   String get signInDiscoverTravelers => 'سجّل الدخول لاكتشاف المسافرين.';
@@ -2472,14 +2472,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get canTurnOffFromSettings => 'يمكنك إيقاف هذا من الإعدادات.';
 
   @override
-  String get youreNowVisibleInBuddies => 'أنت ظاهر الآن في رفقاء السفر.';
+  String get youreNowVisibleInBuddies => 'أنت ظاهر الآن في الرفقاء.';
 
   @override
   String get shareCurrentCitySoTravelersIn =>
       'شارك مدينتك الحالية ليتمكن المسافرون فيها من اكتشافك.';
 
   @override
-  String get showMeInBuddies => 'أظهرني في رفقاء السفر';
+  String get showMeInBuddies => 'أظهرني في الرفقاء';
 
   @override
   String youllAppearTravelersIn(Object city) {
@@ -2756,14 +2756,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get youllHiddenFromBuddiesUntilAdd =>
-      'لن تظهر في رفقاء السفر حتى تضيف مدينة.';
+      'لن تظهر في الرفقاء حتى تضيف مدينة.';
 
   @override
   String get removeCity => 'إزالة المدينة';
 
   @override
   String get unableHideFromBuddiesTryAgain =>
-      'تعذر إخفاؤك من رفقاء السفر. حاول مرة أخرى.';
+      'تعذر إخفاؤك من الرفقاء. حاول مرة أخرى.';
 
   @override
   String get editProfile => 'تعديل الملف';
@@ -2930,7 +2930,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activeStatus => 'حالة النشاط';
 
   @override
-  String get showMeInBuddiesSetting => 'أظهرني في رفقاء السفر';
+  String get showMeInBuddiesSetting => 'أظهرني في الرفقاء';
 
   @override
   String get showCurrentCity => 'عرض مدينتك الحالية.';
