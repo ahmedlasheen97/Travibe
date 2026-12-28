@@ -29,6 +29,7 @@ import 'package:travibe/features/shares/screens/open_shared_post.dart';
 import 'package:travibe/l10n/app_localizations.dart';
 import '../comments/fixtures.dart' show comment, MemoryCommentsRepo;
 import '../home/home_experience_fixtures.dart' as home;
+import '../likes/fixtures.dart' show PendingLikesRepo;
 import '../notifications/notification_targets_flow_test.dart' show notice;
 import 'fixtures.dart';
 
@@ -64,6 +65,7 @@ void main() {
   late FakeVideoPlatform platform;
   late FakeReelsRepo repo;
   late Posts posts;
+  late PendingLikesRepo likeWrites;
   late home.PeopleRepo people;
   late PostActivityCubit activity;
 
@@ -72,6 +74,7 @@ void main() {
     platform = FakeVideoPlatform.install();
     repo = FakeReelsRepo(reels: [for (var i = 1; i <= 5; i++) reel(i)]);
     posts = Posts();
+    likeWrites = PendingLikesRepo();
     people = home.PeopleRepo(home.AccountRepo());
     activity = PostActivityCubit();
   });
@@ -93,7 +96,7 @@ void main() {
         builder: (_, _) => MultiBlocProvider(
           providers: [
             BlocProvider<CurrentUserCubit>(create: (_) => Viewer(viewer)),
-            BlocProvider(create: (_) => LikesCubit()),
+            BlocProvider(create: (_) => LikesCubit(repo: likeWrites)),
             BlocProvider(create: (_) => FollowCubit(repo: people)),
             BlocProvider.value(value: activity),
             BlocProvider(
@@ -300,6 +303,71 @@ void main() {
     expect(likes.value(const LikeTarget.post(1))?.isLiked, isTrue);
     await settle(tester);
     await close(tester);
+  });
+
+  group('double tap', () {
+    const middle = Offset(150, 300);
+    final heart = find.byKey(const ValueKey('reel-heart'));
+    Future<void> taps(WidgetTester tester, int count) async {
+      for (var i = 0; i < count; i++) {
+        await tester.tapAt(middle);
+        await tester.pump(const Duration(milliseconds: 80));
+      }
+    }
+
+    LikeValue? like(WidgetTester tester) => tester
+        .element(find.byType(ReelsScreen))
+        .read<LikesCubit>()
+        .value(const LikeTarget.post(1));
+
+    testWidgets('likes with a heart, never unlikes, never pauses', (
+      tester,
+    ) async {
+      await show(tester, ReelsScreen(repo: repo));
+      await taps(tester, 2);
+      expect(heart, findsOneWidget);
+      expect(tester.getCenter(heart).dx, 195);
+      expect(likeWrites.writes.single.liked, isTrue);
+      expect(like(tester)!.isLiked, isTrue);
+      await settle(tester);
+      expect(heart, findsNothing);
+      expect(playing(), '1');
+
+      // While the like is still being saved, and after.
+      await taps(tester, 2);
+      expect(heart, findsOneWidget);
+      await settle(tester);
+      likeWrites.writes.single.result.complete(
+        const LikeValue(isLiked: true, count: 1201),
+      );
+      await settle(tester);
+      await taps(tester, 2);
+      expect(heart, findsOneWidget);
+      await settle(tester);
+      expect(likeWrites.writes, hasLength(1));
+      expect(like(tester)!.isLiked, isTrue);
+      expect(playing(), '1');
+      expect(find.byKey(const ValueKey('reel-paused')), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('a third quick tap does not pause; a later one does', (
+      tester,
+    ) async {
+      await show(tester, ReelsScreen(repo: repo));
+      await taps(tester, 3);
+      await settle(tester);
+      expect(playing(), '1');
+      expect(likeWrites.writes, hasLength(1));
+      await taps(tester, 1);
+      await settle(tester);
+      expect(playing(), isNull);
+      // A paused reel can be liked without starting it.
+      await taps(tester, 2);
+      await settle(tester);
+      expect(playing(), isNull);
+      await close(tester);
+    });
   });
 
   testWidgets("others' menu: speed, hide with undo, report", (tester) async {

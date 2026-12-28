@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -19,7 +22,7 @@ import 'package:travibe/l10n/l10n.dart';
 import 'package:video_player/video_player.dart';
 
 /// Figma "Others Reels" / "My Reel": the video, its author and caption, and
-/// the action rail. A tap pauses or resumes.
+/// the action rail. A tap pauses or resumes; a double tap likes.
 class ReelPage extends StatelessWidget {
   const ReelPage({
     super.key,
@@ -29,6 +32,7 @@ class ReelPage extends StatelessWidget {
     required this.own,
     this.savePending = false,
     required this.onLike,
+    required this.onDoubleTapLike,
     required this.onComments,
     required this.onShare,
     required this.onSave,
@@ -39,6 +43,9 @@ class ReelPage extends StatelessWidget {
   final LikeValue like;
   final bool own, savePending;
   final VoidCallback onLike, onComments, onShare, onSave, onOptions;
+
+  /// Only ever likes, never unlikes.
+  final VoidCallback onDoubleTapLike;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -55,10 +62,9 @@ class ReelPage extends StatelessWidget {
             label: playback.paused
                 ? context.l10n.playVideo
                 : context.l10n.pauseVideo,
-            child: GestureDetector(
-              key: const ValueKey('reel-video'),
-              behavior: HitTestBehavior.opaque,
+            child: _VideoTaps(
               onTap: playback.togglePaused,
+              onDoubleTap: onDoubleTapLike,
               child: ReelVideo(player: player, thumbnail: reelThumbnail(reel)),
             ),
           ),
@@ -96,6 +102,97 @@ class ReelPage extends StatelessWidget {
         ],
       );
     },
+  );
+}
+
+/// Tap and double tap on the video, with the heart a double tap shows.
+class _VideoTaps extends StatefulWidget {
+  const _VideoTaps({
+    required this.onTap,
+    required this.onDoubleTap,
+    required this.child,
+  });
+  final VoidCallback onTap, onDoubleTap;
+  final Widget child;
+
+  @override
+  State<_VideoTaps> createState() => _VideoTapsState();
+}
+
+class _VideoTapsState extends State<_VideoTaps>
+    with SingleTickerProviderStateMixin {
+  late final _heart = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+  late final _scale = TweenSequence([
+    TweenSequenceItem(
+      tween: Tween(
+        begin: .3,
+        end: 1.15,
+      ).chain(CurveTween(curve: Curves.easeOut)),
+      weight: 20,
+    ),
+    TweenSequenceItem(tween: Tween(begin: 1.15, end: 1.0), weight: 12),
+    TweenSequenceItem(tween: ConstantTween(1.0), weight: 68),
+  ]).animate(_heart);
+  late final _opacity = TweenSequence([
+    TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 10),
+    TweenSequenceItem(tween: ConstantTween(1.0), weight: 60),
+    TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 30),
+  ]).animate(_heart);
+
+  @override
+  void dispose() {
+    _heart.dispose();
+    super.dispose();
+  }
+
+  void _tap() {
+    // The third of a few quick taps is another like, not a pause. A single tap
+    // is reported kDoubleTapTimeout after it happened.
+    final since = _heart.isAnimating ? _heart.lastElapsedDuration : null;
+    if (since != null && since < kDoubleTapTimeout * 2) return _like();
+    widget.onTap();
+  }
+
+  void _like() {
+    unawaited(_heart.forward(from: 0));
+    widget.onDoubleTap();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      GestureDetector(
+        key: const ValueKey('reel-video'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _tap,
+        onDoubleTap: _like,
+        child: widget.child,
+      ),
+      IgnorePointer(
+        child: Center(
+          child: AnimatedBuilder(
+            animation: _heart,
+            builder: (context, heart) => _heart.isAnimating
+                ? Opacity(
+                    opacity: _opacity.value,
+                    child: Transform.scale(scale: _scale.value, child: heart),
+                  )
+                : const SizedBox.shrink(),
+            child: SvgPicture.asset(
+              'assets/images/interactions/heart.svg',
+              key: const ValueKey('reel-heart'),
+              width: 110,
+              height: 110,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ),
+      ),
+    ],
   );
 }
 

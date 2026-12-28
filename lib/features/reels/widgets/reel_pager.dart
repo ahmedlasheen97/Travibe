@@ -203,6 +203,12 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
     if (mounted && error != null) _error(error.message);
   }
 
+  /// A double tap likes; it never takes a like back.
+  void _likeOnly(PostModel reel, LikeValue shown) {
+    final now = _likes.value(LikeTarget.post(int.parse(reel.id))) ?? shown;
+    if (!now.isLiked && !now.pending) unawaited(_like(reel, now));
+  }
+
   Future<void> _save(PostModel reel) async {
     if (!_signedIn) return;
     final error = await _saves.toggle(reel);
@@ -269,6 +275,7 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
           savePending: saves.pending.contains(reel.id),
           own: isOwnReel(context, reel),
           onLike: () => _like(reel, like),
+          onDoubleTapLike: () => _likeOnly(reel, like),
           onComments: () => _comments(reel),
           onShare: () => _share(reel),
           onSave: () => _save(reel),
