@@ -319,7 +319,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonCancel => 'إلغاء';
 
   @override
-  String get captionReadMore => 'اقرأ المزيد...';
+  String get captionReadMore => 'المزيد...';
 
   @override
   String get captionShowLess => ' عرض أقل';
