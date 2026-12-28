@@ -630,9 +630,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                                 if (state.loadingMore && state.items.isNotEmpty)
                                   const Padding(
                                     padding: EdgeInsets.all(16),
-                                    child: Center(
-                                      child: AppActivityIndicator(),
-                                    ),
+                                    child: Center(child: AppSpinner()),
                                   ),
                               ],
                             ),

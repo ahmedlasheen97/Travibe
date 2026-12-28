@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 
@@ -54,7 +55,7 @@ class CountryPickerField extends StatelessWidget {
               SizedBox(
                 width: AppSizes.adaptiveRadius(16),
                 height: AppSizes.adaptiveRadius(16),
-                child: const CircularProgressIndicator(strokeWidth: 2),
+                child: const AppSpinner(),
               )
             else
               Icon(

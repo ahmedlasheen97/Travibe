@@ -92,9 +92,7 @@ class BlockedAccountsScreen extends StatelessWidget {
                           child: Column(
                             children: [
                               if (state.loadingMore)
-                                const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
+                                const Center(child: AppSpinner()),
                               if (state.paginationError != null)
                                 ErrorRetryView(
                                   message: state.paginationError!.message,

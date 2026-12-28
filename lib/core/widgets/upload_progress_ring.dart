@@ -12,16 +12,18 @@ class UploadProgressRing extends StatelessWidget {
   final Key? ringKey;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: context.l10n.uploadedPercent((progress * 100).round()),
-    child: progress <= 0
-        ? const AppActivityIndicator(radius: 10)
-        : CircularProgressIndicator(
-            key: ringKey,
-            value: progress.clamp(0.0, 1.0),
-            strokeWidth: 2.5,
-            color: appLoaderColor,
-            backgroundColor: Colors.white24,
-          ),
-  );
+  Widget build(BuildContext context) {
+    final label = context.l10n.uploadedPercent((progress * 100).round());
+    if (progress <= 0) return AppSpinner(label: label);
+    return Semantics(
+      label: label,
+      child: CircularProgressIndicator(
+        key: ringKey,
+        value: progress.clamp(0.0, 1.0),
+        strokeWidth: 2.5,
+        color: appLoaderColor,
+        backgroundColor: Colors.white24,
+      ),
+    );
+  }
 }

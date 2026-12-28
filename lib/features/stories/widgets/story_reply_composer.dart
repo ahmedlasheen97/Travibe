@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/features/stories/widgets/story_glass.dart';
@@ -163,10 +164,7 @@ class _StoryReplyComposerState extends State<StoryReplyComposer>
                             padding: EdgeInsets.all(14),
                             child: SizedBox.square(
                               dimension: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
+                              child: AppSpinner(),
                             ),
                           )
                         : IconButton(

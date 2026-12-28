@@ -1,7 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -165,10 +165,7 @@ class _StartupErrorView extends StatelessWidget {
                     shape: const StadiumBorder(),
                   ),
                   child: retrying
-                      ? const CupertinoActivityIndicator(
-                          key: ValueKey('startup-retrying'),
-                          color: DarkColors.whiteColor,
-                        )
+                      ? const AppSpinner(key: ValueKey('startup-retrying'))
                       : Text(context.l10n.commonRetry, style: _startupText),
                 ),
               ),

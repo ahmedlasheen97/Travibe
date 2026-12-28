@@ -316,9 +316,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                             const SliverToBoxAdapter(
                               child: Padding(
                                 padding: EdgeInsets.all(24),
-                                child: Center(
-                                  child: CircularProgressIndicator(),
-                                ),
+                                child: Center(child: AppSpinner(large: true)),
                               ),
                             ),
                           if (state.error != null)
@@ -415,9 +413,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                             const SliverToBoxAdapter(
                               child: Padding(
                                 padding: EdgeInsets.all(16),
-                                child: Center(
-                                  child: CircularProgressIndicator(),
-                                ),
+                                child: Center(child: AppSpinner()),
                               ),
                             ),
                           if (state.paginationError != null)

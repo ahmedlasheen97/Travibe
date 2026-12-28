@@ -171,7 +171,7 @@ class _StoryMentionSheetState extends State<StoryMentionSheet> {
     final Widget body;
     if (_loading && rows.isEmpty) {
       body = const Center(
-        child: AppActivityIndicator(key: ValueKey('story-mention-loading')),
+        child: AppSpinner(key: ValueKey('story-mention-loading'), large: true),
       );
     } else if (_error != null && rows.isEmpty) {
       body = _message(_error!);

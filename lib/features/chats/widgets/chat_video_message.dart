@@ -204,10 +204,7 @@ class _ChatVideoMessageState extends State<ChatVideoMessage>
                     : context.l10n.playVideo,
                 onPressed: _busy ? null : _toggle,
                 icon: _busy
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: AppActivityIndicator(),
-                      )
+                    ? const SizedBox.square(dimension: 18, child: AppSpinner())
                     : Icon(
                         player?.value.isPlaying == true
                             ? Icons.pause

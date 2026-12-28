@@ -87,7 +87,7 @@ class ChatSelectedMediaTray extends StatelessWidget {
                         Positioned.fill(
                           child: ColoredBox(
                             color: Colors.black54,
-                            child: Center(child: AppActivityIndicator()),
+                            child: Center(child: AppSpinner()),
                           ),
                         ),
                     ],

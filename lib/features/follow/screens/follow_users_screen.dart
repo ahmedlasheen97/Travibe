@@ -10,7 +10,7 @@ import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/block/widgets/refresh_users_on_unblock.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
@@ -321,7 +321,7 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
                               child: Column(
                                 children: [
                                   if (state.loadingMore && !refreshing)
-                                    TravibeLoadingIndicator(size: AppSizes.w30),
+                                    AppSpinner(),
                                   if (state.paginationError != null)
                                     ErrorRetryView(
                                       message: state.paginationError!.message,
@@ -350,9 +350,9 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
                       right: 0,
                       child: IgnorePointer(
                         child: Center(
-                          child: TravibeLoadingIndicator(
-                            size: AppSizes.w30,
-                            semanticsLabel: context.l10n.refreshingPeople,
+                          child: AppSpinner(
+                            label: context.l10n.refreshingPeople,
+                            large: true,
                           ),
                         ),
                       ),

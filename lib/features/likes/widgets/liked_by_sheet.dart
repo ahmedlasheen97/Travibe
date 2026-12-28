@@ -124,7 +124,7 @@ class _LikedBySheetState extends State<LikedBySheet> {
   Widget _body(CursorListState<PublicUserModel> state) {
     if (state.status == CursorListStatus.initial ||
         state.status == CursorListStatus.loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppSpinner(large: true));
     }
     if (state.status == CursorListStatus.failure) {
       return Center(
@@ -164,7 +164,7 @@ class _LikedBySheetState extends State<LikedBySheet> {
             if (state.loadingMore) {
               return const Padding(
                 padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: AppSpinner()),
               );
             }
             if (state.paginationError != null) {

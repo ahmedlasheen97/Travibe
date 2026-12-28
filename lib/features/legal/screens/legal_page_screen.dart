@@ -113,7 +113,7 @@ class _LegalPageView extends StatelessWidget {
                   builder: (context, state) => switch (state) {
                     LegalPageLoading() => const Center(
                       key: ValueKey('legal-loading'),
-                      child: AppActivityIndicator(),
+                      child: AppSpinner(large: true),
                     ),
                     LegalPageUnavailable(:final retrying) => _Fallback(
                       retrying: retrying,
@@ -216,7 +216,7 @@ class _Fallback extends StatelessWidget {
             ),
             SizedBox(height: AppSizes.legalFallbackGap),
             if (retrying)
-              const AppActivityIndicator()
+              const AppSpinner()
             else
               TextButton(
                 key: const ValueKey('legal-open-in-browser'),

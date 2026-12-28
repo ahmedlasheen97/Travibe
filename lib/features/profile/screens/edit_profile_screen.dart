@@ -985,10 +985,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           shape: ActionButtonStyle.shape,
         ),
         child: _isSaving
-            ? Semantics(
-                label: context.l10n.savingProfile,
-                child: AppActivityIndicator(radius: AppSizes.r11),
-              )
+            ? AppSpinner(label: context.l10n.savingProfile)
             : Text(context.l10n.saveChanges, style: ActionButtonStyle.label),
       ),
     );

@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/cubit/cursor_list_cubit.dart';
 import 'package:travibe/core/navigation/bottom_nav_visibility.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/data/post_model.dart';
@@ -133,6 +133,6 @@ class _ReelsScreenState extends State<ReelsScreen> {
         ),
       );
     }
-    return const Center(child: TravibeLoadingIndicator());
+    return const Center(child: AppSpinner(large: true));
   }
 }

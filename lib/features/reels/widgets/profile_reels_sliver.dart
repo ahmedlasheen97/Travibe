@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/cubit/cursor_list_cubit.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
@@ -149,7 +150,7 @@ class _ProfileReelsSliverState extends State<ProfileReelsSliver> {
                 const SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(child: AppSpinner()),
                   ),
                 ),
               if (state.paginationError case final error?)

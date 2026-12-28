@@ -207,7 +207,7 @@ void main() {
       // Regression (Android): this label used the TextButton theme size.
       expect(_renderedSize(tester, 'Sending…'), AppSizes.chatStatusFont);
       expect(_renderedColor(tester, 'Sending…'), Colors.white54);
-      expect(find.byType(CupertinoActivityIndicator), findsNothing);
+      expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.text('Failed to send. Tap to retry.'), findsNothing);
 
@@ -303,9 +303,20 @@ void main() {
       await tester.tap(find.byTooltip('Cancel upload'));
       expect(cancels, 1);
 
+      // No percentage yet: an empty ring around the X.
+      await tester.pumpWidget(bubble());
+      expect(_ringValue(tester), 0);
+      expect(find.byIcon(Icons.close), findsOneWidget);
+
       await tester.pumpWidget(bubble(cancellable: false));
       await tester.pump();
-      expect(_ringValue(tester), isNull); // Indeterminate while sending.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('chat-upload-ring')),
+          matching: find.byType(CupertinoActivityIndicator),
+        ),
+        findsOneWidget,
+      );
       expect(find.byTooltip('Cancel upload'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });

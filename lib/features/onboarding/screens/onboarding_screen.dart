@@ -7,7 +7,7 @@ import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/features/auth/screens/auth_navigation.dart';
 import 'package:travibe/features/onboarding/data/onboarding_repo.dart';
 import 'package:travibe/features/onboarding/data/models/onboarding_model.dart';
@@ -112,7 +112,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           future: _slides,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: TravibeLoadingIndicator());
+              return const Center(child: AppSpinner(large: true));
             }
             if (snapshot.hasError || !snapshot.hasData) {
               return Column(

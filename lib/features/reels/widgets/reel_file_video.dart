@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:video_player/video_player.dart';
 
 /// A video on this phone, filling its box: looping, or its first frame when
@@ -61,7 +61,7 @@ class _ReelFileVideoState extends State<ReelFileVideo> {
   @override
   Widget build(BuildContext context) {
     if (!_video.value.isInitialized) {
-      return const Center(child: TravibeLoadingIndicator(size: 32));
+      return const Center(child: AppSpinner(large: true));
     }
     final size = _video.value.size;
     return FittedBox(

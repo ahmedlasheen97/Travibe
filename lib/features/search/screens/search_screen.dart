@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/home/data/post_model.dart';
 import 'package:flutter/material.dart';
@@ -172,7 +173,7 @@ class _SearchViewState extends State<_SearchView> {
           future: _viewerId,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: AppSpinner(large: true));
             }
             if (snapshot.hasError || snapshot.data == null) {
               return ErrorRetryView(
@@ -268,7 +269,7 @@ class _SearchViewState extends State<_SearchView> {
                     }
                     return const Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Center(child: CircularProgressIndicator()),
+                      child: Center(child: AppSpinner()),
                     );
                   }
                   final user = people[index];
@@ -309,7 +310,7 @@ class _SearchViewState extends State<_SearchView> {
 
       case SearchStatus.idle:
       case SearchStatus.loading:
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: AppSpinner(large: true));
     }
   }
 

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/glass_surface.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:travibe/features/stories/widgets/post_story_sheet.dart';
@@ -501,7 +502,8 @@ void main() {
       find.byKey(const ValueKey('profile-refresh-indicator')),
       findsNothing,
     );
-    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+    // The small one below the posts.
+    expect(tester.widget<AppSpinner>(find.byType(AppSpinner)).large, isFalse);
     expect(posts.authorReads.last.page, 2);
     posts.authorReads.last.result.complete(
       authorPage(7, [101, 102], page: 2, last: 2),

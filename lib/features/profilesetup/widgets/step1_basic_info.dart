@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/features/profilesetup/data/profile_identity_validation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -108,7 +108,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
             ),
           ),
         ),
-        if (state.restoring) const Center(child: CupertinoActivityIndicator()),
+        if (state.restoring) const Center(child: AppSpinner()),
         if (state.restoreError != null)
           TextButton(
             onPressed: cubit.restore,
@@ -202,11 +202,7 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
       case UsernameStatus.checking:
         return const Padding(
           padding: EdgeInsets.all(14),
-          child: SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
+          child: SizedBox(width: 20, height: 20, child: AppSpinner()),
         );
       case UsernameStatus.available:
         return const Icon(

@@ -26,12 +26,7 @@ class ChatSendButton extends StatelessWidget {
         disabledBackgroundColor: const Color(0xFF803D14),
       ),
       icon: loading
-          ? SizedBox.square(
-              dimension: 18,
-              child: AppActivityIndicator(
-                animating: !MediaQuery.disableAnimationsOf(context),
-              ),
-            )
+          ? SizedBox.square(dimension: 18, child: AppSpinner())
           : SvgPicture.asset(
               'assets/images/interactions/send.svg',
               width: 20,

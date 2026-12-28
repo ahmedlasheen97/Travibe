@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/block/widgets/refresh_users_on_unblock.dart';
 import 'package:flutter/material.dart';
@@ -193,7 +194,7 @@ class SuggestedUsersSection extends StatelessWidget {
                     child: Center(
                       child: state.loadingMore
                           ? (showLoadingIndicators
-                                ? const CircularProgressIndicator()
+                                ? const AppSpinner()
                                 : const SizedBox.shrink())
                           : Column(
                               mainAxisSize: MainAxisSize.min,

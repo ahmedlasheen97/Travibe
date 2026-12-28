@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/features/stories/cubit/story_likes_cubit.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
@@ -47,10 +48,7 @@ class StoryLikeButton extends StatelessWidget {
                         }
                       },
                 icon: pending
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const SizedBox.square(dimension: 20, child: AppSpinner())
                     : SvgPicture.asset(
                         liked
                             ? 'assets/images/interactions/heart.svg'

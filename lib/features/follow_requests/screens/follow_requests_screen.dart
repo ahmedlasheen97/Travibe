@@ -10,7 +10,6 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
 import 'package:travibe/features/chats/screens/chat_navigation.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/follow/cubit/follow_users_cubit.dart';
@@ -193,8 +192,7 @@ class _FollowRequestsScreenState extends State<FollowRequestsScreen> {
                       padding: EdgeInsets.only(bottom: AppSizes.h24),
                       child: Column(
                         children: [
-                          if (state.loadingMore)
-                            const TravibeLoadingIndicator(size: 30),
+                          if (state.loadingMore) const AppSpinner(),
                           if (state.paginationError != null)
                             ErrorRetryView(
                               message: state.paginationError!.message,

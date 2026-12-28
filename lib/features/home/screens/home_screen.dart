@@ -9,7 +9,7 @@ import 'package:travibe/features/home/widgets/home_loading_skeleton.dart';
 import 'package:travibe/core/notifications/push_notifications_host.dart';
 import 'package:travibe/features/search/data/search_repo.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/widgets/lazy_keyed_sliver_list.dart';
 import 'package:travibe/features/stories/data/story_model.dart';
@@ -975,10 +975,10 @@ class _HomeViewState extends State<_HomeView> {
         right: 0,
         child: IgnorePointer(
           child: Center(
-            child: TravibeLoadingIndicator(
+            child: AppSpinner(
               key: ValueKey('home-top-loading'),
-              size: 30,
-              semanticsLabel: context.l10n.loadingPosts,
+              label: context.l10n.loadingPosts,
+              large: true,
             ),
           ),
         ),
@@ -1140,10 +1140,7 @@ class _HomeViewState extends State<_HomeView> {
           Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Center(
-              child: TravibeLoadingIndicator(
-                size: 32,
-                semanticsLabel: context.l10n.loadingMorePosts,
-              ),
+              child: AppSpinner(label: context.l10n.loadingMorePosts),
             ),
           ),
         SizedBox(height: AppSizes.adaptiveHeight(100)),

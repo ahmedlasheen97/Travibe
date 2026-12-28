@@ -4,22 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:travibe/l10n/l10n.dart';
 
-const double _radius = 12;
-
-Widget _indicator(BuildContext context, {double? progress}) => Semantics(
-  label: context.l10n.refreshing,
-  liveRegion: progress == null,
-  excludeSemantics: true,
-  child: progress == null
-      ? AppActivityIndicator(
-          radius: _radius,
-          animating: !MediaQuery.disableAnimationsOf(context),
-        )
-      : AppActivityIndicator.partiallyRevealed(
-          radius: _radius,
-          progress: progress,
-        ),
-);
+Widget _indicator(BuildContext context, {double? progress}) =>
+    AppSpinner(large: true, label: context.l10n.refreshing, progress: progress);
 
 /// iOS-style indicator for [CupertinoSliverRefreshControl] (leading-edge lists).
 Widget chatRefreshIndicatorBuilder(

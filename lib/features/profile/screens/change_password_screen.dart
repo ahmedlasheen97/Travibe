@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/theme/action_button_style.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
@@ -244,10 +245,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             ? SizedBox(
                 width: AppSizes.w22,
                 height: AppSizes.h22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
+                child: AppSpinner(),
               )
             : Text(context.l10n.updatePassword, style: ActionButtonStyle.label),
       ),

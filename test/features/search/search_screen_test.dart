@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
@@ -202,7 +203,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '@sarah');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppSpinner), findsOneWidget);
     pending.completeError(ApiError(message: 'Search unavailable'));
     await tester.pumpAndSettle();
     expect(find.text('Search unavailable'), findsOneWidget);

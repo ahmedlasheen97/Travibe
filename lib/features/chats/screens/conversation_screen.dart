@@ -978,7 +978,7 @@ class _ConversationScreenState extends State<ConversationScreen>
                                               return const Padding(
                                                 padding: EdgeInsets.all(20),
                                                 child: Center(
-                                                  child: AppActivityIndicator(),
+                                                  child: AppSpinner(),
                                                 ),
                                               );
                                             }

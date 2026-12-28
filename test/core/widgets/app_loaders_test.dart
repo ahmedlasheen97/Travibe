@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart' hide RefreshCallback;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
 
 void main() {
   Widget app(Widget child) => ScreenUtilInit(
@@ -47,42 +48,77 @@ void main() {
     expect(darkTheme.primaryColor, DarkColors.primaryColor);
   });
 
-  testWidgets('AppActivityIndicator defaults to white in both modes', (
+  for (final (large, radius) in [(false, 10.0), (true, 15.0)]) {
+    testWidgets('AppSpinner is white with radius $radius', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(app(AppSpinner(large: large)));
+      final spinner = tester.widget<CupertinoActivityIndicator>(
+        find.byType(CupertinoActivityIndicator),
+      );
+      expect(spinner.color, DarkColors.whiteColor);
+      expect(spinner.radius, radius);
+      expect(spinner.animating, isTrue);
+      expect(tester.getSize(find.byType(AppSpinner)), Size.square(radius * 2));
+      expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('AppSpinner has its own label and follows reduced motion', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      app(const AppActivityIndicator(radius: 11, animating: false)),
+      app(
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: AppSpinner(label: 'Saving'),
+        ),
+      ),
     );
-    var spinner = tester.widget<CupertinoActivityIndicator>(
-      find.byType(CupertinoActivityIndicator),
-    );
-    expect(spinner.color, appLoaderColor);
-    expect(appLoaderColor, DarkColors.whiteColor);
-    expect(spinner.radius, 11);
-    expect(spinner.animating, isFalse);
-
-    await tester.pumpWidget(
-      app(const AppActivityIndicator.partiallyRevealed(progress: .4)),
-    );
-    spinner = tester.widget<CupertinoActivityIndicator>(
-      find.byType(CupertinoActivityIndicator),
-    );
-    expect(spinner.color, DarkColors.whiteColor);
-    expect(spinner.progress, .4);
-  });
-
-  testWidgets('TravibeLoadingIndicator is white despite the orange theme', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app(const TravibeLoadingIndicator()));
+    expect(find.bySemanticsLabel('Saving'), findsOneWidget);
     expect(
       tester
           .widget<CupertinoActivityIndicator>(
             find.byType(CupertinoActivityIndicator),
           )
-          .color,
-      DarkColors.whiteColor,
+          .animating,
+      isFalse,
     );
+    semantics.dispose();
+  });
+
+  testWidgets('AppSpinner fills in with a pull', (tester) async {
+    await tester.pumpWidget(app(const AppSpinner(progress: .4)));
+    expect(
+      tester
+          .widget<CupertinoActivityIndicator>(
+            find.byType(CupertinoActivityIndicator),
+          )
+          .progress,
+      .4,
+    );
+  });
+
+  test('the app has no other spinner', () {
+    // Determinate rings, not loading spinners.
+    const determinate = {
+      'lib/core/widgets/upload_progress_ring.dart',
+      'lib/features/chats/widgets/chat_pending_media_bubble.dart',
+      'lib/features/reels/screens/reel_camera_screen.dart',
+    };
+    final raw = RegExp(
+      r'\b(CircularProgressIndicator|CupertinoActivityIndicator)\b',
+    );
+    expect([
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            !file.path.endsWith('core/widgets/app_loaders.dart') &&
+            !determinate.contains(file.path) &&
+            raw.hasMatch(file.readAsStringSync()))
+          file.path,
+    ], isEmpty);
   });
 
   testWidgets('AppRefreshIndicator uses a white spinner', (tester) async {

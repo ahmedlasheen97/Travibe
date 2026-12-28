@@ -6,7 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:travibe/core/permissions/permission_flow.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/reels/data/reel_camera.dart';
 import 'package:travibe/features/reels/data/reel_limits.dart';
@@ -256,7 +256,7 @@ class _ReelCameraScreenState extends State<ReelCameraScreen>
               ),
             )
           else
-            const Center(child: TravibeLoadingIndicator()),
+            const Center(child: AppSpinner(large: true)),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

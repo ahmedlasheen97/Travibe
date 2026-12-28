@@ -1,49 +1,48 @@
 import 'package:flutter/cupertino.dart' hide RefreshCallback;
 import 'package:flutter/material.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
+import 'package:travibe/l10n/l10n.dart';
 
-/// Every loading indicator in the app is white. Circular and linear
-/// indicators get it from `darkTheme.progressIndicatorTheme`; Cupertino
-/// spinners and pull-to-refresh have no theme hook, so use these widgets.
+/// The color of every loading indicator in the app. Determinate rings and bars
+/// get it from `darkTheme.progressIndicatorTheme`.
 const Color appLoaderColor = DarkColors.whiteColor;
 
-/// [CupertinoActivityIndicator] that defaults to [appLoaderColor].
-class AppActivityIndicator extends StatelessWidget {
-  const AppActivityIndicator({
-    super.key,
-    this.radius = 10,
-    this.animating = true,
-    this.color,
-  }) : progress = null;
+/// The app's one spinner, in two sizes: small for buttons, rows and "load
+/// more", [large] for whole pages, media and pull-to-refresh.
+class AppSpinner extends StatelessWidget {
+  const AppSpinner({super.key, this.large = false, this.label, this.progress});
 
-  /// Pull-to-refresh drag state (`CupertinoActivityIndicator.partiallyRevealed`).
-  const AppActivityIndicator.partiallyRevealed({
-    super.key,
-    this.radius = 10,
-    double this.progress = 1,
-    this.color,
-  }) : animating = false;
+  static const double smallRadius = 10, largeRadius = 15;
 
-  final double radius;
-  final bool animating;
+  final bool large;
 
-  /// Non-null for [AppActivityIndicator.partiallyRevealed].
+  /// For screen readers; "Loading" by default.
+  final String? label;
+
+  /// 0..1 while a pull reveals it; null spins.
   final double? progress;
-  final Color? color;
 
   @override
-  Widget build(BuildContext context) => switch (progress) {
-    final progress? => CupertinoActivityIndicator.partiallyRevealed(
-      radius: radius,
-      progress: progress,
-      color: color ?? appLoaderColor,
-    ),
-    null => CupertinoActivityIndicator(
-      radius: radius,
-      animating: animating,
-      color: color ?? appLoaderColor,
-    ),
-  };
+  Widget build(BuildContext context) {
+    final radius = large ? largeRadius : smallRadius;
+    return Semantics(
+      label: label ?? context.l10n.commonLoading,
+      liveRegion: progress == null,
+      excludeSemantics: true,
+      child: switch (progress) {
+        final progress? => CupertinoActivityIndicator.partiallyRevealed(
+          radius: radius,
+          progress: progress,
+          color: appLoaderColor,
+        ),
+        null => CupertinoActivityIndicator(
+          radius: radius,
+          animating: !MediaQuery.disableAnimationsOf(context),
+          color: appLoaderColor,
+        ),
+      },
+    );
+  }
 }
 
 /// [RefreshIndicator] with a white spinner.

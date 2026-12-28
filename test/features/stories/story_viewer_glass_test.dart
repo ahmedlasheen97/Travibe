@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/options_sheet.dart';
 import 'package:travibe/features/stories/cubit/story_viewer_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -320,10 +321,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       final sheet = find.byType(StoryViewersSheet);
       expect(
-        find.descendant(
-          of: sheet,
-          matching: find.byType(CircularProgressIndicator),
-        ),
+        find.descendant(of: sheet, matching: find.byType(AppSpinner)),
         findsOneWidget,
       );
       expect(

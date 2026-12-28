@@ -29,7 +29,7 @@ import 'package:travibe/features/likes/cubit/likes_cubit.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/navigation/app_cubits.dart';
 import 'package:travibe/core/widgets/platform_scroll_physics.dart';
@@ -649,10 +649,10 @@ class _ProfileViewState extends State<_ProfileView> {
                 right: 0,
                 child: IgnorePointer(
                   child: Center(
-                    child: TravibeLoadingIndicator(
+                    child: AppSpinner(
                       key: const ValueKey('profile-refresh-indicator'),
-                      size: AppSizes.w30,
-                      semanticsLabel: context.l10n.refreshingProfile,
+                      label: context.l10n.refreshingProfile,
+                      large: true,
                     ),
                   ),
                 ),

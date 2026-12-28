@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 /// Paint only: no loading slot, scroll extent or content padding.
@@ -23,9 +23,9 @@ class BuddiesLoadingOverlay extends StatelessWidget {
           right: 0,
           child: IgnorePointer(
             child: Center(
-              child: TravibeLoadingIndicator(
-                size: 30,
-                semanticsLabel: context.l10n.loadingBuddies,
+              child: AppSpinner(
+                label: context.l10n.loadingBuddies,
+                large: true,
               ),
             ),
           ),

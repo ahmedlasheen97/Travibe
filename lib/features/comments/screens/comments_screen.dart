@@ -572,7 +572,7 @@ class _CommentsViewState extends State<_CommentsView>
 
   Widget _topSpinner() => const Padding(
     padding: EdgeInsets.symmetric(vertical: 8),
-    child: Center(child: AppActivityIndicator(radius: 8)),
+    child: Center(child: AppSpinner()),
   );
 
   Widget _message(
@@ -755,14 +755,7 @@ class _CommentsViewState extends State<_CommentsView>
                         : context.l10n.commonSave,
                     onPressed: state.busy ? null : _submit,
                     icon: state.busy
-                        ? SizedBox.square(
-                            dimension: 18,
-                            child: AppActivityIndicator(
-                              animating: !MediaQuery.disableAnimationsOf(
-                                context,
-                              ),
-                            ),
-                          )
+                        ? SizedBox.square(dimension: 18, child: AppSpinner())
                         : SvgPicture.asset(
                             'assets/images/home/send-2.svg',
                             width: 20,
@@ -781,7 +774,7 @@ class _CommentsViewState extends State<_CommentsView>
         thread.status == CommentsStatus.loading;
     if (loading || thread.status == CommentsStatus.failure) {
       final status = loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppSpinner(large: true))
           : ErrorRetryView(
               message: thread.error!.message,
               onRetry: () => cubit.load(parentId: widget.parentId),
@@ -951,7 +944,7 @@ class _CommentsViewState extends State<_CommentsView>
             thread.status == CommentsStatus.loading)
           const Padding(
             padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: AppSpinner()),
           )
         else if (thread.status == CommentsStatus.failure)
           ErrorRetryView(
@@ -979,7 +972,7 @@ class _CommentsViewState extends State<_CommentsView>
   Widget _pagination(CommentThreadState thread, int? parentId) {
     final cubit = context.read<CommentsCubit>();
     if (thread.loadingMore) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: AppSpinner());
     }
     if (thread.paginationError != null) {
       return ErrorRetryView(

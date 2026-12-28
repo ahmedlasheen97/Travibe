@@ -15,7 +15,7 @@ import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/post_card.dart';
-import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/data/posts_repo.dart';
@@ -162,9 +162,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  Finder loader(double size) => find.byWidgetPredicate(
-    (w) => w is TravibeLoadingIndicator && w.size == size,
-  );
+  Finder loader({required bool large}) =>
+      find.byWidgetPredicate((w) => w is AppSpinner && w.large == large);
 
   void expectHomeTopLoader(WidgetTester tester) {
     final spinner = tester.getRect(find.byType(CupertinoActivityIndicator));
@@ -241,12 +240,12 @@ void main() {
           await tester.pump();
         }
         expect(find.byType(HomeFeedSkeleton), findsOneWidget);
-        expect(loader(30), findsNothing);
+        expect(loader(large: true), findsNothing);
         expect(find.byType(CupertinoActivityIndicator), findsNothing);
         expect(find.byType(CircularProgressIndicator), findsNothing);
         api.finish();
         await tester.pumpAndSettle();
-        expect(loader(30), findsNothing);
+        expect(loader(large: true), findsNothing);
         expect(find.byType(PostCard), findsWidgets);
         expect(find.byType(HomeFeedSkeleton), findsNothing);
         await tester.pumpWidget(const SizedBox());
@@ -269,13 +268,13 @@ void main() {
         'per_page': 15,
         'cursor': 'opaque-feed-cursor',
       });
-      expect(loader(32), findsWidgets);
-      expect(loader(30), findsNothing);
+      expect(loader(large: false), findsWidgets);
+      expect(loader(large: true), findsNothing);
       expect(find.byType(PostCard), findsWidgets);
       expect(find.byType(HomeFeedSkeleton), findsNothing);
       api.finish(ids: [3, 4]);
       await tester.pumpAndSettle();
-      expect(loader(32), findsNothing);
+      expect(loader(large: false), findsNothing);
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -308,7 +307,7 @@ void main() {
       await tester.pump();
       expect(api.reads, hasLength(2));
       expect(api.reads.last.query, {'per_page': 15});
-      expect(find.byType(TravibeLoadingIndicator), findsOneWidget);
+      expect(find.byType(AppSpinner), findsOneWidget);
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expectHomeTopLoader(tester);
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -331,7 +330,7 @@ void main() {
       api.finish();
       await request;
       await tester.pumpAndSettle();
-      expect(find.byType(TravibeLoadingIndicator), findsNothing);
+      expect(find.byType(AppSpinner), findsNothing);
       expect(tester.getRect(find.byType(PostCard).first), cardBounds);
       expect(tester.getRect(find.byType(HomeStories)), storiesBounds);
       expect(tester.getRect(find.byType(HomeTopBar)), headerBounds);
@@ -366,7 +365,7 @@ void main() {
         api.finish(ids: []);
         await tester.pumpAndSettle();
         expect(find.byType(CupertinoActivityIndicator), findsNothing);
-        expect(find.byType(TravibeLoadingIndicator), findsNothing);
+        expect(find.byType(AppSpinner), findsNothing);
         expect(find.byType(CircularProgressIndicator), findsNothing);
         if (!following) {
           expect(
@@ -539,7 +538,7 @@ void main() {
       );
       expect(native.radius, 15);
       expect(native.color, DarkColors.whiteColor);
-      expect(find.byType(TravibeLoadingIndicator), findsOneWidget);
+      expect(find.byType(AppSpinner), findsOneWidget);
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expectHomeTopLoader(tester);
       expect(find.byType(RefreshProgressIndicator), findsNothing);

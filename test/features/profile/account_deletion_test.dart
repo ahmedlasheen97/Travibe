@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -594,8 +595,8 @@ void main() {
       expect(tester.widget<TextField>(passwordField).controller!.text, '');
       expect(
         tester
-            .widget<CircularProgressIndicator>(
-              find.byType(CircularProgressIndicator),
+            .widget<CupertinoActivityIndicator>(
+              find.byType(CupertinoActivityIndicator),
             )
             .color,
         Colors.white,

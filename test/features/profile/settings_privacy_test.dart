@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/permissions/device_settings.dart';
 import 'package:travibe/core/notifications/firebase_messaging_client.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -482,7 +483,7 @@ void main() {
       api.patchResult = pending;
       await tester.tap(find.byType(Switch).first);
       await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(AppSpinner), findsOneWidget);
       expect(
         tester
             .widgetList<Switch>(find.byType(Switch))
