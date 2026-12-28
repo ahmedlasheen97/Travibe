@@ -287,7 +287,6 @@ void main() {
           final image = tester.widget<Image>(
             find.byKey(const ValueKey('story-background')),
           );
-          expect(image.fit, BoxFit.cover);
           expect((image.image as MemoryImage).bytes, photoBytes());
           expect(
             tester

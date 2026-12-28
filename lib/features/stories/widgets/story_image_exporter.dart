@@ -7,6 +7,7 @@ import 'package:image/image.dart' as img;
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/widgets/story_drawing.dart';
 import 'package:travibe/features/stories/widgets/story_layer_geometry.dart';
+import 'package:travibe/features/stories/widgets/story_photo.dart';
 
 /// The photo that is uploaded for a Story.
 class StoryExportedImage {
@@ -35,8 +36,9 @@ typedef StoryJpegEncoder =
 
 /// Exports what the editor showed as a Story-sized JPEG.
 ///
-/// - Crops to the editor viewport (the same `BoxFit.cover` crop the user saw)
-///   and fits it within [maxWidth]×[maxHeight]; never upscales.
+/// - Has the shape of the editor viewport: a portrait photo is cropped to it
+///   (the same `BoxFit.cover` crop the user saw), a wide one is whole over its
+///   blurred copy. Fits within [maxWidth]×[maxHeight]; never upscales.
 /// - Draws strokes and emoji stickers only when present. Text and mentions are
 ///   never drawn: they stay API elements.
 /// - The engine decodes the photo already downsampled (off the UI thread),
@@ -84,10 +86,15 @@ class StoryImageExporter {
         );
       },
     );
-    ui.Image? photo;
+    ui.Image? photo, backdrop;
     try {
       photo = (await codec.getNextFrame()).image;
       final crop = _cropOf(view, photo.width, photo.height);
+      final bounds =
+          Offset.zero & Size(photo.width.toDouble(), photo.height.toDouble());
+      if (crop.width > bounds.width + 1 || crop.height > bounds.height + 1) {
+        backdrop = await renderStoryBackdrop(photo, view);
+      }
       final fit = math.min(
         1.0,
         math.min(maxWidth / crop.width, maxHeight / crop.height),
@@ -106,7 +113,7 @@ class StoryImageExporter {
       }.where((q) => q <= quality && q >= minQuality).toList();
       var w = width, h = height;
       while (true) {
-        final pixels = await _render(photo, crop, view, draft, w, h);
+        final pixels = await _render(photo, backdrop, crop, view, draft, w, h);
         Uint8List? jpeg;
         for (final q in qualities) {
           jpeg = await encode(pixels, w, h, q);
@@ -125,13 +132,15 @@ class StoryImageExporter {
       }
     } finally {
       photo?.dispose();
+      backdrop?.dispose();
       codec.dispose();
     }
   }
 
-  /// Renders the visible crop (and any drawings/emojis) at [width]×[height].
+  /// Renders the frame (and any drawings/emojis) at [width]×[height].
   Future<Uint8List> _render(
     ui.Image photo,
+    ui.Image? backdrop,
     Rect crop,
     Size view,
     StoryEditorDraft draft,
@@ -141,12 +150,31 @@ class StoryImageExporter {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     final bounds = Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
-    canvas.drawImageRect(
-      photo,
-      crop,
-      bounds,
-      Paint()..filterQuality = FilterQuality.high,
-    );
+    final paint = Paint()..filterQuality = FilterQuality.high;
+    if (backdrop == null) {
+      canvas.drawImageRect(photo, crop, bounds, paint);
+    } else {
+      final photoSize = Size(photo.width.toDouble(), photo.height.toDouble());
+      final scale = width / crop.width;
+      canvas
+        ..drawImageRect(
+          backdrop,
+          Offset.zero &
+              Size(backdrop.width.toDouble(), backdrop.height.toDouble()),
+          bounds,
+          Paint()..filterQuality = FilterQuality.medium,
+        )
+        ..drawImageRect(
+          photo,
+          Offset.zero & photoSize,
+          Rect.fromCenter(
+            center: bounds.center,
+            width: photoSize.width * scale,
+            height: photoSize.height * scale,
+          ),
+          paint,
+        );
+    }
     if (draft.hasFlattenedContent) {
       // The output is exactly the viewport, so overlays use editor geometry.
       canvas
@@ -176,8 +204,17 @@ class StoryImageExporter {
       ? Size(width.toDouble(), height.toDouble())
       : viewport;
 
-  /// The source rectangle `BoxFit.cover` shows in [view].
+  /// The frame in photo pixels: the part `BoxFit.cover` shows in [view], or,
+  /// for a wide photo, an area larger than the photo that contains all of it.
   static Rect _cropOf(Size view, int width, int height) {
+    if (storyPhotoIsWide(width, height)) {
+      final contain = math.min(view.width / width, view.height / height);
+      return Rect.fromCenter(
+        center: Offset(width / 2, height / 2),
+        width: view.width / contain,
+        height: view.height / contain,
+      );
+    }
     final cover = math.max(view.width / width, view.height / height);
     return Rect.fromCenter(
       center: Offset(width / 2, height / 2),

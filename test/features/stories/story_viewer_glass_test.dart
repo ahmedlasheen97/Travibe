@@ -139,7 +139,7 @@ void main() {
       final image = tester.widget<Image>(
         find.byKey(const ValueKey('story-viewer-photo')),
       );
-      expect(image.fit, BoxFit.cover);
+      expect(image.fit, BoxFit.contain);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

@@ -168,11 +168,10 @@ void main() {
   tearDown(() => PreferencesManager().clear());
 
   group('StoryImageExporter', () {
-    testWidgets('crops to the editor view and fits 1080×1920 as JPEG', (
+    testWidgets('has the shape of the editor view, within 1080×1920 as JPEG', (
       tester,
     ) async {
-      // 3000×2000 landscape in a 390×800 viewport: cover crop is 975×2000,
-      // scaled to fit 1080×1920 → 936×1920.
+      // 390×800 viewport scaled to fit 1080×1920 → 936×1920.
       final out = await tester.runAsync(() async {
         final png = await pngOf(3000, 2000, 0xFF3366CC);
         return const StoryImageExporter().export(
@@ -195,8 +194,8 @@ void main() {
       final out = await tester.runAsync(
         () => const StoryImageExporter().export(draft(), const Size(100, 100)),
       );
-      // 4×2 photo, square view → visible 2×2.
-      expect((out!.width, out.height), (2, 2));
+      // 4×2 photo, whole in a square view → 4×4.
+      expect((out!.width, out.height), (4, 4));
     });
 
     testWidgets('drawings are baked in at the matching position', (

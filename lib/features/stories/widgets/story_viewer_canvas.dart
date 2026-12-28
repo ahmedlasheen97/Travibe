@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:travibe/features/stories/data/story_editor_draft.dart';
 import 'package:travibe/features/stories/widgets/story_canvas.dart';
+import 'package:travibe/features/stories/widgets/story_photo.dart';
 
-/// Read-only photo and v1 text elements. Geometry, font, bounds, padding and cover crop
+/// Read-only photo and v1 text elements. Geometry, font, bounds, padding and photo fit
 /// match StoryCanvas, without installing any editor gesture/delete controls.
 class StoryViewerCanvas extends StatelessWidget {
   const StoryViewerCanvas({
@@ -27,10 +28,10 @@ class StoryViewerCanvas extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image(
+            StoryPhoto(
               image: image,
-              key: const ValueKey('story-viewer-photo'),
-              fit: BoxFit.cover,
+              photoKey: const ValueKey('story-viewer-photo'),
+              keepSides: true,
               frameBuilder: (context, child, frame, synchronous) {
                 if (synchronous || frame != null) {
                   WidgetsBinding.instance.addPostFrameCallback((_) {

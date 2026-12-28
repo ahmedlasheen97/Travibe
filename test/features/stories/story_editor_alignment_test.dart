@@ -101,7 +101,7 @@ void main() {
   );
 
   testWidgets(
-    'photo retains centered cover crop and original full safe-area canvas',
+    'the photo is centered on the full safe-area canvas',
     (tester) async {
       await show(tester);
       final canvas = tester.getRect(find.byType(StoryCanvas));
@@ -109,7 +109,6 @@ void main() {
       final photo = tester.widget<Image>(
         find.byKey(const ValueKey('story-background')),
       );
-      expect(photo.fit, BoxFit.cover);
       expect(photo.alignment, Alignment.center);
       expect((photo.image as MemoryImage).bytes, photoBytes());
       expect(
