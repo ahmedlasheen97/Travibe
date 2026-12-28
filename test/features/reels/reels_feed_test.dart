@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
+import 'package:travibe/core/widgets/tap_target_region.dart';
 import 'package:travibe/features/chats/widgets/chat_send_button.dart';
 import 'package:travibe/features/comments/screens/comments_screen.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
@@ -396,9 +397,17 @@ void main() {
         closeTo(tester.getBottomLeft(heart).dy, .01),
       );
 
-      await tester.tap(count);
+      // 44×44, down into the empty space above the comments icon.
+      final corner = tester.getTopLeft(count);
+      final region = tester.renderObject<RenderTapTargetRegion>(
+        find.byType(TapTargetRegion).first,
+      );
+      expect(region.tapArea!.width, greaterThanOrEqualTo(44));
+      expect(region.tapArea!.height, greaterThanOrEqualTo(44));
+      await tester.tapAt(corner + const Offset(2, 43));
       await settle(tester);
       expect(find.byType(LikedBySheet), findsOneWidget);
+      expect(find.byType(CommentsScreen), findsNothing);
       expect(find.text(title), findsOneWidget);
       expect(likers.requests.single.target, const LikeTarget.post(1));
       expect(likeWrites.writes, isEmpty);

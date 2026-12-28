@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:travibe/core/theme/app_font.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:travibe/core/utils/viewer_identity.dart';
@@ -16,6 +18,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/action_icon_button.dart';
 import 'package:travibe/core/widgets/display_sized_image.dart';
 import 'package:travibe/core/widgets/image_retry_signal.dart';
+import 'package:travibe/core/widgets/tap_target_region.dart';
 import 'package:travibe/core/media/app_image_cache.dart';
 import 'package:travibe/features/home/widgets/post_image_viewer.dart';
 import 'package:travibe/l10n/l10n.dart';
@@ -134,6 +137,7 @@ class PostCard extends StatefulWidget {
 
 class _PostCardState extends State<PostCard> {
   int _imageIndex = 0;
+  final _likesCountKey = GlobalKey();
 
   /// Keeps a tap on [control] inside it, even while it is disabled (null
   /// handler, pending), so it never falls through to [PostCard.onOpen].
@@ -230,7 +234,7 @@ class _PostCardState extends State<PostCard> {
   @override
   Widget build(BuildContext context) {
     final detail = widget.detailPresentation;
-    final card = Container(
+    Widget card = Container(
       padding: detail ? EdgeInsets.zero : EdgeInsets.all(_w(16)),
       decoration: detail
           ? null
@@ -271,6 +275,13 @@ class _PostCardState extends State<PostCard> {
         ],
       ),
     );
+    if (widget.onLikesCountTap != null) {
+      card = TapTargetRegion(
+        target: _likesCountKey,
+        area: _likesCountArea,
+        child: card,
+      );
+    }
     final onOpen = widget.onOpen;
     if (onOpen == null) return card;
     // Buttons inside win the gesture arena; everything else opens the post.
@@ -783,6 +794,26 @@ class _PostCardState extends State<PostCard> {
 /// Like control split in two inside one pill the size of [ActionIconButton]:
 /// heart toggles the like, count opens "Liked by".
 extension on _PostCardState {
+  /// ActionIconButton's icon-to-count gap, shared by the two tap areas.
+  double get _halfLikeGap =>
+      (widget.responsive ? AppSizes.adaptiveWidth(6) : 6) / 2;
+
+  /// At least [minTapTarget] square: first the empty gap after the heart, then
+  /// the space towards the comments button.
+  Rect _likesCountArea(Rect count) {
+    final missing = math.max(0.0, minTapTarget - count.width);
+    final heartSide = math.min(missing, _halfLikeGap);
+    final otherSide = missing - heartSide;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final height = math.max(minTapTarget, count.height);
+    return Rect.fromLTRB(
+      count.left - (rtl ? otherSide : heartSide),
+      count.center.dy - height / 2,
+      count.right + (rtl ? heartSide : otherSide),
+      count.center.dy + height / 2,
+    );
+  }
+
   Widget _buildLikeAction() {
     final responsive = widget.responsive;
     final radius = BorderRadius.circular(
@@ -791,8 +822,7 @@ extension on _PostCardState {
     final iconSize = responsive ? AppSizes.adaptiveRadius(18) : 18.0;
     final horizontal = responsive ? AppSizes.adaptiveWidth(8) : AppSizes.pw8;
     final vertical = responsive ? AppSizes.adaptiveHeight(6) : AppSizes.ph6;
-    // ActionIconButton's icon-to-count gap, shared by the two tap areas.
-    final halfGap = (responsive ? AppSizes.adaptiveWidth(6) : 6) / 2;
+    final halfGap = _halfLikeGap;
     final heart = Semantics(
       button: true,
       label: widget.isLiked ? context.l10n.unlikePost : context.l10n.likePost,
@@ -859,7 +889,7 @@ extension on _PostCardState {
                 key: const ValueKey('post-likes-count'),
                 borderRadius: radius,
                 onTap: widget.onLikesCountTap,
-                child: ExcludeSemantics(child: count),
+                child: ExcludeSemantics(key: _likesCountKey, child: count),
               ),
             ),
         ],

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/core/widgets/home_post_caption.dart';
+import 'package:travibe/core/widgets/tap_target_region.dart';
 import 'package:travibe/core/widgets/travibe_loading_indicator.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
@@ -273,18 +275,35 @@ const _shadows = [
   Shadow(offset: Offset(0, 2), blurRadius: 4, color: Color(0x52000000)),
 ];
 
-class _Rail extends StatelessWidget {
+class _Rail extends StatefulWidget {
   const _Rail({required this.page});
   final ReelPage page;
 
   @override
+  State<_Rail> createState() => _RailState();
+}
+
+class _RailState extends State<_Rail> {
+  final _likesCountKey = GlobalKey();
+
+  /// Down into the empty space above the comments icon.
+  static Rect _likesCountArea(Rect count) => Rect.fromLTWH(
+    count.left,
+    count.top,
+    math.max(minTapTarget, count.width),
+    math.max(minTapTarget, count.height),
+  );
+
+  @override
   Widget build(BuildContext context) {
+    final page = widget.page;
     final l10n = context.l10n;
     final reel = page.reel;
-    return Column(
+    final rail = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         _RailButton(
+          countKey: _likesCountKey,
           buttonKey: const ValueKey('reel-like'),
           icon: page.like.isLiked
               ? 'interactions/heart.svg'
@@ -325,6 +344,11 @@ class _Rail extends StatelessWidget {
         ),
       ],
     );
+    return TapTargetRegion(
+      target: _likesCountKey,
+      area: _likesCountArea,
+      child: rail,
+    );
   }
 }
 
@@ -334,6 +358,7 @@ class _RailButton extends StatelessWidget {
   const _RailButton({
     super.key,
     this.buttonKey,
+    this.countKey,
     this.icon,
     this.tinted = true,
     required this.label,
@@ -345,6 +370,9 @@ class _RailButton extends StatelessWidget {
 
   /// Key of the button without a count that has its own action.
   final Key? buttonKey;
+
+  /// Key of the count's tap area, with [onCountTap].
+  final Key? countKey;
 
   /// Under `assets/images/`; null draws ⋮.
   final String? icon;
@@ -377,6 +405,7 @@ class _RailButton extends StatelessWidget {
             onTap: onCountTap,
             radius: 28,
             child: SizedBox(
+              key: countKey,
               width: 48,
               child: Padding(
                 padding: EdgeInsets.only(bottom: space),
