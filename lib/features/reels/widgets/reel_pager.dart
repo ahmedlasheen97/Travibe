@@ -22,6 +22,8 @@ import 'package:travibe/features/reels/data/reels_repo.dart';
 import 'package:travibe/features/reels/playback/reel_playback.dart';
 import 'package:travibe/features/reels/widgets/reel_actions.dart';
 import 'package:travibe/features/reels/widgets/reel_page.dart';
+import 'package:travibe/features/reels/widgets/reel_skeleton.dart';
+import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/features/saved/cubit/saves_cubit.dart';
 import 'package:travibe/features/shares/widgets/send_post_sheet.dart';
 
@@ -60,6 +62,9 @@ class ReelPager extends StatefulWidget {
     this.onNearEnd,
     this.onRefresh,
     this.refreshing = false,
+    this.hasMore = false,
+    this.moreError,
+    this.onRetryMore,
     this.toFirst,
     this.comments,
     this.likers,
@@ -73,6 +78,12 @@ class ReelPager extends StatefulWidget {
   final VoidCallback? onNearEnd;
   final RefreshCallback? onRefresh;
   final bool refreshing;
+
+  /// Whether a page after the last reel stands for the ones still to load. It
+  /// shows [moreError] with [onRetryMore] when they could not.
+  final bool hasMore;
+  final String? moreError;
+  final VoidCallback? onRetryMore;
 
   /// Fires when the list should return to its first reel.
   final Listenable? toFirst;
@@ -101,6 +112,9 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
   late final _pages = PageController(initialPage: _index);
   ValueNotifier<bool>? _call;
   bool _foreground = true, _onScreen = true, _busy = false;
+
+  /// On the page after the last reel; [_index] stays on that reel.
+  bool _atEnd = false;
 
   bool get _signedIn =>
       _preferences.hasSession && _session == _preferences.sessionRevision;
@@ -143,16 +157,28 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
     // Stay on the same reel when others are added or removed before it.
     final current = old.reels[_index.clamp(0, old.reels.length - 1)].id;
     final at = widget.reels.indexWhere((reel) => reel.id == current);
-    final next = at >= 0 ? at : _index.clamp(0, widget.reels.length - 1);
-    if (next != _index) {
-      _index = next;
+    var next = at >= 0 ? at : _index.clamp(0, widget.reels.length - 1);
+    final shown = _atEnd ? old.reels.length : _index;
+    if (_atEnd) {
+      if (next + 1 < widget.reels.length) {
+        next++; // The next reel takes the place of the loading page.
+        _atEnd = false;
+      } else {
+        next = widget.reels.length - 1;
+        _atEnd = widget.hasMore;
+      }
+    }
+    _index = next;
+    final page = _atEnd ? widget.reels.length : next;
+    if (page != shown) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _pages.hasClients) _pages.jumpToPage(_index);
+        if (mounted && _pages.hasClients) _pages.jumpToPage(page);
       });
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _playback.show(widget.reels, _index);
+      _updateActive();
       _checkEnd();
     });
   }
@@ -164,7 +190,7 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
   }
 
   void _updateActive() => _playback.setActive(
-    _foreground && _onScreen && _signedIn && _call?.value != true,
+    _foreground && _onScreen && !_atEnd && _signedIn && _call?.value != true,
   );
 
   void _showFirst() {
@@ -173,9 +199,18 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
 
   void _pageChanged(int index) {
     // Ignore the notification a list change causes before its jump.
-    if (index >= widget.reels.length) return;
+    if (index > widget.reels.length) return;
+    if (index == widget.reels.length) {
+      if (!widget.hasMore) return;
+      _index = index - 1;
+      _atEnd = true;
+      _updateActive();
+      return _checkEnd();
+    }
     _index = index;
+    _atEnd = false;
     _playback.show(widget.reels, index);
+    _updateActive();
     _checkEnd();
   }
 
@@ -303,6 +338,21 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
     ),
   );
 
+  static const _endKey = ValueKey('reel-end');
+
+  Widget _endPage() => switch (widget.moreError) {
+    final error? => ColoredBox(
+      color: Colors.black,
+      child: Center(
+        child: ErrorRetryView(
+          message: error,
+          onRetry: () => widget.onRetryMore?.call(),
+        ),
+      ),
+    ),
+    null => const ReelSkeleton(),
+  };
+
   @override
   Widget build(BuildContext context) {
     final pages = PageView.builder(
@@ -311,17 +361,20 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
       scrollDirection: Axis.vertical,
       physics: const AlwaysScrollableScrollPhysics(),
       onPageChanged: _pageChanged,
-      itemCount: widget.reels.length,
+      itemCount: widget.reels.length + (widget.hasMore ? 1 : 0),
       findChildIndexCallback: (key) {
+        if (key == _endKey) return widget.hasMore ? widget.reels.length : null;
         final index = widget.reels.indexWhere(
           (reel) => ValueKey('reel-${reel.id}') == key,
         );
         return index < 0 ? null : index;
       },
-      itemBuilder: (context, index) => KeyedSubtree(
-        key: ValueKey('reel-${widget.reels[index].id}'),
-        child: _page(widget.reels[index]),
-      ),
+      itemBuilder: (context, index) => index == widget.reels.length
+          ? KeyedSubtree(key: _endKey, child: _endPage())
+          : KeyedSubtree(
+              key: ValueKey('reel-${widget.reels[index].id}'),
+              child: _page(widget.reels[index]),
+            ),
     );
     final refresh = widget.onRefresh;
     return refresh == null

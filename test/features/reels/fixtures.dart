@@ -198,12 +198,15 @@ class FakeReelsRepo extends ReelsRepo {
 
   /// Holds feed answers back until completed.
   Completer<void>? feedGate;
+
+  /// The first page doesn't wait for [feedGate].
+  bool gateOnlyMore = false;
   ReelLimits uploadLimits = const ReelLimits();
 
   @override
   Future<CursorPage<PostModel>> feed({String? cursor, int perPage = 10}) async {
     feedCursors.add(cursor);
-    await feedGate?.future;
+    if (cursor != null || !gateOnlyMore) await feedGate?.future;
     if (feedError case final error?) throw error;
     final keys = [...pages.keys];
     final next = keys.indexOf(cursor) + 1;
