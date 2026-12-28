@@ -19,6 +19,7 @@ import 'package:travibe/features/reels/data/reel_upload_job.dart';
 import 'package:travibe/features/reels/screens/reel_pending_screen.dart';
 import 'package:travibe/features/reels/screens/reel_viewer_screen.dart';
 import 'package:travibe/features/reels/screens/reels_screen.dart';
+import 'package:travibe/features/reels/widgets/reel_top_bar.dart';
 import 'package:travibe/features/reels/widgets/reel_upload_toast.dart';
 import 'package:travibe/l10n/app_localizations.dart';
 import 'package:travibe/root.dart';
@@ -524,12 +525,25 @@ void main() {
       });
     });
 
-    testWidgets('the camera icon on the tab starts a reel', (tester) async {
+    testWidgets('the tab has a title and sound only; + starts a reel', (
+      tester,
+    ) async {
       await root(tester);
       await tester.tap(find.text('Reels'));
       await settle(tester);
       expect(find.byType(ReelsScreen), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('reels-create')));
+      final bar = find.byType(ReelTopBar);
+      expect(
+        find.descendant(of: bar, matching: find.text('Reels')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: bar, matching: find.byType(ReelGlassButton)),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('reel-mute')), findsOneWidget);
+      await plus(tester);
+      await tester.tap(find.text('Reel'));
       await settle(tester);
       expect(find.textContaining('no longer on this phone'), findsOneWidget);
       await close(tester);

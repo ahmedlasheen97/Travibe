@@ -4542,9 +4542,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newReel => 'ريل جديد';
 
   @override
-  String get createReel => 'إنشاء ريل';
-
-  @override
   String get writeCaption => 'اكتب وصفًا...';
 
   @override

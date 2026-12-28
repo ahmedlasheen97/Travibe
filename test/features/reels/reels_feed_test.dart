@@ -586,12 +586,12 @@ void main() {
   });
 
   testWidgets('Arabic mirrors the rail and the author', (tester) async {
-    await show(
-      tester,
-      ReelsScreen(repo: repo, onCreate: () {}),
-      locale: const Locale('ar'),
+    await show(tester, ReelsScreen(repo: repo), locale: const Locale('ar'));
+    expect(tester.getCenter(find.text('ريلز')).dx, closeTo(195, .5));
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('reel-mute'))).dx,
+      lessThan(60),
     );
-    expect(find.text('ريلز'), findsOneWidget);
     expect(
       tester.getCenter(find.byKey(const ValueKey('reel-like'))).dx,
       lessThan(60),

@@ -166,8 +166,9 @@ Other groups: add sound (`3308:45254`, `3308:45556`, `3309:46272`, `3308:46041`,
 - No frame shows how a user starts a reel. Checked: all layers of pages
   `3289:41429`, `0:1` and "Assets" `197:12914`, and the prototype links of the
   section. "+" on the Reels screens links to Create Post `334:8958`; nothing
-  links to "add reel". The app uses a Post / Reel sheet on + and a camera icon
-  on the Reels tab.
+  links to "add reel". The app uses a Post / Reel sheet on +.
+- The Reels tab shows the title "Reels" instead of the "For You" / "Following"
+  tabs until the backend has a Following feed (`BACKEND_REQUESTS.md`, Reels 5).
 - Icons are exported from the design: `home/reels.svg`, `home/reels2.svg`,
   `icons/speedometer.svg`, `icons/volume-high.svg`, `icons/volume-slash.svg`.
 - There is no Arabic design for Reels; it mirrors the English layout.

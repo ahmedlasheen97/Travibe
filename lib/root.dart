@@ -356,11 +356,7 @@ class _RootState extends State<Root> {
       storiesRepo: widget.storiesRepo,
       reconnectMonitor: widget.homeReconnectMonitor,
     ),
-    ReelsScreen(
-      repo: widget.reelsRepo,
-      refreshSignal: _reelsRefreshes,
-      onCreate: _createReel,
-    ),
+    ReelsScreen(repo: widget.reelsRepo, refreshSignal: _reelsRefreshes),
     SizedBox(),
     BuddiesScreen(refreshSignal: _buddiesRefreshes, repo: widget.buddiesRepo),
     ProfileScreen(

@@ -521,6 +521,9 @@ failed on another phone shows a general message.
 Figma has "For You" and "Following". **Ask.** `GET /feed/reels?scope=following`
 or `GET /feed/following-reels`, same shape as `GET /feed/reels`.
 
+**Client today (2026-12-28).** The tab shows only the title "Reels". The two
+tabs are added when this feed exists: `GET /feed/following` leaves reels out.
+
 ### 6. Views
 
 Figma shows a view count on each profile tile. **Ask.** `views_count` on a reel
