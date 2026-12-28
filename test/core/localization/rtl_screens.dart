@@ -235,14 +235,14 @@ void rtlScreenTests(Size size, {bool goldens = false}) {
       'A very.*',
       'An actual.*',
     ]);
-    // Figma: For You on the right; Search stays on the right in Arabic too.
+    // For You is on the right and Search at the end of the row: the left.
     expect(
       x(tester, find.text('لك')),
       greaterThan(x(tester, find.text('المتابَعون'))),
     );
     expect(
-      x(tester, find.byKey(const ValueKey('home-search'))),
-      greaterThan(size.width / 2),
+      tester.getRect(find.byKey(const ValueKey('home-search'))).left,
+      lessThan(40),
     );
     expect(
       x(tester, find.text('الرئيسية')),
