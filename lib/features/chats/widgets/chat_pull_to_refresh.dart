@@ -7,31 +7,8 @@ import 'package:travibe/l10n/l10n.dart';
 Widget _indicator(BuildContext context, {double? progress}) =>
     AppSpinner(large: true, label: context.l10n.refreshing, progress: progress);
 
-/// iOS-style indicator for [CupertinoSliverRefreshControl] (leading-edge lists).
-Widget chatRefreshIndicatorBuilder(
-  BuildContext context,
-  RefreshIndicatorMode mode,
-  double pulledExtent,
-  double triggerDistance,
-  double indicatorExtent,
-) {
-  final progress = (pulledExtent / triggerDistance).clamp(0.0, 1.0);
-  return Center(
-    child: switch (mode) {
-      RefreshIndicatorMode.inactive => const SizedBox.shrink(),
-      RefreshIndicatorMode.drag => _indicator(context, progress: progress),
-      RefreshIndicatorMode.done => Opacity(
-        opacity: progress,
-        child: _indicator(context),
-      ),
-      _ => _indicator(context),
-    },
-  );
-}
-
 /// Pull-down refresh for a reversed (bottom-anchored) chat history, whose
-/// visual top is the trailing edge that [CupertinoSliverRefreshControl] cannot
-/// observe. The child scrollable must use bouncing physics so it overscrolls.
+/// visual top is the trailing edge that [AppRefreshIndicator] does not follow. The child scrollable must use bouncing physics so it overscrolls.
 class ChatPullToRefresh extends StatefulWidget {
   const ChatPullToRefresh({
     super.key,

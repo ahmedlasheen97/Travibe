@@ -114,6 +114,7 @@ void main() {
     double topInset = 0,
     Size size = const Size(390, 844),
     double textScale = 1,
+    bool push = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -148,6 +149,7 @@ void main() {
                       BlocProvider.value(value: block),
                     ],
                     child: HomeScreen(
+                      refreshPushesContent: push,
                       storiesRepo: stories,
                       refreshSignal: refreshSignal,
                       publicationSignal: publicationSignal,
@@ -550,6 +552,47 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+  testWidgets('pushing style: a pull slides Home down and back', (
+    tester,
+  ) async {
+    final retap = ValueNotifier(0);
+    addTearDown(retap.dispose);
+    await show(tester, push: true, refreshSignal: retap);
+    api.finish();
+    await tester.pumpAndSettle();
+    final spinner = find.byKey(AppRefreshIndicator.spinnerKey);
+    double tabs() => tester.getTopLeft(find.byType(HomeTabs)).dy;
+    final rest = tabs();
+    await tester.timedDrag(
+      find.byType(CustomScrollView),
+      const Offset(0, 450),
+      const Duration(milliseconds: 300),
+    );
+    for (var frame = 0; frame < 120; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(api.reads, hasLength(2));
+    expect(spinner, findsOneWidget); // Nothing floats as well.
+    expect(tester.widget<AppSpinner>(spinner).large, isTrue);
+    expect(tabs(), closeTo(rest + 60, 1));
+    expect(tester.getRect(spinner).bottom, lessThanOrEqualTo(60));
+    api.finish();
+    await tester.pumpAndSettle();
+    expect(spinner, findsNothing);
+    expect(tabs(), rest);
+
+    // Tapping the Home icon again floats the spinner in both styles.
+    retap.value++;
+    await tester.pump();
+    await tester.pump();
+    expect(api.reads, hasLength(3));
+    expect(spinner, findsOneWidget);
+    expect(tabs(), rest);
+    api.finish();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'Home re-tap shares initial placement, keeps the selected tab, and coalesces repeated taps',
     (tester) async {
@@ -1233,12 +1276,15 @@ void main() {
           }
           expect(tester.getRect(find.byType(BottomNavigationBar)), bottom);
           // Pulling never starts cursor pagination or a first-page read early.
-          expect(api.reads, hasLength(reads));
+          // The pushing style refreshes at the trigger distance, before release.
+          if (!kHomeRefreshPushesContent) {
+            expect(api.reads, hasLength(reads));
+          }
           await gesture.up();
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
           expect(api.reads, hasLength(reads + (content == 'initial' ? 0 : 1)));
-          expectHomeTopLoader(tester);
+          if (!kHomeRefreshPushesContent) expectHomeTopLoader(tester);
           expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
           expect(find.byType(RefreshProgressIndicator), findsNothing);
           if (content != 'initial') {

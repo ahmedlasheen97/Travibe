@@ -31,6 +31,7 @@ import 'dart:async';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/cupertino.dart' show CupertinoSliverRefreshControl;
 import 'package:flutter/material.dart';
 import 'package:travibe/core/navigation/bottom_nav_visibility.dart';
 import 'package:travibe/features/stories/cubit/story_likes_cubit.dart';
@@ -71,6 +72,11 @@ abstract final class HomeErrorToast {
   static String get failureMessage => L10n.current.couldntLoadTryAgain;
 }
 
+/// Temporary, to compare on a phone: true slides Home down while pulling, with
+/// the spinner in the gap; false floats the spinner over Home, as everywhere
+/// else.
+const kHomeRefreshPushesContent = true;
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -83,7 +89,11 @@ class HomeScreen extends StatelessWidget {
     this.storiesRepo,
     this.searchRepo,
     this.reconnectMonitor,
+    this.refreshPushesContent = kHomeRefreshPushesContent,
   });
+
+  /// See [kHomeRefreshPushesContent].
+  final bool refreshPushesContent;
 
   final PostsRepo? postsRepo;
   final Listenable? publicationSignal;
@@ -113,6 +123,7 @@ class HomeScreen extends StatelessWidget {
       storiesRepo: storiesRepo,
       searchRepo: searchRepo,
       reconnectMonitor: reconnectMonitor,
+      refreshPushesContent: refreshPushesContent,
     );
   }
 }
@@ -128,7 +139,11 @@ class _HomeView extends StatefulWidget {
     this.storiesRepo,
     this.searchRepo,
     this.reconnectMonitor,
+    this.refreshPushesContent = kHomeRefreshPushesContent,
   });
+
+  /// See [kHomeRefreshPushesContent].
+  final bool refreshPushesContent;
 
   final PostsRepo? postsRepo;
   final Listenable? publicationSignal;
@@ -388,6 +403,18 @@ class _HomeViewState extends State<_HomeView> {
   }
 
   final _explicitRefreshes = <PostsCubit, Future<void>>{};
+
+  /// The gap opened by a pull shows this refresh, so nothing floats.
+  bool _pushedRefresh = false;
+
+  Future<void> _refreshPushed() async {
+    setState(() => _pushedRefresh = true);
+    try {
+      await _retryAll();
+    } finally {
+      if (mounted) setState(() => _pushedRefresh = false);
+    }
+  }
 
   /// Home icon tapped while Home is shown: scroll smoothly to the top and,
   /// at the same time, refresh the feed with the visible top indicator.
@@ -767,11 +794,14 @@ class _HomeViewState extends State<_HomeView> {
             constraints: const BoxConstraints(maxWidth: 720),
             child: LayoutBuilder(
               builder: (context, _) => AppRefreshIndicator(
-                refreshing: _explicitRefreshes.containsKey(_activeFeed),
+                refreshing:
+                    _explicitRefreshes.containsKey(_activeFeed) &&
+                    !_pushedRefresh,
                 label: context.l10n.loadingPosts,
                 // Pull-to-refresh also retries capped images.
                 onRefresh: _retryAll,
                 notificationPredicate: (notification) =>
+                    !widget.refreshPushesContent &&
                     notification.depth == 0 &&
                     notification.metrics.axis == Axis.vertical,
                 child: CustomScrollView(
@@ -780,6 +810,11 @@ class _HomeViewState extends State<_HomeView> {
                   ),
                   controller: _scrollController,
                   slivers: [
+                    if (widget.refreshPushesContent)
+                      CupertinoSliverRefreshControl(
+                        onRefresh: _refreshPushed,
+                        builder: pushedRefreshBuilder,
+                      ),
                     SliverToBoxAdapter(
                       child: Column(
                         children: [

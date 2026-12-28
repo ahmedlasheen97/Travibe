@@ -162,3 +162,28 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
     );
   }
 }
+
+/// [AppSpinner] in the gap a [CupertinoSliverRefreshControl] opens.
+Widget pushedRefreshBuilder(
+  BuildContext context,
+  RefreshIndicatorMode mode,
+  double pulledExtent,
+  double triggerDistance,
+  double indicatorExtent,
+) {
+  final progress = (pulledExtent / triggerDistance).clamp(0.0, 1.0);
+  AppSpinner spinner({double? progress}) => AppSpinner(
+    key: AppRefreshIndicator.spinnerKey,
+    large: true,
+    label: context.l10n.refreshing,
+    progress: progress,
+  );
+  return Center(
+    child: switch (mode) {
+      RefreshIndicatorMode.inactive => const SizedBox.shrink(),
+      RefreshIndicatorMode.drag => spinner(progress: progress),
+      RefreshIndicatorMode.done => Opacity(opacity: progress, child: spinner()),
+      _ => spinner(),
+    },
+  );
+}
