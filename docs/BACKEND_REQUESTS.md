@@ -432,20 +432,22 @@ for the languages, interests and travel styles inside profiles and traveler
 cards. They only carry `slug` and `name` today, so the app shows whatever
 language the server picked for `name`.
 
-**2. `locale_chosen` (boolean) in the user settings.** The phone's language
-decides the app language until the user picks one in Settings, and after login
-the app updates the account's `locale` when it differs. The server can't tell
-these two cases apart. Please store and return `locale_chosen`, and accept it
-next to `locale` when settings are updated:
+**2. `locale_chosen` in the user settings: done (2026-12-28).** `UserResource`
+returns it: `false` means `locale` came from the device or the default, `true`
+means the user picked it. Any `locale` in `PATCH /settings` sets it to `true`,
+even the same value, and nothing sets it back. It can't be sent directly.
 
-- `true`: the user picked the language in the app.
-- `false`: it was taken from the phone.
+**Client today.** The app sends `locale` there only for a real pick; see
+"Language" in `SETTINGS_PRIVACY_STAGE5.md`.
 
-With it, a language picked on one phone could follow the user to a new one,
-and emails or pushes could prefer a real choice.
+**Still open.**
 
-**Client today.** The choice is remembered on the phone only. The app does not
-send `locale_chosen`, because the API does not document it.
+- App 1.1.0 also sent the phone's language to `PATCH /settings`, so some
+  accounts are `true` without a pick, and 1.1.0 installs can still add more.
+  Can these be reset?
+- There is no way to update the device language of an account without marking
+  it as picked, so server texts keep the sign-up language when the phone's
+  changes.
 
 ## Reels
 

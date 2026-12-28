@@ -116,13 +116,20 @@ void main() {
   group('after login', () {
     Future<(SettingsApi, CurrentUserCubit)> login({
       required String account,
+      bool? chosen = false,
+      String? picked,
       ApiError? failure,
     }) async {
       phone(['ar']);
       await start();
+      if (picked != null) await preferences.saveLanguage(picked, pending: true);
       await preferences.saveToken('session');
       final api = SettingsApi()
-        ..user = {...settingsUser(), 'locale': account}
+        ..user = {
+          ...settingsUser(),
+          'locale': account,
+          'locale_chosen': ?chosen,
+        }
         ..patchResult = failure;
       final user = settingsCubit(api);
       addTearDown(user.close);
@@ -131,32 +138,114 @@ void main() {
       return (api, user);
     }
 
-    test('the phone language wins and the account is updated', () async {
-      final (api, user) = await login(account: 'en');
-      expect(preferences.getLanguage(), 'ar');
-      expect(api.patches, [
-        {'locale': 'ar'},
-      ]);
-      expect(user.state.profile!.locale, 'ar');
-      // Following the phone is still not a choice.
-      expect(preferences.getBool(PreferencesManager.languageChosenKey), isNull);
-    });
+    for (final chosen in [false, null]) {
+      test('the phone language is never sent (chosen: $chosen)', () async {
+        final (api, user) = await login(account: 'en', chosen: chosen);
+        expect(preferences.getLanguage(), 'ar');
+        expect(api.patches, isEmpty);
+        expect(user.state.profile!.localeChosen, chosen);
+        expect(preferences.languageChosen, isFalse);
+      });
+    }
 
-    test('nothing is sent when the account already matches', () async {
-      final (api, _) = await login(account: 'ar');
-      expect(api.patches, isEmpty);
-    });
+    for (final (account, chosen) in [
+      ('ar', false),
+      ('en', false),
+      ('en', true),
+    ]) {
+      test('a pick before login is sent once '
+          '(account: $account, chosen: $chosen)', () async {
+        final (api, user) = await login(
+          account: account,
+          chosen: chosen,
+          picked: 'ar',
+        );
+        await user.load();
+        await pumpEventQueue();
+        expect(api.patches, [
+          {'locale': 'ar'},
+        ]);
+        expect(user.state.profile!.locale, 'ar');
+        expect(preferences.getLanguage(), 'ar');
+        expect(preferences.languagePickPending, isFalse);
+      });
+    }
 
-    test('a failed update is silent', () async {
+    test('a failed send is silent and retried by the next load', () async {
       final (api, user) = await login(
         account: 'en',
+        picked: 'ar',
         failure: ApiError(message: 'Unavailable', statusCode: 503),
       );
       expect(api.patches, hasLength(1));
       expect(user.state.error, isNull);
       expect(user.state.profile, isNotNull);
       expect(preferences.getLanguage(), 'ar');
+      expect(preferences.languagePickPending, isTrue);
+
+      api.patchResult = null;
+      await user.load();
+      await pumpEventQueue();
+      expect(api.patches, hasLength(2));
+      expect(preferences.languagePickPending, isFalse);
     });
+
+    test("the account's chosen language is applied, not sent", () async {
+      final (api, _) = await login(account: 'en', chosen: true);
+      expect(preferences.getLanguage(), 'en');
+      expect(api.patches, isEmpty);
+      // It is a pick, so the phone language no longer applies.
+      preferences.phoneLanguageChanged();
+      expect(preferences.getLanguage(), 'en');
+    });
+
+    test('logout drops an unsent pick', () async {
+      final (api, user) = await login(
+        account: 'en',
+        picked: 'ar',
+        failure: ApiError(message: 'Unavailable', statusCode: 503),
+      );
+      api.patches.clear();
+      api.patchResult = null;
+      await preferences.clearSession();
+      expect(preferences.languagePickPending, isFalse);
+      // Neither the next login nor the next start brings it back.
+      await preferences.saveToken('other-session');
+      await preferences.init();
+      await user.load();
+      await pumpEventQueue();
+      expect(api.patches, isEmpty);
+      expect(preferences.getLanguage(), 'ar');
+    });
+  });
+
+  group('upgrade from a version without the unsent-pick flag', () {
+    for (final (name, saved, signedIn, pending) in [
+      (
+        'a signed-in pick is sent',
+        <String, Object>{'selected_language': 'ar', 'language_chosen': true},
+        true,
+        true,
+      ),
+      (
+        'a signed-out pick is not',
+        <String, Object>{'selected_language': 'ar', 'language_chosen': true},
+        false,
+        false,
+      ),
+      ('the phone language is not', <String, Object>{}, true, false),
+    ]) {
+      test(name, () async {
+        phone(['ar']);
+        await start({
+          ...saved,
+          'first_run_completed': true,
+          if (signedIn) '_token': 'session',
+        });
+        expect(preferences.hasSession, signedIn);
+        expect(preferences.languagePickPending, pending);
+      });
+    }
   });
 
   Future<void> pumpApp(WidgetTester tester, String code) async {

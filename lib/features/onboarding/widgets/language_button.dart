@@ -61,7 +61,10 @@ class LanguageButton extends StatelessWidget {
                             if (saving || !locale.supported) return;
                             update(() => saving = true);
                             try {
-                              await preferences.saveLanguage(locale.code);
+                              await preferences.saveLanguage(
+                                locale.code,
+                                pending: true,
+                              );
                               if (context.mounted) {
                                 Navigator.of(context).pop(true);
                               }

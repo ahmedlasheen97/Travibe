@@ -14,7 +14,7 @@ flutter pub get
 flutter run
 flutter analyze --no-pub                          # whole project
 flutter analyze --no-pub lib/features/buddies test/features/buddies   # scoped
-flutter test --no-pub                             # all unit/widget tests
+flutter test --no-pub --concurrency=1             # all unit/widget tests
 flutter test --no-pub test/features/stories/story_viewer_test.dart    # single file
 flutter test --no-pub test/features/stories --name "<test name substring>"
 flutter test integration_test/app_test.dart -d <device-id>            # on-device
@@ -24,6 +24,8 @@ dart format <changed files>
 dart run tool/reverb_readiness.dart               # probe production Reverb websocket
 ```
 
+- Never run tests in parallel on this Mac (8 GB RAM): one full run at a time with
+  `--concurrency=1`, no shards or split runs, and no copies of the project.
 - `test/live/` contains real two-account chat E2E tests that write to the backend.
   Each file is tagged `@Tags(['live'])` and `dart_test.yaml` sets `exclude_tags: live`,
   so a plain `flutter test` never loads them (flags can't override it). They are also

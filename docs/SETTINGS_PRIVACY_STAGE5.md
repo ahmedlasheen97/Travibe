@@ -25,6 +25,19 @@ Own-profile synchronization merges only settings fields, preserving unrelated
 profile edits. Confirmed Travel Buddy visibility updates Buddies Home and refreshes
 GET buddies; an older response cannot restore an obsolete visibility banner.
 
+## Language (2026-12-28)
+
+Any `locale` in PATCH `settings` sets the account's `locale_chosen` to `true`
+for good, so the app sends it only for a real pick: Settings > Language, or the
+onboarding language button (kept as "pending" and sent after login). After each
+profile load, the first match applies:
+
+1. A pending pick on this phone: send it; a failure is retried on the next load.
+2. `locale_chosen` is `true`: this phone uses the account's `locale`.
+3. Otherwise the phone keeps its current language and nothing is sent.
+
+Logout drops a pending pick, so it never reaches the next account.
+
 ## Account deletion and session cleanup
 
 Delete Account opens a dedicated warning/form; opening it never submits a request.
