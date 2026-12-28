@@ -2466,7 +2466,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'شغّل الظهور لمشاركة مدينتك الحالية والسماح للآخرين باكتشافك.';
 
   @override
-  String get turnOnVisibility => 'تشغيل الظهور';
+  String get turnOnVisibility => 'تفعيل الظهور';
 
   @override
   String get canTurnOffFromSettings => 'يمكنك إيقاف هذا من الإعدادات.';
