@@ -155,43 +155,47 @@ class _SearchViewState extends State<_SearchView> {
   }
 
   Widget _buildIdle(SearchState state, SearchCubit cubit) {
-    return ListView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.symmetric(horizontal: AppSizes.pw20),
-      children: [
-        if (state.recentSearches.isNotEmpty) ...[
-          RecentSearchesSection<RecentSearch>(
-            items: state.recentSearches,
-            labelOf: (recent) => recent.text,
-            onSelect: (recent) => _openRecent(recent, cubit),
-            onRemove: cubit.removeRecent,
-            onClearAll: cubit.clearRecents,
-          ),
-          SizedBox(height: AppSizes.h24),
-        ],
-        FutureBuilder<String>(
-          future: _viewerId,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: AppSpinner(large: true));
-            }
-            if (snapshot.hasError || snapshot.data == null) {
-              return ErrorRetryView(
-                message: context.l10n.unableLoadAccountTryAgain,
-                onRetry: () => setState(() {
-                  _viewerId = widget.repo.getCurrentUserId();
-                }),
+    return AppRefreshIndicator(
+      onRefresh: _suggestions.load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.symmetric(horizontal: AppSizes.pw20),
+        children: [
+          if (state.recentSearches.isNotEmpty) ...[
+            RecentSearchesSection<RecentSearch>(
+              items: state.recentSearches,
+              labelOf: (recent) => recent.text,
+              onSelect: (recent) => _openRecent(recent, cubit),
+              onRemove: cubit.removeRecent,
+              onClearAll: cubit.clearRecents,
+            ),
+            SizedBox(height: AppSizes.h24),
+          ],
+          FutureBuilder<String>(
+            future: _viewerId,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Center(child: AppSpinner(large: true));
+              }
+              if (snapshot.hasError || snapshot.data == null) {
+                return ErrorRetryView(
+                  message: context.l10n.unableLoadAccountTryAgain,
+                  onRetry: () => setState(() {
+                    _viewerId = widget.repo.getCurrentUserId();
+                  }),
+                );
+              }
+              return SuggestedUsersSection(
+                compact: true,
+                currentUserId: snapshot.data,
+                cubit: _suggestions,
               );
-            }
-            return SuggestedUsersSection(
-              compact: true,
-              currentUserId: snapshot.data,
-              cubit: _suggestions,
-            );
-          },
-        ),
-        const SizedBox(height: 24),
-      ],
+            },
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
     );
   }
 
@@ -241,68 +245,72 @@ class _SearchViewState extends State<_SearchView> {
             if (people.isEmpty) {
               return _message(context.l10n.noPeopleFound2(state.searchTerm));
             }
-            return NotificationListener<ScrollNotification>(
-              onNotification: (notification) {
-                if (notification.metrics.pixels >=
-                    notification.metrics.maxScrollExtent - 300) {
-                  cubit.loadMorePeople();
-                }
-                return false;
-              },
-              child: ListView.separated(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                itemCount:
-                    people.length +
-                    (state.isLoadingMore || state.paginationError.isNotEmpty
-                        ? 1
-                        : 0),
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  if (index >= people.length) {
-                    if (state.paginationError.isNotEmpty) {
-                      return ErrorRetryView(
-                        message: state.paginationError,
-                        onRetry: () => cubit.loadMorePeople(retry: true),
+            return AppRefreshIndicator(
+              onRefresh: () => refreshSearch(context),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification.metrics.pixels >=
+                      notification.metrics.maxScrollExtent - 300) {
+                    cubit.loadMorePeople();
+                  }
+                  return false;
+                },
+                child: ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                  itemCount:
+                      people.length +
+                      (state.isLoadingMore || state.paginationError.isNotEmpty
+                          ? 1
+                          : 0),
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    if (index >= people.length) {
+                      if (state.paginationError.isNotEmpty) {
+                        return ErrorRetryView(
+                          message: state.paginationError,
+                          onRetry: () => cubit.loadMorePeople(retry: true),
+                        );
+                      }
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Center(child: AppSpinner()),
                       );
                     }
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Center(child: AppSpinner()),
-                    );
-                  }
-                  final user = people[index];
-                  return FollowActionBuilder(
-                    key: ValueKey(user.id),
-                    userId: user.id,
-                    initialFollowing: user.isFollowing,
-                    initialRequested: user.followRequested,
-                    builder: (context, relation, pending, onToggle) =>
-                        PersonResultTile(
-                          user: user.copyWith(
-                            isFollowing: relation.isFollowing,
-                            followRequested: relation.isRequested,
+                    final user = people[index];
+                    return FollowActionBuilder(
+                      key: ValueKey(user.id),
+                      userId: user.id,
+                      initialFollowing: user.isFollowing,
+                      initialRequested: user.followRequested,
+                      builder: (context, relation, pending, onToggle) =>
+                          PersonResultTile(
+                            user: user.copyWith(
+                              isFollowing: relation.isFollowing,
+                              followRequested: relation.isRequested,
+                            ),
+                            followsYou:
+                                context
+                                    .read<FollowCubit>()
+                                    .state
+                                    .followsYou[user.id] ??
+                                user.followsYou,
+                            onTap: int.tryParse(user.id) == null
+                                ? null
+                                : () {
+                                    cubit.recordPerson(user);
+                                    final open = widget.onOpenProfile;
+                                    if (open != null) return open(user.id);
+                                    openUserProfile(context, user.id);
+                                  },
+                            isFollowingPending: pending,
+                            onFollowTap: onToggle,
                           ),
-                          followsYou:
-                              context
-                                  .read<FollowCubit>()
-                                  .state
-                                  .followsYou[user.id] ??
-                              user.followsYou,
-                          onTap: int.tryParse(user.id) == null
-                              ? null
-                              : () {
-                                  cubit.recordPerson(user);
-                                  final open = widget.onOpenProfile;
-                                  if (open != null) return open(user.id);
-                                  openUserProfile(context, user.id);
-                                },
-                          isFollowingPending: pending,
-                          onFollowTap: onToggle,
-                        ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             );
           },

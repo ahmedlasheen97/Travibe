@@ -766,193 +766,181 @@ class _HomeViewState extends State<_HomeView> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: LayoutBuilder(
-              builder: (context, _) => Stack(
-                fit: StackFit.expand,
-                children: [
-                  RefreshIndicator.noSpinner(
-                    // Pull-to-refresh also retries capped images.
-                    onRefresh: _retryAll,
-                    notificationPredicate: (notification) =>
-                        notification.depth == 0 &&
-                        notification.metrics.axis == Axis.vertical,
-                    child: CustomScrollView(
-                      physics: const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
-                      ),
-                      controller: _scrollController,
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: Column(
-                            children: [
-                              SizedBox(height: AppSizes.adaptiveHeight(20)),
-                              BlocBuilder<HomeAccountCubit, HomeAccountState>(
-                                bloc: _account,
-                                builder: (context, state) => HomeTopBar(
-                                  name:
-                                      state.account?.name ??
-                                      context
-                                          .read<CurrentUserCubit?>()
-                                          ?.state
-                                          .profile
-                                          ?.name,
-                                  signedIn: _storySession.hasSession,
-                                  onMessagesTap: _openChats,
-                                  onNotificationsTap: () =>
-                                      PushNotificationsScope.openInbox(context),
-                                ),
-                              ),
-                              SizedBox(height: AppSizes.adaptiveHeight(20)),
-                              BlocBuilder<HomeAccountCubit, HomeAccountState>(
-                                bloc: _account,
-                                builder: (context, accountState) {
-                                  final owner =
-                                      _storyOwnerSession ==
-                                          _storySession.sessionRevision
-                                      ? accountState.account
-                                      : null;
-                                  return _ownAvatar(
-                                    context,
-                                    ownerId: owner?.id,
-                                    fallback: owner?.avatarUrl,
-                                    builder: (avatarUrl) => StoryEntry(
-                                      avatarUrl: avatarUrl,
-                                      storiesRepo: _stories.repo,
-                                      onPublished: _onStoryPublished,
-                                      onSubmit: context
-                                          .read<StoryUploadCubit?>()
-                                          ?.enqueue,
-                                      builder: (context, onAddStory) =>
-                                          BlocBuilder<
-                                            StoriesCubit,
-                                            StoriesState
-                                          >(
-                                            bloc: _stories,
-                                            builder: (context, state) =>
-                                                ValueListenableBuilder(
-                                                  valueListenable:
-                                                      PreferencesManager()
-                                                          .storyStyle,
-                                                  builder:
-                                                      (
-                                                        context,
-                                                        style,
-                                                        _,
-                                                      ) => HomeStories(
-                                                        style: style,
-                                                        stories: state.groups,
-                                                        currentUserId:
-                                                            int.tryParse(
-                                                              owner?.id ?? '',
-                                                            ),
-                                                        avatarUrl: avatarUrl,
-                                                        onAddStory: onAddStory,
-                                                        onViewStory:
-                                                            _openStoryViewer,
-                                                        loading: state.loading,
-                                                        loadingMore:
-                                                            state.loadingMore,
-                                                        hasMore: state.hasMore,
-                                                        onLoadMore:
-                                                            _stories.loadMore,
-                                                      ),
-                                                ),
-                                          ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                        SliverPersistentHeader(
-                          pinned: true,
-                          delegate: PinnedTabsDelegate(
-                            height: HomeTabs.preferredHeight(context),
-                            child: HomeTabs(
-                              selectedIndex: _selectedTab,
-                              onTabSelected: _switchFeed,
-                              onSearchTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    // Root's shared cubits (follow, block,
-                                    // likes, saves, hidden, activity) so
-                                    // post results stay in sync with feeds.
-                                    builder: (_) => notificationRouteScope(
-                                      context,
-                                      SearchScreen(repo: widget.searchRepo),
-                                    ),
-                                  ),
-                                );
-                              },
+              builder: (context, _) => AppRefreshIndicator(
+                refreshing: _explicitRefreshes.containsKey(_activeFeed),
+                label: context.l10n.loadingPosts,
+                // Pull-to-refresh also retries capped images.
+                onRefresh: _retryAll,
+                notificationPredicate: (notification) =>
+                    notification.depth == 0 &&
+                    notification.metrics.axis == Axis.vertical,
+                child: CustomScrollView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  controller: _scrollController,
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Column(
+                        children: [
+                          SizedBox(height: AppSizes.adaptiveHeight(20)),
+                          BlocBuilder<HomeAccountCubit, HomeAccountState>(
+                            bloc: _account,
+                            builder: (context, state) => HomeTopBar(
+                              name:
+                                  state.account?.name ??
+                                  context
+                                      .read<CurrentUserCubit?>()
+                                      ?.state
+                                      .profile
+                                      ?.name,
+                              signedIn: _storySession.hasSession,
+                              onMessagesTap: _openChats,
+                              onNotificationsTap: () =>
+                                  PushNotificationsScope.openInbox(context),
                             ),
                           ),
-                        ),
-                        BlocBuilder<PostsCubit, PostsState>(
-                          key: const ValueKey('home-feed-content'),
-                          bloc: _activeFeed,
-                          // A change inside one post (like, comment count)
-                          // rebuilds only that card (see _buildPostCard).
-                          buildWhen: (a, b) => !a.sameShapeAs(b),
-                          builder: (context, state) {
-                            // Figma: an empty feed under the error toast
-                            // (never inline error text), kept while quiet
-                            // retries are in flight.
-                            final failedEmpty =
-                                state is PostsFailure ||
-                                (state is PostsLoaded &&
-                                    state.posts.isEmpty &&
-                                    (state.refreshError != null ||
-                                        state.paginationError != null));
-                            if (failedEmpty ||
-                                (_homeError && state is! PostsLoaded)) {
-                              return const SliverFillRemaining(
-                                key: ValueKey('home-offline-feed'),
-                                hasScrollBody: false,
-                                child: SizedBox.shrink(),
-                              );
-                            }
-
-                            if (state is PostsLoaded) {
-                              if (_selectedTab == 1) {
-                                return _followingSliver(state);
-                              }
-                              if (state.posts.isEmpty) {
-                                return SliverToBoxAdapter(
-                                  child: Column(
-                                    children: [
-                                      _noPosts(state),
-                                      _homeSuggestions(),
-                                      SizedBox(
-                                        height: AppSizes.adaptiveHeight(100),
+                          SizedBox(height: AppSizes.adaptiveHeight(20)),
+                          BlocBuilder<HomeAccountCubit, HomeAccountState>(
+                            bloc: _account,
+                            builder: (context, accountState) {
+                              final owner =
+                                  _storyOwnerSession ==
+                                      _storySession.sessionRevision
+                                  ? accountState.account
+                                  : null;
+                              return _ownAvatar(
+                                context,
+                                ownerId: owner?.id,
+                                fallback: owner?.avatarUrl,
+                                builder: (avatarUrl) => StoryEntry(
+                                  avatarUrl: avatarUrl,
+                                  storiesRepo: _stories.repo,
+                                  onPublished: _onStoryPublished,
+                                  onSubmit: context
+                                      .read<StoryUploadCubit?>()
+                                      ?.enqueue,
+                                  builder: (context, onAddStory) =>
+                                      BlocBuilder<StoriesCubit, StoriesState>(
+                                        bloc: _stories,
+                                        builder: (context, state) =>
+                                            ValueListenableBuilder(
+                                              valueListenable:
+                                                  PreferencesManager()
+                                                      .storyStyle,
+                                              builder: (context, style, _) =>
+                                                  HomeStories(
+                                                    style: style,
+                                                    stories: state.groups,
+                                                    currentUserId: int.tryParse(
+                                                      owner?.id ?? '',
+                                                    ),
+                                                    avatarUrl: avatarUrl,
+                                                    onAddStory: onAddStory,
+                                                    onViewStory:
+                                                        _openStoryViewer,
+                                                    loading: state.loading,
+                                                    loadingMore:
+                                                        state.loadingMore,
+                                                    hasMore: state.hasMore,
+                                                    onLoadMore:
+                                                        _stories.loadMore,
+                                                  ),
+                                            ),
                                       ),
-                                    ],
-                                  ),
-                                );
-                              }
-                              return SliverPadding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: AppSizes.adaptiveWidth(10),
                                 ),
-                                sliver: _buildFeed(state),
                               );
-                            }
-
-                            return const SliverToBoxAdapter(
-                              child: HomeFeedSkeleton(),
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: PinnedTabsDelegate(
+                        height: HomeTabs.preferredHeight(context),
+                        child: HomeTabs(
+                          selectedIndex: _selectedTab,
+                          onTabSelected: _switchFeed,
+                          onSearchTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                // Root's shared cubits (follow, block,
+                                // likes, saves, hidden, activity) so
+                                // post results stay in sync with feeds.
+                                builder: (_) => notificationRouteScope(
+                                  context,
+                                  SearchScreen(repo: widget.searchRepo),
+                                ),
+                              ),
                             );
                           },
                         ),
-                        SliverToBoxAdapter(
-                          child: SizedBox(
-                            height: BottomNavScope.bottomInsetOf(context),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  _loadingOverlay(),
-                ],
+                    BlocBuilder<PostsCubit, PostsState>(
+                      key: const ValueKey('home-feed-content'),
+                      bloc: _activeFeed,
+                      // A change inside one post (like, comment count)
+                      // rebuilds only that card (see _buildPostCard).
+                      buildWhen: (a, b) => !a.sameShapeAs(b),
+                      builder: (context, state) {
+                        // Figma: an empty feed under the error toast
+                        // (never inline error text), kept while quiet
+                        // retries are in flight.
+                        final failedEmpty =
+                            state is PostsFailure ||
+                            (state is PostsLoaded &&
+                                state.posts.isEmpty &&
+                                (state.refreshError != null ||
+                                    state.paginationError != null));
+                        if (failedEmpty ||
+                            (_homeError && state is! PostsLoaded)) {
+                          return const SliverFillRemaining(
+                            key: ValueKey('home-offline-feed'),
+                            hasScrollBody: false,
+                            child: SizedBox.shrink(),
+                          );
+                        }
+
+                        if (state is PostsLoaded) {
+                          if (_selectedTab == 1) {
+                            return _followingSliver(state);
+                          }
+                          if (state.posts.isEmpty) {
+                            return SliverToBoxAdapter(
+                              child: Column(
+                                children: [
+                                  _noPosts(state),
+                                  _homeSuggestions(),
+                                  SizedBox(
+                                    height: AppSizes.adaptiveHeight(100),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                          return SliverPadding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSizes.adaptiveWidth(10),
+                            ),
+                            sliver: _buildFeed(state),
+                          );
+                        }
+
+                        return const SliverToBoxAdapter(
+                          child: HomeFeedSkeleton(),
+                        );
+                      },
+                    ),
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: BottomNavScope.bottomInsetOf(context),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -960,31 +948,6 @@ class _HomeViewState extends State<_HomeView> {
       ),
     );
   }
-
-  Widget _loadingOverlay() => BlocBuilder<PostsCubit, PostsState>(
-    bloc: _activeFeed,
-    builder: (context, state) {
-      if (!_explicitRefreshes.containsKey(_activeFeed)) {
-        return const SizedBox.shrink();
-      }
-      // The enclosing SafeArea puts this floating overlay below system UI.
-      // Positioned contributes no height to the header, tabs or post list.
-      return Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        child: IgnorePointer(
-          child: Center(
-            child: AppSpinner(
-              key: ValueKey('home-top-loading'),
-              label: context.l10n.loadingPosts,
-              large: true,
-            ),
-          ),
-        ),
-      );
-    },
-  );
 
   void _explorePeople() =>
       FollowUsersScreen.open(context, type: FollowListType.suggested);

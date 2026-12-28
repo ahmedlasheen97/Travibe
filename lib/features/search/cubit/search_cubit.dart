@@ -150,6 +150,15 @@ class SearchCubit extends Cubit<SearchState> {
     return _searchActive();
   }
 
+  /// Pull-to-refresh: the shown results stay until the new ones arrive, and
+  /// when that fails. Returns why it failed.
+  Future<String?> refresh() async {
+    if (_debounce?.isActive == true || !state.canSearch) return null;
+    return state.tab == SearchTab.posts
+        ? _searchPosts(state.searchTerm, keep: true)
+        : _searchPeople(state.searchTerm, keep: true);
+  }
+
   Future<void> _searchActive() => state.tab == SearchTab.posts
       ? _searchPosts(state.searchTerm)
       : _searchPeople(state.searchTerm);
@@ -166,14 +175,14 @@ class SearchCubit extends Cubit<SearchState> {
 
   // ---------------- people ----------------
 
-  Future<void> _searchPeople(String term) async {
-    if (isClosed || !state.canSearch) return;
+  Future<String?> _searchPeople(String term, {bool keep = false}) async {
+    if (isClosed || !state.canSearch) return null;
     final requestId = ++_peopleRequest;
     _peoplePaginationRequest = null;
     _peopleTerm = term;
     emit(
       state.copyWith(
-        status: SearchStatus.loading,
+        status: keep ? null : SearchStatus.loading,
         errorMessage: '',
         paginationError: '',
         isLoadingMore: false,
@@ -183,7 +192,7 @@ class SearchCubit extends Cubit<SearchState> {
     try {
       final read = follows?.startRead();
       final page = await _repo.searchUsers(term, page: 1);
-      if (requestId != _peopleRequest || isClosed) return;
+      if (requestId != _peopleRequest || isClosed) return null;
       _acceptPeople(page.users, read);
 
       _peoplePage = page.currentPage;
@@ -198,7 +207,8 @@ class SearchCubit extends Cubit<SearchState> {
         ),
       );
     } catch (e) {
-      if (requestId != _peopleRequest || isClosed) return;
+      if (requestId != _peopleRequest || isClosed) return null;
+      if (keep) return _messageFrom(e);
       _peopleTerm = null;
       emit(
         state.copyWith(
@@ -207,6 +217,7 @@ class SearchCubit extends Cubit<SearchState> {
         ),
       );
     }
+    return null;
   }
 
   Future<void> loadMorePeople({bool retry = false}) async {
@@ -261,16 +272,16 @@ class SearchCubit extends Cubit<SearchState> {
 
   // ---------------- posts ----------------
 
-  Future<void> _searchPosts(String term) async {
-    if (isClosed || !state.canSearch) return;
+  Future<String?> _searchPosts(String term, {bool keep = false}) async {
+    if (isClosed || !state.canSearch) return null;
     final requestId = ++_postsRequest;
     _postsPaginationRequest = null;
     _postsTerm = term;
     emit(
       state.copyWith(
-        postsStatus: SearchStatus.loading,
-        posts: const [],
-        hasMorePosts: false,
+        postsStatus: keep ? null : SearchStatus.loading,
+        posts: keep ? null : const [],
+        hasMorePosts: keep ? null : false,
         postsError: '',
         postsPaginationError: '',
         isLoadingMorePosts: false,
@@ -280,7 +291,7 @@ class SearchCubit extends Cubit<SearchState> {
     try {
       final read = follows?.startRead();
       final page = await _repo.searchPosts(term);
-      if (requestId != _postsRequest || isClosed) return;
+      if (requestId != _postsRequest || isClosed) return null;
       _acceptAuthors(page.posts, read);
 
       _postsPage = page.currentPage;
@@ -292,7 +303,8 @@ class SearchCubit extends Cubit<SearchState> {
         ),
       );
     } catch (e) {
-      if (requestId != _postsRequest || isClosed) return;
+      if (requestId != _postsRequest || isClosed) return null;
+      if (keep) return _messageFrom(e, posts: true);
       _postsTerm = null;
       emit(
         state.copyWith(
@@ -301,6 +313,7 @@ class SearchCubit extends Cubit<SearchState> {
         ),
       );
     }
+    return null;
   }
 
   Future<void> loadMorePosts({bool retry = false}) async {

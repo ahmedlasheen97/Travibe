@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
@@ -541,10 +542,10 @@ void main() {
     await tester.pumpAndSettle();
     final gate = repo.nextCountGate = Completer();
     final refresh = tester
-        .widget<CupertinoSliverRefreshControl>(
-          find.byType(CupertinoSliverRefreshControl, skipOffstage: false),
+        .widget<AppRefreshIndicator>(
+          find.byType(AppRefreshIndicator, skipOffstage: false),
         )
-        .onRefresh!();
+        .onRefresh();
     await tester.pump();
     await tester.pump();
     await tester.tap(find.text('Requests (1)'));

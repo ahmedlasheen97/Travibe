@@ -12,6 +12,9 @@ class ReelTopBar extends StatelessWidget {
   final Widget? leading;
   final String? title;
 
+  /// Below the status bar, without the shade's tail.
+  static const double height = 8 + BackButtonWidget.size + 8;
+
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(

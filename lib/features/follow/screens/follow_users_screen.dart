@@ -267,97 +267,80 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
                   .toList();
               final refreshing = _refreshes.containsKey(type);
               final canRemove = _canRemove;
-              return Stack(
-                children: [
-                  RefreshIndicator.noSpinner(
-                    onRefresh: () => _refresh(type),
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: (event) {
-                        if (event.metrics.extentAfter < 300) cubit.more();
-                        return false;
-                      },
-                      child: CustomScrollView(
-                        key: PageStorageKey(('connections', type)),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        slivers: [
-                          if (state.error != null)
-                            SliverToBoxAdapter(
-                              child: ErrorRetryView(
-                                message: state.error!.message,
-                                onRetry: cubit.load,
-                              ),
-                            ),
-                          if (users.isEmpty &&
-                              state.error == null &&
-                              !state.refreshing)
-                            SliverFillRemaining(
-                              hasScrollBody: false,
-                              child: _empty(type),
-                            ),
-                          SliverPadding(
-                            padding: EdgeInsets.fromLTRB(
-                              AppSizes.pw20,
-                              AppSizes.ph14,
-                              AppSizes.pw20,
-                              0,
-                            ),
-                            sliver: SliverList.builder(
-                              itemCount: users.length,
-                              itemBuilder: (_, index) => FollowUserTile(
-                                key: ValueKey(users[index].id),
-                                user: users[index],
-                                listType: type,
-                                onRemove:
-                                    type == FollowListType.followers &&
-                                        canRemove
-                                    ? () => _removeFollower(users[index])
-                                    : null,
-                              ),
-                            ),
+              return AppRefreshIndicator(
+                refreshing: refreshing,
+                label: context.l10n.refreshingPeople,
+                onRefresh: () => _refresh(type),
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (event) {
+                    if (event.metrics.extentAfter < 300) cubit.more();
+                    return false;
+                  },
+                  child: CustomScrollView(
+                    key: PageStorageKey(('connections', type)),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      if (state.error != null)
+                        SliverToBoxAdapter(
+                          child: ErrorRetryView(
+                            message: state.error!.message,
+                            onRetry: cubit.load,
                           ),
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.only(bottom: AppSizes.ph24),
-                              child: Column(
-                                children: [
-                                  if (state.loadingMore && !refreshing)
-                                    AppSpinner(),
-                                  if (state.paginationError != null)
-                                    ErrorRetryView(
-                                      message: state.paginationError!.message,
-                                      onRetry: () => cubit.more(retry: true),
-                                    ),
-                                  if (state.hasMore &&
-                                      !state.loadingMore &&
-                                      !state.refreshing &&
-                                      state.paginationError == null)
-                                    TextButton(
-                                      onPressed: cubit.more,
-                                      child: Text(context.l10n.commonLoadMore),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (refreshing)
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: IgnorePointer(
-                        child: Center(
-                          child: AppSpinner(
-                            label: context.l10n.refreshingPeople,
-                            large: true,
+                        ),
+                      if (users.isEmpty &&
+                          state.error == null &&
+                          !state.refreshing)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _empty(type),
+                        ),
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          AppSizes.pw20,
+                          AppSizes.ph14,
+                          AppSizes.pw20,
+                          0,
+                        ),
+                        sliver: SliverList.builder(
+                          itemCount: users.length,
+                          itemBuilder: (_, index) => FollowUserTile(
+                            key: ValueKey(users[index].id),
+                            user: users[index],
+                            listType: type,
+                            onRemove:
+                                type == FollowListType.followers && canRemove
+                                ? () => _removeFollower(users[index])
+                                : null,
                           ),
                         ),
                       ),
-                    ),
-                ],
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.only(bottom: AppSizes.ph24),
+                          child: Column(
+                            children: [
+                              if (state.loadingMore && !refreshing)
+                                AppSpinner(),
+                              if (state.paginationError != null)
+                                ErrorRetryView(
+                                  message: state.paginationError!.message,
+                                  onRetry: () => cubit.more(retry: true),
+                                ),
+                              if (state.hasMore &&
+                                  !state.loadingMore &&
+                                  !state.refreshing &&
+                                  state.paginationError == null)
+                                TextButton(
+                                  onPressed: cubit.more,
+                                  child: Text(context.l10n.commonLoadMore),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               );
             },
           ),

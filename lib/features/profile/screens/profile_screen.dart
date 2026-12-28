@@ -582,82 +582,69 @@ class _ProfileViewState extends State<_ProfileView> {
       body: SafeArea(
         // Inside Root the content runs under the hideable bottom bar.
         bottom: BottomNavScope.bottomInsetOf(context) == 0,
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                if (context.read<ProfileCubit>().userId == null) ...[
-                  SizedBox(height: AppSizes.h8),
-                  const ProfileTopBar(),
-                ],
-                Expanded(
-                  child: TopGlowEdgeFade(
-                    child: BlocBuilder<ProfileCubit, ProfileState>(
-                      builder: (context, state) {
-                        _contentContext = null;
-                        final id = context
-                            .read<ProfileCubit>()
-                            .userId
-                            ?.toString();
-                        if (state is ProfileUnavailable ||
-                            (id != null && _block?.state.blocked[id] == true)) {
+        child: AppRefreshIndicator(
+          refreshing: _refreshing,
+          label: context.l10n.refreshingProfile,
+          // Header is 8px + 44px. This uses its existing lower clearance and
+          // the avatar's 20px gap.
+          topOffset: context.read<ProfileCubit>().userId == null
+              ? AppSizes.h8 + AppSizes.h44 + AppSizes.h20 - AppSizes.w30
+              : 0,
+          onRefresh: () async {
+            final content = _contentContext;
+            if (content != null && content.mounted) await _refresh(content);
+          },
+          child: Column(
+            children: [
+              if (context.read<ProfileCubit>().userId == null) ...[
+                SizedBox(height: AppSizes.h8),
+                const ProfileTopBar(),
+              ],
+              Expanded(
+                child: TopGlowEdgeFade(
+                  child: BlocBuilder<ProfileCubit, ProfileState>(
+                    builder: (context, state) {
+                      _contentContext = null;
+                      final id = context
+                          .read<ProfileCubit>()
+                          .userId
+                          ?.toString();
+                      if (state is ProfileUnavailable ||
+                          (id != null && _block?.state.blocked[id] == true)) {
+                        return _unavailable();
+                      }
+                      if (state is ProfileLoaded) {
+                        final authorId =
+                            context.read<ProfileCubit>().userId ??
+                            int.tryParse(state.profile.id);
+                        if (authorId == null || authorId < 1) {
                           return _unavailable();
                         }
-                        if (state is ProfileLoaded) {
-                          final authorId =
-                              context.read<ProfileCubit>().userId ??
-                              int.tryParse(state.profile.id);
-                          if (authorId == null || authorId < 1) {
-                            return _unavailable();
-                          }
-                          return ProfilePostsScope(
-                            key: ValueKey(authorId),
-                            userId: authorId,
-                            repo: widget.postsRepo,
-                            reelsRepo: widget.reelsRepo,
-                            builder: (context) {
-                              _contentContext = context;
-                              return RefreshIndicator.noSpinner(
-                                onRefresh: () => _refresh(context),
-                                child: _buildContent(state),
-                              );
-                            },
-                          );
-                        }
-                        if (state is ProfileFailure) {
-                          return ErrorRetryView(
-                            message: state.errorMessage,
-                            onRetry: () =>
-                                context.read<ProfileCubit>().loadProfile(),
-                          );
-                        }
-                        return const ProfileShimmer();
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (_refreshing)
-              Positioned(
-                // Header is 8px + 44px. This uses its existing lower clearance
-                // and the avatar's 20px gap; it reserves no layout height.
-                top: context.read<ProfileCubit>().userId == null
-                    ? AppSizes.h8 + AppSizes.h44 + AppSizes.h20 - AppSizes.w30
-                    : 0,
-                left: 0,
-                right: 0,
-                child: IgnorePointer(
-                  child: Center(
-                    child: AppSpinner(
-                      key: const ValueKey('profile-refresh-indicator'),
-                      label: context.l10n.refreshingProfile,
-                      large: true,
-                    ),
+                        return ProfilePostsScope(
+                          key: ValueKey(authorId),
+                          userId: authorId,
+                          repo: widget.postsRepo,
+                          reelsRepo: widget.reelsRepo,
+                          builder: (context) {
+                            _contentContext = context;
+                            return _buildContent(state);
+                          },
+                        );
+                      }
+                      if (state is ProfileFailure) {
+                        return ErrorRetryView(
+                          message: state.errorMessage,
+                          onRetry: () =>
+                              context.read<ProfileCubit>().loadProfile(),
+                        );
+                      }
+                      return const ProfileShimmer();
+                    },
                   ),
                 ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     ),

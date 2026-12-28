@@ -313,7 +313,7 @@ void main() {
       for (var frame = 0; frame < 6; frame++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
-      final overlay = find.byKey(const ValueKey('profile-refresh-indicator'));
+      final overlay = find.byKey(AppRefreshIndicator.spinnerKey);
       expect(overlay, findsOneWidget);
       expect(
         tester
@@ -498,10 +498,7 @@ void main() {
     await tester.ensureVisible(find.text('Load more'));
     await tester.tap(find.text('Load more'));
     await tester.pump();
-    expect(
-      find.byKey(const ValueKey('profile-refresh-indicator')),
-      findsNothing,
-    );
+    expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
     // The small one below the posts.
     expect(tester.widget<AppSpinner>(find.byType(AppSpinner)).large, isFalse);
     expect(posts.authorReads.last.page, 2);

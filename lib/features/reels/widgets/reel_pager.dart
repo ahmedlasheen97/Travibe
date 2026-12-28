@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
+import 'package:travibe/features/reels/widgets/reel_top_bar.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/calls/widgets/call_host.dart';
 import 'package:travibe/features/comments/data/comments_repo.dart';
@@ -57,6 +59,7 @@ class ReelPager extends StatefulWidget {
     this.initialIndex = 0,
     this.onNearEnd,
     this.onRefresh,
+    this.refreshing = false,
     this.toFirst,
     this.comments,
     this.likers,
@@ -69,6 +72,7 @@ class ReelPager extends StatefulWidget {
   final int initialIndex;
   final VoidCallback? onNearEnd;
   final RefreshCallback? onRefresh;
+  final bool refreshing;
 
   /// Fires when the list should return to its first reel.
   final Listenable? toFirst;
@@ -322,6 +326,11 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
     final refresh = widget.onRefresh;
     return refresh == null
         ? pages
-        : RefreshIndicator(onRefresh: refresh, child: pages);
+        : AppRefreshIndicator(
+            onRefresh: refresh,
+            refreshing: widget.refreshing,
+            topOffset: MediaQuery.paddingOf(context).top + ReelTopBar.height,
+            child: pages,
+          );
   }
 }

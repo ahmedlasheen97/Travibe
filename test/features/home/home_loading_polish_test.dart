@@ -530,7 +530,7 @@ void main() {
       expect(api.reads.last.query, {'per_page': 15});
       expect(find.byType(RefreshIndicator), findsOneWidget);
       expect(
-        tester.getCenter(find.byKey(const ValueKey('home-top-loading'))),
+        tester.getCenter(find.byKey(AppRefreshIndicator.spinnerKey)),
         initialCenter,
       );
       final native = tester.widget<CupertinoActivityIndicator>(
@@ -572,7 +572,7 @@ void main() {
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expectHomeTopLoader(tester);
       expect(
-        tester.getCenter(find.byKey(const ValueKey('home-top-loading'))),
+        tester.getCenter(find.byKey(AppRefreshIndicator.spinnerKey)),
         initialCenter,
       );
       expect(tester.element(find.byType(PostCard).first), same(card));
@@ -632,7 +632,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(scroll.offset, 80);
       expect(api.reads, hasLength(1));
-      expect(find.byKey(const ValueKey('home-top-loading')), findsNothing);
+      expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
 
       tester.widget<BottomNavigationBar>(nav).onTap!(0);
       await tester.pump();
@@ -693,7 +693,7 @@ void main() {
             .widget<IgnorePointer>(
               find
                   .ancestor(
-                    of: find.byKey(const ValueKey('home-top-loading')),
+                    of: find.byKey(AppRefreshIndicator.spinnerKey),
                     matching: find.byType(IgnorePointer),
                   )
                   .first,
@@ -705,7 +705,7 @@ void main() {
       await tester.pump();
       expect(scroll.offset, 100);
       expect(
-        tester.getTopLeft(find.byKey(const ValueKey('home-top-loading'))).dy,
+        tester.getTopLeft(find.byKey(AppRefreshIndicator.spinnerKey)).dy,
         lessThan(tester.getTopLeft(find.byType(HomeTabs)).dy),
       );
       api.reads.last.response.completeError(
@@ -741,7 +741,7 @@ void main() {
       await tester.pump();
       final oldMore = api.reads.last;
       expect(oldMore.query!['cursor'], 'old-cursor');
-      expect(find.byKey(const ValueKey('home-top-loading')), findsNothing);
+      expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
       signal.value++;
       await tester.pump();
       await tester.pump();
@@ -762,7 +762,7 @@ void main() {
       api.finish(next: 'new-cursor', ids: List.generate(10, (i) => i + 1));
       await tester.pumpAndSettle();
       expect(find.text('Stale post'), findsNothing);
-      expect(find.byKey(const ValueKey('home-top-loading')), findsNothing);
+      expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
       scroll.jumpTo(0);
       await tester.pump();
       scroll.jumpTo(scroll.position.maxScrollExtent);
@@ -786,7 +786,7 @@ void main() {
       await tester.pump();
       expect(find.byType(PostCard), findsWidgets);
       expect(find.byType(HomeFeedSkeleton), findsNothing);
-      expect(find.byKey(const ValueKey('home-top-loading')), findsNothing);
+      expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
       for (final read in api.reads.skip(1)) {
         read.response.complete(
           cursorEnvelope(
@@ -843,7 +843,7 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(find.text('New account post'), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-top-loading')), findsNothing);
+      expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
       await tester.pumpWidget(const SizedBox());
     },
   );

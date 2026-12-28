@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
@@ -237,6 +240,38 @@ void main() {
     await swipe(tester);
     await swipe(tester);
     expect(repo.feedCursors, [null, 'next']);
+    await close(tester);
+  });
+
+  testWidgets('pulling down or tapping the tab again spins below the title', (
+    tester,
+  ) async {
+    final refresh = ValueNotifier(0);
+    addTearDown(refresh.dispose);
+    await show(tester, ReelsScreen(repo: repo, refreshSignal: refresh));
+    final spinner = find.byKey(AppRefreshIndicator.spinnerKey);
+    for (final start in [
+      () => tester.drag(
+        find.byKey(const ValueKey('reel-pages')),
+        const Offset(0, 500),
+      ),
+      () async => refresh.value++,
+    ]) {
+      final reads = repo.feedCursors.length;
+      repo.feedGate = Completer();
+      await start();
+      await settle(tester);
+      expect(repo.feedCursors, hasLength(reads + 1));
+      expect(tester.widget<AppSpinner>(spinner).large, isTrue);
+      expect(
+        tester.getTopLeft(spinner).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('Reels')).dy),
+      );
+      repo.feedGate!.complete();
+      repo.feedGate = null;
+      await settle(tester);
+      expect(spinner, findsNothing);
+    }
     await close(tester);
   });
 

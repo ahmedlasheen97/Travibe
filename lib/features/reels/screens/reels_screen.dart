@@ -97,6 +97,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
         toFirst: widget.refreshSignal,
         onNearEnd: () => unawaited(_reels.more()),
         onRefresh: _refresh,
+        refreshing: state.refreshing,
       );
     }
     // Everything loaded so far was hidden: look further.

@@ -1,5 +1,5 @@
 import 'package:travibe/core/widgets/back_button_widget.dart';
-import '../widgets/buddies_loading_overlay.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
 import '../widgets/buddies_traveler_skeleton.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:flutter/material.dart';
@@ -103,133 +103,128 @@ class _ListingView extends StatelessWidget {
           ),
           body: SafeArea(
             top: false,
-            child: BuddiesLoadingOverlay(
-              loading: state.loading && state.refreshing && items.isNotEmpty,
-              child: RefreshIndicator.noSpinner(
-                onRefresh: cubit.refresh,
-                child: ListView(
-                  key: ValueKey(state.filters),
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: BuddiesFilterButton(
-                        count: state.filters.activeCount,
-                        onPressed: () async {
-                          final revision = PreferencesManager().sessionRevision;
-                          final filters = await Navigator.push<BuddiesFilters>(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => BuddiesFiltersScreen(
-                                initial: state.filters,
-                                catalogRepo: catalogRepo,
-                              ),
+            child: AppRefreshIndicator(
+              refreshing: state.loading && state.refreshing && items.isNotEmpty,
+              label: context.l10n.loadingBuddies,
+              onRefresh: cubit.refresh,
+              child: ListView(
+                key: ValueKey(state.filters),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: BuddiesFilterButton(
+                      count: state.filters.activeCount,
+                      onPressed: () async {
+                        final revision = PreferencesManager().sessionRevision;
+                        final filters = await Navigator.push<BuddiesFilters>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BuddiesFiltersScreen(
+                              initial: state.filters,
+                              catalogRepo: catalogRepo,
                             ),
-                          );
-                          if (context.mounted &&
-                              !cubit.isClosed &&
-                              filters != null &&
-                              revision ==
-                                  PreferencesManager().sessionRevision) {
-                            cubit.apply(filters);
-                          }
-                        },
+                          ),
+                        );
+                        if (context.mounted &&
+                            !cubit.isClosed &&
+                            filters != null &&
+                            revision == PreferencesManager().sessionRevision) {
+                          cubit.apply(filters);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  if (state.page?.hasCurrentCity == false)
+                    Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(context.l10n.noCurrentCityAvailable),
+                    ),
+                  if (!state.loading &&
+                      state.error == null &&
+                      items.isEmpty &&
+                      state.page?.hasCurrentCity != false)
+                    Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(context.l10n.noTravelersFound),
+                    ),
+                  // Rows grow with their content, preserving chips and large text
+                  // without a fixed grid aspect ratio clipping the cards.
+                  if (state.loading &&
+                      items.isEmpty &&
+                      (state.page == null || state.refreshing))
+                    const BuddiesGridSkeleton(),
+                  for (var i = 0; i < items.length; i += 2)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var column = 0; column < 2; column++) ...[
+                            if (column > 0) const SizedBox(width: 16),
+                            Expanded(
+                              child: i + column >= items.length
+                                  ? const SizedBox()
+                                  : BuddiesTravelerCard(
+                                      onTap: () =>
+                                          open(items[i + column].id.toString()),
+                                      traveler: BuddiesTraveler(
+                                        id: items[i + column].id.toString(),
+                                        name: items[i + column].name,
+                                        photoUrl: items[i + column].avatarUrl,
+                                        destination:
+                                            listing == BuddiesListing.interests
+                                            ? null
+                                            : [
+                                                    items[i + column].city,
+                                                    items[i + column]
+                                                        .countryCode,
+                                                  ]
+                                                  .whereType<String>()
+                                                  .where(
+                                                    (value) => value.isNotEmpty,
+                                                  )
+                                                  .join(', ')
+                                                  .emptyToNull,
+                                        interests: items[i + column].interests
+                                            .map((item) => item.name)
+                                            .toList(),
+                                      ),
+                                    ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    if (state.page?.hasCurrentCity == false)
-                      Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Text(context.l10n.noCurrentCityAvailable),
-                      ),
-                    if (!state.loading &&
-                        state.error == null &&
-                        items.isEmpty &&
-                        state.page?.hasCurrentCity != false)
-                      Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Text(context.l10n.noTravelersFound),
-                      ),
-                    // Rows grow with their content, preserving chips and large text
-                    // without a fixed grid aspect ratio clipping the cards.
-                    if (state.loading &&
-                        items.isEmpty &&
-                        (state.page == null || state.refreshing))
-                      const BuddiesGridSkeleton(),
-                    for (var i = 0; i < items.length; i += 2)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (var column = 0; column < 2; column++) ...[
-                              if (column > 0) const SizedBox(width: 16),
-                              Expanded(
-                                child: i + column >= items.length
-                                    ? const SizedBox()
-                                    : BuddiesTravelerCard(
-                                        onTap: () => open(
-                                          items[i + column].id.toString(),
-                                        ),
-                                        traveler: BuddiesTraveler(
-                                          id: items[i + column].id.toString(),
-                                          name: items[i + column].name,
-                                          photoUrl: items[i + column].avatarUrl,
-                                          destination:
-                                              listing ==
-                                                  BuddiesListing.interests
-                                              ? null
-                                              : [
-                                                      items[i + column].city,
-                                                      items[i + column]
-                                                          .countryCode,
-                                                    ]
-                                                    .whereType<String>()
-                                                    .where(
-                                                      (value) =>
-                                                          value.isNotEmpty,
-                                                    )
-                                                    .join(', ')
-                                                    .emptyToNull,
-                                          interests: items[i + column].interests
-                                              .map((item) => item.name)
-                                              .toList(),
-                                        ),
-                                      ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    if (state.loading &&
-                        state.page != null &&
-                        !state.refreshing &&
-                        items.isNotEmpty)
-                      const BuddiesGridSkeleton(rows: 1),
-                    if (state.error != null) ...[
-                      Text(state.error!.message),
-                      TextButton(
-                        onPressed: state.loading
-                            ? null
-                            : () {
-                                if (state.page == null || state.refreshing) {
-                                  cubit.refresh();
-                                } else {
-                                  cubit.loadMore();
-                                }
-                              },
-                        child: Text(context.l10n.commonRetry),
-                      ),
-                    ] else if (!state.loading &&
-                        state.page?.next != null &&
-                        state.page?.hasCurrentCity != false)
-                      TextButton(
-                        onPressed: cubit.loadMore,
-                        child: Text(context.l10n.commonLoadMore),
-                      ),
-                  ],
-                ),
+                  if (state.loading &&
+                      state.page != null &&
+                      !state.refreshing &&
+                      items.isNotEmpty)
+                    const BuddiesGridSkeleton(rows: 1),
+                  if (state.error != null) ...[
+                    Text(state.error!.message),
+                    TextButton(
+                      onPressed: state.loading
+                          ? null
+                          : () {
+                              if (state.page == null || state.refreshing) {
+                                cubit.refresh();
+                              } else {
+                                cubit.loadMore();
+                              }
+                            },
+                      child: Text(context.l10n.commonRetry),
+                    ),
+                  ] else if (!state.loading &&
+                      state.page?.next != null &&
+                      state.page?.hasCurrentCity != false)
+                    TextButton(
+                      onPressed: cubit.loadMore,
+                      child: Text(context.l10n.commonLoadMore),
+                    ),
+                ],
               ),
             ),
           ),

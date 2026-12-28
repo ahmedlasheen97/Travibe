@@ -45,29 +45,120 @@ class AppSpinner extends StatelessWidget {
   }
 }
 
-/// [RefreshIndicator] with a white spinner.
-class AppRefreshIndicator extends StatelessWidget {
+/// The app's one pull-to-refresh: a large [AppSpinner] that floats over the top
+/// of [child], fills in with the pull and spins until the refresh ends. It
+/// takes no space, and touches pass through it.
+class AppRefreshIndicator extends StatefulWidget {
   const AppRefreshIndicator({
     super.key,
     required this.onRefresh,
     required this.child,
-    this.displacement = 40,
-    this.edgeOffset = 0,
+    this.refreshing,
+    this.topOffset = 0,
+    this.label,
     this.notificationPredicate = defaultScrollNotificationPredicate,
   });
 
   final RefreshCallback onRefresh;
   final Widget child;
-  final double displacement, edgeOffset;
+
+  /// Whether to spin, for screens that also refresh without a pull (their tab
+  /// tapped again). Null: spins while [onRefresh] runs.
+  final bool? refreshing;
+
+  /// Space above the spinner, for a header that [child] runs under.
+  final double topOffset;
+
+  /// For screen readers; "Refreshing" by default.
+  final String? label;
   final ScrollNotificationPredicate notificationPredicate;
 
+  static const spinnerKey = ValueKey('app-refresh-spinner');
+
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: onRefresh,
-    displacement: displacement,
-    edgeOffset: edgeOffset,
-    notificationPredicate: notificationPredicate,
-    color: appLoaderColor,
-    child: child,
-  );
+  State<AppRefreshIndicator> createState() => _AppRefreshIndicatorState();
+}
+
+class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
+  RefreshIndicatorStatus? _status;
+  double _pulled = 0, _progress = 0;
+  bool _running = false;
+
+  bool get _pulling =>
+      _status == RefreshIndicatorStatus.drag ||
+      _status == RefreshIndicatorStatus.armed;
+
+  Future<void> _refresh() async {
+    setState(() => _running = true);
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) setState(() => _running = false);
+    }
+  }
+
+  void _statusChanged(RefreshIndicatorStatus? status) => setState(() {
+    if (status == RefreshIndicatorStatus.drag) _pulled = _progress = 0;
+    _status = status;
+  });
+
+  /// Follows the distance [RefreshIndicator] measures but does not share.
+  bool _onScroll(ScrollNotification event) {
+    if (!_pulling || !widget.notificationPredicate(event)) return false;
+    final delta = switch (event) {
+      ScrollUpdateNotification(:final scrollDelta?) => scrollDelta,
+      OverscrollNotification(:final overscroll) => overscroll,
+      _ => 0.0,
+    };
+    if (delta == 0) return false;
+    _pulled -= delta;
+    // A bouncing list refreshes once armed, a clamping one after the full
+    // distance (a quarter of the viewport).
+    final bouncing = event is ScrollUpdateNotification;
+    final progress = bouncing && _status == RefreshIndicatorStatus.armed
+        ? 1.0
+        : (_pulled /
+                  (event.metrics.viewportDimension *
+                      (bouncing ? 1 / 6 : 1 / 4)))
+              .clamp(0.0, 1.0);
+    if (progress != _progress) setState(() => _progress = progress);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final spinning =
+        (widget.refreshing ?? _running) ||
+        _status == RefreshIndicatorStatus.snap;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: RefreshIndicator.noSpinner(
+            onRefresh: _refresh,
+            onStatusChange: _statusChanged,
+            notificationPredicate: widget.notificationPredicate,
+            child: widget.child,
+          ),
+        ),
+        if (spinning || _pulling && _progress > 0)
+          Positioned(
+            top: widget.topOffset,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Center(
+                child: AppSpinner(
+                  key: AppRefreshIndicator.spinnerKey,
+                  large: true,
+                  label: widget.label ?? context.l10n.refreshing,
+                  progress: spinning ? null : _progress,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
