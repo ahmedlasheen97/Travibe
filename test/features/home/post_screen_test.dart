@@ -8,7 +8,6 @@ import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/more_options_button.dart';
 import 'package:travibe/core/widgets/post_card.dart';
-import 'package:travibe/features/chats/widgets/chat_send_button.dart';
 import 'package:travibe/features/comments/screens/comments_screen.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/home/cubit/hidden_posts_cubit.dart';
@@ -108,15 +107,20 @@ void main() {
     );
   });
 
-  testWidgets('the composer has the chat send button', (tester) async {
+  testWidgets('the send button is there only with text', (tester) async {
     await show(tester, PostScreen(post: post(), comments: comments));
-    final send = find.byType(ChatSendButton);
-    expect(tester.widget<ChatSendButton>(send).onPressed, isNull);
+    final send = find.byKey(const ValueKey('comment-send'));
+    expect(send, findsNothing);
     await tester.enterText(find.byType(TextField), 'Nice');
     await tester.pump();
+    // Inside the pill, after the text.
+    final field = tester.getRect(find.byType(TextField));
+    expect(tester.getRect(send).left, greaterThanOrEqualTo(field.right));
+    expect(tester.getCenter(send).dy, closeTo(field.center.dy, 1));
     await tester.tap(send);
     await tester.pumpAndSettle();
     expect(comments.items.values.last.content, 'Nice');
+    expect(send, findsNothing);
   });
 
   testWidgets("the post's owner can delete someone else's comment", (

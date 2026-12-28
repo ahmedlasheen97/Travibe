@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
 import 'package:travibe/features/follow/data/follow_repo.dart';
 import 'package:travibe/features/follow/widgets/follow_action_builder.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
+import 'package:travibe/l10n/l10n.dart';
 
 class ButtonRepo extends FollowRepo {
   final result = Completer<PublicUserModel>();
@@ -45,6 +48,20 @@ Widget buttons(FollowCubit cubit) => ScreenUtilInit(
   ),
 );
 void main() {
+  test('Arabic: buttons say you follow them; stats and lists keep their own '
+      'word', () async {
+    SharedPreferences.setMockInitialValues({
+      'selected_language': 'ar',
+      'language_chosen': true,
+    });
+    await PreferencesManager().init();
+    addTearDown(() async {
+      SharedPreferences.setMockInitialValues({});
+      await PreferencesManager().init();
+    });
+    expect(FollowRelation.following.label, 'تتابعه');
+    expect(L10n.current.followingTitle, 'يتابع');
+  });
   testWidgets(
     'two occurrences share pending/confirmed state and disable duplicates',
     (tester) async {

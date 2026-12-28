@@ -149,6 +149,7 @@ class ChatCallMessage extends StatelessWidget {
     final duration = Duration(seconds: call.durationSeconds ?? 0);
     return Column(
       mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.ltr,
       crossAxisAlignment: outgoing
           ? CrossAxisAlignment.end
           : CrossAxisAlignment.start,
@@ -215,11 +216,11 @@ class _CallCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFF171717),
-        borderRadius: BorderRadiusDirectional.only(
-          topStart: outgoing ? corner : Radius.zero,
-          topEnd: outgoing ? Radius.zero : corner,
-          bottomStart: corner,
-          bottomEnd: corner,
+        borderRadius: BorderRadius.only(
+          topLeft: outgoing ? corner : Radius.zero,
+          topRight: outgoing ? Radius.zero : corner,
+          bottomLeft: corner,
+          bottomRight: corner,
         ),
       ),
       child: Column(

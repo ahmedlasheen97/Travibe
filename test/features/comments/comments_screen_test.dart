@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
-import 'package:travibe/features/chats/widgets/chat_send_button.dart';
 import 'package:travibe/features/comments/widgets/comment_row.dart';
 import 'package:travibe/features/comments/cubit/comments_cubit.dart';
 import 'package:travibe/features/comments/screens/comments_screen.dart';
@@ -61,8 +60,7 @@ void main() {
     tester,
   ) async {
     bool enabled() =>
-        tester.widget<ChatSendButton>(find.byType(ChatSendButton)).onPressed !=
-        null;
+        find.byKey(const ValueKey('comment-send')).evaluate().isNotEmpty;
     repo.items[1] = comment(1);
     await show(tester);
     await tester.enterText(find.byType(TextField), '   ');
@@ -189,10 +187,18 @@ void main() {
       final input = tester.widget<TextField>(find.byType(TextField));
       expect(input.decoration!.filled, isFalse);
       expect(input.style!.color, Colors.white);
-      // The chat composer's own button, disabled until there is text.
-      final send = find.byType(ChatSendButton);
-      expect(tester.widget<ChatSendButton>(send).onPressed, isNull);
-      expect(tester.getSize(send), const Size(48, 48));
+      // The send icon takes no space until there is text.
+      final send = find.byKey(const ValueKey('comment-send'));
+      expect(send, findsNothing);
+      final empty = tester.getSize(find.byType(TextField)).width;
+      await tester.enterText(find.byType(TextField), 'Hi');
+      await tester.pump();
+      expect(tester.getSize(send), const Size(44, 44));
+      expect(tester.getSize(find.byType(TextField)).width, empty - 36);
+      await tester.enterText(find.byType(TextField), ' \n ');
+      await tester.pump();
+      expect(send, findsNothing);
+      expect(tester.getSize(find.byType(TextField)).width, empty);
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
       expect(

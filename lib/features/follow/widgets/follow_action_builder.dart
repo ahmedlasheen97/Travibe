@@ -15,7 +15,7 @@ extension FollowRelationLabel on FollowRelation {
   bool get isRequested => this == FollowRelation.requested;
   String get label => switch (this) {
     FollowRelation.follow => L10n.current.followAction,
-    FollowRelation.following => L10n.current.followingTitle,
+    FollowRelation.following => L10n.current.followStateFollowing,
     FollowRelation.requested => L10n.current.followStateRequested,
   };
 }

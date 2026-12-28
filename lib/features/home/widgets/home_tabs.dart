@@ -107,7 +107,7 @@ class HomeTabs extends StatelessWidget {
                 ),
               ),
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: SizedBox(
                   width: 44,
                   height: preferredHeight(context),

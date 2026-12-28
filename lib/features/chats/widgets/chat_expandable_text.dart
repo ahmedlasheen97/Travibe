@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/utils/text_direction.dart';
 import 'package:travibe/l10n/l10n.dart';
 
 /// Layout-measured preview, with original Unicode text retained for selection.
@@ -57,7 +58,7 @@ class _ChatExpandableTextState extends State<ChatExpandableText> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final scaler = MediaQuery.textScalerOf(context),
-          direction = Directionality.of(context);
+          direction = contentDirectionOr(context, widget.text);
       final measurement = (
         widget.text,
         constraints.maxWidth,
@@ -77,14 +78,18 @@ class _ChatExpandableTextState extends State<ChatExpandableText> {
       }
       return Column(
         mainAxisSize: MainAxisSize.min,
+        textDirection: direction,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (_expanded)
-            SelectionArea(child: Text(widget.text, style: _style))
+            SelectionArea(
+              child: Text(widget.text, style: _style, textDirection: direction),
+            )
           else
             Text(
               widget.text,
               style: _style,
+              textDirection: direction,
               maxLines: 6,
               overflow: TextOverflow.ellipsis,
             ),

@@ -43,7 +43,7 @@ class ChatPendingMediaBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerEnd,
+    alignment: Alignment.centerRight,
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: ConstrainedBox(
@@ -53,6 +53,7 @@ class ChatPendingMediaBubble extends StatelessWidget {
         child: GestureDetector(
           onTap: sending ? null : onRetry,
           child: Column(
+            textDirection: TextDirection.ltr,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               if (media.kind == ChatMessageKind.image)

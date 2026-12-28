@@ -909,10 +909,8 @@ class _ConversationScreenState extends State<ConversationScreen>
                                               itemIndex == 0) {
                                             return Align(
                                               alignment: liveCall.outgoing
-                                                  ? AlignmentDirectional
-                                                        .centerEnd
-                                                  : AlignmentDirectional
-                                                        .centerStart,
+                                                  ? Alignment.centerRight
+                                                  : Alignment.centerLeft,
                                               child: Padding(
                                                 padding:
                                                     const EdgeInsets.symmetric(

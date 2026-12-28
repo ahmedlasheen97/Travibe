@@ -131,11 +131,13 @@ sections sit below it. Screenshots are in `docs/figma/arabic/` (390 px wide).
 - Digits are Western (0-9) everywhere.
 - Mirrored: header, stories row, post header and actions, comments, stats, tabs,
   bottom nav, back arrow and list chevrons. **Not** mirrored: the paper-plane
-  icon and the Home search button, which stays on the right.
+  icon. The frames keep the Home search button on the right; the app mirrors it
+  to the left, by product decision.
 - Post cards inside the Arabic My Profile frame are untranslated English
   components; the Home cards are the reference.
 - There is no Arabic design for Chat, Calls, Buddies, Notifications or the story
-  viewer. Those screens mirror their English layout.
+  viewer. Those screens mirror their English layout, except chat bubbles: mine
+  stay on the right and theirs on the left.
 
 ## Reels - 2026-12-26
 

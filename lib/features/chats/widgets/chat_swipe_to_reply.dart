@@ -4,8 +4,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Swipe a message toward the reading direction (right in LTR, left in RTL)
-/// to reply. A reply arrow follows the drag; past [threshold] a haptic fires
+/// Swipe a message right to reply, in every language, as the bubbles keep
+/// their sides too. A reply arrow follows the drag; past [threshold] a haptic fires
 /// and releasing calls [onReply].
 ///
 /// Drags the other way, or mostly vertical ones, are rejected early so list
@@ -38,8 +38,6 @@ class _ChatSwipeToReplyState extends State<ChatSwipeToReply>
   double _drag = 0, _settleFrom = 0;
   bool _armed = false;
 
-  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
-
   @override
   void initState() {
     super.initState();
@@ -68,8 +66,7 @@ class _ChatSwipeToReplyState extends State<ChatSwipeToReply>
   }
 
   void _update(DragUpdateDetails details) {
-    final forward = _rtl ? -details.delta.dx : details.delta.dx;
-    setState(() => _drag = math.max(0, _drag + forward));
+    setState(() => _drag = math.max(0, _drag + details.delta.dx));
     final armed = _drag >= ChatSwipeToReply.threshold;
     if (armed && !_armed) HapticFeedback.lightImpact();
     _armed = armed;
@@ -101,7 +98,6 @@ class _ChatSwipeToReplyState extends State<ChatSwipeToReply>
               GestureRecognizerFactoryWithHandlers<_ForwardDragRecognizer>(
                 () => _ForwardDragRecognizer(debugOwner: this),
                 (recognizer) => recognizer
-                  ..rtl = (() => _rtl)
                   ..onStart = _start
                   ..onUpdate = _update
                   ..onEnd = _end
@@ -111,8 +107,8 @@ class _ChatSwipeToReplyState extends State<ChatSwipeToReply>
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          PositionedDirectional(
-            start: 0,
+          Positioned(
+            left: 0,
             top: 0,
             bottom: 0,
             child: IgnorePointer(
@@ -140,22 +136,18 @@ class _ChatSwipeToReplyState extends State<ChatSwipeToReply>
               ),
             ),
           ),
-          Transform.translate(
-            offset: Offset(_rtl ? -offset : offset, 0),
-            child: widget.child,
-          ),
+          Transform.translate(offset: Offset(offset, 0), child: widget.child),
         ],
       ),
     );
   }
 }
 
-/// Horizontal drag that bows out unless the finger heads toward the reading
-/// direction and mostly sideways.
+/// Horizontal drag that bows out unless the finger heads right and mostly
+/// sideways.
 class _ForwardDragRecognizer extends HorizontalDragGestureRecognizer {
   _ForwardDragRecognizer({super.debugOwner});
 
-  bool Function() rtl = () => false;
   final _starts = <int, Offset>{};
 
   @override
@@ -171,8 +163,7 @@ class _ForwardDragRecognizer extends HorizontalDragGestureRecognizer {
       final delta = event.position - start;
       if (delta.distance > kTouchSlop / 2) {
         _starts.remove(event.pointer);
-        final forward = rtl() ? -delta.dx : delta.dx;
-        if (forward <= 0 || delta.dy.abs() > forward) {
+        if (delta.dx <= 0 || delta.dy.abs() > delta.dx) {
           resolvePointer(event.pointer, GestureDisposition.rejected);
           return;
         }

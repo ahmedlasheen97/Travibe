@@ -1,3 +1,4 @@
+import 'package:travibe/core/utils/text_direction.dart';
 import 'package:travibe/features/calls/widgets/call_chat_widgets.dart';
 import 'chat_history_image.dart';
 import '../screens/chat_image_viewer.dart';
@@ -328,9 +329,8 @@ class ChatMessageBubble extends StatelessWidget {
   final VoidCallback? onDetailsTap, onRetry;
   @override
   Widget build(BuildContext context) => Align(
-    alignment: outgoing
-        ? AlignmentDirectional.centerEnd
-        : AlignmentDirectional.centerStart,
+    // The same sides in every language: mine right, theirs left.
+    alignment: outgoing ? Alignment.centerRight : Alignment.centerLeft,
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: ConstrainedBox(
@@ -338,6 +338,7 @@ class ChatMessageBubble extends StatelessWidget {
           maxWidth: MediaQuery.sizeOf(context).width * .82,
         ),
         child: Column(
+          textDirection: TextDirection.ltr,
           crossAxisAlignment: outgoing
               ? CrossAxisAlignment.end
               : CrossAxisAlignment.start,
@@ -389,15 +390,18 @@ class ChatMessageBubble extends StatelessWidget {
                           : const Color(0xFF2C2C2C),
                       borderRadius: message.kind == ChatMessageKind.audio
                           ? BorderRadius.circular(32)
-                          : BorderRadiusDirectional.only(
-                              topStart: outgoing ? _corner : Radius.zero,
-                              topEnd: outgoing ? Radius.zero : _corner,
-                              bottomStart: _corner,
-                              bottomEnd: _corner,
+                          : BorderRadius.only(
+                              topLeft: outgoing ? _corner : Radius.zero,
+                              topRight: outgoing ? Radius.zero : _corner,
+                              bottomLeft: _corner,
+                              bottomRight: _corner,
                             ),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
+                      textDirection: message.isDeleted
+                          ? null
+                          : contentDirection(message.text),
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (message.replyTo != null && !message.isDeleted)
@@ -486,6 +490,7 @@ class ChatMessageBubble extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 8),
                             child: Text(
                               message.text,
+                              textDirection: contentDirection(message.text),
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: AppSizes.adaptiveFont(15),
@@ -584,6 +589,7 @@ class ChatMessageBubble extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        textDirection: TextDirection.ltr,
         crossAxisAlignment: outgoing
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,

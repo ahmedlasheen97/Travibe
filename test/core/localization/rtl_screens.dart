@@ -235,14 +235,14 @@ void rtlScreenTests(Size size, {bool goldens = false}) {
       'A very.*',
       'An actual.*',
     ]);
-    // Figma: For You on the right; Search stays on the right in Arabic too.
+    // For You is on the right and Search at the end of the row: the left.
     expect(
       x(tester, find.text('لك')),
       greaterThan(x(tester, find.text('المتابَعون'))),
     );
     expect(
-      x(tester, find.byKey(const ValueKey('home-search'))),
-      greaterThan(size.width / 2),
+      tester.getRect(find.byKey(const ValueKey('home-search'))).left,
+      lessThan(40),
     );
     expect(
       x(tester, find.text('الرئيسية')),
@@ -273,6 +273,18 @@ void rtlScreenTests(Size size, {bool goldens = false}) {
     );
     expectArabic(tester, CommentsScreen, ['Sara', 'Hello']);
     expect(find.text('رد'), findsNWidgets(2));
+    // Emoji on the right of the text, Send on the left, inside one field.
+    await tester.enterText(find.byType(TextField), 'أهلًا');
+    await tester.pumpAndSettle();
+    final field = tester.getRect(find.byType(TextField));
+    expect(
+      tester.getRect(find.byKey(const ValueKey('comment-send'))).right,
+      lessThanOrEqualTo(field.left),
+    );
+    expect(
+      tester.getRect(find.byTooltip('إظهار الرموز التعبيرية')).left,
+      greaterThanOrEqualTo(field.right),
+    );
     await close(tester);
   });
 
@@ -464,11 +476,12 @@ void rtlScreenTests(Size size, {bool goldens = false}) {
       ),
     );
     expectArabic(tester, ConversationScreen, [conversation.participant.name]);
-    // My messages are at the end: the left.
+    // The same sides as in English: mine on the right.
     expect(
-      x(tester, find.text('مرحبًا')),
-      lessThan(x(tester, find.text('أهلًا'))),
+      tester.getRect(find.text('مرحبًا')).right,
+      greaterThan(size.width - 40),
     );
+    expect(tester.getRect(find.text('أهلًا')).left, lessThan(40));
     expect(find.text('اليوم'), findsOneWidget);
     await close(tester);
   });

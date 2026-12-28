@@ -52,10 +52,8 @@ class ChatWaveform extends StatelessWidget {
         void report(Offset local) {
           final width = constraints.maxWidth;
           if (width <= 0) return;
-          final x = Directionality.of(context) == TextDirection.rtl
-              ? width - local.dx
-              : local.dx;
-          seek((x / width).clamp(0.0, 1.0));
+          // The bars fill from the left in every language.
+          seek((local.dx / width).clamp(0.0, 1.0));
         }
 
         return Semantics(
