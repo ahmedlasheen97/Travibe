@@ -138,7 +138,7 @@ void main() {
     });
   }
 
-  testWidgets('share uses icons/send.svg; save has no border', (tester) async {
+  testWidgets('share uses icons/send.svg; save has the same border', (tester) async {
     await show(tester, responsive: true);
     final share = tester.widget<ActionIconButton>(
       find.byKey(const ValueKey('post-share')),
@@ -147,8 +147,24 @@ void main() {
     final save = tester.widget<ActionIconButton>(
       find.byKey(const ValueKey('post-save')),
     );
-    expect(save.bordered, isFalse);
+    expect(save.bordered, isTrue);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('post-save'))),
+      tester.getSize(find.byKey(const ValueKey('post-share'))),
+    );
     expect(save.iconPath, 'assets/images/interactions/archive.svg');
+  });
+
+  testWidgets('the Post screen keeps save bare, like its other actions', (
+    tester,
+  ) async {
+    await show(tester, responsive: true, detail: true);
+    for (final key in ['post-save', 'post-share', 'post-comments']) {
+      expect(
+        tester.widget<ActionIconButton>(find.byKey(ValueKey(key))).bordered,
+        isFalse,
+      );
+    }
   });
 
   testWidgets('only the author text is a profile link; the rest of the '

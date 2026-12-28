@@ -739,7 +739,7 @@ class _PostCardState extends State<PostCard> {
           child: ActionIconButton(
             key: const ValueKey('post-save'),
             responsive: widget.responsive,
-            bordered: false,
+            bordered: bordered,
             iconPath: widget.isSaved
                 ? 'assets/images/interactions/archive 2.svg'
                 : 'assets/images/interactions/archive.svg',
