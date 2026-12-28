@@ -358,6 +358,7 @@ class _PostScreenState extends State<PostScreen> {
       image: media.length == 1 ? media.single : null,
       images: media.length > 1 ? media : null,
       videoUrls: [for (final m in shown) m.isVideo ? m.url : null],
+      imageRatios: [for (final m in shown) m.aspectRatio],
       likes: formatCount(like.count),
       isLiked: like.isLiked,
       isLikePending: like.pending,

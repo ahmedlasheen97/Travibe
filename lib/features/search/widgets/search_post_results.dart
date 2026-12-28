@@ -190,6 +190,7 @@ class _SearchPostResultsState extends State<SearchPostResults> {
           image: media.length == 1 ? media.first : null,
           images: media.length > 1 ? media : null,
           videoUrls: [for (final m in post.media) m.isVideo ? m.url : null],
+          imageRatios: [for (final m in post.media) m.aspectRatio],
           likes: formatCount(like?.count ?? post.likesCount),
           onOpen: () => widget.onOpen != null
               ? widget.onOpen!(post)

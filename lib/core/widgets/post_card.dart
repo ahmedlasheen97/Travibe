@@ -64,6 +64,13 @@ class PostCard extends StatefulWidget {
   /// Per item of [image]/[images], in order: the video's URL when that item
   /// is a video (the image is then its thumbnail), otherwise null.
   final List<String?>? videoUrls;
+
+  /// Per item of [image]/[images], in order: its width / height, or null when
+  /// unknown (then read from the loaded image).
+  final List<double?>? imageRatios;
+
+  /// Images keep their shape between these two and are cropped outside them.
+  static const minImageRatio = 4 / 5, maxImageRatio = 16 / 9;
   final String likes;
   final String comments;
   final bool showFollowButton;
@@ -99,6 +106,7 @@ class PostCard extends StatefulWidget {
     this.image,
     this.images,
     this.videoUrls,
+    this.imageRatios,
     required this.likes,
     required this.comments,
     this.showFollowButton = false,
@@ -572,77 +580,109 @@ class _PostCardState extends State<PostCard> {
         logicalHeight: height,
       );
 
-  Widget _buildSingleImage() {
-    final height = _h(220);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(_r(16)),
-      // Decoded at display size (perf) and retried on reconnect (main).
-      child: LayoutBuilder(
-        builder: (context, constraints) => _tappableImage(
-          0,
-          RetryingPostImage(
-            image: _sized(widget.image!, constraints.maxWidth, height),
-            height: height,
-            width: double.infinity,
-            errorBuilder: (_) => _imageError(height),
-          ),
-        ),
+  /// Shapes read from loaded images whose size the server did not send, so a
+  /// card has the right height the next time it is built.
+  static final _readRatios = <String, double>{};
+
+  double? _ratioOf(int index) {
+    final ratios = widget.imageRatios;
+    return (ratios != null && index < ratios.length ? ratios[index] : null) ??
+        _readRatios[_imageUrls[index]];
+  }
+
+  static double _shown(double ratio) =>
+      ratio.clamp(PostCard.minImageRatio, PostCard.maxImageRatio);
+
+  /// The height of the image area; [fallback] until the shape is known. The
+  /// first image decides for a whole carousel, so swiping never moves the card.
+  double _imageHeight(double width, double fallback) {
+    final ratio = _ratioOf(0);
+    return ratio == null || !width.isFinite ? fallback : width / _shown(ratio);
+  }
+
+  Widget _image(int index, double width, double height) {
+    final url = _imageUrls[index];
+    final ratio = _ratioOf(index);
+    // Another shape than its carousel: whole, not cropped to the first one's.
+    final whole =
+        index > 0 &&
+        ratio != null &&
+        (_shown(ratio) * height / width - 1).abs() > .02;
+    return _tappableImage(
+      index,
+      RetryingPostImage(
+        image: _sized(url, width, height),
+        height: height,
+        width: double.infinity,
+        fit: whole ? BoxFit.contain : BoxFit.cover,
+        onRatio: ratio != null
+            ? null
+            : (value) {
+                if (_readRatios.length >= 500) {
+                  _readRatios.remove(_readRatios.keys.first);
+                }
+                _readRatios[url] = value;
+                if (mounted) setState(() {});
+              },
+        errorBuilder: (_) => _imageError(height),
       ),
     );
   }
 
-  Widget _buildCarousel() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(_r(16)),
-      child: SizedBox(
-        height: _h(260),
-        child: Stack(
-          children: [
-            LayoutBuilder(
-              builder: (context, constraints) => PageView.builder(
+  Widget _buildSingleImage() => ClipRRect(
+    borderRadius: BorderRadius.circular(_r(16)),
+    // Decoded at display size (perf) and retried on reconnect (main).
+    child: LayoutBuilder(
+      builder: (context, constraints) => _image(
+        0,
+        constraints.maxWidth,
+        _imageHeight(constraints.maxWidth, _h(220)),
+      ),
+    ),
+  );
+
+  Widget _buildCarousel() => ClipRRect(
+    borderRadius: BorderRadius.circular(_r(16)),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = _imageHeight(width, _h(260));
+        return SizedBox(
+          height: height,
+          child: Stack(
+            children: [
+              PageView.builder(
                 itemCount: widget.images!.length,
                 onPageChanged: (i) => setState(() => _imageIndex = i),
-                itemBuilder: (context, i) => _tappableImage(
-                  i,
-                  RetryingPostImage(
-                    image: _sized(
-                      widget.images![i],
-                      constraints.maxWidth,
-                      _h(260),
-                    ),
-                    height: _h(260),
-                    width: double.infinity,
-                    errorBuilder: (_) => _imageError(_h(260)),
-                  ),
-                ),
+                itemBuilder: (context, i) => _image(i, width, height),
               ),
-            ),
-            Positioned(
-              bottom: 10,
-              left: 0,
-              right: 0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  widget.images!.length,
-                  (i) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    width: i == _imageIndex ? 16 : 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: i == _imageIndex ? Colors.white : Colors.white38,
-                      borderRadius: BorderRadius.circular(3),
+              Positioned(
+                bottom: 10,
+                left: 0,
+                right: 0,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    widget.images!.length,
+                    (i) => AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: i == _imageIndex ? 16 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: i == _imageIndex ? Colors.white : Colors.white38,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+            ],
+          ),
+        );
+      },
+    ),
+  );
 
   Widget _imageError(double height) {
     return Container(
@@ -837,7 +877,7 @@ ImageProvider _imageProvider(String path) {
   return AssetImage(path);
 }
 
-/// A cover-fit post image that keeps the dark placeholder on failure and
+/// A post image that keeps the dark placeholder on failure and
 /// re-requests when [ImageRetrySignal] fires (reconnect / Refresh).
 class RetryingPostImage extends StatefulWidget {
   const RetryingPostImage({
@@ -846,9 +886,15 @@ class RetryingPostImage extends StatefulWidget {
     required this.errorBuilder,
     this.height,
     this.width,
+    this.fit = BoxFit.cover,
+    this.onRatio,
     this.signal,
   });
   final ImageProvider image;
+  final BoxFit fit;
+
+  /// Called after the frame in which the image's width / height is known.
+  final ValueChanged<double>? onRatio;
   final WidgetBuilder errorBuilder;
   final double? height, width;
   final ImageRetrySignal? signal;
@@ -869,6 +915,35 @@ class _RetryingPostImageState extends State<RetryingPostImage> {
 
   bool get _capped => _failures >= maxAutoAttempts;
 
+  ImageStream? _stream;
+  late final _sizeListener = ImageStreamListener((info, _) {
+    final ratio = info.image.width / info.image.height;
+    info.dispose();
+    _stopReadingSize();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onRatio?.call(ratio);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }, onError: (_, _) {});
+
+  void _readSize() {
+    _stopReadingSize();
+    if (widget.onRatio == null) return;
+    _stream = widget.image.resolve(createLocalImageConfiguration(context));
+    _stream!.addListener(_sizeListener);
+  }
+
+  void _stopReadingSize() {
+    _stream?.removeListener(_sizeListener);
+    _stream = null;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _readSize();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -882,6 +957,7 @@ class _RetryingPostImageState extends State<RetryingPostImage> {
       _failed = false;
       _failures = 0;
       _signal.reportResolved(this);
+      _readSize();
     }
   }
 
@@ -894,11 +970,14 @@ class _RetryingPostImageState extends State<RetryingPostImage> {
     }
     _failed = false;
     await widget.image.evict();
-    if (mounted) setState(() => _attempt++);
+    if (!mounted) return;
+    setState(() => _attempt++);
+    _readSize();
   }
 
   @override
   void dispose() {
+    _stopReadingSize();
     _signal.removeListener(_retry);
     _signal.reportResolved(this);
     super.dispose();
@@ -910,7 +989,7 @@ class _RetryingPostImageState extends State<RetryingPostImage> {
     image: widget.image,
     height: widget.height,
     width: widget.width,
-    fit: BoxFit.cover,
+    fit: widget.fit,
     frameBuilder: (context, child, frame, _) {
       if (frame != null) {
         _failures = 0;
