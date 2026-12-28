@@ -375,6 +375,39 @@ void main() {
       expect(seeks.every((f) => f >= 0 && f <= 1), isTrue);
     });
 
+    // The bars fill from the left in both directions.
+    for (final direction in TextDirection.values) {
+      testWidgets('a tap on the bars seeks there (${direction.name})', (
+        tester,
+      ) async {
+        final seeks = <double>[];
+        await tester.pumpWidget(
+          harness(
+            Scaffold(
+              body: Center(
+                child: ChatVoiceMessage(
+                  duration: const Duration(seconds: 16),
+                  onToggle: () {},
+                  onSeek: seeks.add,
+                ),
+              ),
+            ),
+            direction: direction,
+          ),
+        );
+        final wave = tester.getRect(
+          find.byKey(const ValueKey('chat-voice-seek')),
+        );
+        for (final part in [.1, .5, .9]) {
+          await tester.tapAt(
+            Offset(wave.left + wave.width * part, wave.center.dy),
+          );
+          await tester.pump();
+          expect(seeks.last, closeTo(part, .01));
+        }
+      });
+    }
+
     testWidgets('incoming grey and outgoing dark orange voice bubbles', (
       tester,
     ) async {
