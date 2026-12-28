@@ -464,11 +464,12 @@ void rtlScreenTests(Size size, {bool goldens = false}) {
       ),
     );
     expectArabic(tester, ConversationScreen, [conversation.participant.name]);
-    // My messages are at the end: the left.
+    // The same sides as in English: mine on the right.
     expect(
-      x(tester, find.text('مرحبًا')),
-      lessThan(x(tester, find.text('أهلًا'))),
+      tester.getRect(find.text('مرحبًا')).right,
+      greaterThan(size.width - 40),
     );
+    expect(tester.getRect(find.text('أهلًا')).left, lessThan(40));
     expect(find.text('اليوم'), findsOneWidget);
     await close(tester);
   });

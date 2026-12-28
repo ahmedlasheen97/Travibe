@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:travibe/core/utils/text_direction.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import '../data/chat_models.dart';
 import '../data/chat_resource_parsers.dart';
@@ -181,6 +182,9 @@ class ChatReplyQuote extends StatelessWidget {
                       preview.deleted
                           ? context.l10n.messageDeleted
                           : preview.text,
+                      textDirection: preview.deleted
+                          ? null
+                          : contentDirection(preview.text),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

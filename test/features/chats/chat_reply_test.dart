@@ -125,12 +125,12 @@ void main() {
       expect(platform.haptics, isEmpty);
     });
 
-    testWidgets('RTL replies on a swipe left only', (tester) async {
+    testWidgets('RTL replies on a swipe right too', (tester) async {
       mockPlatform();
       await openChat(tester, MenuRepo(), direction: TextDirection.rtl);
-      await swipe(tester, find.text('Hello from them'), 120);
-      expect(replyBar, findsNothing);
       await swipe(tester, find.text('Hello from them'), -120);
+      expect(replyBar, findsNothing);
+      await swipe(tester, find.text('Hello from them'), 120);
       expect(replyBar, findsOneWidget);
     });
 

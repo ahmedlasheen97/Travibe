@@ -36,9 +36,7 @@ class ChatHistorySkeleton extends StatelessWidget {
       children: [
         for (var i = 0; i < 6; i++)
           Align(
-            alignment: i.isEven
-                ? AlignmentDirectional.centerStart
-                : AlignmentDirectional.centerEnd,
+            alignment: i.isEven ? Alignment.centerLeft : Alignment.centerRight,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: FractionallySizedBox(

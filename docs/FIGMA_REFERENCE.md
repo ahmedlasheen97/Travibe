@@ -136,7 +136,8 @@ sections sit below it. Screenshots are in `docs/figma/arabic/` (390 px wide).
 - Post cards inside the Arabic My Profile frame are untranslated English
   components; the Home cards are the reference.
 - There is no Arabic design for Chat, Calls, Buddies, Notifications or the story
-  viewer. Those screens mirror their English layout.
+  viewer. Those screens mirror their English layout, except chat bubbles: mine
+  stay on the right and theirs on the left.
 
 ## Reels - 2026-12-26
 
