@@ -1,4 +1,5 @@
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -135,47 +136,52 @@ class _LikedBySheetState extends State<LikedBySheet> {
       );
     }
     final users = state.items;
-    return AppRefreshIndicator(
-      onRefresh: _cubit.refresh,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (event) {
-          if (event.depth == 0 && event.metrics.extentAfter < 240) {
-            _cubit.more();
-          }
-          return false;
-        },
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: AppSizes.adaptiveWidth(24)),
-          itemCount: users.length + 1,
-          itemBuilder: (context, index) {
-            if (index < users.length) return _LikerRow(user: users[index]);
-            if (users.isEmpty) {
-              return Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(
-                  child: Text(
-                    context.l10n.noLikesYet,
-                    style: TextStyle(color: DarkColors.greyColor),
-                  ),
-                ),
-              );
-            }
-            if (state.loadingMore) {
-              return const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: AppSpinner()),
-              );
-            }
-            if (state.paginationError != null) {
-              return ErrorRetryView(
-                message: state.paginationError!.message,
-                onRetry: () => _cubit.more(retry: true),
-              );
-            }
-            return const SizedBox(height: 16);
-          },
-        ),
+    return NotificationListener<ScrollNotification>(
+      onNotification: (event) {
+        if (event.depth == 0 && event.metrics.extentAfter < 240) {
+          _cubit.more();
+        }
+        return false;
+      },
+      child: AppRefreshScrollView(
+        onRefresh: _cubit.refresh,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSizes.adaptiveWidth(24),
+            ),
+            sliver: SliverList.builder(
+              itemCount: users.length + 1,
+              itemBuilder: (context, index) {
+                if (index < users.length) return _LikerRow(user: users[index]);
+                if (users.isEmpty) {
+                  return Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(
+                      child: Text(
+                        context.l10n.noLikesYet,
+                        style: TextStyle(color: DarkColors.greyColor),
+                      ),
+                    ),
+                  );
+                }
+                if (state.loadingMore) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: AppSpinner()),
+                  );
+                }
+                if (state.paginationError != null) {
+                  return ErrorRetryView(
+                    message: state.paginationError!.message,
+                    onRetry: () => _cubit.more(retry: true),
+                  );
+                }
+                return const SizedBox(height: 16);
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

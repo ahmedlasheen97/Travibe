@@ -1,4 +1,4 @@
-import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -116,47 +116,50 @@ class _SearchPostResultsState extends State<SearchPostResults> {
 
     final footer =
         state.isLoadingMorePosts || state.postsPaginationError.isNotEmpty;
-    return AppRefreshIndicator(
-      onRefresh: () => refreshSearch(context),
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (notification) {
-          if (notification.metrics.pixels >=
-              notification.metrics.maxScrollExtent - 600) {
-            cubit.loadMorePosts();
-          }
-          return false;
-        },
-        child: ListView.builder(
-          key: const ValueKey('search-posts-list'),
-          physics: const AlwaysScrollableScrollPhysics(),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.fromLTRB(
-            AppSizes.pw20,
-            AppSizes.ph8,
-            AppSizes.pw20,
-            AppSizes.ph24,
-          ),
-          itemCount: posts.length + (footer ? 1 : 0),
-          itemBuilder: (context, index) {
-            if (index >= posts.length) {
-              if (state.postsPaginationError.isNotEmpty) {
-                return ErrorRetryView(
-                  message: state.postsPaginationError,
-                  onRetry: () => cubit.loadMorePosts(retry: true),
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.pixels >=
+            notification.metrics.maxScrollExtent - 600) {
+          cubit.loadMorePosts();
+        }
+        return false;
+      },
+      child: AppRefreshScrollView(
+        onRefresh: () => refreshSearch(context),
+        key: const ValueKey('search-posts-list'),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppSizes.pw20,
+              AppSizes.ph8,
+              AppSizes.pw20,
+              AppSizes.ph24,
+            ),
+            sliver: SliverList.builder(
+              itemCount: posts.length + (footer ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index >= posts.length) {
+                  if (state.postsPaginationError.isNotEmpty) {
+                    return ErrorRetryView(
+                      message: state.postsPaginationError,
+                      onRetry: () => cubit.loadMorePosts(retry: true),
+                    );
+                  }
+                  return const ProfilePostSkeleton(
+                    key: ValueKey('search-posts-loading-more'),
+                  );
+                }
+                final post = posts[index];
+                return Padding(
+                  key: ValueKey('search-post-${post.id}'),
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _postCard(post, saves, activity),
                 );
-              }
-              return const ProfilePostSkeleton(
-                key: ValueKey('search-posts-loading-more'),
-              );
-            }
-            final post = posts[index];
-            return Padding(
-              key: ValueKey('search-post-${post.id}'),
-              padding: const EdgeInsets.only(bottom: 16),
-              child: _postCard(post, saves, activity),
-            );
-          },
-        ),
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

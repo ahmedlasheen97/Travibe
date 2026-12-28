@@ -1,4 +1,5 @@
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/utils/formatters.dart';
 import 'package:travibe/core/utils/viewer_identity.dart';
 import 'package:flutter/material.dart';
@@ -70,82 +71,88 @@ class StoryViewersSheet extends StatelessWidget {
                       }
                       return false;
                     },
-                    child: AppRefreshIndicator(
+                    child: AppRefreshScrollView(
                       onRefresh: cubit.refresh,
-                      child: ListView(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          sliver: SliverList.list(
                             children: [
-                              SvgPicture.asset(
-                                'assets/images/interactions/eye.svg',
-                                width: 24,
-                                height: 24,
-                                excludeFromSemantics: true,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  SvgPicture.asset(
+                                    'assets/images/interactions/eye.svg',
+                                    width: 24,
+                                    height: 24,
+                                    excludeFromSemantics: true,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      countLabel(
+                                        count,
+                                        context.l10n.viewsCount,
+                                      ),
+                                      textAlign: TextAlign.start,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 8),
-                              Flexible(
+                              Padding(
+                                padding: EdgeInsets.only(top: 10, bottom: 20),
                                 child: Text(
-                                  countLabel(count, context.l10n.viewsCount),
+                                  context.l10n.onlyCanSeeWhoViewedStory,
                                   textAlign: TextAlign.start,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
+                                  style: TextStyle(color: Colors.white70),
+                                ),
+                              ),
+                              for (final user in users) _row(context, user),
+                              if (state.loading)
+                                const Padding(
+                                  padding: EdgeInsets.all(20),
+                                  child: Center(child: AppSpinner()),
+                                ),
+                              if (state.error != null)
+                                Column(
+                                  children: [
+                                    Text(
+                                      state.error!.message,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    TextButton(
+                                      onPressed: state.users.isEmpty
+                                          ? cubit.refresh
+                                          : cubit.loadMore,
+                                      child: Text(context.l10n.commonRetry),
+                                    ),
+                                  ],
+                                ),
+                              if (!state.loading &&
+                                  state.error == null &&
+                                  users.isEmpty)
+                                Padding(
+                                  padding: EdgeInsets.all(24),
+                                  child: Center(
+                                    child: Text(context.l10n.noViewersYet),
                                   ),
                                 ),
-                              ),
+                              if (state.hasMore &&
+                                  !state.loading &&
+                                  state.error == null)
+                                TextButton(
+                                  onPressed: cubit.loadMore,
+                                  child: Text(context.l10n.commonLoadMore),
+                                ),
                             ],
                           ),
-                          Padding(
-                            padding: EdgeInsets.only(top: 10, bottom: 20),
-                            child: Text(
-                              context.l10n.onlyCanSeeWhoViewedStory,
-                              textAlign: TextAlign.start,
-                              style: TextStyle(color: Colors.white70),
-                            ),
-                          ),
-                          for (final user in users) _row(context, user),
-                          if (state.loading)
-                            const Padding(
-                              padding: EdgeInsets.all(20),
-                              child: Center(child: AppSpinner()),
-                            ),
-                          if (state.error != null)
-                            Column(
-                              children: [
-                                Text(
-                                  state.error!.message,
-                                  textAlign: TextAlign.center,
-                                ),
-                                TextButton(
-                                  onPressed: state.users.isEmpty
-                                      ? cubit.refresh
-                                      : cubit.loadMore,
-                                  child: Text(context.l10n.commonRetry),
-                                ),
-                              ],
-                            ),
-                          if (!state.loading &&
-                              state.error == null &&
-                              users.isEmpty)
-                            Padding(
-                              padding: EdgeInsets.all(24),
-                              child: Center(
-                                child: Text(context.l10n.noViewersYet),
-                              ),
-                            ),
-                          if (state.hasMore &&
-                              !state.loading &&
-                              state.error == null)
-                            TextButton(
-                              onPressed: cubit.loadMore,
-                              child: Text(context.l10n.commonLoadMore),
-                            ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   );
                 },

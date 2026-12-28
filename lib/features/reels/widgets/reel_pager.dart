@@ -379,7 +379,7 @@ class _ReelPagerState extends State<ReelPager> with WidgetsBindingObserver {
     final refresh = widget.onRefresh;
     return refresh == null
         ? pages
-        : AppRefreshIndicator(
+        : FloatingRefreshIndicator(
             onRefresh: refresh,
             refreshing: widget.refreshing,
             topOffset: MediaQuery.paddingOf(context).top + ReelTopBar.height,

@@ -227,7 +227,7 @@ always uses `Cairo, EG` regardless of the display locale.
 
 ## Loading and refresh
 
-(Now `AppRefreshIndicator`, see `HOME_UI_LOADING_POLISH.md`; only Filters
+(Now `AppRefreshScrollView`, see `HOME_UI_LOADING_POLISH.md`; only Filters
 still uses the overlay.) `BuddiesLoadingOverlay` reuses the existing Home `TravibeLoadingIndicator`, whose
 implementation is CupertinoActivityIndicator, radius 15, with
 `Theme.of(context).primaryColor` mapped to `DarkColors.primaryColor` (0xFFE45C10).

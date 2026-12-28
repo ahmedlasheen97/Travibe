@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
@@ -542,8 +542,8 @@ void main() {
     await tester.pumpAndSettle();
     final gate = repo.nextCountGate = Completer();
     final refresh = tester
-        .widget<AppRefreshIndicator>(
-          find.byType(AppRefreshIndicator, skipOffstage: false),
+        .widget<AppRefreshScrollView>(
+          find.byType(AppRefreshScrollView, skipOffstage: false),
         )
         .onRefresh();
     await tester.pump();

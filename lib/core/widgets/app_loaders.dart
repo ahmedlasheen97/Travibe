@@ -7,6 +7,9 @@ import 'package:travibe/l10n/l10n.dart';
 /// get it from `darkTheme.progressIndicatorTheme`.
 const Color appLoaderColor = DarkColors.whiteColor;
 
+/// The spinner of a page being refreshed, in every style.
+const appRefreshSpinnerKey = ValueKey('app-refresh-spinner');
+
 /// The app's one spinner, in two sizes: small for buttons, rows and "load
 /// more", [large] for whole pages, media and pull-to-refresh.
 class AppSpinner extends StatelessWidget {
@@ -45,18 +48,16 @@ class AppSpinner extends StatelessWidget {
   }
 }
 
-/// The app's one pull-to-refresh: a large [AppSpinner] that floats over the top
-/// of [child], fills in with the pull and spins until the refresh ends. It
-/// takes no space, and touches pass through it.
-class AppRefreshIndicator extends StatefulWidget {
-  const AppRefreshIndicator({
+/// Pull-to-refresh for full-screen Reels, whose pages can't slide down like the
+/// lists in `AppRefreshScrollView`: a large [AppSpinner] that floats over the
+/// top of [child], fills in with the pull and spins until the refresh ends.
+class FloatingRefreshIndicator extends StatefulWidget {
+  const FloatingRefreshIndicator({
     super.key,
     required this.onRefresh,
     required this.child,
     this.refreshing,
     this.topOffset = 0,
-    this.label,
-    this.notificationPredicate = defaultScrollNotificationPredicate,
   });
 
   final RefreshCallback onRefresh;
@@ -69,17 +70,12 @@ class AppRefreshIndicator extends StatefulWidget {
   /// Space above the spinner, for a header that [child] runs under.
   final double topOffset;
 
-  /// For screen readers; "Refreshing" by default.
-  final String? label;
-  final ScrollNotificationPredicate notificationPredicate;
-
-  static const spinnerKey = ValueKey('app-refresh-spinner');
-
   @override
-  State<AppRefreshIndicator> createState() => _AppRefreshIndicatorState();
+  State<FloatingRefreshIndicator> createState() =>
+      _FloatingRefreshIndicatorState();
 }
 
-class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
+class _FloatingRefreshIndicatorState extends State<FloatingRefreshIndicator> {
   RefreshIndicatorStatus? _status;
   double _pulled = 0, _progress = 0;
   bool _running = false;
@@ -104,7 +100,7 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
 
   /// Follows the distance [RefreshIndicator] measures but does not share.
   bool _onScroll(ScrollNotification event) {
-    if (!_pulling || !widget.notificationPredicate(event)) return false;
+    if (!_pulling || event.depth != 0) return false;
     final delta = switch (event) {
       ScrollUpdateNotification(:final scrollDelta?) => scrollDelta,
       OverscrollNotification(:final overscroll) => overscroll,
@@ -138,7 +134,6 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
           child: RefreshIndicator.noSpinner(
             onRefresh: _refresh,
             onStatusChange: _statusChanged,
-            notificationPredicate: widget.notificationPredicate,
             child: widget.child,
           ),
         ),
@@ -150,9 +145,9 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
             child: IgnorePointer(
               child: Center(
                 child: AppSpinner(
-                  key: AppRefreshIndicator.spinnerKey,
+                  key: appRefreshSpinnerKey,
                   large: true,
-                  label: widget.label ?? context.l10n.refreshing,
+                  label: context.l10n.refreshing,
                   progress: spinning ? null : _progress,
                 ),
               ),
@@ -161,29 +156,4 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
       ],
     );
   }
-}
-
-/// [AppSpinner] in the gap a [CupertinoSliverRefreshControl] opens.
-Widget pushedRefreshBuilder(
-  BuildContext context,
-  RefreshIndicatorMode mode,
-  double pulledExtent,
-  double triggerDistance,
-  double indicatorExtent,
-) {
-  final progress = (pulledExtent / triggerDistance).clamp(0.0, 1.0);
-  AppSpinner spinner({double? progress}) => AppSpinner(
-    key: AppRefreshIndicator.spinnerKey,
-    large: true,
-    label: context.l10n.refreshing,
-    progress: progress,
-  );
-  return Center(
-    child: switch (mode) {
-      RefreshIndicatorMode.inactive => const SizedBox.shrink(),
-      RefreshIndicatorMode.drag => spinner(progress: progress),
-      RefreshIndicatorMode.done => Opacity(opacity: progress, child: spinner()),
-      _ => spinner(),
-    },
-  );
 }

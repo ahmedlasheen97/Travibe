@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/theme/dark_theme.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
@@ -146,7 +147,7 @@ void main() {
         hasLength(1),
       );
       final refresh = tester
-          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+          .widget<AppRefreshScrollView>(find.byType(AppRefreshScrollView))
           .onRefresh();
       await refresh;
       await tester.pumpAndSettle();

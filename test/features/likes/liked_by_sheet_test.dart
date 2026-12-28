@@ -160,7 +160,7 @@ void main() {
     await tester.drag(find.text('User 22'), const Offset(0, -2000));
     await tester.pumpAndSettle();
     expect(repo.requests.map((r) => r.cursor), [null, 'page-1']);
-    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
     await tester.pumpAndSettle();
     expect(find.text('User 99'), findsOneWidget);
   });

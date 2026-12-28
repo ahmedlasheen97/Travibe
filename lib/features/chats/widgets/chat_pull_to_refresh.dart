@@ -1,31 +1,30 @@
-import 'package:travibe/core/widgets/app_loaders.dart';
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/l10n/l10n.dart';
 
-Widget _indicator(BuildContext context, {double? progress}) =>
-    AppSpinner(large: true, label: context.l10n.refreshing, progress: progress);
-
-/// Pull-down refresh for a reversed (bottom-anchored) chat history, whose
-/// visual top is the trailing edge that [AppRefreshIndicator] does not follow. The child scrollable must use bouncing physics so it overscrolls.
+/// [AppRefreshScrollView] for a reversed (bottom-anchored) chat history, whose
+/// visual top is the trailing edge. [builder]'s list must bounce and end with
+/// the given gap, which holds it down while the refresh runs.
 class ChatPullToRefresh extends StatefulWidget {
   const ChatPullToRefresh({
     super.key,
     required this.onRefresh,
-    required this.child,
-    this.triggerDistance = 80,
+    required this.builder,
   });
   final Future<void> Function() onRefresh;
-  final Widget child;
-  final double triggerDistance;
+  final Widget Function(BuildContext context, Widget gap) builder;
+
   @override
   State<ChatPullToRefresh> createState() => _ChatPullToRefreshState();
 }
 
 class _ChatPullToRefreshState extends State<ChatPullToRefresh> {
-  double _pulled = 0;
-  bool _armed = false, _refreshing = false;
+  double _pulled = 0, _trigger = AppRefreshScrollView.triggerDistance;
+  bool _refreshing = false;
 
   bool _onScroll(ScrollNotification event) {
     final metrics = event.metrics;
@@ -36,23 +35,34 @@ class _ChatPullToRefreshState extends State<ChatPullToRefresh> {
           ? metrics.pixels - metrics.maxScrollExtent
           : metrics.minScrollExtent - metrics.pixels,
     );
-    final dragging = switch (event) {
-      ScrollUpdateNotification(:final dragDetails) => dragDetails != null,
-      OverscrollNotification(:final dragDetails) => dragDetails != null,
-      _ => false,
-    };
-    if (!_refreshing) {
-      if (dragging) {
-        _armed = over >= widget.triggerDistance;
-      } else if (_armed &&
-          (event is ScrollUpdateNotification ||
-              event is ScrollEndNotification)) {
-        _armed = false;
-        _start();
-      }
+    // A short chat is only as tall as its messages, and the shorter a list, the
+    // harder it resists the pull.
+    final trigger = math.min(
+      AppRefreshScrollView.triggerDistance,
+      metrics.viewportDimension * .35,
+    );
+    final dragging =
+        event is ScrollUpdateNotification && event.dragDetails != null;
+    if (dragging && !_refreshing && over >= trigger) {
+      _start();
     }
-    if (over != _pulled) setState(() => _pulled = over);
+    if (over != _pulled) _update(over, trigger);
     return false;
+  }
+
+  void _update(double pulled, double trigger) {
+    final binding = SchedulerBinding.instance;
+    if (binding.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      // The gap changed the list's height, which scrolls during layout.
+      binding.addPostFrameCallback((_) {
+        if (mounted) _update(pulled, trigger);
+      });
+      return;
+    }
+    setState(() {
+      _pulled = pulled;
+      _trigger = trigger;
+    });
   }
 
   Future<void> _start() async {
@@ -68,23 +78,24 @@ class _ChatPullToRefreshState extends State<ChatPullToRefresh> {
 
   @override
   Widget build(BuildContext context) {
-    final progress = (_pulled / widget.triggerDistance).clamp(0.0, 1.0);
+    final progress = (_pulled / _trigger).clamp(0.0, 1.0);
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
       child: Stack(
         children: [
-          widget.child,
-          if (_refreshing || progress > 0)
+          widget.builder(context, AppRefreshGap(open: _refreshing)),
+          if (!_refreshing && progress > 0)
             Positioned(
               key: const ValueKey('chat-pull-refresh-indicator'),
-              top: 12,
+              top: (AppRefreshScrollView.gap - 2 * AppSpinner.largeRadius) / 2,
               left: 0,
               right: 0,
               child: IgnorePointer(
                 child: Center(
-                  child: _indicator(
-                    context,
-                    progress: _refreshing ? null : progress,
+                  child: AppSpinner(
+                    large: true,
+                    label: context.l10n.refreshing,
+                    progress: progress,
                   ),
                 ),
               ),

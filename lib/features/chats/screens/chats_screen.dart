@@ -1,4 +1,5 @@
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import '../data/chat_broadcast_event.dart';
 import '../data/chat_history_cache.dart';
 import '../widgets/chat_reverb_host.dart';
@@ -570,69 +571,63 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                           }
                           return false;
                         },
-                        child: AppRefreshIndicator(
+                        child: AppRefreshScrollView(
                           onRefresh: _refresh,
-                          child: CustomScrollView(
-                            physics: const BouncingScrollPhysics(
-                              parent: AlwaysScrollableScrollPhysics(),
+                          slivers: [
+                            SliverList.list(
+                              children: [
+                                if (state.loading &&
+                                    !state.hasLoaded &&
+                                    state.items.isEmpty)
+                                  const ChatsLoadingSkeleton()
+                                else if (state.error != null &&
+                                    state.items.isEmpty)
+                                  // The banner explains connectivity; this
+                                  // only appears when nothing is loaded.
+                                  ErrorRetryView(
+                                    key: const ValueKey('chats-load-error'),
+                                    message:
+                                        '${widget.requests ? context.l10n.couldntLoadRequests : context.l10n.couldntLoadChats}\n${state.error}',
+                                    onRetry: _refresh,
+                                  )
+                                else if (items.isEmpty &&
+                                    query.isEmpty &&
+                                    !widget.requests &&
+                                    state.error == null &&
+                                    state.hasLoaded &&
+                                    !state.loading)
+                                  const _EmptyChats()
+                                else if (items.isEmpty &&
+                                    state.hasLoaded &&
+                                    !state.loading)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 64),
+                                    child: Text(
+                                      query.isNotEmpty
+                                          ? context.l10n.noResultsFound
+                                          : context.l10n.noMessageRequests,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        color: Colors.white60,
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  ...items.map(
+                                    (item) => ChatListTile(
+                                      key: ValueKey(item.id),
+                                      conversation: item,
+                                      onTap: () => _open(item),
+                                    ),
+                                  ),
+                                if (state.loadingMore && state.items.isNotEmpty)
+                                  const Padding(
+                                    padding: EdgeInsets.all(16),
+                                    child: Center(child: AppSpinner()),
+                                  ),
+                              ],
                             ),
-                            slivers: [
-                              SliverList.list(
-                                children: [
-                                  if (state.loading &&
-                                      !state.hasLoaded &&
-                                      state.items.isEmpty)
-                                    const ChatsLoadingSkeleton()
-                                  else if (state.error != null &&
-                                      state.items.isEmpty)
-                                    // The banner explains connectivity; this
-                                    // only appears when nothing is loaded.
-                                    ErrorRetryView(
-                                      key: const ValueKey('chats-load-error'),
-                                      message:
-                                          '${widget.requests ? context.l10n.couldntLoadRequests : context.l10n.couldntLoadChats}\n${state.error}',
-                                      onRetry: _refresh,
-                                    )
-                                  else if (items.isEmpty &&
-                                      query.isEmpty &&
-                                      !widget.requests &&
-                                      state.error == null &&
-                                      state.hasLoaded &&
-                                      !state.loading)
-                                    const _EmptyChats()
-                                  else if (items.isEmpty &&
-                                      state.hasLoaded &&
-                                      !state.loading)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 64),
-                                      child: Text(
-                                        query.isNotEmpty
-                                            ? context.l10n.noResultsFound
-                                            : context.l10n.noMessageRequests,
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: Colors.white60,
-                                        ),
-                                      ),
-                                    )
-                                  else
-                                    ...items.map(
-                                      (item) => ChatListTile(
-                                        key: ValueKey(item.id),
-                                        conversation: item,
-                                        onTap: () => _open(item),
-                                      ),
-                                    ),
-                                  if (state.loadingMore &&
-                                      state.items.isNotEmpty)
-                                    const Padding(
-                                      padding: EdgeInsets.all(16),
-                                      child: Center(child: AppSpinner()),
-                                    ),
-                                ],
-                              ),
-                            ],
-                          ),
+                          ],
                         ),
                       );
                     },

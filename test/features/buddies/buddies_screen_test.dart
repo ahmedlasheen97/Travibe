@@ -207,10 +207,7 @@ void main() {
             sharedInterestTravelers: sampleSharedInterestTravelers,
           ),
         );
-        await tester.drag(
-          find.byType(SingleChildScrollView).first,
-          const Offset(0, -650),
-        );
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -650));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });
@@ -238,10 +235,7 @@ void main() {
         ],
       ),
     );
-    await tester.drag(
-      find.byType(SingleChildScrollView).first,
-      const Offset(0, -1800),
-    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1800));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.person_outline), findsOneWidget);
     expect(tester.takeException(), isNull);

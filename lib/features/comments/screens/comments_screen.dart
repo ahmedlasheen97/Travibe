@@ -1,5 +1,6 @@
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/widgets/glass_confirm_dialog.dart';
 import 'dart:async';
 import 'package:travibe/features/chats/screens/chat_navigation.dart';
@@ -797,66 +798,62 @@ class _CommentsViewState extends State<_CommentsView>
         (_) => unawaited(_revealHighlight()),
       );
     }
-    return AppRefreshIndicator(
-      onRefresh: () async {
-        await Future.wait([
-          cubit.load(parentId: widget.parentId),
-          for (final id in _expanded) cubit.load(parentId: id),
-        ]);
+    return NotificationListener<ScrollNotification>(
+      onNotification: (event) {
+        if (event.depth == 0 && event.metrics.extentAfter < 300) {
+          cubit.more(parentId: widget.parentId);
+        }
+        return false;
       },
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (event) {
-          if (event.depth == 0 && event.metrics.extentAfter < 300) {
-            cubit.more(parentId: widget.parentId);
-          }
-          return false;
+      child: AppRefreshScrollView(
+        onRefresh: () async {
+          await Future.wait([
+            cubit.load(parentId: widget.parentId),
+            for (final id in _expanded) cubit.load(parentId: id),
+          ]);
         },
-        child: CustomScrollView(
-          controller: _scroll,
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            if (widget.embedded) ..._embeddedHeader(state),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              sliver: SliverList.list(
-                children: [
-                  if (widget.parentId != null &&
-                      state.known[widget.parentId] != null)
-                    Text(
-                      state.deleted.containsKey(widget.parentId)
-                          ? context.l10n.commentDeleted
-                          : state.known[widget.parentId]!.content ??
-                                context.l10n.mediaComment,
-                      style: commentTextStyle,
-                    ),
-                  if (thread.refreshing && thread.comments.isEmpty)
-                    _topSpinner(),
-                  if (thread.error != null)
-                    ErrorRetryView(
-                      message: thread.error!.message,
-                      onRetry: () => cubit.load(parentId: widget.parentId),
-                    ),
-                  if (thread.comments.isEmpty)
-                    Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: Text(context.l10n.noCommentsYet)),
-                    ),
-                  _restoreControls(state, widget.parentId),
-                ],
-              ),
+        controller: _scroll,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          if (widget.embedded) ..._embeddedHeader(state),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverList.list(
+              children: [
+                if (widget.parentId != null &&
+                    state.known[widget.parentId] != null)
+                  Text(
+                    state.deleted.containsKey(widget.parentId)
+                        ? context.l10n.commentDeleted
+                        : state.known[widget.parentId]!.content ??
+                              context.l10n.mediaComment,
+                    style: commentTextStyle,
+                  ),
+                if (thread.refreshing && thread.comments.isEmpty) _topSpinner(),
+                if (thread.error != null)
+                  ErrorRetryView(
+                    message: thread.error!.message,
+                    onRetry: () => cubit.load(parentId: widget.parentId),
+                  ),
+                if (thread.comments.isEmpty)
+                  Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: Text(context.l10n.noCommentsYet)),
+                  ),
+                _restoreControls(state, widget.parentId),
+              ],
             ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              sliver: SliverList.builder(
-                itemCount: thread.comments.length,
-                itemBuilder: (context, index) =>
-                    _comment(thread.comments[index], state, 0),
-              ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverList.builder(
+              itemCount: thread.comments.length,
+              itemBuilder: (context, index) =>
+                  _comment(thread.comments[index], state, 0),
             ),
-            SliverToBoxAdapter(child: _pagination(thread, widget.parentId)),
-          ],
-        ),
+          ),
+          SliverToBoxAdapter(child: _pagination(thread, widget.parentId)),
+        ],
       ),
     );
   }

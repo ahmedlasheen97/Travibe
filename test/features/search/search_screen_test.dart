@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
@@ -191,7 +192,7 @@ void main() {
     await tester.fling(
       find
           .descendant(
-            of: find.byType(AppRefreshIndicator),
+            of: find.byType(AppRefreshScrollView),
             matching: find.byType(Scrollable),
           )
           .first,
@@ -202,7 +203,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  final topSpinner = find.byKey(AppRefreshIndicator.spinnerKey);
+  final topSpinner = find.byKey(appRefreshSpinnerKey);
 
   testWidgets('pulling the people down keeps them until the answer', (
     tester,

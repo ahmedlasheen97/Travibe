@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/datasource/localdata/preferences_manager.dart';
 import 'package:travibe/core/datasource/remotedata/api_error.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
@@ -321,7 +322,7 @@ void main() {
       repo.user = [_story(1)];
       unawaited(
         tester
-            .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+            .widget<AppRefreshScrollView>(find.byType(AppRefreshScrollView))
             .onRefresh(),
       );
       await tester.pumpAndSettle();

@@ -7,6 +7,7 @@ import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/links/link_opener.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
 import 'package:travibe/features/legal/cubit/legal_page_cubit.dart';
@@ -257,67 +258,74 @@ class _LegalContent extends StatelessWidget {
     final rtl = page.languageCode == 'ar';
     return Directionality(
       textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-      child: AppRefreshIndicator(
-        onRefresh: onRefresh,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppSizes.legalMaxContentWidth,
-            ),
-            child: SelectionArea(
-              child: ListView(
-                key: PageStorageKey('legal-${page.slug.name}'),
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: AppSizes.legalContentPadding,
-                children: [
-                  if (updated != null) ...[
-                    Text(
-                      context.l10n.lastUpdated(formatLegalDate(updated)),
-                      key: const ValueKey('legal-last-updated'),
-                      style: body.copyWith(fontSize: AppSizes.legalMetaFont),
-                    ),
-                    SizedBox(height: AppSizes.legalMetaGap),
-                  ],
-                  for (final (index, block) in page.blocks.indexed)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: block.isHeading && index > 0
-                            ? AppSizes.legalHeadingTopGap
-                            : 0,
-                        bottom: block.isHeading
-                            ? AppSizes.legalHeadingGap
-                            : AppSizes.legalParagraphGap,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppSizes.legalMaxContentWidth,
+          ),
+          child: SelectionArea(
+            child: AppRefreshScrollView(
+              onRefresh: onRefresh,
+              key: PageStorageKey('legal-${page.slug.name}'),
+              slivers: [
+                SliverPadding(
+                  padding: AppSizes.legalContentPadding,
+                  sliver: SliverList.list(
+                    children: [
+                      if (updated != null) ...[
+                        Text(
+                          context.l10n.lastUpdated(formatLegalDate(updated)),
+                          key: const ValueKey('legal-last-updated'),
+                          style: body.copyWith(
+                            fontSize: AppSizes.legalMetaFont,
+                          ),
+                        ),
+                        SizedBox(height: AppSizes.legalMetaGap),
+                      ],
+                      for (final (index, block) in page.blocks.indexed)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: block.isHeading && index > 0
+                                ? AppSizes.legalHeadingTopGap
+                                : 0,
+                            bottom: block.isHeading
+                                ? AppSizes.legalHeadingGap
+                                : AppSizes.legalParagraphGap,
+                          ),
+                          child: _BlockText(
+                            block: block,
+                            style: block.isHeading
+                                ? body.copyWith(
+                                    color: DarkColors.whiteColor,
+                                    fontSize: AppSizes.legalHeadingFont,
+                                    fontWeight: FontWeight.w600,
+                                  )
+                                : body,
+                            onLink: onLink,
+                            onEmail: onEmail,
+                          ),
+                        ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          key: const ValueKey('legal-view-on-website'),
+                          onPressed: onViewOnWebsite,
+                          style: TextButton.styleFrom(
+                            foregroundColor: DarkColors.primaryColor,
+                            minimumSize: const Size(48, 48),
+                            padding: EdgeInsets.zero,
+                            textStyle: body.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          child: Text(context.l10n.viewOnWebsite),
+                        ),
                       ),
-                      child: _BlockText(
-                        block: block,
-                        style: block.isHeading
-                            ? body.copyWith(
-                                color: DarkColors.whiteColor,
-                                fontSize: AppSizes.legalHeadingFont,
-                                fontWeight: FontWeight.w600,
-                              )
-                            : body,
-                        onLink: onLink,
-                        onEmail: onEmail,
-                      ),
-                    ),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      key: const ValueKey('legal-view-on-website'),
-                      onPressed: onViewOnWebsite,
-                      style: TextButton.styleFrom(
-                        foregroundColor: DarkColors.primaryColor,
-                        minimumSize: const Size(48, 48),
-                        padding: EdgeInsets.zero,
-                        textStyle: body.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      child: Text(context.l10n.viewOnWebsite),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

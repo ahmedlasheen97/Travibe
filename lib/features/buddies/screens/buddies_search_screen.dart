@@ -1,7 +1,7 @@
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/recent_searches_section.dart';
-import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import '../widgets/buddies_traveler_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
@@ -168,166 +168,162 @@ class _SearchViewState extends State<_SearchView> {
         );
       }
     },
-    builder: (context, city) =>
-        BlocBuilder<BuddiesSearchCubit, BuddiesSearchState>(
-          builder: (context, state) {
-            final cubit = context.read<BuddiesSearchCubit>();
-            final cities = context.read<CityAutocompleteCubit>();
-            final recents = context.watch<BuddiesRecentsCubit>();
-            final showRecents =
-                city.text.isEmpty &&
-                city.selected == null &&
-                recents.state.isNotEmpty;
-            final blocks = context.watch<BlockCubit?>();
-            Widget content(Set<String> blocked) {
-              final items = state.items
-                  .where((item) => !blocked.contains(item.id.toString()))
-                  .toList();
-              return Scaffold(
-                backgroundColor: const Color(0xFF0A0A0A),
-                appBar: AppBar(
-                  backgroundColor: const Color(0xFF0A0A0A),
-                  surfaceTintColor: Colors.transparent,
-                  centerTitle: true,
-                  toolbarHeight: 84,
-                  leadingWidth: 84,
-                  leading: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Center(
-                      child: BackButtonWidget(
-                        onTap: () => Navigator.maybePop(context),
-                      ),
-                    ),
-                  ),
-                  title: Text(
-                    context.l10n.commonSearch,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      height: 24 / 18,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0,
-                      decoration: TextDecoration.none,
-                    ),
+    builder: (context, city) => BlocBuilder<BuddiesSearchCubit, BuddiesSearchState>(
+      builder: (context, state) {
+        final cubit = context.read<BuddiesSearchCubit>();
+        final cities = context.read<CityAutocompleteCubit>();
+        final recents = context.watch<BuddiesRecentsCubit>();
+        final showRecents =
+            city.text.isEmpty &&
+            city.selected == null &&
+            recents.state.isNotEmpty;
+        final blocks = context.watch<BlockCubit?>();
+        Widget content(Set<String> blocked) {
+          final items = state.items
+              .where((item) => !blocked.contains(item.id.toString()))
+              .toList();
+          return Scaffold(
+            backgroundColor: const Color(0xFF0A0A0A),
+            appBar: AppBar(
+              backgroundColor: const Color(0xFF0A0A0A),
+              surfaceTintColor: Colors.transparent,
+              centerTitle: true,
+              toolbarHeight: 84,
+              leadingWidth: 84,
+              leading: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Center(
+                  child: BackButtonWidget(
+                    onTap: () => Navigator.maybePop(context),
                   ),
                 ),
-                body: SafeArea(
-                  top: false,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          AppSizes.pw20,
-                          AppSizes.ph8,
-                          AppSizes.pw20,
-                          AppSizes.ph16,
+              ),
+              title: Text(
+                context.l10n.commonSearch,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  height: 24 / 18,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0,
+                  decoration: TextDecoration.none,
+                ),
+              ),
+            ),
+            body: SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSizes.pw20,
+                      AppSizes.ph8,
+                      AppSizes.pw20,
+                      AppSizes.ph16,
+                    ),
+                    child: TextField(
+                      controller: _text,
+                      cursorColor: Colors.white,
+                      onChanged: (text) {
+                        _pendingRecent = null;
+                        cities.setText(text);
+                      },
+                      onSubmitted: (_) {
+                        FocusScope.of(context).unfocus();
+                      },
+                      onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                      textInputAction: TextInputAction.search,
+                      maxLength: 120,
+                      inputFormatters: [LengthLimitingTextInputFormatter(120)],
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 24 / 14,
+                        color: Colors.white,
+                        letterSpacing: 0,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: context.l10n.searchByDestination,
+                        hintStyle: const TextStyle(
+                          color: Color(0xFFBDBCBB),
+                          fontSize: 14,
                         ),
-                        child: TextField(
-                          controller: _text,
-                          cursorColor: Colors.white,
-                          onChanged: (text) {
-                            _pendingRecent = null;
-                            cities.setText(text);
-                          },
-                          onSubmitted: (_) {
-                            FocusScope.of(context).unfocus();
-                          },
-                          onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                          textInputAction: TextInputAction.search,
-                          maxLength: 120,
-                          inputFormatters: [
-                            LengthLimitingTextInputFormatter(120),
-                          ],
-                          style: const TextStyle(
-                            fontSize: 14,
-                            height: 24 / 14,
-                            color: Colors.white,
-                            letterSpacing: 0,
+                        hintFadeDuration: Duration.zero,
+                        counterText: '',
+                        filled: true,
+                        fillColor: const Color(0x801F1F1F),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: SvgPicture.asset(
+                            'assets/images/interactions/search-normal.svg',
+                            width: 20,
+                            height: 20,
                           ),
-                          decoration: InputDecoration(
-                            hintText: context.l10n.searchByDestination,
-                            hintStyle: const TextStyle(
-                              color: Color(0xFFBDBCBB),
-                              fontSize: 14,
-                            ),
-                            hintFadeDuration: Duration.zero,
-                            counterText: '',
-                            filled: true,
-                            fillColor: const Color(0x801F1F1F),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                            prefixIcon: Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: SvgPicture.asset(
-                                'assets/images/interactions/search-normal.svg',
-                                width: 20,
-                                height: 20,
+                        ),
+                        suffixIcon: city.text.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: context.l10n.clearSearch,
+                                onPressed: () {
+                                  _pendingRecent = null;
+                                  _text.clear();
+                                  cities.clear();
+                                },
+                                icon: const Icon(
+                                  Icons.close,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
                               ),
-                            ),
-                            suffixIcon: city.text.isEmpty
-                                ? null
-                                : IconButton(
-                                    tooltip: context.l10n.clearSearch,
-                                    onPressed: () {
-                                      _pendingRecent = null;
-                                      _text.clear();
-                                      cities.clear();
-                                    },
-                                    icon: const Icon(
-                                      Icons.close,
-                                      color: Colors.white,
-                                      size: 20,
-                                    ),
-                                  ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(32),
-                              borderSide: const BorderSide(
-                                color: Color(0x66595959),
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(32),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFBDBCBB),
-                              ),
-                            ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(32),
+                          borderSide: const BorderSide(
+                            color: Color(0x66595959),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(32),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFBDBCBB),
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Wrap(
-                            spacing: 16,
-                            runSpacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              BuddiesFilterButton(
-                                count: cubit.state.filters.activeCount,
-                                onPressed: () => _filters(cubit),
-                              ),
-                            ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Wrap(
+                        spacing: 16,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          BuddiesFilterButton(
+                            count: cubit.state.filters.activeCount,
+                            onPressed: () => _filters(cubit),
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 16),
-                      Expanded(
-                        child: AppRefreshIndicator(
-                          refreshing:
-                              state.loading &&
-                              state.refreshing &&
-                              items.isNotEmpty,
-                          label: context.l10n.loadingBuddies,
-                          onRefresh: cubit.refresh,
-                          child: ListView(
-                            key: ValueKey(state.query),
-                            keyboardDismissBehavior:
-                                ScrollViewKeyboardDismissBehavior.onDrag,
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: AppRefreshScrollView(
+                      onRefresh: cubit.refresh,
+                      refreshing:
+                          state.loading && state.refreshing && items.isNotEmpty,
+                      label: context.l10n.loadingBuddies,
+                      key: ValueKey(state.query),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                          sliver: SliverList.list(
                             children: [
                               if (showRecents)
                                 Padding(
@@ -491,21 +487,23 @@ class _SearchViewState extends State<_SearchView> {
                             ],
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }
+                ],
+              ),
+            ),
+          );
+        }
 
-            return blocks == null
-                ? content({})
-                : BlocBuilder<BlockCubit, BlockState>(
-                    bloc: blocks,
-                    builder: (_, state) => content(state.blockedIds),
-                  );
-          },
-        ),
+        return blocks == null
+            ? content({})
+            : BlocBuilder<BlockCubit, BlockState>(
+                bloc: blocks,
+                builder: (_, state) => content(state.blockedIds),
+              );
+      },
+    ),
   );
 }
 

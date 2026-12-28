@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:travibe/features/home/widgets/home_loading_skeleton.dart';
@@ -114,7 +115,6 @@ void main() {
     double topInset = 0,
     Size size = const Size(390, 844),
     double textScale = 1,
-    bool push = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -149,7 +149,6 @@ void main() {
                       BlocProvider.value(value: block),
                     ],
                     child: HomeScreen(
-                      refreshPushesContent: push,
                       storiesRepo: stories,
                       refreshSignal: refreshSignal,
                       publicationSignal: publicationSignal,
@@ -174,7 +173,8 @@ void main() {
     expect(spinner.height, 30);
     expect(
       spinner.top,
-      closeTo(tester.view.padding.top / tester.view.devicePixelRatio, .01),
+      // Centered in the 60px gap, below the status bar.
+      closeTo(tester.view.padding.top / tester.view.devicePixelRatio + 15, .01),
     );
     expect(spinner.top, lessThanOrEqualTo(tabs.top));
     expect(spinner.center.dx, closeTo(tabs.center.dx, .01));
@@ -281,7 +281,7 @@ void main() {
     },
   );
   testWidgets(
-    'explicit refresh shows the same page-top spinner while retaining post elements',
+    'explicit refresh opens the gap above Home while retaining post elements',
     (tester) async {
       await show(tester);
       api.finish();
@@ -301,12 +301,13 @@ void main() {
           .delegate;
       expect(tabsDelegate.minExtent, 48);
       expect(tabsDelegate.maxExtent, 48);
-      final refresh = tester.widget<RefreshIndicator>(
-        find.byType(RefreshIndicator),
+      final refresh = tester.widget<AppRefreshScrollView>(
+        find.byType(AppRefreshScrollView),
       );
       final request = refresh.onRefresh();
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
       expect(api.reads, hasLength(2));
       expect(api.reads.last.query, {'per_page': 15});
       expect(find.byType(AppSpinner), findsOneWidget);
@@ -314,10 +315,22 @@ void main() {
       expectHomeTopLoader(tester);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(tester.element(find.byType(PostCard).first), same(card));
-      expect(tester.getRect(find.byType(PostCard).first), cardBounds);
-      expect(tester.getRect(find.byType(HomeStories)), storiesBounds);
-      expect(tester.getRect(find.byType(HomeTopBar)), headerBounds);
-      expect(tester.getRect(find.byType(HomeTabs)), tabsBounds);
+      expect(
+        tester.getRect(find.byType(PostCard).first),
+        cardBounds.translate(0, 60),
+      );
+      expect(
+        tester.getRect(find.byType(HomeStories)),
+        storiesBounds.translate(0, 60),
+      );
+      expect(
+        tester.getRect(find.byType(HomeTopBar)),
+        headerBounds.translate(0, 60),
+      );
+      expect(
+        tester.getRect(find.byType(HomeTabs)),
+        tabsBounds.translate(0, 60),
+      );
       expect(
         tester.getRect(find.byType(PostCard).first).top -
             tester.getRect(find.byType(HomeTabs)).bottom,
@@ -325,7 +338,7 @@ void main() {
       );
       expect(
         tester.getBottomLeft(find.byType(CupertinoActivityIndicator)).dy,
-        lessThanOrEqualTo(cardBounds.top),
+        lessThanOrEqualTo(headerBounds.top + 60),
       );
       expect(find.byType(RefreshProgressIndicator), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
@@ -521,19 +534,20 @@ void main() {
     'pull gesture shows one page-top spinner with no native-spinner overlap',
     (tester) async {
       await show(tester);
-      final initialCenter = Offset(195, tester.view.padding.top + 15);
+      final initialCenter = Offset(195, tester.view.padding.top + 30);
       api.finish();
       await tester.pumpAndSettle();
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 450));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump();
+      for (var frame = 0; frame < 120; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
       expect(api.reads, hasLength(2));
       expect(api.reads.last.query, {'per_page': 15});
-      expect(find.byType(RefreshIndicator), findsOneWidget);
+      expect(find.byType(AppRefreshScrollView), findsOneWidget);
       expect(
-        tester.getCenter(find.byKey(AppRefreshIndicator.spinnerKey)),
-        initialCenter,
+        tester.getCenter(find.byKey(appRefreshSpinnerKey)),
+        within(distance: .01, from: initialCenter),
       );
       final native = tester.widget<CupertinoActivityIndicator>(
         find.byType(CupertinoActivityIndicator),
@@ -552,15 +566,13 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
-  testWidgets('pushing style: a pull slides Home down and back', (
-    tester,
-  ) async {
+  testWidgets('a pull and a re-tap slide Home down and back', (tester) async {
     final retap = ValueNotifier(0);
     addTearDown(retap.dispose);
-    await show(tester, push: true, refreshSignal: retap);
+    await show(tester, refreshSignal: retap);
     api.finish();
     await tester.pumpAndSettle();
-    final spinner = find.byKey(AppRefreshIndicator.spinnerKey);
+    final spinner = find.byKey(appRefreshSpinnerKey);
     double tabs() => tester.getTopLeft(find.byType(HomeTabs)).dy;
     final rest = tabs();
     await tester.timedDrag(
@@ -572,7 +584,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
     expect(api.reads, hasLength(2));
-    expect(spinner, findsOneWidget); // Nothing floats as well.
+    expect(spinner, findsOneWidget);
     expect(tester.widget<AppSpinner>(spinner).large, isTrue);
     expect(tabs(), closeTo(rest + 60, 1));
     expect(tester.getRect(spinner).bottom, lessThanOrEqualTo(60));
@@ -581,13 +593,14 @@ void main() {
     expect(spinner, findsNothing);
     expect(tabs(), rest);
 
-    // Tapping the Home icon again floats the spinner in both styles.
+    // Tapping the Home icon again opens the same gap.
     retap.value++;
     await tester.pump();
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(api.reads, hasLength(3));
     expect(spinner, findsOneWidget);
-    expect(tabs(), rest);
+    expect(tabs(), rest + 60);
     api.finish();
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox());
@@ -597,7 +610,7 @@ void main() {
     'Home re-tap shares initial placement, keeps the selected tab, and coalesces repeated taps',
     (tester) async {
       await show(tester, root: true);
-      final initialCenter = Offset(195, tester.view.padding.top + 15);
+      final initialCenter = Offset(195, tester.view.padding.top + 30);
       api.finish();
       await tester.pumpAndSettle();
       final card = tester.element(find.byType(PostCard).first);
@@ -608,16 +621,14 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
       expect(api.reads, hasLength(2));
       expect(api.reads.last.path, 'feed/explore');
       expect(api.reads.last.query, {'per_page': 15});
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expectHomeTopLoader(tester);
-      expect(
-        tester.getCenter(find.byKey(AppRefreshIndicator.spinnerKey)),
-        initialCenter,
-      );
+      expect(tester.getCenter(find.byKey(appRefreshSpinnerKey)), initialCenter);
       expect(tester.element(find.byType(PostCard).first), same(card));
       tester
           .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
@@ -642,7 +653,8 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
       expect(api.reads.last.path, 'feed/following');
       expect(tester.element(find.byType(PostCard).first), same(followingCard));
       expect(
@@ -675,7 +687,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(scroll.offset, 80);
       expect(api.reads, hasLength(1));
-      expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
+      expect(find.byKey(appRefreshSpinnerKey), findsNothing);
 
       tester.widget<BottomNavigationBar>(nav).onTap!(0);
       await tester.pump();
@@ -731,32 +743,19 @@ void main() {
       expect(tester.element(find.byType(PostCard).first), same(card));
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expectHomeTopLoader(tester);
-      expect(
-        tester
-            .widget<IgnorePointer>(
-              find
-                  .ancestor(
-                    of: find.byKey(AppRefreshIndicator.spinnerKey),
-                    matching: find.byType(IgnorePointer),
-                  )
-                  .first,
-            )
-            .ignoring,
-        true,
-      );
       scroll.jumpTo(100);
       await tester.pump();
       expect(scroll.offset, 100);
-      expect(
-        tester.getTopLeft(find.byKey(AppRefreshIndicator.spinnerKey)).dy,
-        lessThan(tester.getTopLeft(find.byType(HomeTabs)).dy),
-      );
+      final postTop = tester.getTopLeft(find.byType(PostCard).first).dy;
+      // It scrolls away with the page.
+      expect(find.byKey(appRefreshSpinnerKey), findsNothing);
       api.reads.last.response.completeError(
         ApiError(message: 'Refresh failed'),
       );
       await tester.pumpAndSettle();
       expect(find.byType(CupertinoActivityIndicator), findsNothing);
-      expect(scroll.offset, 100);
+      expect(scroll.offset, 40); // The gap closed; the posts did not move.
+      expect(tester.getTopLeft(find.byType(PostCard).first).dy, postTop);
       expect(find.byType(PostCard), findsWidgets);
       expect(find.byType(HomeFeedSkeleton), findsNothing);
       // Reported by Home's shared error toast, never inline.
@@ -784,10 +783,11 @@ void main() {
       await tester.pump();
       final oldMore = api.reads.last;
       expect(oldMore.query!['cursor'], 'old-cursor');
-      expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
+      expect(find.byKey(appRefreshSpinnerKey), findsNothing);
       signal.value++;
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
       expect(api.reads.last.query, {'per_page': 15});
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expectHomeTopLoader(tester);
@@ -805,7 +805,7 @@ void main() {
       api.finish(next: 'new-cursor', ids: List.generate(10, (i) => i + 1));
       await tester.pumpAndSettle();
       expect(find.text('Stale post'), findsNothing);
-      expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
+      expect(find.byKey(appRefreshSpinnerKey), findsNothing);
       scroll.jumpTo(0);
       await tester.pump();
       scroll.jumpTo(scroll.position.maxScrollExtent);
@@ -829,7 +829,7 @@ void main() {
       await tester.pump();
       expect(find.byType(PostCard), findsWidgets);
       expect(find.byType(HomeFeedSkeleton), findsNothing);
-      expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
+      expect(find.byKey(appRefreshSpinnerKey), findsNothing);
       for (final read in api.reads.skip(1)) {
         read.response.complete(
           cursorEnvelope(
@@ -886,7 +886,7 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(find.text('New account post'), findsOneWidget);
-      expect(find.byKey(AppRefreshIndicator.spinnerKey), findsNothing);
+      expect(find.byKey(appRefreshSpinnerKey), findsNothing);
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -931,53 +931,54 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
-  testWidgets(
-    'pull and Home re-tap share a floating page-top position below the status bar',
-    (tester) async {
-      await show(tester, root: true, topInset: 44);
-      expect(find.byType(HomeFeedSkeleton), findsOneWidget);
-      expect(find.byType(CupertinoActivityIndicator), findsNothing);
-      const position = Rect.fromLTWH(180, 44, 30, 30);
-      api.finish();
-      await tester.pumpAndSettle();
-      final stories = tester.getRect(find.byType(HomeStories));
-      final tabs = tester.getRect(find.byType(HomeTabs));
-      final post = tester.getRect(find.byType(PostCard).first);
-      expect(post.top - tabs.bottom, closeTo(16, .01));
-      final request = tester
-          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
-          .onRefresh();
-      await tester.pump();
-      await tester.pump();
-      expect(tester.getRect(find.byType(CupertinoActivityIndicator)), position);
-      expect(tester.getRect(find.byType(HomeStories)), stories);
-      expect(tester.getRect(find.byType(HomeTabs)), tabs);
-      expect(tester.getRect(find.byType(PostCard).first), post);
-      api.finish();
-      await request;
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(BottomNavigationBar),
-          matching: find.text('Home'),
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-      expect(tester.getRect(find.byType(CupertinoActivityIndicator)), position);
-      expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
-      expect(find.byType(RefreshProgressIndicator), findsNothing);
-      expect(tester.getRect(find.byType(HomeStories)), stories);
-      expect(tester.getRect(find.byType(HomeTabs)), tabs);
-      expect(tester.getRect(find.byType(PostCard).first), post);
-      api.finish();
-      await tester.pumpAndSettle();
-      expect(tester.getRect(find.byType(HomeStories)), stories);
-      expect(tester.getRect(find.byType(HomeTabs)), tabs);
-      expect(tester.getRect(find.byType(PostCard).first), post);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+  testWidgets('pull and Home re-tap open the same gap below the status bar', (
+    tester,
+  ) async {
+    await show(tester, root: true, topInset: 44);
+    expect(find.byType(HomeFeedSkeleton), findsOneWidget);
+    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+    const position = Rect.fromLTWH(180, 59, 30, 30);
+    api.finish();
+    await tester.pumpAndSettle();
+    final stories = tester.getRect(find.byType(HomeStories));
+    final tabs = tester.getRect(find.byType(HomeTabs));
+    final post = tester.getRect(find.byType(PostCard).first);
+    expect(post.top - tabs.bottom, closeTo(16, .01));
+    final request = tester
+        .widget<AppRefreshScrollView>(find.byType(AppRefreshScrollView))
+        .onRefresh();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.getRect(find.byType(CupertinoActivityIndicator)), position);
+    expect(tester.getRect(find.byType(HomeStories)), stories.translate(0, 60));
+    expect(tester.getRect(find.byType(HomeTabs)), tabs.translate(0, 60));
+    expect(tester.getRect(find.byType(PostCard).first), post.translate(0, 60));
+    api.finish();
+    await request;
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomNavigationBar),
+        matching: find.text('Home'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.getRect(find.byType(CupertinoActivityIndicator)), position);
+    expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
+    expect(find.byType(RefreshProgressIndicator), findsNothing);
+    expect(tester.getRect(find.byType(HomeStories)), stories.translate(0, 60));
+    expect(tester.getRect(find.byType(HomeTabs)), tabs.translate(0, 60));
+    expect(tester.getRect(find.byType(PostCard).first), post.translate(0, 60));
+    api.finish();
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(HomeStories)), stories);
+    expect(tester.getRect(find.byType(HomeTabs)), tabs);
+    expect(tester.getRect(find.byType(PostCard).first), post);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'reference tabs are centered with a compact 16px gap and right-aligned Search',
     (tester) async {
@@ -1275,16 +1276,11 @@ void main() {
             );
           }
           expect(tester.getRect(find.byType(BottomNavigationBar)), bottom);
-          // Pulling never starts cursor pagination or a first-page read early.
-          // The pushing style refreshes at the trigger distance, before release.
-          if (!kHomeRefreshPushesContent) {
-            expect(api.reads, hasLength(reads));
-          }
           await gesture.up();
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
           expect(api.reads, hasLength(reads + (content == 'initial' ? 0 : 1)));
-          if (!kHomeRefreshPushesContent) expectHomeTopLoader(tester);
+          expectHomeTopLoader(tester);
           expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
           expect(find.byType(RefreshProgressIndicator), findsNothing);
           if (content != 'initial') {

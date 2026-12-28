@@ -1,3 +1,4 @@
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/reference/countries_repo.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
@@ -488,13 +489,14 @@ void main() {
       expect(find.byType(BuddiesGridSkeleton), findsNothing);
       expect(find.byType(BuddiesTravelerCard), findsNWidgets(3));
 
-      // Refresh over existing cards keeps them (small floating loader only).
+      // Refresh over existing cards keeps them (only the gap opens above them).
       api.result = gate = Completer<dynamic>();
       final refresh = tester
-          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+          .widget<AppRefreshScrollView>(find.byType(AppRefreshScrollView))
           .onRefresh();
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expect(find.byType(BuddiesTravelerCard), findsNWidgets(3));
       expect(find.byType(BuddiesGridSkeleton), findsNothing);
@@ -506,7 +508,7 @@ void main() {
       // Refresh from an empty list shows the skeleton again.
       api.result = gate = Completer<dynamic>();
       final again = tester
-          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+          .widget<AppRefreshScrollView>(find.byType(AppRefreshScrollView))
           .onRefresh();
       await tester.pump();
       await tester.pump();

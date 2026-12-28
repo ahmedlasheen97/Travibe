@@ -251,7 +251,7 @@ void main() {
     final refresh = ValueNotifier(0);
     addTearDown(refresh.dispose);
     await show(tester, ReelsScreen(repo: repo, refreshSignal: refresh));
-    final spinner = find.byKey(AppRefreshIndicator.spinnerKey);
+    final spinner = find.byKey(appRefreshSpinnerKey);
     for (final start in [
       () => tester.drag(
         find.byKey(const ValueKey('reel-pages')),

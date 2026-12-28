@@ -1,6 +1,7 @@
 import 'package:travibe/features/follow_requests/cubit/incoming_requests_cubit.dart';
 import 'package:travibe/features/follow_requests/widgets/follow_request_actions.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'notification_navigation.dart';
 import '../data/notification_targets.dart';
 import 'package:travibe/core/widgets/travibe_toast.dart';
@@ -267,167 +268,164 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         ),
         body: SafeArea(
           top: false,
-          child: AppRefreshIndicator(
-            onRefresh: () async {
-              // Laravel stays usable even when optional APNs/FCM is unavailable.
-              if (widget.push != null) unawaited(widget.push!.retry());
-              if (_session.hasSession) {
-                _autoAttempted.clear();
-                _entryAttempted = false;
-                _targets.invalidate();
-                await Future.wait([
-                  _list.refresh(),
-                  _notifications.refresh(invalidate: true),
-                ]);
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (event) {
+              if (_session.hasSession &&
+                  event.depth == 0 &&
+                  event.metrics.axis == Axis.vertical &&
+                  event.metrics.extentAfter < 240) {
+                unawaited(_list.more());
               }
+              return false;
             },
-            child: NotificationListener<ScrollNotification>(
-              onNotification: (event) {
-                if (_session.hasSession &&
-                    event.depth == 0 &&
-                    event.metrics.axis == Axis.vertical &&
-                    event.metrics.extentAfter < 240) {
-                  unawaited(_list.more());
-                }
-                return false;
-              },
-              child:
-                  BlocBuilder<
-                    NotificationsCubit,
-                    CursorListState<Map<String, dynamic>>
-                  >(
-                    bloc: _list,
-                    builder: (context, state) => CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        if (!_session.hasSession)
+            child:
+                BlocBuilder<
+                  NotificationsCubit,
+                  CursorListState<Map<String, dynamic>>
+                >(
+                  bloc: _list,
+                  builder: (context, state) => AppRefreshScrollView(
+                    onRefresh: () async {
+                      // Laravel stays usable even when optional APNs/FCM is unavailable.
+                      if (widget.push != null) unawaited(widget.push!.retry());
+                      if (_session.hasSession) {
+                        _autoAttempted.clear();
+                        _entryAttempted = false;
+                        _targets.invalidate();
+                        await Future.wait([
+                          _list.refresh(),
+                          _notifications.refresh(invalidate: true),
+                        ]);
+                      }
+                    },
+                    slivers: [
+                      if (!_session.hasSession)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.all(24),
+                            child: Text(
+                              context.l10n.signInViewNotifications,
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                          ),
+                        )
+                      else ...[
+                        if (state.status == CursorListStatus.initial ||
+                            state.status == CursorListStatus.loading)
+                          const SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsets.all(24),
+                              child: Center(child: AppSpinner(large: true)),
+                            ),
+                          ),
+                        if (state.error != null)
+                          SliverToBoxAdapter(
+                            child: ErrorRetryView(
+                              message: state.error!.message,
+                              onRetry: _list.load,
+                            ),
+                          ),
+                        if (state.status == CursorListStatus.loaded &&
+                            state.items.isEmpty)
                           SliverToBoxAdapter(
                             child: Padding(
                               padding: EdgeInsets.all(24),
                               child: Text(
-                                context.l10n.signInViewNotifications,
+                                context.l10n.noNotificationsYet,
                                 style: TextStyle(color: Colors.white70),
                               ),
                             ),
-                          )
-                        else ...[
-                          if (state.status == CursorListStatus.initial ||
-                              state.status == CursorListStatus.loading)
-                            const SliverToBoxAdapter(
-                              child: Padding(
-                                padding: EdgeInsets.all(24),
-                                child: Center(child: AppSpinner(large: true)),
-                              ),
-                            ),
-                          if (state.error != null)
-                            SliverToBoxAdapter(
-                              child: ErrorRetryView(
-                                message: state.error!.message,
-                                onRetry: _list.load,
-                              ),
-                            ),
-                          if (state.status == CursorListStatus.loaded &&
-                              state.items.isEmpty)
-                            SliverToBoxAdapter(
-                              child: Padding(
-                                padding: EdgeInsets.all(24),
-                                child: Text(
-                                  context.l10n.noNotificationsYet,
-                                  style: TextStyle(color: Colors.white70),
-                                ),
-                              ),
-                            ),
-                          SliverList.builder(
-                            itemCount: state.items.length,
-                            itemBuilder: (context, index) {
-                              final item = InboxNotification.fromJson(
-                                state.items[index],
-                              );
-                              final followState = context.watch<FollowCubit>();
-                              final actor = item.actor;
-                              // Viewer id is optional: when known, never offer
-                              // to follow yourself.
-                              final viewer = context
-                                  .watch<CurrentUserCubit?>()
-                                  ?.state
-                                  .profile
-                                  ?.id;
-                              // Follow is never self-sent; hide when already
-                              // following. Tapping flips the pill to Following.
-                              final incoming = context
-                                  .watch<IncomingRequestsCubit?>();
-                              // Inline Accept / X while the request waits.
-                              final canRespond =
-                                  item.type == 'follow_requested' &&
-                                  actor?.id != null &&
-                                  actor?.isBlocked != true &&
-                                  incoming?.state.contains(actor!.id!) == true;
-                              final canFollow =
-                                  item.type != 'follow_requested' &&
-                                  item.type != 'follow_request_accepted' &&
-                                  widget.presentation.kind(item) ==
-                                      NotificationKind.follow &&
-                                  actor?.id != null &&
-                                  actor?.isBlocked != true &&
-                                  actor?.isFollowing == false &&
-                                  actor!.id != viewer &&
-                                  followState.canInteract(actor.id!);
-                              _diagnostics.inspect(item);
-                              return NotificationRow(
-                                key: ValueKey(
-                                  '${_session.sessionRevision}:${item.id}',
-                                ),
-                                item: item,
-                                showUnreadDot:
-                                    !item.isRead ||
-                                    _newThisVisit.contains(item.id),
-                                resolver: widget.presentation,
-                                onRead: () => _openNotification(item),
-                                onAvatarTap: () =>
-                                    _openNotification(item, profile: true),
-                                followAction: canRespond
-                                    ? FollowRequestActions(userId: actor!.id!)
-                                    : canFollow
-                                    ? FollowActionBuilder(
-                                        userId: actor.id!,
-                                        initialFollowing: actor.isFollowing!,
-                                        initialRequested:
-                                            actor.followRequested == true,
-                                        builder:
-                                            (
-                                              context,
-                                              relation,
-                                              pending,
-                                              onToggle,
-                                            ) => FollowPill(
-                                              relation: relation,
-                                              pending: pending,
-                                              onPressed: onToggle,
-                                            ),
-                                      )
-                                    : null,
-                              );
-                            },
                           ),
-                          if (state.loadingMore)
-                            const SliverToBoxAdapter(
-                              child: Padding(
-                                padding: EdgeInsets.all(16),
-                                child: Center(child: AppSpinner()),
+                        SliverList.builder(
+                          itemCount: state.items.length,
+                          itemBuilder: (context, index) {
+                            final item = InboxNotification.fromJson(
+                              state.items[index],
+                            );
+                            final followState = context.watch<FollowCubit>();
+                            final actor = item.actor;
+                            // Viewer id is optional: when known, never offer
+                            // to follow yourself.
+                            final viewer = context
+                                .watch<CurrentUserCubit?>()
+                                ?.state
+                                .profile
+                                ?.id;
+                            // Follow is never self-sent; hide when already
+                            // following. Tapping flips the pill to Following.
+                            final incoming = context
+                                .watch<IncomingRequestsCubit?>();
+                            // Inline Accept / X while the request waits.
+                            final canRespond =
+                                item.type == 'follow_requested' &&
+                                actor?.id != null &&
+                                actor?.isBlocked != true &&
+                                incoming?.state.contains(actor!.id!) == true;
+                            final canFollow =
+                                item.type != 'follow_requested' &&
+                                item.type != 'follow_request_accepted' &&
+                                widget.presentation.kind(item) ==
+                                    NotificationKind.follow &&
+                                actor?.id != null &&
+                                actor?.isBlocked != true &&
+                                actor?.isFollowing == false &&
+                                actor!.id != viewer &&
+                                followState.canInteract(actor.id!);
+                            _diagnostics.inspect(item);
+                            return NotificationRow(
+                              key: ValueKey(
+                                '${_session.sessionRevision}:${item.id}',
                               ),
+                              item: item,
+                              showUnreadDot:
+                                  !item.isRead ||
+                                  _newThisVisit.contains(item.id),
+                              resolver: widget.presentation,
+                              onRead: () => _openNotification(item),
+                              onAvatarTap: () =>
+                                  _openNotification(item, profile: true),
+                              followAction: canRespond
+                                  ? FollowRequestActions(userId: actor!.id!)
+                                  : canFollow
+                                  ? FollowActionBuilder(
+                                      userId: actor.id!,
+                                      initialFollowing: actor.isFollowing!,
+                                      initialRequested:
+                                          actor.followRequested == true,
+                                      builder:
+                                          (
+                                            context,
+                                            relation,
+                                            pending,
+                                            onToggle,
+                                          ) => FollowPill(
+                                            relation: relation,
+                                            pending: pending,
+                                            onPressed: onToggle,
+                                          ),
+                                    )
+                                  : null,
+                            );
+                          },
+                        ),
+                        if (state.loadingMore)
+                          const SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Center(child: AppSpinner()),
                             ),
-                          if (state.paginationError != null)
-                            SliverToBoxAdapter(
-                              child: ErrorRetryView(
-                                message: state.paginationError!.message,
-                                onRetry: () => _list.more(retry: true),
-                              ),
+                          ),
+                        if (state.paginationError != null)
+                          SliverToBoxAdapter(
+                            child: ErrorRetryView(
+                              message: state.paginationError!.message,
+                              onRetry: () => _list.more(retry: true),
                             ),
-                        ],
+                          ),
                       ],
-                    ),
+                    ],
                   ),
-            ),
+                ),
           ),
         ),
       ),

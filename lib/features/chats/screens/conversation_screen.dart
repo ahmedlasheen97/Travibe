@@ -885,7 +885,7 @@ class _ConversationScreenState extends State<ConversationScreen>
                                   },
                                   child: ChatPullToRefresh(
                                     onRefresh: _refresh,
-                                    child: Align(
+                                    builder: (context, refreshGap) => Align(
                                       alignment: Alignment.topCenter,
                                       child: ListView.builder(
                                         shrinkWrap: true,
@@ -901,7 +901,7 @@ class _ConversationScreenState extends State<ConversationScreen>
                                         ),
                                         itemCount:
                                             messages.length +
-                                            1 +
+                                            2 +
                                             (_pendingMedia != null ? 1 : 0) +
                                             (liveCall != null ? 1 : 0),
                                         itemBuilder: (context, itemIndex) {
@@ -955,6 +955,9 @@ class _ConversationScreenState extends State<ConversationScreen>
                                           final index =
                                               listIndex -
                                               (pending != null ? 1 : 0);
+                                          if (index == messages.length + 1) {
+                                            return refreshGap;
+                                          }
                                           if (index == messages.length) {
                                             if ((_loadingDetails ||
                                                     state.loading) &&

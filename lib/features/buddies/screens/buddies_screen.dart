@@ -1,7 +1,7 @@
 import 'package:travibe/core/widgets/top_glow_background.dart';
 import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:flutter/foundation.dart';
-import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import '../widgets/buddies_traveler_skeleton.dart';
 import 'package:travibe/core/places/city_places_provider.dart';
 import 'package:travibe/core/widgets/user_profile_link.dart';
@@ -103,6 +103,7 @@ class BuddiesScreen extends StatelessWidget {
                   ? null
                   : () => context.read<BuddiesCubit>().load(),
               onRefresh: context.read<BuddiesCubit>().load,
+              retap: refreshSignal,
               onOpenTraveler: openTraveler,
               onSeeCity: () => openDiscovery(
                 BuddiesListingScreen(
@@ -152,6 +153,7 @@ class BuddiesLandingView extends StatelessWidget {
     this.errorMessage,
     this.onRetry,
     this.onRefresh,
+    this.retap,
     this.onSeeCity,
     this.onSeeInterests,
     this.onSearch,
@@ -170,6 +172,9 @@ class BuddiesLandingView extends StatelessWidget {
   final ValueChanged<String>? onOpenTraveler;
   final Future<void> Function()? onRefresh;
 
+  /// See [AppRefreshScrollView.retap].
+  final Listenable? retap;
+
   @override
   Widget build(BuildContext context) {
     // Each card shows whenever it applies; both stack when both apply
@@ -181,7 +186,7 @@ class BuddiesLandingView extends StatelessWidget {
     final navInset = BottomNavScope.bottomInsetOf(context);
     final empty = nearbyTravelers.isEmpty && sharedInterestTravelers.isEmpty;
     // First load and refresh-from-empty show card skeletons; a refresh over
-    // existing cards keeps them and shows the small floating loader.
+    // existing cards keeps them and shows the spinner above them.
     final skeleton = isLoading || refreshing && empty;
     // Until the profile is complete only the cards show: no traveler
     // sections and no empty state.
@@ -194,130 +199,140 @@ class BuddiesLandingView extends StatelessWidget {
         body: SafeArea(
           // Inside Root the content runs under the hideable bottom bar.
           bottom: navInset == 0,
-          child: AppRefreshIndicator(
-            refreshing: refreshing && !skeleton,
-            label: context.l10n.loadingBuddies,
-            onRefresh: onRefresh ?? () async {},
-            child: TopGlowEdgeFade(
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(top: 20, bottom: 36 + navInset),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: 286,
-                            child: Text.rich(
-                              TextSpan(
-                                text: context.l10n.buddiesHeadline,
-                                children: [
+          child: TopGlowEdgeFade(
+            child: AppRefreshScrollView(
+              onRefresh: onRefresh ?? () async {},
+              refreshing: refreshing && !skeleton,
+              label: context.l10n.loadingBuddies,
+              retap: retap,
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.only(top: 20, bottom: 36 + navInset),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 286,
+                                child: Text.rich(
                                   TextSpan(
-                                    text: context.l10n.buddiesHeadlineAccent,
-                                    style: TextStyle(
-                                      letterSpacing: 0,
-                                      color: Colors.white,
-                                    ),
+                                    text: context.l10n.buddiesHeadline,
+                                    children: [
+                                      TextSpan(
+                                        text:
+                                            context.l10n.buddiesHeadlineAccent,
+                                        style: TextStyle(
+                                          letterSpacing: 0,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                  style: TextStyle(
+                                    letterSpacing: 0,
+                                    color: Color(0xFF989693),
+                                    fontSize: 28,
+                                    height: 1.3,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
-                              style: TextStyle(
-                                letterSpacing: 0,
-                                color: Color(0xFF989693),
-                                fontSize: 28,
-                                height: 1.3,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                              const SizedBox(height: 27),
+                              _DestinationSearch(onTap: onSearch),
+                              if (needsProfile) ...[
+                                const SizedBox(height: 28),
+                                BuddiesCompleteProfileCard(
+                                  onComplete: () async {
+                                    final step =
+                                        ProfileSetupCubit.firstMissingStep(
+                                          context
+                                              .read<CurrentUserCubit?>()
+                                              ?.state
+                                              .profile,
+                                        );
+                                    await Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => ProfileSetupScreen(
+                                          popOnComplete: true,
+                                          initialStep: step,
+                                        ),
+                                      ),
+                                    );
+                                    if (context.mounted) onRefresh?.call();
+                                  },
+                                ),
+                              ],
+                              if (errorMessage != null) ...[
+                                const SizedBox(height: 16),
+                                Text(errorMessage!),
+                                if (onRetry != null)
+                                  TextButton(
+                                    onPressed: onRetry,
+                                    child: Text(context.l10n.commonRetry),
+                                  ),
+                              ],
+                              if (invitation) ...[
+                                SizedBox(height: needsProfile ? 16 : 28),
+                                const BuddiesVisibilityInvitation(),
+                              ],
+                            ],
                           ),
-                          const SizedBox(height: 27),
-                          _DestinationSearch(onTap: onSearch),
-                          if (needsProfile) ...[
+                        ),
+                        if (!showTravelers)
+                          const SizedBox.shrink()
+                        else if (skeleton) ...[
+                          SizedBox(height: AppSizes.adaptiveHeight(28)),
+                          const BuddiesSectionSkeleton(),
+                          SizedBox(height: AppSizes.adaptiveHeight(24)),
+                          const BuddiesSectionSkeleton(),
+                        ] else ...[
+                          if (errorMessage == null && empty)
+                            Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Text(
+                                meta == null
+                                    ? context
+                                          .l10n
+                                          .travelerDiscoveryNotAvailableYet
+                                    : context.l10n.noTravelersFoundYet,
+                                style: const TextStyle(
+                                  color: Color(0xFFBDBCBB),
+                                ),
+                              ),
+                            ),
+                          if (nearbyTravelers.isNotEmpty) ...[
                             const SizedBox(height: 28),
-                            BuddiesCompleteProfileCard(
-                              onComplete: () async {
-                                final step = ProfileSetupCubit.firstMissingStep(
-                                  context
-                                      .read<CurrentUserCubit?>()
-                                      ?.state
-                                      .profile,
-                                );
-                                await Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => ProfileSetupScreen(
-                                      popOnComplete: true,
-                                      initialStep: step,
-                                    ),
-                                  ),
-                                );
-                                if (context.mounted) onRefresh?.call();
-                              },
+                            BuddiesTravelerSection(
+                              title: context.l10n.inYourCity,
+                              onSeeAll: onSeeCity,
+                              onOpenTraveler: onOpenTraveler,
+                              travelers: nearbyTravelers,
                             ),
                           ],
-                          if (errorMessage != null) ...[
-                            const SizedBox(height: 16),
-                            Text(errorMessage!),
-                            if (onRetry != null)
-                              TextButton(
-                                onPressed: onRetry,
-                                child: Text(context.l10n.commonRetry),
-                              ),
-                          ],
-                          if (invitation) ...[
-                            SizedBox(height: needsProfile ? 16 : 28),
-                            const BuddiesVisibilityInvitation(),
+                          if (sharedInterestTravelers.isNotEmpty) ...[
+                            SizedBox(
+                              height: invitation || nearbyTravelers.isEmpty
+                                  ? 28
+                                  : 24,
+                            ),
+                            BuddiesTravelerSection(
+                              title: context.l10n.withSameInterests,
+                              onSeeAll: onSeeInterests,
+                              onOpenTraveler: onOpenTraveler,
+                              travelers: sharedInterestTravelers,
+                            ),
                           ],
                         ],
-                      ),
+                      ],
                     ),
-                    if (!showTravelers)
-                      const SizedBox.shrink()
-                    else if (skeleton) ...[
-                      SizedBox(height: AppSizes.adaptiveHeight(28)),
-                      const BuddiesSectionSkeleton(),
-                      SizedBox(height: AppSizes.adaptiveHeight(24)),
-                      const BuddiesSectionSkeleton(),
-                    ] else ...[
-                      if (errorMessage == null && empty)
-                        Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Text(
-                            meta == null
-                                ? context.l10n.travelerDiscoveryNotAvailableYet
-                                : context.l10n.noTravelersFoundYet,
-                            style: const TextStyle(color: Color(0xFFBDBCBB)),
-                          ),
-                        ),
-                      if (nearbyTravelers.isNotEmpty) ...[
-                        const SizedBox(height: 28),
-                        BuddiesTravelerSection(
-                          title: context.l10n.inYourCity,
-                          onSeeAll: onSeeCity,
-                          onOpenTraveler: onOpenTraveler,
-                          travelers: nearbyTravelers,
-                        ),
-                      ],
-                      if (sharedInterestTravelers.isNotEmpty) ...[
-                        SizedBox(
-                          height: invitation || nearbyTravelers.isEmpty
-                              ? 28
-                              : 24,
-                        ),
-                        BuddiesTravelerSection(
-                          title: context.l10n.withSameInterests,
-                          onSeeAll: onSeeInterests,
-                          onOpenTraveler: onOpenTraveler,
-                          travelers: sharedInterestTravelers,
-                        ),
-                      ],
-                    ],
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),

@@ -6,18 +6,17 @@ replaces the colors, class names and per-screen spinners in older notes.
 | Use | Widget |
 | --- | --- |
 | Any spinner | `AppSpinner` (`core/widgets/app_loaders.dart`): white, radius 10; `large: true` is radius 15 for pages, media and refresh |
-| Pull to refresh | `AppRefreshIndicator`: a large `AppSpinner` that floats at the top, fills in with the pull and takes no space. `refreshing` also shows it for a tab re-tap; `topOffset` puts it below a header |
-| Conversation history (reversed list) | `ChatPullToRefresh`, same spinner |
+| Pull to refresh | `AppRefreshScrollView` (`core/widgets/app_refresh_scroll_view.dart`): the content slides down and a large `AppSpinner` fills in, then spins, in a 60px gap above it. It refreshes at 100px, before the finger lifts. `refreshing` opens the same gap for a tab re-tap, and `retap` scrolls to it |
+| Conversation history (reversed list) | `ChatPullToRefresh`, same gap |
+| Full-screen Reels | `FloatingRefreshIndicator`: the spinner floats, since a page can't slide |
 | Uploads with a percentage | `UploadProgressRing`; the chat attachment ring adds the X |
 | Skeletons | `SkeletonShimmer` and `SkeletonBone` (`core/widgets/skeleton.dart`); Home and `ReelSkeleton` |
 
 `test/core/widgets/app_loaders_test.dart` fails when a screen uses a raw
-Material or Cupertino spinner or `RefreshIndicator`.
+Material or Cupertino spinner or refresh control.
 
-- **Home, temporary:** `kHomeRefreshPushesContent` in `home_screen.dart`. `true`
-  slides Home down and keeps the spinner in the gap; it refreshes at the trigger
-  distance, before the finger lifts. `false` floats it like every other screen.
-  Remove the constant and one version once a style is chosen.
+- **Lists bounce on Android too**, because a clamping list can't slide down.
+- A refresh while scrolled down doesn't move what is being read.
 - **Reels:** `ReelSkeleton` for the first load and as the page after the last
   reel while more can load; that page shows Retry when loading failed.
 - **Reel processing toast:** spins for at most 60 seconds, then only My Reels

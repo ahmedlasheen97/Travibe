@@ -8,6 +8,7 @@ import 'package:travibe/core/constants/app_sizes.dart';
 import 'package:travibe/core/models/public_user_model.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/core/widgets/back_button_widget.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/features/chats/screens/chat_navigation.dart';
@@ -151,59 +152,56 @@ class _FollowRequestsScreenState extends State<FollowRequestsScreen> {
           final users = state.users
               .where((user) => !incoming.isHandled(user.id))
               .toList();
-          return AppRefreshIndicator(
-            onRefresh: () async {
-              await Future.wait([_list.load(force: true), _incoming.sync()]);
+          return NotificationListener<ScrollNotification>(
+            onNotification: (event) {
+              if (event.metrics.extentAfter < 300) _list.more();
+              return false;
             },
-            child: NotificationListener<ScrollNotification>(
-              onNotification: (event) {
-                if (event.metrics.extentAfter < 300) _list.more();
-                return false;
+            child: AppRefreshScrollView(
+              onRefresh: () async {
+                await Future.wait([_list.load(force: true), _incoming.sync()]);
               },
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  if (users.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: Text(
-                          context.l10n.noFollowRequests,
-                          style: TextStyle(
-                            color: DarkColors.greyColor,
-                            fontSize: AppSizes.sp15,
-                          ),
+              slivers: [
+                if (users.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Text(
+                        context.l10n.noFollowRequests,
+                        style: TextStyle(
+                          color: DarkColors.greyColor,
+                          fontSize: AppSizes.sp15,
                         ),
                       ),
                     ),
-                  SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSizes.pw16),
-                    sliver: SliverList.builder(
-                      itemCount: users.length,
-                      itemBuilder: (_, index) => FollowRequestTile(
-                        key: ValueKey('follow-request-${users[index].id}'),
-                        user: users[index],
-                        onTap: () => _open(users[index]),
-                      ),
+                  ),
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSizes.pw16),
+                  sliver: SliverList.builder(
+                    itemCount: users.length,
+                    itemBuilder: (_, index) => FollowRequestTile(
+                      key: ValueKey('follow-request-${users[index].id}'),
+                      user: users[index],
+                      onTap: () => _open(users[index]),
                     ),
                   ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: AppSizes.h24),
-                      child: Column(
-                        children: [
-                          if (state.loadingMore) const AppSpinner(),
-                          if (state.paginationError != null)
-                            ErrorRetryView(
-                              message: state.paginationError!.message,
-                              onRetry: () => _list.more(retry: true),
-                            ),
-                        ],
-                      ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: AppSizes.h24),
+                    child: Column(
+                      children: [
+                        if (state.loadingMore) const AppSpinner(),
+                        if (state.paginationError != null)
+                          ErrorRetryView(
+                            message: state.paginationError!.message,
+                            onRetry: () => _list.more(retry: true),
+                          ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
         },

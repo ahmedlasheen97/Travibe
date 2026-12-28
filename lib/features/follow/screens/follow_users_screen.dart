@@ -11,6 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:travibe/core/theme/dark_colors.dart';
 import 'package:travibe/core/widgets/error_retry_view.dart';
 import 'package:travibe/core/widgets/app_loaders.dart';
+import 'package:travibe/core/widgets/app_refresh_scroll_view.dart';
 import 'package:travibe/features/block/cubit/block_cubit.dart';
 import 'package:travibe/features/block/widgets/refresh_users_on_unblock.dart';
 import 'package:travibe/features/follow/cubit/follow_cubit.dart';
@@ -267,79 +268,75 @@ class _FollowUsersScreenState extends State<FollowUsersScreen> {
                   .toList();
               final refreshing = _refreshes.containsKey(type);
               final canRemove = _canRemove;
-              return AppRefreshIndicator(
-                refreshing: refreshing,
-                label: context.l10n.refreshingPeople,
-                onRefresh: () => _refresh(type),
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (event) {
-                    if (event.metrics.extentAfter < 300) cubit.more();
-                    return false;
-                  },
-                  child: CustomScrollView(
-                    key: PageStorageKey(('connections', type)),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: [
-                      if (state.error != null)
-                        SliverToBoxAdapter(
-                          child: ErrorRetryView(
-                            message: state.error!.message,
-                            onRetry: cubit.load,
-                          ),
-                        ),
-                      if (users.isEmpty &&
-                          state.error == null &&
-                          !state.refreshing)
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: _empty(type),
-                        ),
-                      SliverPadding(
-                        padding: EdgeInsets.fromLTRB(
-                          AppSizes.pw20,
-                          AppSizes.ph14,
-                          AppSizes.pw20,
-                          0,
-                        ),
-                        sliver: SliverList.builder(
-                          itemCount: users.length,
-                          itemBuilder: (_, index) => FollowUserTile(
-                            key: ValueKey(users[index].id),
-                            user: users[index],
-                            listType: type,
-                            onRemove:
-                                type == FollowListType.followers && canRemove
-                                ? () => _removeFollower(users[index])
-                                : null,
-                          ),
-                        ),
-                      ),
+              return NotificationListener<ScrollNotification>(
+                onNotification: (event) {
+                  if (event.metrics.extentAfter < 300) cubit.more();
+                  return false;
+                },
+                child: AppRefreshScrollView(
+                  onRefresh: () => _refresh(type),
+                  refreshing: refreshing,
+                  label: context.l10n.refreshingPeople,
+                  key: PageStorageKey(('connections', type)),
+                  slivers: [
+                    if (state.error != null)
                       SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.only(bottom: AppSizes.ph24),
-                          child: Column(
-                            children: [
-                              if (state.loadingMore && !refreshing)
-                                AppSpinner(),
-                              if (state.paginationError != null)
-                                ErrorRetryView(
-                                  message: state.paginationError!.message,
-                                  onRetry: () => cubit.more(retry: true),
-                                ),
-                              if (state.hasMore &&
-                                  !state.loadingMore &&
-                                  !state.refreshing &&
-                                  state.paginationError == null)
-                                TextButton(
-                                  onPressed: cubit.more,
-                                  child: Text(context.l10n.commonLoadMore),
-                                ),
-                            ],
-                          ),
+                        child: ErrorRetryView(
+                          message: state.error!.message,
+                          onRetry: cubit.load,
                         ),
                       ),
-                    ],
-                  ),
+                    if (users.isEmpty &&
+                        state.error == null &&
+                        !state.refreshing)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _empty(type),
+                      ),
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSizes.pw20,
+                        AppSizes.ph14,
+                        AppSizes.pw20,
+                        0,
+                      ),
+                      sliver: SliverList.builder(
+                        itemCount: users.length,
+                        itemBuilder: (_, index) => FollowUserTile(
+                          key: ValueKey(users[index].id),
+                          user: users[index],
+                          listType: type,
+                          onRemove:
+                              type == FollowListType.followers && canRemove
+                              ? () => _removeFollower(users[index])
+                              : null,
+                        ),
+                      ),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: AppSizes.ph24),
+                        child: Column(
+                          children: [
+                            if (state.loadingMore && !refreshing) AppSpinner(),
+                            if (state.paginationError != null)
+                              ErrorRetryView(
+                                message: state.paginationError!.message,
+                                onRetry: () => cubit.more(retry: true),
+                              ),
+                            if (state.hasMore &&
+                                !state.loadingMore &&
+                                !state.refreshing &&
+                                state.paginationError == null)
+                              TextButton(
+                                onPressed: cubit.more,
+                                child: Text(context.l10n.commonLoadMore),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               );
             },
